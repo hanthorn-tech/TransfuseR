@@ -4,6 +4,23 @@
 
 **Gregory Hanthorn, Jr., B.S., NRP, CCP-C, FP-C, TP-C**
 
+## Credit: the SEMSTAR project
+
+TransfuseR measures prehospital blood programs with the metrics of the SEMSTAR project. The SEMSTAR framework, its
+core and expanded metrics and its outcome definitions are the work of the SEMSTAR project authors:
+
+Matthew J Levy, Holly O'Byrne, Kaytlin Hack, Amanda Staudt, Remle Crowe, Eric A Bank, Joshua B Brown, Timothy Brown,
+Armand Cayer, David Edwards, Gabriel H Gan, Eric Garfinkel, Craig Goolsby, Frances Guyette, Ryan B Fransman,
+John B Holcomb, Dionne Huggins, Donald H Jenkins, Michelle Kobayashi, N Clay Mann, Asa M Margolis, Kevin Nicholes,
+Shaun Patterson, Art Samaras, Randall Schaefer, Philip Spinella, David Vitberg, Christopher M Wend, Kelsey Wilhelm,
+Christopher Winckler, Tung-Lin Jesse Yuan and Jon Krohmer.
+
+> Levy MJ, O'Byrne H, Hack K, et al. Establishing the Standardized EMS Metrics for Survival in Transfusion and Advanced
+> Resuscitation: the SEMSTAR project. *Trauma Surg Acute Care Open* 2026;11:e002217. doi:10.1136/tsaco-2025-002217
+
+The author of TransfuseR designed and directed the software that records and reports those metrics, and validated
+the mapping of each metric to its NEMSIS, NTDS and ITDX data elements.
+
 ## Ethical AI use statement
 
 TransfuseR is the original work of the author. The concept, the requirements and the design are the author's own.
@@ -63,8 +80,8 @@ Versions are those in use at the build named in `VERSION`.
 
 ## Standards and source material
 
-- **SEMSTAR:** Levy MJ, et al. *Trauma Surg Acute Care Open* 2026;11:e002217. doi:10.1136/tsaco-2025-002217. The core
-  and expanded metrics.
+- **SEMSTAR:** Levy MJ, O'Byrne H, Hack K, et al. *Trauma Surg Acute Care Open* 2026;11:e002217.
+  doi:10.1136/tsaco-2025-002217. The core and expanded metrics and the outcome definitions. See the credit above.
 - **NEMSIS** version 3.5.1: data dictionary, XSD schema files and defined lists. The EMS data elements and code lists.
 - **NASEMSO** Blood Product Administration Documentation: Best Practice Guidance, version 2. Blood product codes and
   documentation rules.

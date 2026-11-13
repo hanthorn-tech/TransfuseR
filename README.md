@@ -4,8 +4,8 @@ TransfuseR records and reports prehospital blood transfusion (PHBT) programs. It
 is given, the hospital outcome of each patient, and the program metrics defined by SEMSTAR.
 
 **Author:** Gregory Hanthorn, Jr., B.S., NRP, CCP-C, FP-C, TP-C. The concept and design are the author's original work; AI coding
-assistants wrote the code under the author's direction. See [AUTHORSHIP.md](AUTHORSHIP.md) for the ethical AI use statement and the
-technologies and licenses used.
+assistants wrote the code under the author's direction. The metrics are those of the SEMSTAR project (Levy MJ, et al., 2026). See [AUTHORSHIP.md](AUTHORSHIP.md) for
+the credit to the SEMSTAR authors, the ethical AI use statement and the technologies and licenses used.
 
 Version 0.0.1 is a proof of concept. All data entry is manual. The current build is in `VERSION`; `docs/BUILDS.md` lists what each build changed.
 
