@@ -42,8 +42,8 @@ Updated after every step of section 8 of the build brief.
 | Each of the 13 roles tested with a Keycloak test user; Read Only sees no PHI; Data Entry limited to its scope | Pass | `make test-api` (419 checks) and `make test-ui` |
 | A mixed-grant user sees exactly the records of each grant | Pass | `make test-api` |
 | A response with two transfusions makes two rows and passes the NASEMSO rule | Pass | `make test-api`, `make test-ui` |
-| R interval functions give the expected values for fixed timestamps | Pass | `make test-r` (123 checks) |
-| Stakeholder reports on screen and as PDF for every audience and period; local time and 24-hour clock; suppliers; calculated program values | Pass | `make test-report` (24 checks), `make test-api`, `make test-ui` |
+| R interval functions give the expected values for fixed timestamps | Pass | `make test-r` (169 checks) |
+| Stakeholder reports, short and full, on screen and as PDF, for every audience and period; local time and 24-hour clock; suppliers; calculated program values | Pass | `make test-report` (30 checks), `make test-api`, `make test-ui` |
 | Registry numbers; follow-up pick lists; PCR number unique in an agency; inventory carry-over | Pass | `make test-api`, `make test-ui` |
 | User portal: add, edit, disable, remove, roles, forced password change, scoped admins; password rules; first administrator | Pass | `make test-api`, `make test-ui` |
 | Linked PCRs: link, unlink, master record, cross-agency read without identifiers, one patient in reports | Pass | `make test-api`, `make test-r`, `make test-ui` |

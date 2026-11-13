@@ -40,7 +40,8 @@ Version 0.0.1 is a proof of concept. All data entry is manual. The current build
 - **SEMSTAR metrics.** Core and expanded metric tables, and the full NEMSIS-to-SEMSTAR mapping of all 168 metrics.
 - **Stakeholder reports.** Monthly, quarterly and annual performance reports (R Markdown) for an EMS agency, a
   hospital, a blood supplier, a state or all agencies. You set the scope and the period on the Stakeholder Reports
-  screen, read the report there, and export it as a PDF.
+  screen, read the report there, and export it as a PDF. The short report is a few pages of tables; the full report
+  adds every chart of the dashboard, and each chart section can be turned off.
 
 ## Stack
 

@@ -46,6 +46,22 @@ tab <- function(df, ..., small = FALSE) {
   print(knitr::kable(df, format = "latex", booktabs = TRUE, linesep = "", row.names = FALSE, ...))
   if (small) cat("\n\\normalsize\n")
 }
+# The chart sections of the full report (see report_charts() in r/R/report_charts.R). The short report has none.
+sections <- intersect(names(REPORT_SECTIONS), rep$sections)
+full <- length(sections) > 0
+dir.create("charts", showWarnings = FALSE)
+chart_n <- 0
+# One chart with its title above and its note below, in one image, so they stay together on the page.
+chart <- function(item) {
+  chart_n <<- chart_n + 1
+  plot <- item$plot + ggplot2::labs(title = item$title, caption = if (!is.null(item$note)) paste(strwrap(item$note, 125), collapse = "\n")) +
+    ggplot2::theme(text = ggplot2::element_text(size = 9), plot.title = ggplot2::element_text(size = 10),
+                   plot.caption = ggplot2::element_text(size = 7, hjust = 0), plot.caption.position = "plot")
+  file <- file.path("charts", sprintf("chart-%02d.%s", chart_n, if (latex) "pdf" else "png"))
+  suppressWarnings(ggplot2::ggsave(file, plot, width = 6.6, height = item$height, dpi = 170, bg = "transparent"))
+  if (latex) cat(sprintf("\n\n\\noindent\\includegraphics[width=\\linewidth]{%s}\n\n", file))
+  else cat(sprintf('\n<p><img src="%s" alt="%s" style="max-width:100%%;height:auto" /></p>\n', knitr::image_uri(file), htmltools::htmlEscape(item$title)))
+}
 note <- function(text) cat(if (latex) paste0("\n\\small ", text, "\\normalsize\n") else paste0('\n<p class="report-note">', text, "</p>\n"))
 fig <- function(plot) if (!is.null(plot)) print(plot + ggplot2::theme(text = ggplot2::element_text(size = 9), plot.title = ggplot2::element_text(size = 10)))
 stat <- function(v, digits = 0) { v <- v[!is.na(v)]; if (!length(v)) return(c("", "", "0")); q <- stats::quantile(v, c(.25, .5, .75), names = FALSE)
@@ -64,6 +80,7 @@ cat(sprintf('<div class="report-title"><h1>%s: %s</h1><p>Prehospital blood progr
 | **Prepared for** | `r tex(rep$scope_label)` (`r rep$audience_label` report) |
 | **Period** | `r format(rep$period$from, "%d %B %Y")` to `r format(rep$period$to, "%d %B %Y")` |
 | **Prepared by** | `r tex(params$user)`, `r params$generated` |
+| **Report** | `r if (full) paste0("Full report: the short report and the dashboard charts (", paste(tolower(REPORT_SECTIONS[sections]), collapse = "; "), ")") else "Short report"` |
 
 `r switch(rep$audience,
   agency = "This report covers patients who received blood before hospital arrival and have a patient care report (PCR) from this agency in the period, whether or not this agency transported them.",
@@ -99,7 +116,7 @@ cat("\n# Timeliness\n\n")
 t <- rbind(c("Scene arrival to first blood product (minutes)", stat(x$TimeToBlood)), c("911 call to first blood product (minutes)", stat(x$TimePSAPToBlood)),
            c("On-scene time (minutes)", stat(r$scene_min[r$units > 0])))
 tab(stats::setNames(as.data.frame(t, stringsAsFactors = FALSE), c("Interval", "Median", "Middle half (IQR)", "Patients")), align = "lrrr")
-fig(plot_time_of_day(x))
+if (!("demographics" %in% sections)) fig(plot_time_of_day(x))   # the full report has it with the demographics charts
 ```
 
 ```{r results='asis', eval = has_ems && rep$audience != "supplier"}
@@ -151,6 +168,16 @@ if (nrow(rx)) { cat("\n"); names_rx <- counts(rx$reaction, "Reaction type"); tab
 ```
 
 `r if (nrow(e) == 0 && rep$audience != "supplier") "\n# Hospital outcomes\n\nNo hospital follow-up records are available to this report for the period.\n"`
+
+```{r results='asis', eval = full}
+for (s in sections) {
+  items <- Filter(function(i) !is.null(i$plot), report_charts(s, x, d))
+  if (!length(items)) next
+  cat("\n# ", REPORT_SECTIONS[[s]], "\n\n", sep = "")
+  for (i in items) chart(i)
+  if (s == "map") { cat("\n"); tab(scene_zip_table(x), align = "lllrrrrr", small = TRUE) }
+}
+```
 
 # About this report
 

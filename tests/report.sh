@@ -42,12 +42,13 @@ check "Hospital Read Only report covers Xray's $xray follow-ups" "text dummy-hos
 
 # Stakeholder reports: one for each audience, for a month, a quarter and a year. The PDF is the export; the same
 # R Markdown file also gives the report shown on screen in the dashboard (HTML).
-stakeholder() { # username audience scope period year n [pdf|html] -> reports/out/<audience>-<period>.<pdf|html>
-  local ext=${7:-pdf}
+stakeholder() { # username audience scope period year n [pdf|html] [short|full] -> reports/out/<audience>-<period>[-full].<pdf|html>
+  local ext=${7:-pdf} kind=${8:-short} name="$2-$4"
+  [ "$kind" = full ] && name="$name-full"
   local token="test$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
   sql "insert into transfuser.report_token (token, user_id, expires_at) select '$token', id, now() + interval '10 minutes' from transfuser.app_user where username = '$1'" >/dev/null
-  $DOCKER compose exec -T shiny Rscript /srv/transfuser/reports/render.R "$token" "/tmp/$2-$4.$ext" "$2" "$3" "$4" "$5" ${6:-} >/dev/null 2>&1 || true
-  $DOCKER compose exec -T shiny cat "/tmp/$2-$4.$ext" > "reports/out/$2-$4.$ext" 2>/dev/null || true
+  $DOCKER compose exec -T shiny Rscript /srv/transfuser/reports/render.R "$token" "/tmp/$name.$ext" "$2" "$3" "$4" "$5" "${6:-}" "$kind" >/dev/null 2>&1 || true
+  $DOCKER compose exec -T shiny cat "/tmp/$name.$ext" > "reports/out/$name.$ext" 2>/dev/null || true
   sql "delete from transfuser.report_token where token = '$token'" >/dev/null
 }
 is_pdf() { [ "$(head -c 5 "reports/out/$1.pdf" 2>/dev/null)" = "%PDF-" ]; }
@@ -64,6 +65,16 @@ screen() { sed -e 's/<[^>]*>/ /g' reports/out/agency-year.html | tr -s ' \n' ' '
 check "The same report renders for the screen (HTML)" "screen | grep -q 'Annual report: DUMMY Alpha County EMS' && screen | grep -q 'Blood inventory' && screen | grep -q 'On hand at start'"
 check "The on-screen report has its charts in the page and no LaTeX" "[ \$(grep -c 'data:image/png' reports/out/agency-year.html) -ge 2 ] && ! grep -q -E 'normalsize|footnotesize|begin\{' reports/out/agency-year.html"
 check "The on-screen report has no identifiers" "! grep -q -E 'DUMMY-(PCR|INC|MRN|RSP)' reports/out/agency-year.html"
+# The full report: the short report plus every chart of the dashboard.
+pages() { if command -v pdfinfo >/dev/null; then pdfinfo "reports/out/$1.pdf" 2>/dev/null | awk '/^Pages:/ {print $2}'; else echo 0; fi; }
+check "The short report says it is the short report and has no dashboard chart sections" "pdf_has agency-year 'Short report' && ! pdf_has agency-year 'Clinical and shock analysis'"
+stakeholder dummy-admin agency "DUMMY Alpha County EMS" year "$year" "" pdf full
+check "The full report is a PDF" "is_pdf agency-year-full"
+check "The full report has the chart sections of the dashboard" "pdf_has agency-year-full 'Executive summary charts' && pdf_has agency-year-full 'Clinical and shock analysis' && pdf_has agency-year-full 'Demographics and injury profile' && pdf_has agency-year-full 'Scene locations' && pdf_has agency-year-full 'Hospital outcome charts'"
+check "The full report names its charts" "pdf_has agency-year-full 'Transfusion timelines' && pdf_has agency-year-full 'Heart rate vs. systolic blood pressure' && pdf_has agency-year-full 'Primary clinical impression' && pdf_has agency-year-full 'Scene locations by ZIP code'"
+check "The full report is longer than the short report and still has no identifiers" "{ ! command -v pdfinfo >/dev/null || [ \"\$(pages agency-year-full)\" -gt \"\$(pages agency-year)\" ]; } && ! pdf_has agency-year-full 'DUMMY-PCR' && ! pdf_has agency-year-full 'DUMMY-MRN'"
+stakeholder dummy-admin agency "DUMMY Alpha County EMS" year "$year" "" html full
+check "The full report renders for the screen with its charts in the page" "[ \$(grep -c 'data:image/png' reports/out/agency-year-full.html) -ge 20 ]"
 stakeholder dummy-admin system all quarter "$year" 3
 check "System quarterly report compares the agencies" "pdf_has system-quarter 'Quarterly report: All agencies' && pdf_has system-quarter 'Units per 1,000 transports'"
 stakeholder dummy-admin supplier "DUMMY Regional Blood Center" month "$last" 6

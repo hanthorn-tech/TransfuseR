@@ -17,9 +17,10 @@ stakeholder_rmd <- normalizePath(file.path("..", "reports", "stakeholder_report.
 # Every SEMSTAR core and expanded metric with its data elements and where it is stored (generated from the model).
 semstar_map <- utils::read.csv(file.path("..", "r", "data", "semstar_mapping.csv"), check.names = FALSE, stringsAsFactors = FALSE)
 
-AGENCY_COLOURS <- c("#2aa198", "#268bd2", "#b58900", "#6c71c4", "#cb4b16", "#859900", "#d33682", "#93a1a1")
-COHORT_COLOURS <- stats::setNames(c("#d9534f", "#f0ad4e", "#22b14c", "#8a8f93"), unname(COHORTS))
-RED <- "#d9534f"; TEAL <- "#2aa198"; BLUE <- "#268bd2"; GREEN <- "#22b14c"; ORANGE <- "#f0ad4e"
+
+# The SEMSTAR paper and its authors, shown on the SEMSTAR Framework Info tab.
+SEMSTAR_PAPER_URL <- "https://doi.org/10.1136/tsaco-2025-002217"
+SEMSTAR_AUTHORS <- paste("Matthew J Levy, Holly O'Byrne, Kaytlin Hack, Amanda Staudt, Remle Crowe, Eric A Bank, Joshua B Brown, Timothy Brown, Armand Cayer, David Edwards, Gabriel H Gan, Eric Garfinkel, Craig Goolsby, Frances Guyette, Ryan B Fransman, John B Holcomb, Dionne Huggins, Donald H Jenkins, Michelle Kobayashi, N Clay Mann, Asa M Margolis, Kevin Nicholes, Shaun Patterson, Art Samaras, Randall Schaefer, Philip Spinella, David Vitberg, Christopher M Wend, Kelsey Wilhelm, Christopher Winckler, Tung-Lin Jesse Yuan and Jon Krohmer.")
 
 # ----------------------------------------------------------------- theme
 # Same look as the web application: Solarized colours, frosted-glass cards, teal accent. Dark unless ?theme=light.
@@ -96,7 +97,10 @@ css_for <- function(dark, alt = FALSE) {
 ALT_PALETTE <- list(page = "#000", glass = "#000", solid = "#000", line = "rgba(186,164,229,.4)", top = "#000", ink = "#fcc19f", muted = "#d29b7f",
                     accent = "#eb943a", soft = "rgba(136,153,255,.22)")
 ALT_CSS <- "
-    body,.navbar,.card,.btn,h1,h2,h3,h4,h5{font-family:'Antonio','Tungsten','Oswald','Roboto Condensed','Arial Narrow',Arial,sans-serif !important;letter-spacing:.03em}
+    @font-face{font-family:'Antonio';font-weight:400;font-display:swap;src:url('fonts/Antonio-400.woff2') format('woff2')}
+    @font-face{font-family:'Antonio';font-weight:700;font-display:swap;src:url('fonts/Antonio-700.woff2') format('woff2')}
+    body,.navbar,.card,.btn,h1,h2,h3,h4,h5,.form-control,.form-select,table{font-family:'Antonio','Arial Narrow',sans-serif !important;letter-spacing:.02em}
+    body{font-size:1.15rem}
     .navbar{border-bottom:14px solid #8899ff !important;border-radius:0 0 0 46px;backdrop-filter:none !important}
     .navbar-brand,.navbar .nav-link,.card-header,.btn,.launcher-title,.bslib-value-box .value-box-title{text-transform:uppercase}
     .navbar-brand{color:#eb943a !important}
@@ -255,6 +259,11 @@ ui <- function(request) {
           uiOutput("rep_scope_ui"),
           selectInput("rep_period", "Period", choices = c("Month" = "month", "Quarter" = "quarter", "Year" = "year"), selected = "quarter", selectize = FALSE),
           uiOutput("rep_when_ui")),
+        layout_columns(col_widths = c(4, 8), fill = FALSE,
+          radioButtons("rep_kind", "Report", choices = c("Short report" = "short", "Full report: the short report and the dashboard charts" = "full"), selected = "short"),
+          conditionalPanel("input.rep_kind == 'full'",
+            checkboxGroupInput("rep_sections", "Charts in the full report", choices = stats::setNames(names(REPORT_SECTIONS), unname(REPORT_SECTIONS)),
+                               selected = names(REPORT_SECTIONS), inline = TRUE))),
         div(class = "d-flex align-items-center gap-3 mb-3", downloadButton("rep_download", "Export PDF", class = "btn-primary"),
             span(class = "text-muted small", "The report is shown below. Export it to keep or send a copy.")),
         uiOutput("rep_preview"),
@@ -285,11 +294,21 @@ ui <- function(request) {
               tags$li("One row is one patient. PCRs from several units or agencies that are linked to the same patient are combined; the transporting agency owns the patient."),
               tags$li("Vital signs before blood are the last set at or before the first blood product; vital signs after blood are the last set after it."),
               tags$li("You see the records your grants allow. Identifiers are never shown here.")))),
+        div(
+        card(card_header(strong("The SEMSTAR paper")),
+          div(style = "padding:10px;font-size:.9em;line-height:1.55",
+            p("The SEMSTAR framework, its core and expanded metrics and its outcome definitions are the work of the SEMSTAR project authors. The paper is open access in ",
+              em("Trauma Surgery & Acute Care Open"), ":"),
+            p(a(href = SEMSTAR_PAPER_URL, target = "_blank", rel = "noopener", id = "semstar_paper",
+                strong("Establishing the Standardized EMS Metrics for Survival in Transfusion and Advanced Resuscitation: the SEMSTAR project"))),
+            p(class = "text-muted", "Levy MJ, O'Byrne H, Hack K, et al. ", em("Trauma Surg Acute Care Open"), " 2026;11:e002217. doi:10.1136/tsaco-2025-002217"),
+            p(strong("Authors: "), SEMSTAR_AUTHORS),
+            p(class = "text-muted", "TransfuseR records and reports these metrics. It is not a product of the SEMSTAR project or its authors."))),
         card(card_header(strong("How to read the mapping")),
           div(style = "padding:10px;font-size:.9em;line-height:1.55",
             p("The table below lists all 86 core and 82 expanded SEMSTAR metrics with the data elements they map to (NEMSIS, NTDS, ITDX or manual entry) and the field that stores each one in TransfuseR."),
             p(strong("Not collected"), " marks a metric this build has no field for."),
-            p("Search the table for an element number such as eVitals.10, a metric name, or a field.")))),
+            p("Search the table for an element number such as eVitals.10, a metric name, or a field."))))),
       card(card_header(strong("NEMSIS-to-SEMSTAR Variable Mapping (all core and expanded metrics)")), card_body(fillable = FALSE, DTOutput("table_nemsis_mapping")))),
 
     nav_spacer(),
@@ -372,7 +391,6 @@ server <- function(input, output, session) {
   # ------------------------------------------------------------ helpers
   ink <- function() if (dark()) "#eee8d5" else "#073642"
   grid <- function() if (dark()) "rgba(255,255,255,.12)" else "rgba(0,43,54,.12)"
-  agency_colours <- function(df) { a <- sort(unique(df$Agency)); stats::setNames(AGENCY_COLOURS[(seq_along(a) - 1) %% length(AGENCY_COLOURS) + 1], a) }
   # Give every chart the page's colours and a transparent background.
   styled <- function(p, legend = TRUE, ...) {
     axis <- list(gridcolor = grid(), zerolinecolor = grid(), linecolor = grid(), tickfont = list(color = ink()), titlefont = list(color = ink()))
@@ -427,58 +445,36 @@ server <- function(input, output, session) {
       barmode = "group", margin = list(t = 20, b = 60, l = 60, r = 20)) %>% layout(yaxis = list(title = "Median Minutes"), xaxis = list(title = ""))
   })
   plot_out("plot_product_types", function(df) {
-    sums <- by_agency(df, function(x) data.frame(Agency = x$Agency[1], Product = c("PRBC", "Plasma", "Platelets", "Whole Blood"),
-      Units = c(sum(x$PRBC_Count), sum(x$Plasma_Count), sum(x$Platelet_Count), sum(x$WB_Count))))
-    sums <- sums[sums$Units > 0, ]
-    validate(need(nrow(sums) > 0, "No blood product units for this selection."))
-    gg(function() ggplot(sums, aes(Product, Units, fill = Agency)) + geom_col(position = "dodge", alpha = 0.9) +
-         scale_fill_manual(values = agency_colours(df)) + tf_theme() + labs(x = "Blood Product Type", y = "Total Units Administered", fill = "Agency"))
+    plot <- chart_product_types(df)
+    validate(need(!is.null(plot), "No blood product units for this selection."))
+    gg(function() plot)
   })
   plot_out("plot_wbeu_agency", function(df) {
-    w <- by_agency(df, function(x) data.frame(Agency = x$Agency[1], TotalWBEU = round(sum(x$WBEU), 1), Count = nrow(x)))
-    gg(function() ggplot(w, aes(Agency, TotalWBEU, fill = Agency,
-           text = paste0("Agency: ", Agency, "<br>Total WBEU Administered: ", TotalWBEU, " Units<br>Total Transfused Patients: ", Count))) +
-         geom_col(alpha = 0.85, width = 0.4) + scale_fill_manual(values = agency_colours(df)) + tf_theme() +
-         labs(x = NULL, y = "Total Transfused Volume (WBEU)"), tooltip = "text", legend = FALSE)
+    plot <- chart_wbeu(df)
+    validate(need(!is.null(plot), "No blood product units for this selection."))
+    gg(function() plot, tooltip = "text", legend = FALSE)
   })
   plot_out("plot_co_therapies", function(df) {
-    co <- by_agency(df, function(x) data.frame(Agency = x$Agency[1], Therapy = c("Tranexamic Acid (TXA)", "Intravenous Calcium"),
-      Percent = round(100 * c(mean(x$TXA_Given), mean(x$Calcium_Given)), 1)))
-    gg(function() ggplot(co, aes(Agency, Percent, fill = Therapy)) + geom_col(position = "dodge", alpha = 0.85) +
-         scale_fill_manual(values = c("Tranexamic Acid (TXA)" = GREEN, "Intravenous Calcium" = TEAL)) + ylim(0, 100) + tf_theme() +
-         labs(x = "EMS Agency", y = "Administration Rate (%)", fill = "Therapy"))
+    plot <- chart_co_therapies(df)
+    validate(need(!is.null(plot), "No patients for this selection."))
+    gg(function() plot)
   })
   plot_out("plot_avpu", function(df) {
-    counts <- as.data.frame(table(AVPU = df$AVPU), responseName = "Count")
-    gg(function() ggplot(counts, aes(AVPU, Count, fill = AVPU)) + geom_col(alpha = 0.85) + scale_fill_brewer(palette = "Set2") + tf_theme() +
-         labs(x = "AVPU Status", y = "Patients"), legend = FALSE)
+    plot <- chart_avpu(df)
+    validate(need(!is.null(plot), "No AVPU recorded for this selection."))
+    gg(function() plot, legend = FALSE)
   })
 
   # ------------------------------------------------- clinical and shock
   plot_out("plot_physiological_space", function(df) {
-    c2 <- data.frame(x = c(70, 70, 90, 90, 160), y = c(70, 108, 108, 160, 160))
-    c3 <- data.frame(x = c(70, 70, 160, 170, 170), y = c(40, 70, 160, 160, 40))
-    pts <- df[!is.na(df$SBP) & !is.na(df$HR), ]
-    gg(function() ggplot() +
-         annotate("rect", xmin = 40, xmax = 70, ymin = 40, ymax = 160, fill = RED, alpha = 0.14) +
-         annotate("rect", xmin = 70, xmax = 90, ymin = 108, ymax = 160, fill = RED, alpha = 0.14) +
-         geom_polygon(data = c2, aes(x, y), fill = ORANGE, alpha = 0.14) + geom_polygon(data = c3, aes(x, y), fill = GREEN, alpha = 0.14) +
-         geom_vline(xintercept = c(70, 90), linetype = "dashed", colour = RED, alpha = 0.5) + geom_hline(yintercept = 108, linetype = "dashed", colour = RED, alpha = 0.5) +
-         geom_abline(intercept = 0, slope = 1, linetype = "dotted", colour = ORANGE, linewidth = 0.7) +
-         annotate("text", x = 55, y = 150, label = "Cohort 1: Severe HCC", colour = RED, fontface = "bold", size = 3.5) +
-         annotate("text", x = 112, y = 145, label = "Cohort 2: At Risk (SI >= 1.0)", colour = ORANGE, fontface = "bold", size = 3.5) +
-         annotate("text", x = 135, y = 60, label = "Cohort 3: Low Risk (SI < 1.0)", colour = GREEN, fontface = "bold", size = 3.5) +
-         geom_point(data = pts, aes(SBP, HR, colour = Cohort, text = paste0("Patient: ", PatientID, "<br>Agency: ", Agency, "<br>SBP: ", SBP, " mmHg<br>HR: ", HR,
-           " bpm<br>Shock Index: ", ShockIndex, "<br>", Cohort)), size = 3.2, alpha = 0.9) +
-         scale_colour_manual(values = COHORT_COLOURS) + xlim(40, 170) + ylim(40, 160) + tf_theme() +
-         labs(x = "Pre-Transfusion Systolic BP (mmHg)", y = "Pre-Transfusion Heart Rate (bpm)", colour = "Cohort Status"), tooltip = "text")
+    plot <- chart_physiological_space(df)
+    validate(need(!is.null(plot), "No vital signs for this selection."))
+    gg(function() plot, tooltip = "text")
   })
   plot_out("plot_cohort_distribution", function(df) {
-    counts <- as.data.frame(table(Cohort = factor(df$Cohort, levels = unname(COHORTS))), responseName = "Count")
-    counts <- counts[counts$Count > 0, ]
-    gg(function() ggplot(counts, aes(Cohort, Count, fill = Cohort, text = paste0(Cohort, "<br>", Count, " patients"))) + geom_col(alpha = 0.85) +
-         scale_fill_manual(values = COHORT_COLOURS) + tf_theme() + labs(x = NULL, y = "Patients") + theme(axis.text.x = element_blank()),
-       tooltip = "text", legend = FALSE)
+    plot <- chart_cohorts(df)
+    validate(need(!is.null(plot), "No patients for this selection."))
+    gg(function() plot, tooltip = "text", legend = FALSE)
   })
   plot_out("plot_vitals_whisker", function(df) {
     long <- rbind(
@@ -515,10 +511,9 @@ server <- function(input, output, session) {
            barmode = "group", margin = list(t = 20, b = 60, l = 50, r = 20)) %>% layout(yaxis = list(title = "Patients Transfused"), xaxis = list(title = ""))
   })
   plot_out("plot_age_hist", function(df) {
-    x <- df[!is.na(df$Age), ]
-    validate(need(nrow(x) > 0, "No ages recorded for this selection."))
-    gg(function() ggplot(x, aes(Age, fill = Agency)) + geom_histogram(binwidth = 5, boundary = 0, alpha = 0.85, position = "stack") +
-         scale_fill_manual(values = agency_colours(df)) + tf_theme() + labs(x = "Age (Years)", y = "Patients", fill = "Agency"))
+    plot <- chart_age(df)
+    validate(need(!is.null(plot), "No ages recorded for this selection."))
+    gg(function() plot)
   })
   plot_out("plot_gender_pie", function(df) {
     counts <- as.data.frame(table(Sex = df$Gender), responseName = "Count")
@@ -526,26 +521,19 @@ server <- function(input, output, session) {
                    marker = list(colors = c(TEAL, BLUE, RED, ORANGE))), margin = list(l = 20, r = 20, t = 20, b = 20))
   })
   bar_by_agency <- function(df, column, margin_left = 60) {
-    counts <- as.data.frame(table(Value = df[[column]], Agency = df$Agency), responseName = "Count")
-    counts <- counts[counts$Count > 0, ]
-    counts$Value <- stats::reorder(counts$Value, counts$Count, sum)
-    gg(function() ggplot(counts, aes(Count, Value, fill = Agency)) + geom_col(alpha = 0.85, position = "stack") + scale_fill_manual(values = agency_colours(df)) +
-         tf_theme() + labs(x = "Patients", y = NULL, fill = "Agency"), margin = list(l = margin_left, r = 30, t = 30, b = 50))
+    plot <- chart_bar_by_agency(df, column)
+    validate(need(!is.null(plot), "Nothing recorded for this selection."))
+    gg(function() plot, margin = list(l = margin_left, r = 30, t = 30, b = 50))
   }
   plot_out("plot_time_of_day", function(df) {
-    x <- df[!is.na(df$LocalHour), ]
-    validate(need(nrow(x) > 0, "No call times for this selection."))
-    counts <- as.data.frame(table(Hour = factor(x$LocalHour, levels = 0:23), Agency = x$Agency), responseName = "Patients")
-    counts$Label <- sprintf("%02d:00", as.integer(as.character(counts$Hour)))
-    gg(function() ggplot(counts, aes(Label, Patients, fill = Agency, text = paste0(Label, " to ", sub(":00", ":59", Label), "<br>", Agency, ": ", Patients))) +
-         geom_col(alpha = 0.9) + scale_fill_manual(values = agency_colours(df)) + tf_theme() +
-         labs(x = "Hour of the 911 call (local time, 24-hour clock)", y = "Patients", fill = "Agency") + theme(axis.text.x = element_text(angle = 90, vjust = 0.5)), tooltip = "text")
+    plot <- chart_time_of_day(df)
+    validate(need(!is.null(plot), "No call times for this selection."))
+    gg(function() plot, tooltip = "text")
   })
   plot_out("plot_weekday", function(df) {
-    days <- c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-    counts <- as.data.frame(table(Day = factor(df$Weekday, levels = days), Agency = df$Agency), responseName = "Patients")
-    gg(function() ggplot(counts, aes(Day, Patients, fill = Agency)) + geom_col(alpha = 0.9) + scale_fill_manual(values = agency_colours(df)) + tf_theme() +
-         labs(x = NULL, y = "Patients", fill = "Agency"))
+    plot <- chart_weekday(df)
+    validate(need(!is.null(plot), "No patients for this selection."))
+    gg(function() plot)
   })
   plot_out("plot_race_bar", function(df) bar_by_agency(df, "Race", 160))
   plot_out("plot_injury_cause", function(df) bar_by_agency(df, "InjuryCause", 200))
@@ -553,11 +541,8 @@ server <- function(input, output, session) {
 
   # ------------------------------------------------------------------ map
   plot_out("plot_geospatial_map", function(df) {
-    x <- df[!is.na(df$Lat), ]
-    validate(need(nrow(x) > 0, "No scene ZIP codes that can be placed on the map for this selection."))
-    zips <- do.call(rbind, lapply(split(x, x$SceneZIP), function(z) data.frame(SceneZIP = z$SceneZIP[1], City = z$City[1], County = z$County[1],
-      Lat = z$Lat[1], Lon = z$Lon[1], Count = nrow(z), AvgTime = round(mean(z$TimeToBlood, na.rm = TRUE), 1), AvgPSAPTime = round(mean(z$TimePSAPToBlood, na.rm = TRUE), 1),
-      HCC_Rate = round(100 * mean(z$Cohort == COHORTS[["hcc"]]), 1), AvgDeltaSI = round(mean(z$DeltaSI, na.rm = TRUE), 2))))
+    zips <- scene_zip_summary(df)
+    validate(need(!is.null(zips), "No scene ZIP codes that can be placed on the map for this selection."))
     na_text <- function(v, unit = "") ifelse(is.na(v), "N/A", paste0(v, unit))
     spread <- max(diff(range(zips$Lat)), diff(range(zips$Lon)), 0.25)
     map <- plot_ly() %>%
@@ -671,6 +656,12 @@ server <- function(input, output, session) {
     validate(need(input$rep_scope %in% report_scopes(raw(), input$rep_audience), "Choose a scope."))
     stakeholder_data(raw(), input$rep_audience, input$rep_scope, report_period(input$rep_period, input$rep_year, if (input$rep_period == "year") 1 else input$rep_n))
   })
+  # The short report, or the full report with the chart sections that are ticked.
+  report <- reactive({
+    rep <- stakeholder()
+    rep$sections <- if (identical(input$rep_kind, "full")) intersect(names(REPORT_SECTIONS), input$rep_sections) else character(0)
+    rep
+  })
   output$rep_preview <- renderUI({
     rep <- stakeholder()
     h <- report_headlines(rep)
@@ -682,7 +673,7 @@ server <- function(input, output, session) {
   })
   # The report itself, rendered from the same R Markdown file as the PDF.
   output$rep_screen <- renderUI({
-    rep <- stakeholder()
+    rep <- report()
     file <- tempfile(fileext = ".html"); on.exit(unlink(file))
     withProgress(message = "Preparing the report", value = 0.5,
       render_stakeholder_report(rep, file, user(), stakeholder_rmd, format = "html", dark = dark()))
@@ -690,11 +681,11 @@ server <- function(input, output, session) {
   })
   output$rep_download <- downloadHandler(
     filename = function() {
-      rep <- stakeholder()
+      rep <- report()
       clean <- function(x) gsub("[^A-Za-z0-9]+", "-", x)
-      paste0("TransfuseR_", clean(rep$audience_label), "_", clean(rep$scope_label), "_", clean(rep$period$label), ".pdf")
+      paste0("TransfuseR_", clean(rep$audience_label), "_", clean(rep$scope_label), "_", clean(rep$period$label), if (length(rep$sections)) "_Full" else "_Short", ".pdf")
     },
-    content = function(file) render_stakeholder_report(stakeholder(), file, user(), stakeholder_rmd),
+    content = function(file) render_stakeholder_report(report(), file, user(), stakeholder_rmd),
     contentType = "application/pdf")
 }
 

@@ -30,8 +30,9 @@ report_scopes <- function(d, audience) {
     system = c("All agencies you can see" = "all"))
 }
 
-#' Everything one report needs. `d` is the data from tf_load(); `scope` is an id from report_scopes().
-stakeholder_data <- function(d, audience, scope, period) {
+#' Everything one report needs. `d` is the data from tf_load(); `scope` is an id from report_scopes(). `sections` names
+#' the chart sections of the full report (see REPORT_SECTIONS); without any, the report is the short report.
+stakeholder_data <- function(d, audience, scope, period, sections = character(0)) {
   from <- period$from; to <- period$to
   within <- function(day) !is.na(day) & day >= from & day <= to
   agencies <- d$agencies
@@ -68,6 +69,7 @@ stakeholder_data <- function(d, audience, scope, period) {
   given <- if (audience == "supplier") given[given$supplier_id %in% scope, , drop = FALSE] else given[given$agency_id %in% agency_ids, , drop = FALSE]
 
   list(audience = audience, audience_label = REPORT_AUDIENCES[[audience]], scope = scope, scope_label = scope_label, period = period,
+       sections = intersect(names(REPORT_SECTIONS), sections),
        data = out, cases = case_table(out), monthly = m, inventory = inventory_summary(inv, given), inventory_rows = inv, units_given = given)
 }
 

@@ -49,6 +49,22 @@ test_that("the per-patient table has the timings, vitals, products and place of 
   df <- case_table(d, centroids = centroids)
 
   expect_equal(df$PatientID, c("P-A", "P-B"))                       # the untransfused patient is not in the table
+  # Every chart of the dashboard can be drawn for the report from the same table.
+  expect_setequal(names(REPORT_SECTIONS), c("executive", "clinical", "demographics", "map", "outcomes"))
+  drawn <- 0
+  for (section in names(REPORT_SECTIONS)) {
+    for (item in suppressWarnings(report_charts(section, df, d))) {   # the tooltip text of the dashboard is ignored in print
+      if (is.null(item$plot)) next
+      expect_s3_class(item$plot, "ggplot")
+      expect_error(suppressWarnings(ggplot2::ggplot_build(item$plot)), NA)
+      drawn <- drawn + 1
+    }
+  }
+  expect_gte(drawn, 18)                                             # 6 executive, 4 clinical, 9 demographics, the map; no follow-up here
+  expect_equal(length(report_charts("executive", df[0, ], d)), 0)   # nothing to draw without patients
+  zips <- scene_zip_summary(df)
+  expect_equal(zips$SceneZIP, "30161"); expect_equal(zips$Count, sum(df$SceneZIP == "30161"))
+  expect_equal(names(scene_zip_table(df))[1:4], c("Scene ZIP", "City", "County", "Patients"))
   # The patient label is the registry number; a record without one gets a short code.
   expect_equal(patient_label(data.frame(id = c("a", "b", "c"), registry_number = c("TFR-2026-000042", NA, ""), stringsAsFactors = FALSE)),
                c("TFR-2026-000042", "P-B", "P-C"))

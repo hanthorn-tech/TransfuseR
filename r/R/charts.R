@@ -93,8 +93,8 @@ plot_survival <- function(d) {
   if (!nrow(rows)) return(NULL)
   rows$point <- factor(rows$point, levels = unname(points))
   ggplot2::ggplot(rows, ggplot2::aes(point, pct)) + ggplot2::geom_col(fill = TF_TEAL) +
-    ggplot2::geom_text(ggplot2::aes(label = sprintf("%.0f%%\n(n = %d)", pct, known)), vjust = -0.2, size = 4, colour = tf_ink()) +
-    ggplot2::scale_y_continuous(limits = c(0, 118), breaks = seq(0, 100, 25)) +
+    ggplot2::geom_text(ggplot2::aes(label = sprintf("%.0f%%\n(n = %d)", pct, known)), vjust = -0.2, size = 3.4, lineheight = 0.95, colour = tf_ink()) +
+    ggplot2::scale_y_continuous(limits = c(0, 132), breaks = seq(0, 100, 25)) +
     ggplot2::labs(title = "Alive after hospital arrival", subtitle = "Share of patients with a known status (SEMSTAR core 67-71)", x = NULL, y = "Percent alive") + tf_theme()
 }
 

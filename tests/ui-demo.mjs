@@ -311,6 +311,9 @@ let temporaryPassword = '';
   await tab('SEMSTAR Framework Info');
   await dash.locator('#table_nemsis_mapping table.dataTable tbody tr').first().waitFor({ timeout: 30000 });
   check('The variable mapping lists all 168 SEMSTAR core and expanded metrics', /of 168 entries/.test(await dash.locator('#table_nemsis_mapping').innerText()));
+  const framework = await dash.locator('.tab-pane[data-value="SEMSTAR Framework Info"]').innerText();
+  check('The framework page links to the SEMSTAR paper and credits its authors', await dash.locator('#semstar_paper').getAttribute('href') === 'https://doi.org/10.1136/tsaco-2025-002217'
+    && /Trauma Surgery & Acute Care Open/.test(framework) && /Matthew J Levy/.test(framework) && /Jon Krohmer/.test(framework));
 
   await tab('Stakeholder Reports');
   await dash.locator('#rep_scope').waitFor({ timeout: 30000 });
@@ -328,10 +331,25 @@ let temporaryPassword = '';
   await dash.locator('#rep_screen .report-screen').getByText('Annual report: All agencies').waitFor({ timeout: 120000 });
   await dash.screenshot({ path: `${OUT}/5f-dashboard-reports.png`, fullPage: true });
   check('The export button is labelled Export PDF', /Export PDF/.test(await dash.locator('#rep_download').innerText()));
+  check('The short report is the default and has no dashboard chart sections', /Short report/.test(screen) && !/Clinical and shock analysis/.test(screen));
   const [pdf] = await Promise.all([dash.waitForEvent('download', { timeout: 180000 }), dash.locator('#rep_download').click()]);
   await pdf.saveAs(`${OUT}/stakeholder-report.pdf`);
   check('The report exports as a PDF with the chosen scope and period',
-    fs.readFileSync(`${OUT}/stakeholder-report.pdf`).subarray(0, 5).toString() === '%PDF-' && /Annual-report|All-agencies/.test(pdf.suggestedFilename()));
+    fs.readFileSync(`${OUT}/stakeholder-report.pdf`).subarray(0, 5).toString() === '%PDF-' && /All-agencies/.test(pdf.suggestedFilename()) && /_Short\.pdf$/.test(pdf.suggestedFilename()));
+  // The full report: the short report plus the charts of the dashboard, section by section.
+  await dash.locator('input[name="rep_kind"][value="full"]').check();
+  await dash.locator('#rep_screen .report-screen').getByRole('heading', { name: 'Demographics and injury profile' }).waitFor({ timeout: 180000 });
+  const fullScreen = await dash.locator('#rep_screen .report-screen').innerText();
+  check('The full report adds the dashboard charts, section by section', ['Executive summary charts', 'Clinical and shock analysis', 'Demographics and injury profile', 'Scene locations', 'Hospital outcome charts']
+    .every(t => fullScreen.includes(t)) && await dash.locator('#rep_screen .report-screen img').count() >= 20);
+  await dash.locator('input[name="rep_sections"][value="map"]').uncheck();
+  await dash.locator('#rep_screen .report-screen').getByRole('heading', { name: 'Scene locations', exact: true }).waitFor({ state: 'detached', timeout: 180000 });
+  check('A chart section can be turned off', /Clinical and shock analysis/.test(await dash.locator('#rep_screen .report-screen').innerText()));
+  const [fullPdf] = await Promise.all([dash.waitForEvent('download', { timeout: 240000 }), dash.locator('#rep_download').click()]);
+  await fullPdf.saveAs(`${OUT}/stakeholder-report-full.pdf`);
+  check('The full report exports as a PDF', fs.readFileSync(`${OUT}/stakeholder-report-full.pdf`).subarray(0, 5).toString() === '%PDF-' && /_Full\.pdf$/.test(fullPdf.suggestedFilename())
+    && fs.statSync(`${OUT}/stakeholder-report-full.pdf`).size > fs.statSync(`${OUT}/stakeholder-report.pdf`).size);
+  await dash.locator('input[name="rep_kind"][value="short"]').check();
 
   await tab('SEMSTAR Metrics');
   await dash.locator('#metrics').getByText('Patients transfused before hospital arrival').waitFor({ timeout: 30000 });
@@ -399,6 +417,7 @@ let temporaryPassword = '';
   // the mark after the build number
   await page.locator('footer button').click();
   check('The mark after the build number changes the display', await page.evaluate(() => document.documentElement.dataset.ui === 'lcars' && getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)'));
+  check('The display uses its own typeface', await page.evaluate(async () => { await document.fonts.load('20px Antonio'); return document.fonts.check('20px Antonio') && /^"?Antonio/.test(getComputedStyle(document.body).fontFamily); }));
   await page.goto(`${WEB}/responses`);
   await page.locator('table.list tbody tr').first().waitFor();
   await page.screenshot({ path: `${OUT}/7-display.png` });

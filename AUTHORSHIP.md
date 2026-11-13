@@ -57,6 +57,7 @@ reviewed and redirected by the author. Commits made with AI assistance name the 
 | | node-postgres (`pg`) | 8.23 | MIT |
 | | jose (token verification) | 6.2 | MIT |
 | | TypeScript | 5.9 | Apache-2.0 |
+| | Antonio typeface (display font) | 1.0 | SIL Open Font License 1.1 |
 | | Node.js (runtime, container image `node:22`) | 22 | MIT |
 | Database | PostgreSQL (container image `postgres:16-alpine`) | 16 | PostgreSQL License |
 | Sign-in (development) | Keycloak | 26.0 | Apache-2.0 |

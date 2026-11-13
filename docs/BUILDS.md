@@ -3,6 +3,21 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261113.6
+
+- **Short report and full report.** The Stakeholder Reports tab offers two reports. The short report is the report
+  of the last build. The full report is the short report followed by every chart of the dashboard, in the
+  dashboard's sections: executive summary charts, clinical and shock analysis, demographics and injury profile,
+  scene locations, and hospital outcome charts. Each section can be turned off. Both are shown on screen and export
+  as a PDF; the file name ends in `_Short` or `_Full`.
+- **The dashboard charts in print.** The charts are built once in `r/R/report_charts.R` and used by the dashboard and
+  the report. The charts the dashboard draws natively as interactive box plots, pies and a street map have a
+  printed twin. The printed map shows a bubble for each scene ZIP code, with a table of the same figures; it has
+  no street map behind it.
+- **The SEMSTAR paper.** The SEMSTAR Framework Info tab links to the paper in *Trauma Surgery & Acute Care Open* and
+  credits its authors by name.
+- **Display typeface.** The Antonio typeface is bundled with the web application and the dashboard.
+
 ## 0.0.1 build 20261113.5
 
 - **Registry number.** TransfuseR gives every patient on an incident its own number, `TFR-<year>-<running number>`

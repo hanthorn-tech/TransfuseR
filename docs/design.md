@@ -178,6 +178,12 @@
 - Audiences: an EMS agency (its patients, whether or not it transported them, and its inventory), a hospital (patients
   it received and their outcomes), a blood supplier (its units and the inventory reported against it), a state (its
   agencies), or all agencies. Periods: calendar month, quarter or year, by the patient's local incident date.
+- Two reports come from the file. The short report is tables and a few charts. The full report adds the chart
+  sections named in `REPORT_SECTIONS`, which follow the tabs of the dashboard; `rep$sections` says which are on.
+- The dashboard's charts are ggplot objects built in `r/R/report_charts.R` (`chart_*`). The dashboard makes them
+  interactive; the report prints them. The charts the dashboard draws natively in plotly (the timeline and vital
+  sign box plots, the pies, the agency bars and the map) have a printed twin in the same file, so a change to one
+  of those needs the twin changed too. The printed map has no street map: it plots ZIP code centroids.
 - The Stakeholder Reports screen of the dashboard sets the audience, scope and period, shows the report, and exports
   it as a PDF. A report holds only the records its preparer can see. Counts are not suppressed.
 - Planned roll-up levels beyond these: region and federal region, between state and national. They need a region
