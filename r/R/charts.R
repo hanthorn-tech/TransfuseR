@@ -102,7 +102,7 @@ plot_survival <- function(d) {
 registry_table <- function(r) {
   if (!nrow(r)) return(data.frame())
   data.frame(
-    `First unit notified (local time)` = local_time(r$unit_notified_at, if ("zone" %in% names(r)) r$zone else "America/New_York"), `Transporting agency` = r$agency_name,
+    `Registry #` = patient_label(r), `First unit notified (local time)` = local_time(r$unit_notified_at, if ("zone" %in% names(r)) r$zone else "America/New_York"), `Transporting agency` = r$agency_name,
     PCRs = if ("pcr_count" %in% names(r)) r$pcr_count else 1L, Age = r$age, Sex = r$sex,
     `Cause of bleeding` = r$bleeding_cause, Units = r$units, `Scene min` = round(r$scene_min), `Notified to blood min` = round(r$notified_to_transfusion_min),
     `Initial SI` = round(r$initial_si, 2), `Hand-off SI` = round(r$final_si, 2), check.names = FALSE, stringsAsFactors = FALSE)

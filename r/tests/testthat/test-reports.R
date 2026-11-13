@@ -24,7 +24,7 @@ test_that("inventory summary counts transfused units from the PCRs", {
   given <- data.frame(product_category = c("whole_blood", "whole_blood", "whole_blood", "plasma"))
   s <- inventory_summary(inv, given)
   wb <- s[s$Product == "Whole blood", ]
-  expect_equal(c(wb$Received, wb$Transfused, wb$Returned, wb$Expired, wb$Wasted, wb$`On hand at end`), c(10, 3, 2, 1, 1, 2))
+  expect_equal(c(wb$`On hand at start`, wb$Received, wb$Transfused, wb$Returned, wb$Expired, wb$Wasted), c(3, 10, 3, 2, 1, 1))   # on hand when the period started: the first month's count
   expect_equal(wb$Lost, "20%")                       # expired plus wasted, of units received
   expect_equal(s$Transfused[s$Product == "Plasma (liquid or fresh frozen)"], 1)   # given, though none was recorded as received
   expect_false("Freeze-dried plasma" %in% s$Product)

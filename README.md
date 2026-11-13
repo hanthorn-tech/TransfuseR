@@ -16,24 +16,31 @@ Version 0.0.1 is a proof of concept. All data entry is manual. The current build
 - **Linked PCRs.** One patient can have a PCR from each unit that cared for them, from different agencies: a
   first-response unit and the ambulance, ground EMS and a helicopter, a fire department that carries the blood and the
   agency that transports. "Link PCRs" joins them into one patient. The transporting unit's PCR is the master record.
-- **Hospital follow-up.** One per patient. Found by the PCR number and incident number of any linked PCR. Labs, interventions, transfusion reactions and outcomes,
-  using NTDS and ITDX element names.
+- **Registry number.** TransfuseR numbers every patient on an incident (`TFR-2026-000042`). The linked PCRs and the
+  hospital follow-up share the number. It is not an identifier, so reports and Read Only users can use it.
+- **Hospital follow-up.** One per patient. The patient is chosen from pick lists: hospital, then incident number, then
+  the PCR number of the transporting unit. Labs, interventions, transfusion reactions and outcomes, using NTDS and
+  ITDX element names.
 - **Program forms.** Annual agency statistics (the agency's volumes) and a monthly PHBT program report with the blood
   inventory by product and supplier. The forms ask only for what the PCRs cannot tell: units and patients transfused
-  are counted from the PCRs. The annual form can be filled from the twelve monthly reports. Draft and submitted
+  are counted from the PCRs. The count on hand at the start of each month is entered by hand and checked against
+  the figure carried over from the month before. The annual form can be filled from the twelve monthly reports. Draft and submitted
   status; changes after submission are logged.
 - **Blood suppliers.** One shared directory, identified by ISBT 128 facility number and FDA establishment identifier.
   An Admin adds suppliers; an Agency Admin requests one and the Admin approves or merges it.
 - **Local time.** Every agency and hospital has a time zone. Times are entered and shown in that local time on a
   24-hour clock, everywhere. A linked PCR from another time zone is shown in the master record's local time.
-- **Admin menu.** Agencies, hospitals, users and grants.
+- **Admin menu.** Agencies, hospitals and suppliers.
+- **Users.** Add, edit and disable users, with name, email and phone, and give them roles. A user who has signed in is
+  never removed, only disabled. Admins, Agency Admins and Hospital Admins can require a password change.
 - **Dashboard.** An interactive Shiny dashboard for the records the user can see: KPIs, transfusion and agency timelines,
   product volumes and Whole Blood Equivalent Units, co-therapies, SEMSTAR clinical cohorts on a heart rate vs. SBP map,
   vital signs and Shock Index before and after blood, demographics and injury profile, a geospatial heat map by scene
   ZIP code, a case registry with CSV export, and hospital outcomes. Each report opens full screen from its card.
 - **SEMSTAR metrics.** Core and expanded metric tables, and the full NEMSIS-to-SEMSTAR mapping of all 168 metrics.
-- **Stakeholder reports.** Monthly, quarterly and annual PDF reports (R Markdown) for an EMS agency, a hospital, a blood
-  supplier, a state or all agencies. You set the scope and the period on the Stakeholder Reports screen and download the PDF.
+- **Stakeholder reports.** Monthly, quarterly and annual performance reports (R Markdown) for an EMS agency, a
+  hospital, a blood supplier, a state or all agencies. You set the scope and the period on the Stakeholder Reports
+  screen, read the report there, and export it as a PDF.
 
 ## Stack
 
@@ -66,8 +73,22 @@ make demo-clean
 Settings are in `.env`, which `make demo` creates from `.env.example` with random secrets. If your browser is on
 another machine, set `PUBLIC_HOST` in `.env` to this machine's name or address before the first start.
 
-To use your own OIDC provider, set `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in `.env`, and set
-`BOOTSTRAP_ADMIN_USERNAME` to the username that should become the first Admin.
+## Users, sign-in and passwords
+
+People sign in through an OIDC provider. Two ways to run it:
+
+- **The bundled sign-in service (Keycloak).** The first start creates the administrator `admin` and prints a
+  temporary password once; the first sign-in asks for a new one. `make admin-password` gives `admin` a new temporary
+  password. The Users page of the web application then manages the accounts: it creates the sign-in account with a
+  temporary password, changes names and email, disables and enables, and removes accounts that were never used.
+  Passwords need at least 12 characters with an upper-case letter, a lower-case letter, a number and a symbol; the
+  last 3 passwords cannot be used again; a password lasts 360 days.
+- **Your own OIDC provider** (for example Microsoft Entra ID). Set `OIDC_ISSUER`, `OIDC_CLIENT_ID` and
+  `OIDC_CLIENT_SECRET` in `.env`, set `IDP_MANAGEMENT=none`, and set `BOOTSTRAP_ADMIN_USERNAME` to the username that
+  becomes the first Admin. Accounts and password rules then belong to that provider; the Users page keeps the
+  contact details and the roles, and `IDP_ADMIN_URL` adds a link to the provider's user administration.
+
+A user who has signed in is never removed, only disabled, so the record of who entered what stays complete.
 
 ## Appearance
 
@@ -80,12 +101,12 @@ A user holds any number of grants. A grant is one role plus one scope: an EMS ag
 
 | Role | Access |
 |---|---|
-| Admin | Everything, plus agencies, hospitals, users and grants |
+| Admin | Everything, plus agencies, hospitals, suppliers, users and their roles |
 | All Data Entry, All EMS Data Entry, All Hospital Data Entry | Read, write, edit and delete all records, all EMS records, or all hospital records |
 | All Read Only, All EMS Read Only, All Hospital Read Only | Read the same records; no identifiers |
 | EMS Data Entry, Hospital Data Entry | Read, write, edit and delete for the assigned agency or hospital |
 | EMS Read Only, Hospital Read Only | Read the assigned agency or hospital; no identifiers |
-| Agency Admin, Hospital Admin | Data entry for the assigned agency or hospital, plus editing its information record |
+| Agency Admin, Hospital Admin | Data entry for the assigned agency or hospital, plus editing its information record, seeing its users and requiring a password change |
 
 A user who can read one PCR of a patient can also read the linked PCRs of other agencies, read-only.
 
@@ -104,7 +125,7 @@ row-level security. See `docs/design.md`.
 | `web/` | Next.js application: pages, API routes, permission checks |
 | `r/` | R functions: intervals, SEMSTAR core metrics, clinical cohorts, the per-patient dashboard table, charts, with tests; ZIP code centroids in `r/data/` |
 | `shiny/` | The dashboard |
-| `reports/` | R Markdown reports: the stakeholder report (PDF) and the SEMSTAR core metrics report |
+| `reports/` | R Markdown reports: the stakeholder report (on screen and PDF) and the SEMSTAR core metrics report |
 | `keycloak/` | Development realm |
 | `tests/` | API role tests, report tests, browser walk-through |
 | `docs/` | Design notes, data dictionary, element mapping, build log, build status |

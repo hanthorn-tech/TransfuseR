@@ -1,14 +1,13 @@
 import Link from 'next/link';
-import AdminUsers from '@/components/AdminUsers';
 import { Dummy, NoAccess } from '@/components/tags';
 import { isAdmin } from '@/lib/perms';
-import { getRefs, listOrgs, listSuppliers, listUsers } from '@/lib/services';
+import { listOrgs, listSuppliers, listUsers } from '@/lib/services';
 import { requireUser } from '@/lib/session';
 
 export default async function AdminPage() {
   const user = await requireUser();
   if (!isAdmin(user)) return <NoAccess what="the admin menu" />;
-  const [agencies, facilities, users, refs, suppliers] = await Promise.all([listOrgs(user, 'agency'), listOrgs(user, 'facility'), listUsers(user), getRefs(user), listSuppliers(user)]);
+  const [agencies, facilities, users, suppliers] = await Promise.all([listOrgs(user, 'agency'), listOrgs(user, 'facility'), listUsers(user), listSuppliers(user)]);
   const pending = suppliers.filter(s => s.status === 'requested').length;
   return (
     <>
@@ -37,8 +36,9 @@ export default async function AdminPage() {
       </div>
       <div className="toolbar"><h2>Blood suppliers</h2><Link className="button secondary" href="/suppliers">Manage suppliers{pending > 0 ? ` (${pending} waiting)` : ''}</Link></div>
       <p className="muted small">{suppliers.length} supplier{suppliers.length === 1 ? '' : 's'} listed. Agency Admins can request a supplier; you approve it or merge it into one that is already listed.</p>
-      <h2>Users and grants</h2>
-      <AdminUsers users={users} refs={refs} me={user.id} />
+      <div className="toolbar"><h2>Users</h2><Link className="button secondary" href="/users">Manage users</Link></div>
+      <p className="muted small">{users.users.length} user{users.users.length === 1 ? '' : 's'}, {users.users.filter(u => !u.active).length} disabled.
+        Add, edit and disable users, give them roles, and require a password change.</p>
     </>
   );
 }

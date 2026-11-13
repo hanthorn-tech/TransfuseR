@@ -69,6 +69,9 @@ app_user,oidc_subject,text,,,,,,OIDC,,OIDC subject,0,,Set at first login.
 app_user,username,text,1,,,,,OIDC,,Username,1,,
 app_user,email,text,,,,,,OIDC,,Email,1,,
 app_user,display_name,text,,,,,,OIDC,,Name,1,,
+app_user,first_name,text,,,,,,OIDC,,First name,1,,
+app_user,last_name,text,,,,,,OIDC,,Last name,1,,
+app_user,phone,text,,,,,,Local,,Phone,1,,
 app_user,active,bool,1,true,,,,Local,,Active,1,,
 app_user,last_login_at,timestamptz,,,,,,Local,,Last login,0,,
 user_grant,user_id,uuid,1,,app_user,,,,,User,0,,
@@ -77,6 +80,7 @@ user_grant,agency_id,uuid,,,agency,,,,,EMS agency,1,,Scope for agency-level role
 user_grant,facility_id,uuid,,,facility,,,,,Hospital,1,,Scope for hospital-level roles.
 patient_case,master_response_id,uuid,,,ems_response,,,Local,,Master record (the transporting unit's PCR),0,,Chosen automatically: the unit that transported the patient. Can be set by hand.
 patient_case,master_locked,bool,1,false,,,,Local,,Master record set by hand,0,,
+patient_case,registry_number,text,,,,,,Local,,Registry number,0,,TransfuseR's own number for one patient on one incident. Shared by every linked PCR and the hospital record. Not an identifier.
 ems_response,case_id,uuid,,,patient_case,,,Local,,Patient case,0,,Set by the database. PCRs of the same patient share one case.
 ems_response,agency_id,uuid,1,,agency,,eResponse.01,NEMSIS,Response,EMS agency,1,,Agency name is eResponse.02 (SEMSTAR expanded 3).
 ems_response,unit_call_sign,text,,,,,eResponse.14,NEMSIS,Response,,1,,
@@ -244,15 +248,15 @@ agency_monthly_report,notes,text,,,,,,Local,Notes,Notes,1,,
 agency_monthly_inventory,monthly_id,uuid,1,,agency_monthly_report,,,,,Monthly report,0,,
 agency_monthly_inventory,product_category,choice,1,,,local.inventory_product,,Local,,Blood product,1,,
 agency_monthly_inventory,supplier_id,uuid,,,blood_supplier,,,Local,,Blood supplier,1,,Leave empty when a product is not tracked by supplier.
-agency_monthly_inventory,units_on_hand,int,,,,,,Local,,On hand at the end of the month,1,,
+agency_monthly_inventory,units_on_hand,int,,,,,,Local,,On hand at the start of the month,1,,Carried over from the month before. Entered by hand as an audit point; the form shows the figure worked out from last month's report beside it.
 agency_monthly_inventory,units_received,int,,,,,,Local,,Received,1,,
 agency_monthly_inventory,units_returned,int,,,,,,Local,,Returned,1,,
 agency_monthly_inventory,units_expired,int,,,,,,Local,,Expired,1,,
 agency_monthly_inventory,units_wasted,int,,,,,,Local,,Wasted,1,,
 response_identifier,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
-response_identifier,pcr_number,text,,,,,eRecord.01,NEMSIS,,,1,,PHI.
-response_identifier,incident_number,text,,,,,eResponse.03,NEMSIS,,,1,,PHI.
-response_identifier,response_number,text,,,,,eResponse.04,NEMSIS,,,1,,PHI.
+response_identifier,pcr_number,text,,,,,eRecord.01,NEMSIS,,,1,,PHI. This patient's encounter with this unit. Unique within the agency.
+response_identifier,incident_number,text,,,,,eResponse.03,NEMSIS,,,1,,PHI. The same for every unit and every patient of this agency on the incident.
+response_identifier,response_number,text,,,,,eResponse.04,NEMSIS,,,1,,PHI. One for each unit of this agency on the incident; the same for every patient that unit saw.
 encounter_identifier,encounter_id,uuid,1,,hospital_encounter,,,,,Hospital follow-up,0,,
 encounter_identifier,mrn,text,,,,,,Local,,Hospital medical record number (MRN),1,,PHI.
 phi_access_log,at,timestamptz,1,now(),,,,,,At,0,,

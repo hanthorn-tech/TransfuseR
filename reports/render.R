@@ -2,7 +2,8 @@
 #   Rscript reports/render.R <report token> <output file>
 #       the SEMSTAR core metrics report (HTML)
 #   Rscript reports/render.R <report token> <output.pdf> <audience> <scope name> <month|quarter|year> <year> [month or quarter]
-#       a stakeholder report (PDF); audience is agency, hospital, supplier, state or system
+#       a stakeholder report; audience is agency, hospital, supplier, state or system. An output file that ends in
+#       .html gives the on-screen version (an HTML fragment, as the dashboard shows it); anything else gives the PDF.
 # The token comes from the web application (Reports page), so the report holds only the records that user can see.
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) < 2) stop("usage: Rscript reports/render.R <report token> <output file> [audience scope period year n]")
@@ -21,7 +22,7 @@ if (length(args) >= 6) {
   scope <- if (args[3] == "system") "all" else scopes[[args[4]]]
   if (is.null(scope)) stop("Scope not found: ", args[4])
   render_stakeholder_report(stakeholder_data(data, args[3], scope, report_period(args[5], args[6], if (length(args) >= 7) args[7] else 1)), out, user,
-                            file.path(reports_dir, "stakeholder_report.Rmd"))
+                            file.path(reports_dir, "stakeholder_report.Rmd"), format = if (grepl("\\.html$", out)) "html" else "pdf")
 } else {
   rmd <- file.path(tempdir(), "semstar_core_report.Rmd")
   file.copy(file.path(reports_dir, "semstar_core_report.Rmd"), rmd, overwrite = TRUE)

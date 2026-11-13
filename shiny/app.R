@@ -20,7 +20,6 @@ semstar_map <- utils::read.csv(file.path("..", "r", "data", "semstar_mapping.csv
 AGENCY_COLOURS <- c("#2aa198", "#268bd2", "#b58900", "#6c71c4", "#cb4b16", "#859900", "#d33682", "#93a1a1")
 COHORT_COLOURS <- stats::setNames(c("#d9534f", "#f0ad4e", "#22b14c", "#8a8f93"), unname(COHORTS))
 RED <- "#d9534f"; TEAL <- "#2aa198"; BLUE <- "#268bd2"; GREEN <- "#22b14c"; ORANGE <- "#f0ad4e"
-patient_label <- function(id) paste0("P-", toupper(substr(gsub("-", "", id), 1, 8)))
 
 # ----------------------------------------------------------------- theme
 # Same look as the web application: Solarized colours, frosted-glass cards, teal accent. Dark unless ?theme=light.
@@ -28,8 +27,8 @@ theme_for <- function(dark) {
   if (dark) bs_theme(version = 5, bg = "#073642", fg = "#eee8d5", primary = "#2aa198", secondary = "#586e75", "border-radius" = "12px")
   else bs_theme(version = 5, bg = "#fdf6e3", fg = "#073642", primary = "#1f8a82", secondary = "#93a1a1", "border-radius" = "12px")
 }
-css_for <- function(dark) {
-  v <- if (dark) list(page = "linear-gradient(160deg,#002b36 0%,#073642 55%,#001f28 130%)", glass = "rgba(7,54,66,.62)", solid = "#06303b",
+css_for <- function(dark, alt = FALSE) {
+  v <- if (alt) ALT_PALETTE else if (dark) list(page = "linear-gradient(160deg,#002b36 0%,#073642 55%,#001f28 130%)", glass = "rgba(7,54,66,.62)", solid = "#06303b",
                       line = "rgba(255,255,255,.1)", top = "rgba(0,43,54,.78)", ink = "#eee8d5", muted = "#93a1a1", accent = "#2aa198", soft = "rgba(42,161,152,.18)")
        else list(page = "linear-gradient(160deg,#fdf6e3 0%,#f3ecd8 55%,#eee8d5 130%)", glass = "rgba(255,255,255,.74)", solid = "#fdf6e3",
                  line = "rgba(0,43,54,.13)", top = "rgba(253,246,227,.85)", ink = "#073642", muted = "#586e75", accent = "#1f8a82", soft = "rgba(42,161,152,.14)")
@@ -57,6 +56,16 @@ css_for <- function(dark) {
     .dataTables_wrapper,.dataTables_wrapper label,.dataTables_info,.page-link{color:var(--tf-muted) !important}
     .dataTables_wrapper input,.dataTables_wrapper select,.page-link{background:var(--tf-soft) !important;border-color:var(--tf-line) !important;color:var(--tf-ink) !important}
 
+    /* A stakeholder report shown on the page */
+    .report-screen{border-top:1px solid var(--tf-line);margin-top:1rem;padding-top:1rem;max-width:980px}
+    .report-screen h1{font-size:1.25rem;margin:1.6rem 0 .6rem;color:var(--tf-accent)}
+    .report-screen .report-title h1{font-size:1.6rem;margin:0 0 .2rem;color:var(--tf-ink)}
+    .report-screen .report-title p{color:var(--tf-muted)}
+    .report-screen table{width:auto;min-width:50%%;margin-bottom:1rem;color:var(--tf-ink)}
+    .report-screen table th,.report-screen table td{padding:.3rem .8rem;border-bottom:1px solid var(--tf-line);color:var(--tf-ink);background:transparent}
+    .report-screen img{max-width:100%%;height:auto}
+    .report-screen .report-note{font-size:.85em;color:var(--tf-muted)}
+
     /* Launcher cards: a tile on the page; click it to open the report full screen. */
     .launcher-card[data-full-screen='false']{position:relative !important;height:auto !important;min-height:200px !important;display:flex !important;flex-direction:column !important;cursor:pointer !important;overflow:hidden !important;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease !important}
     .launcher-card[data-full-screen='false']:hover{transform:translateY(-4px) !important;box-shadow:0 12px 28px rgba(42,161,152,.22) !important;border-color:var(--tf-accent) !important}
@@ -81,8 +90,25 @@ css_for <- function(dark) {
     .launcher-card[data-full-screen='true'] .report-content{position:relative !important;left:0 !important;top:0 !important;width:100%% !important;height:100%% !important;min-height:0 !important;display:flex !important;flex-direction:column !important;flex:1 1 auto !important;padding:16px 20px !important;box-sizing:border-box !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;z-index:1 !important}
     .launcher-card[data-full-screen='true'] .report-content .plotly{width:100%% !important;height:100%% !important;min-height:520px !important;flex:1 1 auto !important}
     .launcher-card[data-full-screen='true'] .report-content .datatables{width:100%% !important}"
-  sprintf(css, v$page, v$glass, v$solid, v$line, v$top, v$ink, v$muted, v$accent, v$soft)
+  paste0(sprintf(css, v$page, v$glass, v$solid, v$line, v$top, v$ink, v$muted, v$accent, v$soft), if (alt) ALT_CSS else "")
 }
+# Alternate display, chosen in the web application.
+ALT_PALETTE <- list(page = "#000", glass = "#000", solid = "#000", line = "rgba(186,164,229,.4)", top = "#000", ink = "#fcc19f", muted = "#d29b7f",
+                    accent = "#eb943a", soft = "rgba(136,153,255,.22)")
+ALT_CSS <- "
+    body,.navbar,.card,.btn,h1,h2,h3,h4,h5{font-family:'Antonio','Tungsten','Oswald','Roboto Condensed','Arial Narrow',Arial,sans-serif !important;letter-spacing:.03em}
+    .navbar{border-bottom:14px solid #8899ff !important;border-radius:0 0 0 46px;backdrop-filter:none !important}
+    .navbar-brand,.navbar .nav-link,.card-header,.btn,.launcher-title,.bslib-value-box .value-box-title{text-transform:uppercase}
+    .navbar-brand{color:#eb943a !important}
+    .navbar .nav-link.active{border-bottom:none !important;background:#baa4e5;color:#000 !important;border-radius:999px;padding:.2rem .9rem !important}
+    .card,.bslib-value-box{border:none !important;border-left:12px solid #baa4e5 !important;border-radius:22px 0 0 22px !important;background:#000 !important;box-shadow:none !important;backdrop-filter:none !important}
+    .bslib-value-box:nth-child(3n+2),.card:nth-of-type(3n+2){border-left-color:#8899ff !important}
+    .bslib-value-box:nth-child(3n+3),.card:nth-of-type(3n+3){border-left-color:#ea9c72 !important}
+    .card-header{color:#eb943a !important;background:#000 !important;border:none !important}
+    .btn,.btn-launch-report{border:none !important;border-radius:999px !important;background:#baa4e5 !important;color:#000 !important}
+    .bslib-sidebar-layout>.sidebar{border-right:12px solid #d29b7f !important}
+    .value-box-value{color:#eb943a !important}"
+
 launcher_js <- "
   $(document).on('click', '.launcher-card', function(e) {
     if ($(this).attr('data-full-screen') !== 'true' && !$(e.target).closest('.bslib-full-screen-enter, .btn-exit-card').length) {
@@ -118,13 +144,14 @@ kpi <- function(title, id, icon_name, note) value_box(title = title, value = tex
 
 # -------------------------------------------------------------------- UI
 ui <- function(request) {
-  dark <- !identical(parseQueryString(request$QUERY_STRING)$theme, "light")
+  alt <- identical(parseQueryString(request$QUERY_STRING)$ui, "lcars")
+  dark <- alt || !identical(parseQueryString(request$QUERY_STRING)$theme, "light")
   page_navbar(
     title = "Prehospital Blood Program Performance (SEMSTAR)",
     id = "tabs",
     window_title = "TransfuseR dashboard",
     theme = theme_for(dark),
-    header = tagList(tags$head(tags$style(HTML(css_for(dark))), tags$script(HTML(launcher_js))), uiOutput("gate")),
+    header = tagList(tags$head(tags$style(HTML(css_for(dark, alt))), tags$script(HTML(launcher_js))), uiOutput("gate")),
     footer = p(class = "text-center small text-muted my-2", paste("TransfuseR version", build)),
     sidebar = sidebar(title = "Dashboard Filters", width = 300, uiOutput("filters")),
 
@@ -221,15 +248,17 @@ ui <- function(request) {
                   tableOutput("metrics_expanded")))),
 
     nav_panel("Stakeholder Reports",
-      card(fill = FALSE, card_header("Monthly, quarterly and annual reports (PDF)"), card_body(fillable = FALSE,
+      card(fill = FALSE, card_header("Monthly, quarterly and annual performance reports"), card_body(fillable = FALSE,
         p(class = "text-muted", "Choose who the report is for, its scope and its period. The report holds the records you can see, and no patient identifiers."),
         layout_columns(col_widths = c(3, 4, 2, 3), fill = FALSE,
           selectInput("rep_audience", "Report for", choices = stats::setNames(names(REPORT_AUDIENCES), unname(REPORT_AUDIENCES)), selectize = FALSE),
           uiOutput("rep_scope_ui"),
           selectInput("rep_period", "Period", choices = c("Month" = "month", "Quarter" = "quarter", "Year" = "year"), selected = "quarter", selectize = FALSE),
           uiOutput("rep_when_ui")),
+        div(class = "d-flex align-items-center gap-3 mb-3", downloadButton("rep_download", "Export PDF", class = "btn-primary"),
+            span(class = "text-muted small", "The report is shown below. Export it to keep or send a copy.")),
         uiOutput("rep_preview"),
-        div(downloadButton("rep_download", "Generate PDF report", class = "btn-primary"))))),
+        uiOutput("rep_screen")))),
 
     nav_panel("SEMSTAR Framework Info",
       layout_columns(col_widths = c(8, 4),
@@ -279,7 +308,7 @@ server <- function(input, output, session) {
 
   observeEvent(session$clientData$url_search, {
     query <- parseQueryString(session$clientData$url_search)
-    dark(!identical(query$theme, "light"))
+    dark(identical(query$ui, "lcars") || !identical(query$theme, "light"))
     name <- tf_login(con, query$token)
     if (!is.null(name)) { user(name); raw(tf_load(con, name)) }
     if (identical(query$tab, "reports")) nav_select("tabs", "Stakeholder Reports")
@@ -329,7 +358,7 @@ server <- function(input, output, session) {
   dat <- reactive({
     d <- raw()
     if (nrow(d$responses)) {
-      ids <- d$responses$id[patient_label(d$responses$id) %in% df_filtered()$PatientID]
+      ids <- d$responses$id[patient_label(d$responses) %in% df_filtered()$PatientID]
       d$responses <- d$responses[d$responses$id %in% ids, , drop = FALSE]
       for (name in c("vitals", "transfusions", "procedures", "medications", "arrests", "encounters")) {
         d[[name]] <- d[[name]][d[[name]]$response_id %in% ids, , drop = FALSE]
@@ -564,7 +593,7 @@ server <- function(input, output, session) {
       out <- c(if (p > 0) paste0("PRBC (", p, ")"), if (pl > 0) paste0("Plasma (", pl, ")"), if (plt > 0) paste0("Plt (", plt, ")"), if (w > 0) paste0("Whole Blood (", w, ")"))
       if (length(out)) paste(out, collapse = ", ") else "Other"
     }, df$PRBC_Count, df$Plasma_Count, df$Platelet_Count, df$WB_Count)
-    data.frame(`Patient` = df$PatientID, `911 Call (local time)` = df$PSAPTime, `First Blood (local time)` = df$FirstBloodTime, `EMS Agency` = df$Agency, PCRs = df$PCRs, Etiology = df$Etiology, Age = df$Age, Sex = df$Gender,
+    data.frame(`Registry #` = df$PatientID, `911 Call (local time)` = df$PSAPTime, `First Blood (local time)` = df$FirstBloodTime, `EMS Agency` = df$Agency, PCRs = df$PCRs, Etiology = df$Etiology, Age = df$Age, Sex = df$Gender,
       Race = df$Race, `Scene ZIP` = df$SceneZIP, `Vitals (BP/HR/SpO2)` = paste0("BP: ", df$SBP, "/", df$DBP, " | HR: ", df$HR, " | SpO2: ", df$SpO2, "%"),
       `Shock Index` = df$ShockIndex, `SEMSTAR Cohort` = df$Cohort, `Transfused Blood` = if (nrow(df)) as.character(unlist(products)) else character(0),
       `PSAP to Blood` = mins(df$TimePSAPToBlood), `Scene to Blood` = mins(df$TimeToBlood), `TXA Given?` = yes(df$TXA_Given),
@@ -650,6 +679,14 @@ server <- function(input, output, session) {
       strong(paste0(rep$period$title, ": ", rep$scope_label)), " · ", rep$period$label, " (", format(rep$period$from, "%Y-%m-%d"), " to ", format(rep$period$to, "%Y-%m-%d"), ")", br(),
       sprintf("%s patients transfused · %s units · %s hospital follow-up records · %d monthly program reports in the period.",
               value("Patients transfused before hospital arrival"), value("Blood product units given"), value("Hospital follow-up records"), nrow(rep$monthly)))
+  })
+  # The report itself, rendered from the same R Markdown file as the PDF.
+  output$rep_screen <- renderUI({
+    rep <- stakeholder()
+    file <- tempfile(fileext = ".html"); on.exit(unlink(file))
+    withProgress(message = "Preparing the report", value = 0.5,
+      render_stakeholder_report(rep, file, user(), stakeholder_rmd, format = "html", dark = dark()))
+    div(class = "report-screen", HTML(paste(readLines(file, warn = FALSE, encoding = "UTF-8"), collapse = "\n")))
   })
   output$rep_download <- downloadHandler(
     filename = function() {

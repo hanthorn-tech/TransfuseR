@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import './globals.css';
+import './ui-47.css';
 import { capabilities } from '@/lib/perms';
+import BuildMark from '@/components/BuildMark';
 import ThemeToggle from '@/components/ThemeToggle';
 import { themeScript } from '@/lib/theme';
 import { getCurrentUser } from '@/lib/session';
@@ -29,6 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 {(can.emsRead || can.agencyEdit) && <Link href="/agencies">Agencies</Link>}
                 <Link href="/facilities">Hospitals</Link>
                 {can.emsRead && <Link href="/suppliers">Suppliers</Link>}
+                {can.users && <Link href="/users">Users</Link>}
                 {can.admin && <Link href="/admin">Admin</Link>}
               </nav>
               <span className="who">{user.displayName} · <a href="/api/logout">Sign out</a></span>
@@ -37,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <ThemeToggle />
         </header>
         <main>{children}</main>
-        <footer className="foot">TransfuseR version {process.env.TRANSFUSER_BUILD ?? 'development'}</footer>
+        <footer className="foot">TransfuseR version {process.env.TRANSFUSER_BUILD ?? 'development'}<BuildMark /></footer>
       </body>
     </html>
   );

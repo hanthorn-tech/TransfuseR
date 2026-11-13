@@ -79,6 +79,12 @@ create function transfuser.can_edit_facility(p_facility uuid) returns boolean la
   select transfuser.user_has(array['admin'], array['hospital_admin'], null, p_facility)
 $$;
 
+-- Agency and Hospital Admins manage the accounts of people who work in their agency or hospital.
+create function transfuser.can_manage_user(p_user uuid) returns boolean language sql stable security definer set search_path = pg_temp as $$
+  select exists (select 1 from transfuser.user_grant g where g.user_id = p_user
+                 and (transfuser.can_edit_agency(g.agency_id) or transfuser.can_edit_facility(g.facility_id)))
+$$;
+
 -- Parent lookups for child tables. Security definer so the lookup itself is not filtered.
 create function transfuser.response_agency(p_response uuid) returns uuid language sql stable security definer set search_path = pg_temp as $$
   select agency_id from transfuser.ems_response where id = p_response
@@ -127,7 +133,8 @@ create trigger protect_identity before update on transfuser.facility for each ro
 
 -- Called by the application after the OIDC provider has verified the user. Returns the user's id.
 -- A user added by an Admin before first login is matched by username.
-create function transfuser.login_user(p_subject text, p_username text, p_email text, p_name text, p_bootstrap_admin text default null)
+create function transfuser.login_user(p_subject text, p_username text, p_email text, p_name text, p_bootstrap_admin text default null,
+                                      p_first_name text default null, p_last_name text default null)
 returns table (user_id uuid, active boolean)
 language plpgsql security definer set search_path = pg_temp as $$
 declare
@@ -139,13 +146,14 @@ begin
     select u.id, u.active into v_id, v_active from transfuser.app_user u
       where u.oidc_subject is null and lower(u.username) = lower(p_username);
     if v_id is null then
-      insert into transfuser.app_user (oidc_subject, username, email, display_name)
-        values (p_subject, lower(p_username), p_email, p_name) returning id, app_user.active into v_id, v_active;
+      insert into transfuser.app_user (oidc_subject, username, email, display_name, first_name, last_name)
+        values (p_subject, lower(p_username), p_email, p_name, p_first_name, p_last_name) returning id, app_user.active into v_id, v_active;
     else
       update transfuser.app_user set oidc_subject = p_subject where id = v_id;
     end if;
   end if;
-  update transfuser.app_user set email = coalesce(p_email, email), display_name = coalesce(p_name, display_name), last_login_at = now()
+  update transfuser.app_user set email = coalesce(p_email, email), display_name = coalesce(p_name, display_name),
+      first_name = coalesce(p_first_name, first_name), last_name = coalesce(p_last_name, last_name), last_login_at = now()
     where id = v_id;
   -- First real administrator: the configured username becomes Admin if no non-dummy Admin exists yet.
   if p_bootstrap_admin is not null and p_bootstrap_admin <> '' and lower(p_bootstrap_admin) = lower(p_username)
@@ -154,8 +162,8 @@ begin
   end if;
   return query select v_id, v_active;
 end $$;
-revoke execute on function transfuser.login_user(text, text, text, text, text) from public;
-grant execute on function transfuser.login_user(text, text, text, text, text) to transfuser_app;
+revoke execute on function transfuser.login_user(text, text, text, text, text, text, text) from public;
+grant execute on function transfuser.login_user(text, text, text, text, text, text, text) to transfuser_app;
 
 -- Report sessions: the web application issues a short-lived token, the dashboard exchanges it for the user's identity.
 create function transfuser.create_report_token() returns text

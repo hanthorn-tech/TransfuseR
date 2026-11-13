@@ -140,3 +140,14 @@ footer.foot { text-align: center; color: var(--faint); font-size: 12px; padding:
 .calc { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
 .calc div { border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; background: var(--child); }
 .calc b { display: block; font-size: 1.3rem; color: var(--strong); }
+
+/* User portal */
+.stack { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.stack input[type=text] { min-width: 170px; }
+.stack button.link { text-align: left; white-space: nowrap; }
+table.users .inline-form { margin-top: 6px; }
+table.users .inline-form select { min-width: 130px; padding: 4px 8px; }
+code.secret { font: 600 1.05rem ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 8px; user-select: all; }
+.registry { margin: -6px 0 12px; font-size: 1.05rem; }
+.carry { margin: 8px 0 2px; }
+.tag.differs { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-line); }

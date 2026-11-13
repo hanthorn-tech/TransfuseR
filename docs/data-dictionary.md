@@ -110,6 +110,9 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `username` | text | yes |  | OIDC |  | Username |  |
 | `email` | text |  |  | OIDC |  | Email |  |
 | `display_name` | text |  |  | OIDC |  | Name |  |
+| `first_name` | text |  |  | OIDC |  | First name |  |
+| `last_name` | text |  |  | OIDC |  | Last name |  |
+| `phone` | text |  |  | Local |  | Phone |  |
 | `active` | bool | yes |  | Local |  | Active |  |
 | `last_login_at` | timestamptz |  |  | Local |  | Last login |  |
 
@@ -138,6 +141,7 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 |---|---|---|---|---|---|---|---|
 | `master_response_id` | uuid → ems_response |  |  | Local |  | Master record (the transporting unit's PCR) | Chosen automatically: the unit that transported the patient. Can be set by hand. |
 | `master_locked` | bool | yes |  | Local |  | Master record set by hand |  |
+| `registry_number` | text |  |  | Local |  | Registry number | TransfuseR's own number for one patient on one incident. Shared by every linked PCR and the hospital record. Not an identifier. |
 
 ### EMS response (`transfuser.ems_response`)
 
@@ -374,7 +378,7 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `monthly_id` | uuid → agency_monthly_report | yes |  |  |  | Monthly report |  |
 | `product_category` | choice | yes |  | Local | `local.inventory_product` | Blood product |  |
 | `supplier_id` | uuid → blood_supplier |  |  | Local |  | Blood supplier | Leave empty when a product is not tracked by supplier. |
-| `units_on_hand` | int |  |  | Local |  | On hand at the end of the month |  |
+| `units_on_hand` | int |  |  | Local |  | On hand at the start of the month | Carried over from the month before. Entered by hand as an audit point; the form shows the figure worked out from last month's report beside it. |
 | `units_received` | int |  |  | Local |  | Received |  |
 | `units_returned` | int |  |  | Local |  | Returned |  |
 | `units_expired` | int |  |  | Local |  | Expired |  |
@@ -387,9 +391,9 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | Column | Type | Required | Element | Source | Choice set | Label | Notes |
 |---|---|---|---|---|---|---|---|
 | `response_id` | uuid → ems_response | yes |  |  |  | EMS response |  |
-| `pcr_number` | text |  | eRecord.01 | NEMSIS |  | Patient Care Report Number | PHI. |
-| `incident_number` | text |  | eResponse.03 | NEMSIS |  | Incident Number | PHI. |
-| `response_number` | text |  | eResponse.04 | NEMSIS |  | EMS Response Number | PHI. |
+| `pcr_number` | text |  | eRecord.01 | NEMSIS |  | Patient Care Report Number | PHI. This patient's encounter with this unit. Unique within the agency. |
+| `incident_number` | text |  | eResponse.03 | NEMSIS |  | Incident Number | PHI. The same for every unit and every patient of this agency on the incident. |
+| `response_number` | text |  | eResponse.04 | NEMSIS |  | EMS Response Number | PHI. One for each unit of this agency on the incident; the same for every patient that unit saw. |
 
 ### Hospital encounter identifiers (PHI) (`transfuser_phi.encounter_identifier`)
 

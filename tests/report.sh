@@ -40,12 +40,14 @@ render dummy-hosp-read
 check "Hospital Read Only (Xray) report has no EMS patients" "[ \"\$(count dummy-hosp-read 'records the named user can see: [0-9]* patients')\" = \"0\" ]"
 check "Hospital Read Only report covers Xray's $xray follow-ups" "text dummy-hosp-read | grep -q 'and $xray hospital follow-up records'"
 
-# Stakeholder reports (PDF): one for each audience, for a month, a quarter and a year.
-stakeholder() { # username audience scope period year n -> reports/out/<audience>-<period>.pdf
+# Stakeholder reports: one for each audience, for a month, a quarter and a year. The PDF is the export; the same
+# R Markdown file also gives the report shown on screen in the dashboard (HTML).
+stakeholder() { # username audience scope period year n [pdf|html] -> reports/out/<audience>-<period>.<pdf|html>
+  local ext=${7:-pdf}
   local token="test$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
   sql "insert into transfuser.report_token (token, user_id, expires_at) select '$token', id, now() + interval '10 minutes' from transfuser.app_user where username = '$1'" >/dev/null
-  $DOCKER compose exec -T shiny Rscript /srv/transfuser/reports/render.R "$token" "/tmp/$2-$4.pdf" "$2" "$3" "$4" "$5" ${6:-} >/dev/null 2>&1 || true
-  $DOCKER compose exec -T shiny cat "/tmp/$2-$4.pdf" > "reports/out/$2-$4.pdf" 2>/dev/null || true
+  $DOCKER compose exec -T shiny Rscript /srv/transfuser/reports/render.R "$token" "/tmp/$2-$4.$ext" "$2" "$3" "$4" "$5" ${6:-} >/dev/null 2>&1 || true
+  $DOCKER compose exec -T shiny cat "/tmp/$2-$4.$ext" > "reports/out/$2-$4.$ext" 2>/dev/null || true
   sql "delete from transfuser.report_token where token = '$token'" >/dev/null
 }
 is_pdf() { [ "$(head -c 5 "reports/out/$1.pdf" 2>/dev/null)" = "%PDF-" ]; }
@@ -56,6 +58,12 @@ stakeholder dummy-admin agency "DUMMY Alpha County EMS" year "$year"
 check "Agency annual report is a PDF" "is_pdf agency-year"
 check "Agency report names the agency, the period and its inventory" "pdf_has agency-year 'Annual report: DUMMY Alpha County EMS' && pdf_has agency-year 'Blood inventory' && pdf_has agency-year 'Whole blood'"
 check "Agency report has no identifiers" "! pdf_has agency-year 'DUMMY-PCR' && ! pdf_has agency-year 'DUMMY-MRN'"
+check "Inventory shows what was on hand at the start, not at the end" "pdf_has agency-year 'On hand at start' && ! pdf_has agency-year 'On hand at end'"
+stakeholder dummy-admin agency "DUMMY Alpha County EMS" year "$year" "" html
+screen() { sed -e 's/<[^>]*>/ /g' reports/out/agency-year.html | tr -s ' \n' ' '; }
+check "The same report renders for the screen (HTML)" "screen | grep -q 'Annual report: DUMMY Alpha County EMS' && screen | grep -q 'Blood inventory' && screen | grep -q 'On hand at start'"
+check "The on-screen report has its charts in the page and no LaTeX" "[ \$(grep -c 'data:image/png' reports/out/agency-year.html) -ge 2 ] && ! grep -q -E 'normalsize|footnotesize|begin\{' reports/out/agency-year.html"
+check "The on-screen report has no identifiers" "! grep -q -E 'DUMMY-(PCR|INC|MRN|RSP)' reports/out/agency-year.html"
 stakeholder dummy-admin system all quarter "$year" 3
 check "System quarterly report compares the agencies" "pdf_has system-quarter 'Quarterly report: All agencies' && pdf_has system-quarter 'Units per 1,000 transports'"
 stakeholder dummy-admin supplier "DUMMY Regional Blood Center" month "$last" 6

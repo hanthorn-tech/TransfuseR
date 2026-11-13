@@ -33,20 +33,30 @@ params:
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 6.6, fig.height = 2.9, fig.align = "center", fig.pos = "H", dpi = 200)
 options(transfuser.dark = FALSE, knitr.kable.NA = "")
+latex <- knitr::is_latex_output()
+# On screen the charts are embedded in the page; in the PDF they are files that LaTeX places.
+knitr::opts_knit$set(upload.fun = if (latex) identity else knitr::image_uri)
 rep <- params$rep
 x <- rep$cases; d <- rep$data; e <- d$encounters; r <- prepare_responses(d)
 has_ems <- nrow(x) > 0
 tab <- function(df, ..., small = FALSE) {
   if (is.null(df) || !nrow(df)) return(cat("\n*No records in this period.*\n"))
+  if (!latex) return(cat("\n", knitr::kable(df, format = "html", row.names = FALSE, table.attr = 'class="table table-sm report-table"', ...), "\n", sep = ""))
   if (small) cat("\n\\footnotesize\n")
   print(knitr::kable(df, format = "latex", booktabs = TRUE, linesep = "", row.names = FALSE, ...))
   if (small) cat("\n\\normalsize\n")
 }
+note <- function(text) cat(if (latex) paste0("\n\\small ", text, "\\normalsize\n") else paste0('\n<p class="report-note">', text, "</p>\n"))
 fig <- function(plot) if (!is.null(plot)) print(plot + ggplot2::theme(text = ggplot2::element_text(size = 9), plot.title = ggplot2::element_text(size = 10)))
 stat <- function(v, digits = 0) { v <- v[!is.na(v)]; if (!length(v)) return(c("", "", "0")); q <- stats::quantile(v, c(.25, .5, .75), names = FALSE)
   c(format(round(q[2], digits), nsmall = digits), paste0(format(round(q[1], digits), nsmall = digits), " to ", format(round(q[3], digits), nsmall = digits)), length(v)) }
 counts <- function(v, name) { v <- v[!is.na(v) & v != ""]; if (!length(v)) return(NULL); t <- sort(table(v), decreasing = TRUE)
   stats::setNames(data.frame(names(t), as.integer(t), sprintf("%.0f%%", 100 * as.integer(t) / length(v)), stringsAsFactors = FALSE), c(name, "Patients", "Share")) }
+```
+
+```{r results='asis', eval = !latex}
+cat(sprintf('<div class="report-title"><h1>%s: %s</h1><p>Prehospital blood program · %s report · %s</p></div>\n',
+            rep$period$title, htmltools::htmlEscape(rep$scope_label), rep$audience_label, rep$period$label))
 ```
 
 | | |
@@ -109,14 +119,14 @@ tab(data.frame(Therapy = c("Tranexamic acid (TXA)", "Calcium"), Patients = c(sum
 ```{r results='asis', eval = rep$audience %in% c("state", "system") && has_ems}
 cat("\n# Agencies\n\n")
 tab(agency_comparison(x, rep$monthly), align = "lrrrrrrr", small = TRUE)
-cat("\n\\small Units per 1,000 transports uses the transport volumes on the monthly program reports of the period.\\normalsize\n")
+note("Units per 1,000 transports uses the transport volumes on the monthly program reports of the period.")
 ```
 
 ```{r results='asis', eval = rep$audience != "hospital"}
 cat("\n# Blood inventory\n\n")
 if (nrow(rep$monthly) == 0 && nrow(rep$inventory) == 0) cat("*No monthly program reports are recorded for this period.*\n") else {
   tab(rep$inventory, align = "lrrrrrrr", small = TRUE)
-  cat(sprintf("\n\\small From %d monthly program report(s). Units transfused are counted from the PCRs, not entered on the monthly report. On hand is the count at the end of the last month reported. Lost is expired plus wasted units as a share of units received.\\normalsize\n", nrow(rep$monthly)))
+  note(sprintf("From %d monthly program report(s). On hand at start is the count entered for the first month of the period, carried over from the month before. Units transfused are counted from the PCRs, not entered on the monthly report. Lost is expired plus wasted units as a share of units received.", nrow(rep$monthly)))
   if (rep$audience == "supplier" && nrow(rep$inventory_rows)) {
     by <- stats::aggregate(cbind(units_received, units_returned, units_expired, units_wasted) ~ agency_name, data = transform(rep$inventory_rows,
       units_received = ifelse(is.na(units_received), 0, units_received), units_returned = ifelse(is.na(units_returned), 0, units_returned),

@@ -38,7 +38,7 @@ tf_load_raw <- function(con, user = NULL) {
                        "from transfuser.agency a order by a.name")),
     facilities = q(paste("select f.id, f.name,", abbr("f.state", "state"), ", transfuser.zone_name(f.time_zone, f.daylight_savings) as zone from transfuser.facility f order by f.name")),
     suppliers = q(paste("select s.id, s.name, s.status,", lab("local.supplier_type", "s.supplier_type", "supplier_type"), ", s.isbt_fin from transfuser.blood_supplier s order by s.name")),
-    responses = q(paste("select r.id, r.case_id, r.id = c.master_response_id as is_master, r.agency_id, transfuser.agency_name(r.agency_id) as agency_name,",
+    responses = q(paste("select r.id, r.case_id, c.registry_number, r.id = c.master_response_id as is_master, r.agency_id, transfuser.agency_name(r.agency_id) as agency_name,",
       "transfuser.agency_zone(r.agency_id) as zone,", abbr("(select a.state from transfuser.agency a where a.id = r.agency_id)", "agency_state"), ",",
       "r.psap_call_at, r.unit_notified_at, r.arrived_scene_at, r.left_scene_at, r.arrived_destination_at, r.age, r.weight_kg, r.is_dummy,",
       "r.incident_zip, r.incident_city, r.incident_county, r.primary_impression as impression_code, r.cause_of_injury as injury_code,",

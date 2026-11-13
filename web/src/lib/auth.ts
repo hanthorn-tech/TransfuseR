@@ -5,13 +5,14 @@ import { pool } from './db';
 
 const issuer = (process.env.OIDC_ISSUER ?? '').replace(/\/$/, '');
 
-type Claims = { sub: string; name?: string; preferred_username?: string; email?: string };
+type Claims = { sub: string; name?: string; preferred_username?: string; email?: string; given_name?: string; family_name?: string };
 
 /** Record the verified user in the database and return the TransfuseR user id. */
 export async function registerLogin(claims: Claims): Promise<{ userId: string; active: boolean; username: string }> {
   const username = claims.preferred_username ?? claims.email ?? claims.sub;
-  const res = await pool.query('select user_id, active from transfuser.login_user($1, $2, $3, $4, $5)',
-    [claims.sub, username, claims.email ?? null, claims.name ?? null, process.env.BOOTSTRAP_ADMIN_USERNAME || null]);
+  const res = await pool.query('select user_id, active from transfuser.login_user($1, $2, $3, $4, $5, $6, $7)',
+    [claims.sub, username, claims.email ?? null, claims.name ?? null, process.env.BOOTSTRAP_ADMIN_USERNAME || null,
+      claims.given_name ?? null, claims.family_name ?? null]);
   return { userId: res.rows[0].user_id, active: res.rows[0].active, username };
 }
 

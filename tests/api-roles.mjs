@@ -130,7 +130,10 @@ for (const [user, expect] of Object.entries(USERS)) {
     check(`${user}: cannot create a program form`, (await call(user, 'POST', '/api/program/annual', { agency_id: ID.A, stat_year: 2031 })).status === 403);
   }
   if (user !== admin) {
-    check(`${user}: cannot open the admin user list`, (await get(user, '/api/admin/users')).status === 403);
+    // The user portal: Agency Admins and Hospital Admins see the users of their agency or hospital; nobody else but an Admin.
+    const scopedAdmin = expect.roles.some(r => r === 'agency_admin' || r === 'hospital_admin');
+    check(`${user}: ${scopedAdmin ? 'opens the user list of its own agency or hospital' : 'cannot open the user list'}`, (await get(user, '/api/admin/users')).status === (scopedAdmin ? 200 : 403));
+    check(`${user}: cannot add a user`, (await call(user, 'POST', '/api/admin/users', { username: 'dummy-nope', first_name: 'DUMMY', last_name: 'Nope', email: 'dummy-nope@example.invalid' })).status === 403);
     check(`${user}: cannot add an agency`, (await call(user, 'POST', '/api/agencies', { state: 'GA', state_agency_id: 'DUMMY-T', name: 'DUMMY nope' })).status === 403);
     check(`${user}: cannot add a hospital`, (await call(user, 'POST', '/api/facilities', { state: 'GA', name: 'DUMMY nope' })).status === 403);
   }
@@ -147,7 +150,7 @@ check('NASEMSO rule: blood product without the transfusion procedure is refused'
   (await call(entry, 'POST', '/api/responses', { ...base, transfusions: [tx, tx] })).status === 400);
 check('NASEMSO rule: transfusion procedure without a blood product is refused',
   (await call(entry, 'POST', '/api/responses', { ...base, procedures: [{ procedure_code: '116859006' }] })).status === 400);
-const created = await call(entry, 'POST', '/api/responses', { ...base, destination_facility_id: ID.X, incident_city: 'Rome', incident_zip: '30161', transfusions: [tx, { ...tx, product_code: '71493000' }], procedures: [{ procedure_code: '116859006', performed_at: now }] });
+const created = await call(entry, 'POST', '/api/responses', { ...base, destination_facility_id: ID.X, incident_city: 'McDonough', incident_zip: '30253', transfusions: [tx, { ...tx, product_code: '71493000' }], procedures: [{ procedure_code: '116859006', performed_at: now }] });
 check('EMS Data Entry: creates a response with two transfusions in its agency', created.status === 200, created.text);
 const rid = created.json?.id;
 const loaded = await get(entry, `/api/responses/${rid}`);
@@ -157,13 +160,28 @@ check('a record made under a dummy agency is dummy', loaded.json?.doc.is_dummy =
 check('EMS Data Entry: edits its response', (await call(entry, 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, notes: 'edited', identifiers: loaded.json.identifiers })).status === 200);
 check('a bad code is refused', (await call(entry, 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, sex: 'not-a-code' })).status === 400);
 check('the incident state must be an ANSI state code', (await call(entry, 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, incident_state: 'GA' })).status === 400);
+// Registry number: TransfuseR's own number for one patient on one incident. PCR numbers are unique within an agency.
+const registry = loaded.json?.patient?.registry_number;
+check('a new PCR gets a registry number, TFR-<year>-<running number>', /^TFR-\d{4}-\d{6}$/.test(registry ?? ''), registry);
+check('the registry number is not an identifier: Read Only sees it', (await get('dummy-ems-read', `/api/responses/${rid}`)).json?.patient?.registry_number === registry);
+const twin = await call(entry, 'POST', '/api/responses', base);
+check('a PCR number can be used once in an agency', twin.status === 409 && /PCR number/.test(twin.json?.error ?? ''), twin.text);
+check('the refused PCR was not saved', (await get(entry, '/api/responses')).json.filter(r => r.pcr_number === 'DUMMY-PCR-TEST').length === 1);
+// Another unit of the same agency on the same incident: the same incident number, its own response number and PCR number.
+const second = await call(entry, 'POST', '/api/responses', { agency_id: ID.A, unit_notified_at: now, transport_disposition: '4230005',
+  identifiers: { pcr_number: 'DUMMY-PCR-TEST-2', incident_number: 'DUMMY-INC-TEST', response_number: 'DUMMY-RSP-TEST-2' } });
+check('a second unit of the agency writes its own PCR on the same incident number', second.status === 200, second.text);
+const sameIncident = (await get(entry, `/api/responses/${rid}/links`)).json;
+check('the linking menu lists the other unit on the same incident first', sameIncident?.[0]?.response_id === second.json?.id && sameIncident[0].same_incident === true
+  && sameIncident.filter(c => c.same_incident).length === 1);
+check('EMS Data Entry: deletes the second unit\'s PCR', (await call(entry, 'DELETE', `/api/responses/${second.json?.id}`)).status === 200);
 check('EMS Data Entry: cannot create in another agency', (await call(entry, 'POST', '/api/responses', { ...base, agency_id: ID.B })).status === 403);
 const bravo = allResponses.find(r => r.agency_id === ID.B && !allResponses.some(x => x.case_id === r.case_id && x.agency_id === ID.A));
 check('EMS Data Entry: cannot edit a response of another agency', [403, 404].includes((await call(entry, 'PUT', `/api/responses/${bravo.id}`, { agency_id: ID.B, unit_notified_at: now })).status));
 check('EMS Data Entry: cannot move a response to another agency', (await call(entry, 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, agency_id: ID.B })).status === 403);
 check('identifiers are the PCR, incident and response numbers only', JSON.stringify(Object.keys(loaded.json?.identifiers ?? {}).sort()) === JSON.stringify(['incident_number', 'pcr_number', 'response_number']));
 check('scene city and ZIP code are not identifiers: Read Only sees them', await (async () => {
-  const r = await get('dummy-ems-read', `/api/responses/${rid}`); return r.json?.doc.incident_zip === '30161' && r.json.doc.incident_city === 'Rome'; })());
+  const r = await get('dummy-ems-read', `/api/responses/${rid}`); return r.json?.doc.incident_zip === '30253' && r.json.doc.incident_city === 'McDonough'; })());
 check('EMS Read Only in the same agency sees the new response without identifiers', await (async () => {
   const r = await get('dummy-ems-read', `/api/responses/${rid}`); return r.status === 200 && r.json.identifiers === null && !r.text.includes('DUMMY-PCR-TEST'); })());
 check('mixed grants: read only in Alpha, so no edit there', (await call('dummy-mixed', 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, notes: 'x' })).status === 403);
@@ -184,6 +202,13 @@ check('the linking menu offers PCRs of other agencies near the same time', candi
 check('candidates carry no identifiers', !/DUMMY-(PCR|INC)/.test(candidates.text));
 const byNumber = await get(entry, `/api/responses/${rid}/links?number=DUMMY-PCR-TEST-B`);
 check('a PCR can be found by its exact PCR number', byNumber.status === 200 && byNumber.json.length === 1 && byNumber.json[0].response_id === oid);
+const otherRegistry = (await get('dummy-mixed', `/api/responses/${oid}`)).json?.patient?.registry_number;
+const byRegistry = await get(entry, `/api/responses/${rid}/links?number=${otherRegistry}`);
+check('a PCR can be found by its registry number', otherRegistry !== registry && byRegistry.status === 200 && byRegistry.json.length === 1 && byRegistry.json[0].response_id === oid
+  && byRegistry.json[0].registry_number === otherRegistry);
+check('the same PCR number may exist in another agency', await (async () => {
+  const r = await call('dummy-mixed', 'POST', '/api/responses', { agency_id: ID.B, unit_notified_at: now, identifiers: { pcr_number: 'DUMMY-PCR-TEST' } });
+  return r.status === 200 && (await call('dummy-mixed', 'DELETE', `/api/responses/${r.json.id}`)).status === 200; })());
 check('Read Only cannot use the linking menu', (await get('dummy-ems-read', `/api/responses/${rid}/links`)).status === 403);
 check('Read Only cannot link', (await call('dummy-ems-read', 'POST', `/api/responses/${rid}/links`, { other_id: oid })).status === 403);
 check('Hospital Data Entry cannot link', [403, 404].includes((await call('dummy-hosp-entry', 'POST', `/api/responses/${rid}/links`, { other_id: oid })).status));
@@ -194,6 +219,7 @@ const mine = await get(entry, `/api/responses/${rid}`);
 check('the patient now has two PCRs, and the transporting unit\'s PCR is the master record',
   mine.json.patient.pcrs.length === 2 && mine.json.patient.pcrs.find(p => p.is_master)?.id === rid);
 const theirs = await get(entry, `/api/responses/${oid}`);
+check('linked PCRs share one registry number: the master record\'s', mine.json.patient.registry_number === registry && theirs.json?.patient?.registry_number === registry);
 check('after linking, Alpha reads Bravo\'s PCR without identifiers and cannot edit it',
   theirs.status === 200 && theirs.json.canWrite === false && theirs.json.identifiers === null && !theirs.text.includes('DUMMY-PCR-TEST-B'));
 check('Alpha cannot edit Bravo\'s linked PCR', [403, 404].includes((await call(entry, 'PUT', `/api/responses/${oid}`, { ...theirs.json.doc, notes: 'x' })).status));
@@ -203,27 +229,41 @@ check('either agency can choose the master record', (await call('dummy-mixed', '
   && (await get(entry, `/api/responses/${rid}`)).json.patient.pcrs.find(p => p.is_master)?.id === oid);
 await call(entry, 'POST', `/api/responses/${rid}/master`);
 check('Read Only cannot change the master record', (await call('dummy-ems-read', 'POST', `/api/responses/${oid}/master`)).status === 403);
+check('unlinking gives the PCR its own patient again, with a registry number of its own', await (async () => {
+  const u = await call(entry, 'DELETE', `/api/responses/${oid}/links`);
+  const r = (await get('dummy-mixed', `/api/responses/${oid}`)).json?.patient?.registry_number;
+  await call('dummy-mixed', 'POST', `/api/responses/${oid}/links`, { other_id: rid });
+  return u.status === 200 && /^TFR-\d{4}-\d{6}$/.test(r ?? '') && r !== registry; })());
 check('unlinking gives the PCR its own patient again', (await call(entry, 'DELETE', `/api/responses/${oid}/links`)).status === 200
   && (await get(entry, `/api/responses/${oid}`)).status === 404 && (await get(entry, `/api/responses/${rid}`)).json.patient.pcrs.length === 1);
 check('a PCR that is not linked cannot be unlinked', (await call(entry, 'DELETE', `/api/responses/${rid}/links`)).status === 400);
 check('the PCRs are linked again for the follow-up checks', (await call('dummy-mixed', 'POST', `/api/responses/${oid}/links`, { other_id: rid })).status === 200);
 
-// 4. Hospital follow-up: linked by PCR number and incident number, limited to the user's hospital.
+// 4. Hospital follow-up: the patient is chosen from pick lists (hospital -> incident number -> PCR number of the
+//    transporting unit), limited to the user's hospital.
 const hosp = 'dummy-hosp-entry';
-const link = { facility_id: ID.X, pcr_number: 'DUMMY-PCR-TEST', incident_number: 'DUMMY-INC-TEST' };
-const found = await call(hosp, 'POST', '/api/followups/lookup', link);
-check('Hospital Data Entry: finds the patient by PCR and incident number', found.status === 200 && found.json.found === true && found.json.summary?.transfusion_count === 3 && found.json.summary?.pcr_count === 2);
-check('the patient is also found by the other agency\'s PCR number', (await call(hosp, 'POST', '/api/followups/lookup', { facility_id: ID.X, pcr_number: 'DUMMY-PCR-TEST-B', incident_number: 'DUMMY-INC-TEST-B' })).json?.case_id === found.json.case_id);
-check('wrong incident number finds nothing', (await call(hosp, 'POST', '/api/followups/lookup', { ...link, incident_number: 'nope' })).json?.found === false);
-check('Hospital Data Entry: cannot search for another hospital', (await call(hosp, 'POST', '/api/followups/lookup', { ...link, facility_id: ID.Y })).status === 403);
-check('EMS Data Entry: cannot search for follow-up', (await call(entry, 'POST', '/api/followups/lookup', link)).status === 403);
-const fu = await call(hosp, 'POST', '/api/followups', { facility_id: ID.X, identifiers: { pcr_number: 'DUMMY-PCR-TEST', incident_number: 'DUMMY-INC-TEST', mrn: 'DUMMY-MRN-TEST' },
-  ed_arrival_at: now, ed_disposition: '8', alive_at_arrival: 'yes', labs: [{ lab_type: 'hemoglobin', value: 9.1, units: 'g/dL' }], reactions: [{ reaction_type: 'allergic' }] });
+const waiting = await get(hosp, `/api/followups/candidates?facility_id=${ID.X}`);
+const pick = waiting.json?.find?.(c => c.response_id === rid);
+check('Hospital Data Entry: the pick lists hold the patient, by the transporting unit\'s incident and PCR number',
+  waiting.status === 200 && pick?.incident_number === 'DUMMY-INC-TEST' && pick.pcr_number === 'DUMMY-PCR-TEST' && pick.registry_number === registry);
+check('one row for each patient: only the master record is listed', !waiting.json.some(c => c.response_id === oid) && new Set(waiting.json.map(c => c.case_id)).size === waiting.json.length);
+check('only patients without a follow-up are listed', waiting.json.length > 1 && waiting.json.every(c => !allFollowups.some(f => f.case_id === c.case_id)));
+check('Hospital Data Entry: cannot list the patients of another hospital', (await get(hosp, `/api/followups/candidates?facility_id=${ID.Y}`)).status === 403);
+check('EMS Data Entry: cannot list patients for follow-up', (await get(entry, `/api/followups/candidates?facility_id=${ID.X}`)).status === 403);
+check('Hospital Read Only: cannot list patients for follow-up', (await get('dummy-hosp-read', `/api/followups/candidates?facility_id=${ID.X}`)).status === 403);
+const followup = { facility_id: ID.X, identifiers: { mrn: 'DUMMY-MRN-TEST' }, ed_arrival_at: now, ed_disposition: '8', alive_at_arrival: 'yes',
+  labs: [{ lab_type: 'hemoglobin', value: 9.1, units: 'g/dL' }], reactions: [{ reaction_type: 'allergic' }] };
+check('a follow-up needs a patient from the lists', (await call(hosp, 'POST', '/api/followups', followup)).status === 400);
+check('a follow-up is opened from the transporting unit\'s PCR, not from another unit\'s', (await call(hosp, 'POST', '/api/followups', { ...followup, response_id: oid })).status === 404);
+check('Hospital Data Entry: cannot open a follow-up at another hospital', (await call(hosp, 'POST', '/api/followups', { ...followup, facility_id: ID.Y, response_id: rid })).status === 403);
+const fu = await call(hosp, 'POST', '/api/followups', { ...followup, response_id: rid });
 check('Hospital Data Entry: creates the follow-up', fu.status === 200, fu.text);
+check('the patient leaves the pick lists once the follow-up exists', !(await get(hosp, `/api/followups/candidates?facility_id=${ID.X}`)).json.some(c => c.response_id === rid));
 const fuLoaded = await get(hosp, `/api/followups/${fu.json?.id}`);
 check('follow-up holds the MRN, the lab and the reaction', fuLoaded.json?.identifiers?.mrn === 'DUMMY-MRN-TEST' && fuLoaded.json.doc.labs.length === 1 && fuLoaded.json.doc.reactions.length === 1);
-check('the follow-up covers both PCRs and shows the master record\'s PCR number', fuLoaded.json?.pcrs.length === 2 && fuLoaded.json.identifiers.pcr_number === 'DUMMY-PCR-TEST' && fuLoaded.json.summary.pcr_count === 2);
-check('a second follow-up for the same patient is refused', (await call(hosp, 'POST', '/api/followups', { facility_id: ID.X, identifiers: link })).status === 409);
+check('the follow-up covers both PCRs and shows the master record\'s PCR number and the registry number', fuLoaded.json?.pcrs.length === 2 && fuLoaded.json.identifiers.pcr_number === 'DUMMY-PCR-TEST'
+  && fuLoaded.json.summary.pcr_count === 2 && fuLoaded.json.summary.transfusion_count === 3 && fuLoaded.json.summary.registry_number === registry);
+check('a second follow-up for the same patient is refused', (await call(hosp, 'POST', '/api/followups', { ...followup, response_id: rid })).status === 409);
 check('Hospital Read Only sees the follow-up without the MRN', await (async () => {
   const r = await get('dummy-hosp-read', `/api/followups/${fu.json?.id}`); return r.status === 200 && r.json.identifiers === null && !r.text.includes('DUMMY-MRN-TEST'); })());
 check('Hospital Data Entry: cannot open the EMS response itself', (await get(hosp, `/api/responses/${rid}`)).status === 404);
@@ -234,14 +274,14 @@ check('Hospital Data Entry: deletes the follow-up', (await call(hosp, 'DELETE', 
 // 5. Agency Admin and Hospital Admin: edit their own record's information, not its identity, and nothing else.
 const aa = 'dummy-agency-admin';
 const alpha = (await get(aa, `/api/agencies/${ID.A}`)).json.doc;
-check('Agency Admin: edits its agency information', (await call(aa, 'PUT', `/api/agencies/${ID.A}`, { ...alpha, phone: '000-000-0000', state: '01', state_agency_id: 'CHANGED', active: false })).status === 200);
+check('Agency Admin: edits its agency information', (await call(aa, 'PUT', `/api/agencies/${ID.A}`, { ...alpha, phone: '000-000-0000', state: '12', state_agency_id: 'CHANGED', active: false })).status === 200);
 const alphaAfter = (await get(admin, `/api/agencies/${ID.A}`)).json.doc;
 check('Agency Admin: cannot change the state, state ID or active flag', alphaAfter.phone === '000-000-0000' && alphaAfter.state === '13' && alphaAfter.state_agency_id === 'DUMMY-001' && alphaAfter.active === true);
 check('Agency Admin: cannot edit another agency', (await call(aa, 'PUT', `/api/agencies/${ID.B}`, { ...alpha })).status === 403);
 check('EMS Data Entry: cannot edit agency information', (await call(entry, 'PUT', `/api/agencies/${ID.A}`, { ...alpha })).status === 403);
 const ha = 'dummy-hosp-admin';
 const xray = (await get(ha, `/api/facilities/${ID.X}`)).json.doc;
-check('Hospital Admin: edits its hospital information', (await call(ha, 'PUT', `/api/facilities/${ID.X}`, { ...xray, phone: '000-000-0001', state: '01', location_codes: [] })).status === 200);
+check('Hospital Admin: edits its hospital information', (await call(ha, 'PUT', `/api/facilities/${ID.X}`, { ...xray, phone: '000-000-0001', state: '12', location_codes: [] })).status === 200);
 const xrayAfter = (await get(admin, `/api/facilities/${ID.X}`)).json.doc;
 check('Hospital Admin: cannot change the state or the location codes', xrayAfter.phone === '000-000-0001' && xrayAfter.state === '13' && xrayAfter.location_codes.length === 2);
 check('Hospital Admin: cannot edit another hospital', (await call(ha, 'PUT', `/api/facilities/${ID.Y}`, { ...xray })).status === 403);
@@ -258,7 +298,7 @@ check('Admin: an agency with records cannot be removed, only deactivated', (awai
 const newHospital = await call(admin, 'POST', '/api/facilities', { state: '13', name: 'DUMMY Test Hospital', time_zone: '1027005', active: true, location_codes: [{ state: '13', code: 'DUMMY-T01' }] });
 check('Admin: adds a hospital with a location code', newHospital.status === 200, newHospital.text);
 check('Admin: removes the hospital', (await call(admin, 'DELETE', `/api/facilities/${newHospital.json?.id}`)).status === 200);
-const users = (await get(admin, '/api/admin/users')).json;
+const users = (await get(admin, '/api/admin/users')).json.users;
 const nobody = users.find(u => u.username === 'dummy-nogrant');
 const grant = await call(admin, 'POST', '/api/admin/grants', { user_id: nobody.id, role: 'ems_read_only', agency_id: ID.B });
 check('Admin: gives a grant', grant.status === 200, grant.text);
@@ -330,12 +370,101 @@ check('Admin removes unused suppliers', (await call(admin, 'DELETE', `/api/suppl
 
 // 7c. Local time: each agency and hospital has its own time zone; a linked PCR is read in the master record's zone.
 const refs = (await get(admin, '/api/refs')).json;
-check('agencies carry their time zone', refs.agencies.find(a => a.name.includes('Alpha')).zone === 'America/New_York' && refs.agencies.find(a => a.name.includes('Charlie')).zone === 'America/Chicago');
-check('states are shown by their postal abbreviation', refs.agencies.find(a => a.name.includes('Charlie')).state === 'AL' && refs.facilities.find(f => f.name.includes('Xray')).state === 'GA');
-const flown = allResponses.find(r => r.agency_name.includes('Charlie'));
-const flownPcrs = (await get(admin, `/api/responses/${flown.id}`)).json.patient.pcrs;
+const central = await call(admin, 'POST', '/api/agencies', { state: '47', state_agency_id: 'DUMMY-CT', name: 'DUMMY Test Central Air', time_zone: '1027007', daylight_savings: '9923003', active: true });
+check('Admin: adds an agency in another time zone', central.status === 200, central.text);
+const refs2 = (await get(admin, '/api/refs')).json;
+check('agencies carry their time zone', refs.agencies.find(a => a.name.includes('Alpha')).zone === 'America/New_York' && refs2.agencies.find(a => a.name.includes('Central')).zone === 'America/Chicago');
+check('states are shown by their postal abbreviation', refs2.agencies.find(a => a.name.includes('Central')).state === 'TN' && refs.facilities.find(f => f.name.includes('Xray')).state === 'GA');
+check('the dummy agencies and hospitals are all in Georgia, on Eastern time', refs.agencies.length === 3 && refs.facilities.length === 4
+  && refs.agencies.concat(refs.facilities).every(o => o.name.startsWith('DUMMY') && o.state === 'GA' && o.zone === 'America/New_York'));
+// Two test agencies, because a record of a dummy agency cannot be linked to a record of an agency that is not dummy.
+const eastern = await call(admin, 'POST', '/api/agencies', { state: '13', state_agency_id: 'DUMMY-ET', name: 'DUMMY Test Eastern EMS', time_zone: '1027005', daylight_savings: '9923003', active: true });
+const flight = await call(admin, 'POST', '/api/responses', { agency_id: central.json?.id, unit_notified_at: now, transport_disposition: '4230001' });
+const ground = await call(admin, 'POST', '/api/responses', { agency_id: eastern.json?.id, unit_notified_at: now, transport_disposition: '4230005' });
+check('a dummy PCR cannot be linked to a PCR that is not dummy', (await call(admin, 'POST', `/api/responses/${rid}/links`, { other_id: flight.json?.id })).status === 400);
+const flightLink = await call(admin, 'POST', `/api/responses/${ground.json?.id}/links`, { other_id: flight.json?.id });
+check('a flight and a ground PCR are linked', flightLink.status === 200, `${flight.text} ${ground.text} ${flightLink.text}`);
+const flownPcrs = (await get(admin, `/api/responses/${ground.json?.id}`)).json.patient.pcrs;
 check('a ground PCR in another time zone is converted to the flight\'s (master) time zone', flownPcrs.length === 2
-  && flownPcrs.every(p => p.master_zone === 'America/Chicago') && flownPcrs.some(p => p.zone === 'America/New_York'));
+  && flownPcrs.every(p => p.master_zone === 'America/Chicago') && flownPcrs.some(p => p.zone === 'America/New_York') && flownPcrs.find(p => p.is_master)?.id === flight.json?.id);
+check('Admin: removes the test PCRs and the agencies', (await call(admin, 'DELETE', `/api/responses/${ground.json?.id}`)).status === 200
+  && (await call(admin, 'DELETE', `/api/responses/${flight.json?.id}`)).status === 200 && (await call(admin, 'DELETE', `/api/agencies/${central.json?.id}`)).status === 200
+  && (await call(admin, 'DELETE', `/api/agencies/${eastern.json?.id}`)).status === 200);
+
+// 7d. Inventory carry-over: on hand at the start of a month, worked out from the month before.
+const carry = (await get(entry, `/api/program-carry?agency_id=${ID.A}&year=2031&month=2`)).json;
+const expected = (category, supplier) => carry?.rows?.find(r => r.product_category === category && (r.supplier_id ?? null) === supplier)?.expected;
+check('carry-over: on hand at the start + received - transfused - returned - expired - wasted', carry?.previous_report === true
+  && expected('whole_blood', regional.id) === 10 && expected('prbc', null) === 2, JSON.stringify(carry));
+check('carry-over: nothing to compare when the month before has no report', (await get(entry, `/api/program-carry?agency_id=${ID.A}&year=2031&month=1`)).json?.previous_report === false);
+check('carry-over: another agency\'s inventory cannot be read', (await get(entry, `/api/program-carry?agency_id=${ID.B}&year=2031&month=2`)).status === 403);
+check('carry-over: the dummy reports follow on from each other', await (async () => {
+  const d = new Date(); d.setMonth(d.getMonth() - 1);
+  const list = (await get(admin, '/api/program/monthly')).json.filter(m => m.agency_id === ID.B && m.year === d.getFullYear() && m.month === d.getMonth() + 1);
+  const rec = (await get(admin, `/api/program/monthly/${list[0]?.id}`)).json;
+  const c = (await get(admin, `/api/program-carry?agency_id=${ID.B}&year=${d.getFullYear()}&month=${d.getMonth() + 1}`)).json;
+  return rec?.doc.inventory.length === 3 && rec.doc.inventory.every(i => c.rows.find(r => r.product_category === i.product_category && r.supplier_id === i.supplier_id)?.expected === i.units_on_hand); })());
+
+// 8. The user portal and sign-in accounts.
+const kcAdmin = await (await fetch(`${ISSUER.replace('/realms/transfuser', '/realms/master')}/protocol/openid-connect/token`, { method: 'POST', body: new URLSearchParams({
+  grant_type: 'password', client_id: 'admin-cli', username: env.KEYCLOAK_ADMIN, password: env.KEYCLOAK_ADMIN_PASSWORD }) })).json();
+const kc = async (method, url, body) => fetch(`${ISSUER.replace('/realms/', '/admin/realms/')}${url}`, { method,
+  headers: { authorization: `Bearer ${kcAdmin.access_token}`, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+const policy = (await (await kc('GET', '')).json()).passwordPolicy ?? '';
+check('password rules: 12 characters, upper, lower, number, symbol, last 3 passwords, 360 days',
+  ['length(12)', 'upperCase(1)', 'lowerCase(1)', 'digits(1)', 'specialChars(1)', 'passwordHistory(3)', 'forceExpiredPasswordChange(360)'].every(rule => policy.includes(rule)), policy);
+const person = { username: 'dummy-test-user', first_name: 'DUMMY', last_name: 'Test User', email: 'dummy-test-user@example.invalid', phone: '000-000-0299' };
+check('Admin: a user needs a first name, a last name and an email', (await call(admin, 'POST', '/api/admin/users', { username: 'dummy-test-user' })).status === 400);
+const added = await call(admin, 'POST', '/api/admin/users', person);
+const firstPassword = added.json?.temporary_password ?? '';
+check('Admin: adds a user and gets a temporary password that meets the rules', added.status === 200 && firstPassword.length >= 12
+  && /[A-Z]/.test(firstPassword) && /[a-z]/.test(firstPassword) && /[0-9]/.test(firstPassword) && /[^A-Za-z0-9]/.test(firstPassword), added.text);
+check('Admin: a username can be used once', (await call(admin, 'POST', '/api/admin/users', person)).status === 409);
+const signIn = async password => (await fetch(`${ISSUER}/protocol/openid-connect/token`, { method: 'POST', body: new URLSearchParams({
+  grant_type: 'password', client_id: env.OIDC_CLIENT_ID, client_secret: env.OIDC_CLIENT_SECRET, username: person.username, password, scope: 'openid' }) })).json();
+check('the new user must choose a password before the temporary one works', /not fully set up/i.test((await signIn(firstPassword)).error_description ?? ''));
+const portal = async user => (await get(user, '/api/admin/users')).json;
+let row = (await portal(admin)).users.find(u => u.username === person.username);
+check('the portal shows the name, email, phone and the pending password change', row?.first_name === 'DUMMY' && row.last_name === 'Test User' && row.email === person.email
+  && row.phone === person.phone && row.account?.exists === true && row.account.passwordChangeRequired === true && row.has_signed_in === false && row.removable === true);
+const kcUser = async () => (await (await kc('GET', `/users?exact=true&username=${person.username}`)).json())[0];
+const account = await kcUser();
+for (const [weak, why] of [['Short1!aB', 'too short'], ['alllowercase123!', 'no upper-case letter'], ['ALLUPPERCASE123!', 'no lower-case letter'], ['NoNumbersHere!!', 'no number'], ['NoSymbolsHere123', 'no symbol']]) {
+  check(`password rules: ${why} is refused`, (await kc('PUT', `/users/${account.id}/reset-password`, { type: 'password', value: weak, temporary: false })).status === 400);
+}
+check('Admin: edits the name and phone; the sign-in account follows', (await call(admin, 'PUT', `/api/admin/users/${row.id}`, { first_name: 'DUMMY', last_name: 'Renamed User', phone: '000-000-0298' })).status === 200
+  && (await kcUser()).lastName === 'Renamed User' && (await portal(admin)).users.find(u => u.id === row.id)?.name === 'DUMMY Renamed User');
+check('Admin: a bad email is refused', (await call(admin, 'PUT', `/api/admin/users/${row.id}`, { email: 'not-an-email' })).status === 400);
+const scoped = await portal(aa);
+check('Agency Admin: sees the users of its agency only', scoped.admin === false && scoped.users.some(u => u.username === 'dummy-ems-entry') && scoped.users.some(u => u.username === 'dummy-mixed')
+  && !scoped.users.some(u => ['dummy-hosp-entry', 'dummy-admin', person.username].includes(u.username))
+  && scoped.users.every(u => u.grants.every(g => g.agency_id === ID.A)));
+check('Hospital Admin: sees the users of its hospital only', await (async () => { const p = await portal(ha);
+  return p.users.some(u => u.username === 'dummy-hosp-read') && !p.users.some(u => u.username === 'dummy-ems-entry') && p.users.every(u => u.grants.every(g => g.facility_id === ID.X)); })());
+check('Agency Admin: cannot require a password change outside its agency', (await call(aa, 'POST', `/api/admin/users/${row.id}/password`, { action: 'force' })).status === 404);
+const scopedGrant = await call(admin, 'POST', '/api/admin/grants', { user_id: row.id, role: 'ems_read_only', agency_id: ID.A });
+await kc('PUT', `/users/${account.id}`, { ...(await kcUser()), requiredActions: [] });
+check('Agency Admin: requires a password change for a user of its agency', (await call(aa, 'POST', `/api/admin/users/${row.id}/password`, { action: 'force' })).status === 200
+  && ((await kcUser()).requiredActions ?? []).includes('UPDATE_PASSWORD') && (await portal(aa)).users.find(u => u.id === row.id)?.account.passwordChangeRequired === true);
+check('Hospital Admin: cannot do that for a user of an agency', [403, 404].includes((await call(ha, 'POST', `/api/admin/users/${row.id}/password`, { action: 'force' })).status));
+check('Agency Admin: cannot require a password change of an Admin', await (async () => {
+  const me = (await portal(admin)).users.find(u => u.username === admin);
+  const g = await call(admin, 'POST', '/api/admin/grants', { user_id: me.id, role: 'ems_read_only', agency_id: ID.A });
+  const r = await call(aa, 'POST', `/api/admin/users/${me.id}/password`, { action: 'force' });
+  await call(admin, 'DELETE', `/api/admin/grants/${g.json.id}`);
+  return r.status === 403; })());
+check('Agency Admin: cannot set a temporary password, edit, disable or remove a user', (await call(aa, 'POST', `/api/admin/users/${row.id}/password`, { action: 'temporary' })).status === 403
+  && (await call(aa, 'PUT', `/api/admin/users/${row.id}`, { active: false })).status === 403 && (await call(aa, 'DELETE', `/api/admin/users/${row.id}`)).status === 403);
+const reset = await call(admin, 'POST', `/api/admin/users/${row.id}/password`, { action: 'temporary' });
+check('Admin: sets a new temporary password', reset.status === 200 && reset.json.temporary_password.length >= 12 && reset.json.temporary_password !== firstPassword
+  && /not fully set up/i.test((await signIn(reset.json.temporary_password)).error_description ?? '') && /invalid/i.test((await signIn(firstPassword)).error_description ?? ''));
+check('Admin: disables the user, which also blocks the sign-in account', (await call(admin, 'PUT', `/api/admin/users/${row.id}`, { active: false })).status === 200
+  && (await kcUser()).enabled === false && (await portal(admin)).users.find(u => u.id === row.id)?.active === false);
+check('Admin: enables the user again', (await call(admin, 'PUT', `/api/admin/users/${row.id}`, { active: true })).status === 200 && (await kcUser()).enabled === true);
+check('Admin: cannot disable or remove their own account', await (async () => { const me = (await portal(admin)).users.find(u => u.username === admin);
+  return me.removable === false && (await call(admin, 'PUT', `/api/admin/users/${me.id}`, { active: false })).status === 400 && (await call(admin, 'DELETE', `/api/admin/users/${me.id}`)).status === 400; })());
+check('Admin: removes the unused account, and its sign-in account goes with it', scopedGrant.status === 200 && (await call(admin, 'DELETE', `/api/admin/users/${row.id}`)).status === 200
+  && !(await portal(admin)).users.some(u => u.username === person.username) && (await kcUser()) === undefined);
 
 check('EMS Data Entry: deletes its program forms', (await call(entry, 'DELETE', `/api/program/annual/${aid}`)).status === 200 && (await call(entry, 'DELETE', `/api/program/monthly/${monthly.json?.id}`)).status === 200);
 

@@ -22,7 +22,8 @@ export function ReportButton({ label = 'Open the dashboard', tab, secondary }: {
     const data = await res.json();
     if (!res.ok) return setError(data.error ?? 'Could not open the dashboard.');
     const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-    window.open(`${data.url}&theme=${theme}${tab ? `&tab=${tab}` : ''}`, '_blank', 'noopener');
+    const ui = document.documentElement.dataset.ui;
+    window.open(`${data.url}&theme=${theme}${ui ? `&ui=${ui}` : ''}${tab ? `&tab=${tab}` : ''}`, '_blank', 'noopener');
   }
   return <><button className={secondary ? 'secondary' : undefined} onClick={open}>{label}</button>{error && <p className="message error">{error}</p>}</>;
 }

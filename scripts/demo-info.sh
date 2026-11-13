@@ -27,5 +27,9 @@ $DOCKER compose exec -T db psql -At -F '|' -U "$POSTGRES_USER" -d "$POSTGRES_DB"
   awk -F'|' '{ printf "  %-22s %s\n", $1, $2 }'
 cat <<INFO
 
+Administrator
+  The account "admin" is the first administrator. Its temporary password was shown when the stack first started.
+  For a new one:  make admin-password
+
 Remove every dummy record with:  make demo-clean
 INFO

@@ -250,8 +250,9 @@ function buildSchema() {
       case 'supplier':
         readWrite(`transfuser.has_any_grant() and (status = 'approved' or ${A} or transfuser.can_read_agency(requested_by_agency_id))`, A,
           `${A} or (status = 'requested' and transfuser.can_edit_agency(requested_by_agency_id))`, A); break;
-      case 'user_self': readWrite(`id = transfuser.current_user_id() or ${A}`, A); break;
-      case 'grant_self': readWrite(`user_id = transfuser.current_user_id() or ${A}`, A); break;
+      // Agency and Hospital Admins see the users who hold a grant on their agency or hospital. Only an Admin changes users and grants.
+      case 'user_self': readWrite(`id = transfuser.current_user_id() or ${A} or transfuser.can_manage_user(id)`, A); break;
+      case 'grant_self': readWrite(`user_id = transfuser.current_user_id() or ${A} or transfuser.can_edit_agency(agency_id) or transfuser.can_edit_facility(facility_id)`, A); break;
       case 'admin': readWrite(A, A); break;
       case 'agency': case 'monthly':
         readWrite(`transfuser.can_read_agency(${fn[t.scope]})`, `transfuser.can_write_agency(${fn[t.scope]})`); break;

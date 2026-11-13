@@ -95,7 +95,7 @@ case_table <- function(d, r = prepare_responses(d), centroids = zip_centroids())
   text_or <- function(x, default) { x <- as.character(x); x[is.na(x) | x == ""] <- default; x }
 
   data.frame(
-    PatientID = if (n) paste0("P-", toupper(substr(gsub("-", "", r$id), 1, 8))) else character(0),
+    PatientID = patient_label(r),
     Agency = as.character(r$agency_name), Agencies = text_or(col("agencies"), ""), PCRs = as.integer(col("pcr_count", 1L)),
     Age = as.numeric(r$age), Gender = text_or(col("sex"), "Unknown"), Race = text_or(col("race"), "Unknown/Not Recorded"),
     # Local time of the master record's agency, 24-hour clock. LocalHour is the hour of the 911 call, for time-of-day analysis.
@@ -114,6 +114,15 @@ case_table <- function(d, r = prepare_responses(d), centroids = zip_centroids())
     InjuryCause = injury_group, PrimarySymptom = text_or(col("impression"), "Not Specified"), CardiacArrest = arrest,
     Etiology = etiology, Cohort = classify_cohort(sbp, hr, arrest), TXA_Eligible = etiology == "Trauma",
     BleedingCause = text_or(col("bleeding_cause"), "Not Specified"), stringsAsFactors = FALSE)
+}
+
+#' The label of a patient in tables, charts and exports: the registry number that TransfuseR gives each patient
+#' (shared by the linked PCRs and the hospital record; not an identifier). Records without one get a short code.
+patient_label <- function(r) {
+  if (!nrow(r)) return(character(0))
+  short <- paste0("P-", toupper(substr(gsub("-", "", r$id), 1, 8)))
+  registry <- if ("registry_number" %in% names(r)) as.character(r$registry_number) else rep(NA_character_, nrow(r))
+  ifelse(is.na(registry) | registry == "", short, registry)
 }
 
 #' Apply the dashboard's sidebar filters to the per-patient table.

@@ -19,17 +19,17 @@ export default async function FollowupsPage() {
       </div>
       <table className="list">
         <thead>
-          <tr><th>ED arrival</th><th>Hospital</th><th>EMS agency</th><th>EMS units given</th><th>ED disposition</th><th>Alive at 30 days</th>{showPhi && <th className="phi">MRN</th>}</tr>
+          <tr><th>ED arrival</th><th>Registry #</th><th>Hospital</th><th>EMS agency</th><th>EMS units given</th><th>ED disposition</th><th>Alive at 30 days</th>{showPhi && <th className="phi">MRN</th>}</tr>
         </thead>
         <tbody>
           {rows.map(r => (
             <tr key={r.id}>
               <td><Link href={`/followups/${r.id}`}>{r.ed_arrival_at ? <LocalTime iso={r.ed_arrival_at} zone={r.zone} /> : 'Open'}</Link><Dummy on={r.is_dummy} /></td>
-              <td>{r.facility_name}</td><td>{r.agency_name ?? '—'}{r.pcr_count > 1 && <span className="tag">{r.pcr_count} PCRs</span>}</td><td>{r.transfusion_count ?? '—'}</td><td>{r.ed_disposition ?? '—'}</td><td>{r.alive_30d ?? '—'}</td>
+              <td>{r.registry_number ?? '—'}</td><td>{r.facility_name}</td><td>{r.agency_name ?? '—'}{r.pcr_count > 1 && <span className="tag">{r.pcr_count} PCRs</span>}</td><td>{r.transfusion_count ?? '—'}</td><td>{r.ed_disposition ?? '—'}</td><td>{r.alive_30d ?? '—'}</td>
               {showPhi && <td className="phi">{r.phi ? r.mrn ?? '—' : 'hidden'}</td>}
             </tr>
           ))}
-          {rows.length === 0 && <tr><td colSpan={7} className="muted">No follow-up records yet.</td></tr>}
+          {rows.length === 0 && <tr><td colSpan={8} className="muted">No follow-up records yet.</td></tr>}
         </tbody>
       </table>
       <p className="muted small">{rows.length} record{rows.length === 1 ? '' : 's'}.</p>

@@ -18,3 +18,9 @@ fi
 ./db/migrate.sh
 $DOCKER compose up -d --build "$@"
 ./scripts/wait.sh
+# The bundled Keycloak: password policy, user management, and the first administrator.
+# With another OIDC provider (OIDC_ISSUER set in .env) those belong to that provider.
+if [ -z "${OIDC_ISSUER:-}" ]; then
+  ./scripts/keycloak-setup.sh
+  ./scripts/create-admin.sh
+fi

@@ -53,6 +53,9 @@ services:
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
       DASHBOARD_URL: http://${PUBLIC_HOST}:${SHINY_PORT}
       BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME}
+      # "keycloak": the user portal also manages sign-in accounts in the bundled Keycloak. "none": another provider owns them.
+      IDP_MANAGEMENT: ${IDP_MANAGEMENT:-keycloak}
+      IDP_ADMIN_URL: ${IDP_ADMIN_URL:-}
       TRANSFUSER_BUILD: ${TRANSFUSER_BUILD:-development}
     depends_on: [db, keycloak]
 

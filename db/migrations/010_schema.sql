@@ -117,6 +117,9 @@ create table transfuser.app_user (
   username text not null,
   email text,
   display_name text,
+  first_name text,
+  last_name text,
+  phone text,
   active boolean not null default true,
   last_login_at timestamptz,
   is_dummy boolean not null default false,
@@ -145,6 +148,7 @@ create table transfuser.patient_case (
   id uuid primary key default gen_random_uuid(),
   master_response_id uuid,
   master_locked boolean not null default false,
+  registry_number text,
   is_dummy boolean not null default false,
   created_at timestamptz not null default now(),
   created_by uuid,
@@ -545,6 +549,7 @@ create trigger inherit_dummy before insert on transfuser.user_grant for each row
 create trigger check_choices before insert or update on transfuser.user_grant for each row execute function transfuser.check_choices('role', 'local.role');
 alter table transfuser.patient_case add constraint patient_case_master_response_id_fkey foreign key (master_response_id) references transfuser.ems_response(id) on delete set null;
 create index patient_case_master_response_id_idx on transfuser.patient_case (master_response_id);
+alter table transfuser.patient_case add constraint patient_case_registry_number_key unique (registry_number);
 create trigger stamp before insert or update on transfuser.patient_case for each row execute function transfuser.stamp();
 alter table transfuser.ems_response add constraint ems_response_case_id_fkey foreign key (case_id) references transfuser.patient_case(id) on delete set null;
 create index ems_response_case_id_idx on transfuser.ems_response (case_id);

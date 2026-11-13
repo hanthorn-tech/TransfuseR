@@ -38,7 +38,7 @@ grant select on transfuser.blood_supplier to transfuser_app, transfuser_report;
 grant insert, update, delete on transfuser.blood_supplier to transfuser_app;
 
 alter table transfuser.app_user enable row level security;
-create policy app_user_select on transfuser.app_user for select to transfuser_app, transfuser_report using (id = transfuser.current_user_id() or transfuser.is_admin());
+create policy app_user_select on transfuser.app_user for select to transfuser_app, transfuser_report using (id = transfuser.current_user_id() or transfuser.is_admin() or transfuser.can_manage_user(id));
 create policy app_user_insert on transfuser.app_user for insert to transfuser_app with check (transfuser.is_admin());
 create policy app_user_update on transfuser.app_user for update to transfuser_app using (transfuser.is_admin()) with check (transfuser.is_admin());
 create policy app_user_delete on transfuser.app_user for delete to transfuser_app using (transfuser.is_admin());
@@ -46,7 +46,7 @@ grant select on transfuser.app_user to transfuser_app, transfuser_report;
 grant insert, update, delete on transfuser.app_user to transfuser_app;
 
 alter table transfuser.user_grant enable row level security;
-create policy user_grant_select on transfuser.user_grant for select to transfuser_app, transfuser_report using (user_id = transfuser.current_user_id() or transfuser.is_admin());
+create policy user_grant_select on transfuser.user_grant for select to transfuser_app, transfuser_report using (user_id = transfuser.current_user_id() or transfuser.is_admin() or transfuser.can_edit_agency(agency_id) or transfuser.can_edit_facility(facility_id));
 create policy user_grant_insert on transfuser.user_grant for insert to transfuser_app with check (transfuser.is_admin());
 create policy user_grant_update on transfuser.user_grant for update to transfuser_app using (transfuser.is_admin()) with check (transfuser.is_admin());
 create policy user_grant_delete on transfuser.user_grant for delete to transfuser_app using (transfuser.is_admin());

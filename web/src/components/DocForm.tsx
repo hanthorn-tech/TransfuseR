@@ -9,7 +9,7 @@ import type { Lists, Refs } from '@/lib/services';
 
 type Row = Record<string, unknown>;
 export type ChildDef = { key: string; table: string; title: string; single?: boolean; help?: string };
-export type IdentifierField = { name: string; label: string; element?: string; readOnly?: boolean };
+export type IdentifierField = { name: string; label: string; element?: string; readOnly?: boolean; help?: string };
 type Props = {
   rootTable: string;
   childTables?: ChildDef[];
@@ -33,7 +33,10 @@ type Props = {
   zone?: string;
   /** Annual statistics: offer to fill the form from the twelve monthly reports. */
   annualCalc?: boolean;
+  /** Monthly report: show the inventory carried over from the month before beside the figure entered by hand. */
+  carryOver?: boolean;
 };
+type Carry = { previous_report: boolean; rows: { product_category: string; supplier_id: string | null; expected: number }[] };
 
 const TRANSFUSION_PROCEDURE = '116859006';
 /** Date and 24-hour time in the record's time zone. The value is an instant (ISO text) once both parts are valid. */
@@ -142,6 +145,30 @@ export default function DocForm(props: Props) {
   const [busy, setBusy] = useState(false);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  const [carry, setCarry] = useState<Carry | null>(null);
+  const carryKey = props.carryOver && doc.agency_id && doc.report_year && doc.report_month ? `agency_id=${doc.agency_id}&year=${doc.report_year}&month=${doc.report_month}` : '';
+  useEffect(() => {
+    setCarry(null);
+    if (!carryKey) return;
+    let current = true;
+    fetch(`/api/program-carry?${carryKey}`).then(r => (r.ok ? r.json() : null)).then(d => { if (current) setCarry(d); }).catch(() => undefined);
+    return () => { current = false; };
+  }, [carryKey]);
+  /** The carry-over note under one inventory row: the figure worked out from last month, and whether the entry agrees. */
+  function carryNote(row: Row) {
+    if (!carry?.previous_report || !row.product_category) return null;
+    const match = carry.rows.find(r => r.product_category === row.product_category && (r.supplier_id ?? null) === ((row.supplier_id as string) || null));
+    if (!match) return <p className="carry muted small">Last month&apos;s report has no row for this product{row.supplier_id ? ' and supplier' : ''}, so there is no carry-over to compare.</p>;
+    const entered = row.units_on_hand === null || row.units_on_hand === undefined || row.units_on_hand === '' ? null : Number(row.units_on_hand);
+    const diff = entered === null ? 0 : entered - match.expected;
+    return (
+      <p className="carry small">Carried over from last month: <strong>{match.expected}</strong>
+        {entered === null ? <span className="muted"> · enter the count on hand at the start of the month</span>
+          : diff === 0 ? <span className="tag status-submitted">Matches</span>
+          : <span className="tag differs" title="On hand at the start of last month + received − transfused (from the PCRs) − returned − expired − wasted">Differs by {diff > 0 ? '+' : ''}{diff}</span>}
+      </p>
+    );
+  }
 
   // Times belong to the agency or hospital of the record and are entered in its local time.
   const zoneOf = (d: Row) => props.zone ?? refs.agencies.find(a => a.id === d.agency_id)?.zone ?? refs.facilities.find(f => f.id === d.facility_id)?.zone ?? null;
@@ -220,6 +247,7 @@ export default function DocForm(props: Props) {
                 <span className="field-label">{f.label}{f.element && <span className="el">{f.element}</span>}</span>
                 <input type="text" disabled={readOnly || f.readOnly} value={String(ident[f.name] ?? '')}
                   onChange={e => setIdent(i => ({ ...i, [f.name]: e.target.value }))} />
+                {f.help && <span className="muted small">{f.help}</span>}
               </label>
             ))}
           </div>
@@ -245,6 +273,11 @@ export default function DocForm(props: Props) {
           <fieldset key={def.key}>
             <legend>{def.title}{!def.single && <span className="count">{rows.length}</span>}</legend>
             {def.help && <p className="muted">{def.help}</p>}
+            {props.carryOver && def.table === 'agency_monthly_inventory' && carry && (
+              <p className="muted small">{carry.previous_report
+                ? 'On hand at the start of the month is entered by hand as an audit point. Under each row is the figure carried over from last month\'s report: on hand at its start + received − transfused (counted from the PCRs) − returned − expired − wasted.'
+                : 'There is no report for the month before, so there is no carry-over to compare with the count on hand at the start of the month.'}</p>
+            )}
             {rows.map((row, i) => (
               <div className="child" key={(row.id as string) ?? `new-${i}`}>
                 <div className="grid">
@@ -253,6 +286,7 @@ export default function DocForm(props: Props) {
                       onChange={v => setRows(def, rows.map((r, j) => (j === i ? { ...r, [col.name]: v } : r)))} />
                   ))}
                 </div>
+                {props.carryOver && def.table === 'agency_monthly_inventory' && carryNote(row)}
                 {!readOnly && <button type="button" className="link danger" onClick={() => setRows(def, rows.filter((_, j) => j !== i))}>Remove</button>}
               </div>
             ))}

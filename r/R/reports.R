@@ -1,5 +1,6 @@
 # Stakeholder reports: monthly, quarterly and annual, for an EMS agency, a hospital, a blood supplier, a state or the
-# whole system. stakeholder_data() gathers what a report needs; reports/stakeholder_report.Rmd lays it out as a PDF.
+# whole system. stakeholder_data() gathers what a report needs; reports/stakeholder_report.Rmd lays it out, on screen
+# (HTML) in the dashboard and as a PDF for export.
 
 REPORT_AUDIENCES <- c(agency = "EMS agency", hospital = "Hospital", supplier = "Blood supplier", state = "State", system = "All agencies")
 
@@ -70,21 +71,22 @@ stakeholder_data <- function(d, audience, scope, period) {
        data = out, cases = case_table(out), monthly = m, inventory = inventory_summary(inv, given), inventory_rows = inv, units_given = given)
 }
 
-#' Inventory by product for a period: what was received, transfused (counted from PCRs), returned, expired and wasted.
+#' Inventory by product for a period: what was on hand when the period started (carried over from the month before),
+#' and what was received, transfused (counted from PCRs), returned, expired and wasted.
 inventory_summary <- function(inv, given) {
   products <- c(whole_blood = "Whole blood", prbc = "Packed red cells", plasma = "Plasma (liquid or fresh frozen)", dried_plasma = "Freeze-dried plasma", other = "Other blood products")
   total <- function(code, column) sum(inv[[column]][inv$product_category == code], na.rm = TRUE)
   rows <- lapply(names(products), function(code) {
-    last <- inv[inv$product_category == code, , drop = FALSE]
-    last <- last[last$month_start == suppressWarnings(max(last$month_start)), , drop = FALSE]
+    first <- inv[inv$product_category == code, , drop = FALSE]
+    first <- first[first$month_start == suppressWarnings(min(first$month_start)), , drop = FALSE]
     received <- total(code, "units_received"); lost <- total(code, "units_expired") + total(code, "units_wasted")
-    data.frame(Product = products[[code]], Received = received, Transfused = sum(given$product_category == code), Returned = total(code, "units_returned"),
-               Expired = total(code, "units_expired"), Wasted = total(code, "units_wasted"), `On hand at end` = sum(last$units_on_hand, na.rm = TRUE),
+    data.frame(Product = products[[code]], `On hand at start` = sum(first$units_on_hand, na.rm = TRUE), Received = received, Transfused = sum(given$product_category == code), Returned = total(code, "units_returned"),
+               Expired = total(code, "units_expired"), Wasted = total(code, "units_wasted"),
                `Lost` = if (received > 0) sprintf("%.0f%%", 100 * lost / received) else "", check.names = FALSE, stringsAsFactors = FALSE)
   })
   out <- do.call(rbind, rows)
   # Lost = expired plus wasted, as a share of units received
-  out[out$Received > 0 | out$Transfused > 0 | out$`On hand at end` > 0, , drop = FALSE]
+  out[out$Received > 0 | out$Transfused > 0 | out$`On hand at start` > 0, , drop = FALSE]
 }
 
 #' One line per agency for system and state reports.
@@ -123,8 +125,9 @@ plot_time_of_day <- function(cases) {
     ggplot2::labs(title = "Time of day of the 911 call", subtitle = "Local time of the transporting agency, 24-hour clock", x = "Hour", y = "Patients") + tf_theme()
 }
 
-#' Text that is safe inside the LaTeX of the PDF report.
+#' Text that is safe inside the LaTeX of the PDF report. On screen (HTML) the text is left as it is.
 tex <- function(x) {
+  if (!knitr::is_latex_output()) return(as.character(x))
   x <- gsub("\\\\", "/", as.character(x))
   gsub("([&%$#_{}])", "\\\\\\1", x)
 }
@@ -135,13 +138,18 @@ report_now <- function() {
   paste(format(Sys.time(), "%Y-%m-%d %H:%M", tz = zone), format(Sys.time(), "%Z", tz = zone))
 }
 
-#' Render a stakeholder report to a PDF file.
-render_stakeholder_report <- function(rep, file, user, rmd = "/srv/transfuser/reports/stakeholder_report.Rmd") {
+#' Render a stakeholder report: "pdf" for export, or "html" for the screen (a fragment that the dashboard shows
+#' in the page, with the charts embedded). `dark` draws the on-screen charts for the dashboard's dark mode.
+render_stakeholder_report <- function(rep, file, user, rmd = "/srv/transfuser/reports/stakeholder_report.Rmd", format = c("pdf", "html"), dark = FALSE) {
+  format <- match.arg(format)
   work <- tempfile("report"); dir.create(work)
   on.exit(unlink(work, recursive = TRUE))
+  old <- options(transfuser.dark = format == "html" && isTRUE(dark)); on.exit(options(old), add = TRUE)
   tmp <- file.path(work, "stakeholder_report.Rmd")
   file.copy(rmd, tmp, overwrite = TRUE)
-  out <- rmarkdown::render(tmp, output_file = "report.pdf", output_dir = work, quiet = TRUE, envir = new.env(parent = globalenv()),
+  # The on-screen fragment sits inside the dashboard page, so its headings get no element ids of their own.
+  out <- rmarkdown::render(tmp, output_format = if (format == "html") rmarkdown::html_fragment(fig_retina = 2, section_divs = FALSE, md_extensions = "-auto_identifiers") else NULL,
+    output_file = paste0("report.", format), output_dir = work, quiet = TRUE, envir = new.env(parent = globalenv()),
     params = list(rep = rep, user = user, generated = report_now(), build = Sys.getenv("TRANSFUSER_BUILD", "development")))
   file.copy(out, file, overwrite = TRUE)
   invisible(file)

@@ -63,6 +63,9 @@ export const canEditFacility = (u: CurrentUser, id?: string | null) => check(u, 
 export const agencyScope = (u: CurrentUser, kind: 'read' | 'write' | 'edit') => scope(u, `${kind}Agency` as Rule);
 export const facilityScope = (u: CurrentUser, kind: 'read' | 'write' | 'edit') => scope(u, `${kind}Facility` as Rule);
 
+/** The user portal: an Admin manages every user; Agency and Hospital Admins see the users of their agency or hospital. */
+export const canManageUsers = (u: CurrentUser) => isAdmin(u) || any(agencyScope(u, 'edit')) || any(facilityScope(u, 'edit'));
+
 export function capabilities(u: CurrentUser) {
   return {
     admin: isAdmin(u),
@@ -72,6 +75,7 @@ export function capabilities(u: CurrentUser) {
     hospitalRead: any(facilityScope(u, 'read')),
     hospitalWrite: any(facilityScope(u, 'write')),
     facilityEdit: any(facilityScope(u, 'edit')),
+    users: canManageUsers(u),
   };
 }
 export type Capabilities = ReturnType<typeof capabilities>;

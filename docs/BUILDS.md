@@ -3,6 +3,45 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261113.5
+
+- **Registry number.** TransfuseR gives every patient on an incident its own number, `TFR-<year>-<running number>`
+  (for example `TFR-2026-000042`). Every linked PCR and the hospital follow-up share it. It is shown on the PCR, in
+  the lists, in the linking menu and on the follow-up, and it is the patient label in the dashboard, the registry
+  export and the reports. It is not an identifier. When two patients are linked, the number given first is kept and
+  the other is retired.
+- **Incident, response and PCR numbers** are explained on the form: the incident number is the same for every unit
+  and every patient of the agency on the incident, the response number is one unit's, and the PCR number is one
+  patient's encounter with one unit. A PCR number can be used once in an agency. The linking menu lists other units
+  of the same agency on the same incident number first, and also finds a PCR by its registry number.
+- **New hospital follow-up from pick lists.** Hospital, then incident number, then PCR number: each list narrows the
+  next. The lists hold the patients brought to the hospital who have no follow-up yet, by the PCR of the transporting
+  unit, which is the master record. Nothing is typed to find the patient.
+- **Inventory: on hand at the start of the month.** The monthly report asks for the count on hand at the start of the
+  month, entered by hand as an audit point. Beside each row the form shows the figure carried over from the month
+  before (on hand at its start + received - transfused - returned - expired - wasted) and flags a difference. The
+  reports show "On hand at start"; the count at the end of the month is gone.
+- **Reports on screen.** The Stakeholder Reports tab renders the R Markdown report in the page for the chosen
+  audience, scope and period. "Export PDF" gives the same report as a PDF for the month, quarter or year.
+- **User portal.** A Users page: add, edit, disable and remove users, with first name, last name, email and phone,
+  and give them roles. A user who has signed in is never removed, only disabled; dummy accounts and accounts never
+  used can be removed. Admins can require a password change and set a new temporary password. Agency Admins and
+  Hospital Admins see the users of their agency or hospital and can require a password change. With the bundled
+  sign-in service the portal also creates, updates, disables and removes the sign-in account; with another OIDC
+  provider it keeps TransfuseR's record and links to the provider.
+- **Password rules** (bundled sign-in service): at least 12 characters with an upper-case letter, a lower-case letter,
+  a number and a symbol; not one of the last 3 passwords; changed at least every 360 days.
+- **First administrator.** The first start creates the account `admin` with a generated temporary password, shown
+  once; the first sign-in asks for a new password. `make admin-password` gives a new temporary password. The dummy
+  data and its users can be removed and `admin` stays.
+- **Dummy data in one area.** The dummy agencies, hospitals, suppliers and incidents are all placed in and around
+  Henry County, Georgia, on Eastern time: a Level 3 trauma center, a community hospital without a trauma
+  designation, a Level 1 trauma center and a pediatric Level 1 trauma center, with pediatric patients, two units of
+  one agency on the same incident, and inventory that follows on from month to month.
+- Decided without the owner, easy to change: an Agency Admin or Hospital Admin can require a password change but
+  cannot add users, change roles or set a temporary password; a follow-up can only be opened for a patient whose
+  transporting PCR names the hospital as its destination.
+
 ## 0.0.1 build 20261113.4
 
 - **Stakeholder reports (PDF).** Monthly, quarterly and annual reports made with R Markdown, for an EMS agency, a
@@ -30,7 +69,8 @@ and is shown in the footer of the web application and on the dashboard.
   AABB accreditation, location and contact. An Admin adds suppliers; an Agency Admin can request one, and the Admin
   approves it or merges it into a supplier that is already listed. A unit number fills in its supplier from its
   first five characters.
-- Decided without the owner, easy to change: "on hand" is the count at the end of the month.
+- Decided without the owner, easy to change: "on hand" is the count at the end of the month. (Changed in build
+  20261113.5: it is the count at the start of the month.)
 
 ## 0.0.1 build 20261113.3
 

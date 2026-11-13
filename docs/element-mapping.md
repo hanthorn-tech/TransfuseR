@@ -83,10 +83,10 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | eProcedures.06 | Procedure Successful | Required | `transfuser.procedure_performed.successful` |  |
 | eProcedures.07 | Procedure Complication | Required | `transfuser.procedure_performed.complication` |  |
 | eProcedures.13 | Vascular Access Location | Recommended | `transfuser.procedure_performed.vascular_access_location` |  |
-| eRecord.01 | Patient Care Report Number | Mandatory | `transfuser_phi.response_identifier.pcr_number` | PHI. |
+| eRecord.01 | Patient Care Report Number | Mandatory | `transfuser_phi.response_identifier.pcr_number` | PHI. This patient's encounter with this unit. Unique within the agency. |
 | eResponse.01 | EMS agency | Mandatory | `transfuser.ems_response.agency_id` | Agency name is eResponse.02 (SEMSTAR expanded 3). |
-| eResponse.03 | Incident Number | Required | `transfuser_phi.response_identifier.incident_number` | PHI. |
-| eResponse.04 | EMS Response Number | Required | `transfuser_phi.response_identifier.response_number` | PHI. |
+| eResponse.03 | Incident Number | Required | `transfuser_phi.response_identifier.incident_number` | PHI. The same for every unit and every patient of this agency on the incident. |
+| eResponse.04 | EMS Response Number | Required | `transfuser_phi.response_identifier.response_number` | PHI. One for each unit of this agency on the incident; the same for every patient that unit saw. |
 | eResponse.05 | Type of Service Requested | Mandatory | `transfuser.ems_response.service_requested` |  |
 | eResponse.14 | EMS Unit Call Sign | Mandatory | `transfuser.ems_response.unit_call_sign` |  |
 | eScene.09 | Incident Location Type | Required | `transfuser.ems_response.incident_location_type` | SEMSTAR core 7. |

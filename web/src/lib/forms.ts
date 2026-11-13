@@ -29,13 +29,16 @@ export const FACILITY_CHILDREN: ChildDef[] = [
 
 export const setsFor = (root: string, children: ChildDef[] = []) => choiceSetsOf(root, ...children.map(c => c.table));
 
+// Widest first: the incident (every unit and patient of the agency), the response (one unit), the PCR (one patient of that unit).
+const IDENTIFIER_ORDER = ['incident_number', 'response_number', 'pcr_number'];
 export const RESPONSE_IDENTIFIERS: IdentifierField[] = formColumns('response_identifier')
-  .map(c => ({ name: c.name, label: c.label, element: c.element ?? undefined }));
+  .map(c => ({ name: c.name, label: c.label, element: c.element ?? undefined, help: c.notes?.replace(/^PHI\.\s*/, '') || undefined }))
+  .sort((a, b) => IDENTIFIER_ORDER.indexOf(a.name) - IDENTIFIER_ORDER.indexOf(b.name));
 const pick = (name: string) => RESPONSE_IDENTIFIERS.find(f => f.name === name)!;
 export const FOLLOWUP_IDENTIFIERS: IdentifierField[] = [
   { name: 'mrn', label: 'Hospital medical record number (MRN)' },
-  { ...pick('pcr_number'), readOnly: true },
-  { ...pick('incident_number'), readOnly: true },
+  { ...pick('incident_number'), readOnly: true, help: 'From the EMS record of the transporting unit.' },
+  { ...pick('pcr_number'), readOnly: true, help: 'The transporting unit\'s PCR: the master record of this patient.' },
 ];
 
 /** Keep only the agencies or hospitals the user may write to, for the pickers on entry forms. */

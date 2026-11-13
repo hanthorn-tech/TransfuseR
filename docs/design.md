@@ -17,8 +17,15 @@
 ## Patient cases and linked PCRs
 
 - Every EMS response belongs to a row in `patient_case`. A new response gets a case of its own.
+- A case has a registry number, `TFR-<year>-<running number>`, given when the case is made. It is the patient's label
+  everywhere and is not an identifier. Linking keeps the case with the hospital follow-up, or else the one whose
+  number was given first; the other number is retired (written to the audit log) and never used again.
+- The three NEMSIS numbers nest: the incident number (eResponse.03) is shared by every unit and patient of an agency
+  on an incident, the response number (eResponse.04) is one unit's, the PCR number (eRecord.01) is one patient's
+  encounter with one unit and is unique within the agency.
 - Linking moves PCRs into one case. A user links from a PCR they have Data Entry access to, to any PCR found in the
-  linking menu: PCRs of any agency notified within 24 hours, or an exact PCR or incident number. The menu shows the
+  linking menu: PCRs of any agency notified within 24 hours (other units of the same agency on the same incident
+  number first), or an exact PCR number, incident number or registry number. The menu shows the
   agency, unit, time, age, sex, destination and transport disposition of a candidate, and never its identifiers.
 - The master record is the PCR of the unit that transported the patient: transport disposition (eDisposition.30)
   "Transport by This EMS Unit", then a recorded destination, then the latest arrival at the destination. The database
@@ -70,6 +77,25 @@
 - Write access is identifier access: Admin, Data Entry, Agency Admin and Hospital Admin. Read Only roles get no
   identifiers from the API or the UI.
 - The dashboard connects as `transfuser_report`, which is read-only and has no access to `transfuser_phi`.
+- The new follow-up form reads its pick lists from `transfuser_phi.followup_candidates()`: for one hospital, the
+  incident number and PCR number of the master record of each patient brought there who has no follow-up yet. The
+  read is logged for every record listed.
+
+## Users and sign-in accounts
+
+- `app_user` holds TransfuseR's record of a person: username, first and last name, email, phone, active. Grants
+  give the roles. The OIDC provider holds the sign-in account and the password.
+- With `IDP_MANAGEMENT=keycloak` (the bundled Keycloak) the web application manages the sign-in accounts through the
+  Keycloak admin API, as its own service account (`web/src/lib/idp.ts`; the permission is given by
+  `scripts/keycloak-setup.sh`, which also sets the password policy). With another provider the portal changes only
+  TransfuseR's record.
+- A user who has signed in is never deleted: a trigger refuses it, and the portal offers "Disable" instead. Dummy
+  accounts and accounts never used can be removed. Disabling also blocks the sign-in account and ends its sessions.
+- Agency Admins and Hospital Admins read the users (and only the grants) of their own agency or hospital through
+  row-level security, and can require a password change (`transfuser.can_act_on_user()`).
+- Changes to a user, forced password changes and temporary passwords are written to `transfuser.audit_log`. A
+  temporary password is shown once and stored nowhere.
+- `scripts/create-admin.sh` makes the first administrator, `admin`, when no Admin exists that is not a dummy.
 
 ## Dashboard and report
 
@@ -122,7 +148,10 @@
   patient contacts and billable calls. The fields are based on NEMSIS dAgency.15 to dAgency.22 but are the owner's
   own definitions, so the form shows "based on" beside them.
 - **Monthly program report:** PHBT program status, the same volume fields, and the inventory by product and,
-  optionally, supplier: on hand at the end of the month, received, returned, expired and wasted.
+  optionally, supplier: on hand at the start of the month, received, returned, expired and wasted.
+- On hand at the start of the month is entered by hand. `transfuser.monthly_carry_over()` works out what the month
+  before should have left (on hand at its start + received - transfused, counted from the PCRs - returned - expired
+  - wasted); the form shows it beside the entry and flags a difference. The entry is never overwritten.
 - `transfuser.annual_from_monthly()` works out the annual statistics from the twelve monthly reports of a year, only
   when all twelve are submitted: counts are summed, and service area size and population come from the latest month.
 - Forms are draft or submitted. A change to a submitted form, or to its inventory rows, is written to
@@ -143,13 +172,14 @@
 
 ## Stakeholder reports
 
-- `reports/stakeholder_report.Rmd` renders to PDF (LaTeX from TinyTeX in the dashboard image). `stakeholder_data()`
-  in `r/R/reports.R` gathers the data for one audience, scope and period.
+- `reports/stakeholder_report.Rmd` is one R Markdown file with two outputs: an HTML fragment that the dashboard shows
+  in the page, and a PDF for export (LaTeX from TinyTeX in the dashboard image). `stakeholder_data()` in
+  `r/R/reports.R` gathers the data for one audience, scope and period.
 - Audiences: an EMS agency (its patients, whether or not it transported them, and its inventory), a hospital (patients
   it received and their outcomes), a blood supplier (its units and the inventory reported against it), a state (its
   agencies), or all agencies. Periods: calendar month, quarter or year, by the patient's local incident date.
-- The Stakeholder Reports screen of the dashboard sets the audience, scope and period and downloads the PDF. A report
-  holds only the records its preparer can see. Counts are not suppressed.
+- The Stakeholder Reports screen of the dashboard sets the audience, scope and period, shows the report, and exports
+  it as a PDF. A report holds only the records its preparer can see. Counts are not suppressed.
 - Planned roll-up levels beyond these: region and federal region, between state and national. They need a region
   assigned to each agency and are not built.
 

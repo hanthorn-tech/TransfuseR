@@ -6,7 +6,7 @@ facility_location_code,transfuser,Hospital state location code,Organization,faci
 blood_supplier,transfuser,Blood supplier,Organization,supplier,,,1
 app_user,transfuser,User,Access,user_self,,oidc_subject;username,1
 user_grant,transfuser,Grant,Access,grant_self,user_id,,1
-patient_case,transfuser,Patient case (one patient with one or more linked PCRs),EMS,case_self,,,1
+patient_case,transfuser,Patient case (one patient with one or more linked PCRs),EMS,case_self,,registry_number,1
 ems_response,transfuser,EMS response,EMS,response_root,agency_id,,1
 vital_sign,transfuser,Vital signs,EMS,response,response_id,,1
 procedure_performed,transfuser,Procedure,EMS,response,response_id,,1

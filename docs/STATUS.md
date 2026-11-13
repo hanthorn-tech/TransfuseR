@@ -6,7 +6,7 @@ Updated after every step of section 8 of the build brief.
 
 ## Done
 
-1. **Database.** `model/*.csv` is the source of truth (25 tables, 246 columns, 1,395 choice values).
+1. **Database.** `model/*.csv` is the source of truth (26 tables, 277 columns, 1,496 choice values).
    `node db/tools/build.mjs schema` generates the SQL, row-level security, the web model and `docs/data-dictionary.md`.
    `db/migrate.sh` builds the schema on an empty PostgreSQL 16 database with no errors.
    Checked by hand: the NASEMSO procedure and blood product rule, choice validation, read-only users get no identifiers,
@@ -18,10 +18,12 @@ Updated after every step of section 8 of the build brief.
    of the 13 roles, plus one with mixed grants and one with none.
 3. **EMS entry.** One form for an EMS response: times, scene, patient, situation, history, vital signs, procedures,
    medications, blood products (one row per unit) and cardiac arrest. Each field shows its NEMSIS element.
-4. **Hospital entry.** Follow-up form, found by PCR number and incident number. Labs, interventions, reactions and outcomes.
+4. **Hospital entry.** Follow-up form, opened from pick lists (hospital, incident number, PCR number of the transporting unit).
+   Labs, interventions, reactions and outcomes.
 5. **Lists.** Pick lists come from the NEMSIS lists and enumerations; labels are shown and codes are stored.
    The database refuses a code that is not in its list.
-6. **Admin menu.** Add, edit and deactivate agencies and hospitals, set the PHBT flag, manage users and grants.
+6. **Admin menu.** Add, edit and deactivate agencies and hospitals, set the PHBT flag. **Users page:** add, edit, disable and
+   remove users, give roles, require a password change; sign-in accounts in the bundled Keycloak are managed with it.
 7. **Agency and hospital information.** Agency Admin and Hospital Admin edit their own record, not its identity.
 8. **Program forms.** Annual agency statistics and the monthly PHBT report with inventory and suppliers.
    Draft and submitted status; edits after submission are logged and listed on the form.
@@ -37,11 +39,13 @@ Updated after every step of section 8 of the build brief.
 | Check | Result | How |
 |---|---|---|
 | Schema builds from scratch on an empty PostgreSQL 16 database | Pass | `db/reset.sh`, and a clean checkout |
-| Each of the 13 roles tested with a Keycloak test user; Read Only sees no PHI; Data Entry limited to its scope | Pass | `make test-api` (354 checks) and `make test-ui` |
+| Each of the 13 roles tested with a Keycloak test user; Read Only sees no PHI; Data Entry limited to its scope | Pass | `make test-api` (419 checks) and `make test-ui` |
 | A mixed-grant user sees exactly the records of each grant | Pass | `make test-api` |
 | A response with two transfusions makes two rows and passes the NASEMSO rule | Pass | `make test-api`, `make test-ui` |
 | R interval functions give the expected values for fixed timestamps | Pass | `make test-r` (120 checks) |
-| Stakeholder PDF reports for every audience and period; local time and 24-hour clock; suppliers; calculated program values | Pass | `make test-report` (20 checks), `make test-api`, `make test-ui` |
+| Stakeholder reports on screen and as PDF for every audience and period; local time and 24-hour clock; suppliers; calculated program values | Pass | `make test-report` (24 checks), `make test-api`, `make test-ui` |
+| Registry numbers; follow-up pick lists; PCR number unique in an agency; inventory carry-over | Pass | `make test-api`, `make test-ui` |
+| User portal: add, edit, disable, remove, roles, forced password change, scoped admins; password rules; first administrator | Pass | `make test-api`, `make test-ui` |
 | Linked PCRs: link, unlink, master record, cross-agency read without identifiers, one patient in reports | Pass | `make test-api`, `make test-r`, `make test-ui` |
 | Shiny dashboard and R Markdown report run and show the core metrics | Pass | `make test-report`, `make test-ui` |
 | Dashboard: KPIs, launcher cards, interactive charts, heat map, registry and CSV export, no identifiers | Pass | `make test-ui` |
@@ -56,7 +60,7 @@ All six steps were run from a clean clone on empty volumes, and again on the dev
 3. EMS Data Entry creates a response with two transfusions and finds it in the registry. Pass (`make test-ui`).
 4. Read Only sees no identifier in the registry, on a record, or in hospital follow-up. Pass (`make test-ui`, `make test-api`).
 5. The dashboard and the downloaded R Markdown report show the dummy data. Pass (`make test-ui`, `make test-report`).
-6. `make demo-clean` removes every dummy row (1,347 -> 0 in the last run) and the 15 DUMMY sign-in users. Pass.
+6. `make demo-clean` removes every dummy row (1,038 -> 0 in the last run) and the 15 DUMMY sign-in users. Pass.
 
 ## Partly done
 
@@ -99,10 +103,26 @@ Choices made without the owner, most conservative option taken. Change any of th
 - **Cause of bleeding** is entered as a SEMSTAR category (`bleeding_cause`); the coded impression and cause of injury are kept too.
 - **Hospital users do not see EMS records, and EMS users do not see hospital records.** The follow-up form shows a
   short summary of the patient's EMS care (date, agencies, destination, number of units). "All" and Admin roles see both sides.
-- **Follow-up linkage** needs the PCR number and the incident number of one of the patient's PCRs to match, and one
-  of the PCRs must have the user's hospital as its destination (or none has a destination).
+- **Follow-up linkage.** A follow-up is opened from the pick lists, which hold the patients whose master record (the
+  transporting unit's PCR) names the user's hospital as its destination, has a PCR number and an incident number,
+  and has no follow-up yet. A patient whose EMS record has no destination cannot be chosen until the agency adds it.
 - **Per-region ISS and AIS scores** are not built. The SEMSTAR mapping for them is waiting for SME review. Total ISS is recorded.
 - **Users are matched by username at first login** when an Admin added them before they signed in.
+- **Users and passwords (build 20261113.5).** Decided by the owner: a portal to add, edit and disable users with name,
+  email and phone; real users are never removed; Admins, Agency Admins and Hospital Admins can force a password
+  change; the password rules; OIDC stays the way to sign in, so an organization's own provider can replace the
+  bundled one. Choices made in building it:
+  - Agency Admins and Hospital Admins see the users who hold a role for their agency or hospital and can require a
+    password change. Adding users, changing roles, disabling and temporary passwords stay with the Admin.
+  - A scoped admin cannot require a password change of an Admin.
+  - The password rules are set in the bundled Keycloak realm and apply to every account there, the dummy accounts
+    included. With another provider the rules are that provider's.
+  - "Signed in" means the account has been used at least once. An account that was never used can be removed.
+  - The phone number is kept in TransfuseR only; name and email are also kept at the sign-in service.
+  - Usernames that start with `dummy-` belong to the dummy data.
+- **Registry numbers (build 20261113.5).** One running number for all years; the year in the number is the year of
+  the incident in the agency's local time. A number is never reused: linking retires the newer number, and a PCR
+  that is unlinked gets a new one.
 - **Development sign-in.** The Keycloak realm allows the password grant so the API tests can sign in as each
   dummy user. Turn it off for any realm that holds real accounts.
 - **The web application container uses host networking**, so it reaches the OIDC issuer at the same URL as the browser.
@@ -110,8 +130,9 @@ Choices made without the owner, most conservative option taken. Change any of th
 - **Program forms, suppliers, local time and reports (build 20261113.4).** Decided by the owner: PDF reports with a
   scope and period screen, four audiences, local time on a 24-hour clock, the Dataverse field list for the annual
   form, calculated values not entered, and a supplier directory with Admin approval. Choices made in building it:
-  - **"On hand" is the count at the end of the month.** The owner was asked and did not say; change the label and the
-    report note if it should be the start.
+  - "On hand" is the count at the start of the month, carried over from the month before (owner decision, build
+    20261113.5). It is entered by hand; the form shows the calculated carry-over beside it and flags a difference.
+    Nothing fills it in automatically.
   - The monthly form carries every annual field, including service area size and population; the annual calculation
     sums the counts and takes size and population from the latest month.
   - A PCR is counted in the month of its unit notified time, in the agency's local time.
@@ -126,7 +147,7 @@ Choices made without the owner, most conservative option taken. Change any of th
   - The primary impression chart uses the NEMSIS impression labels instead of a hand-written code table.
   - Etiology uses the recorded SEMSTAR cause of bleeding first, then the first dashboard's rules.
   - The map uses OpenStreetMap tiles in both colour modes; the free dark map style now needs an API key.
-  - The dummy incidents are placed at real Georgia ZIP codes so the map has something to show.
+  - The dummy incidents are placed at real ZIP codes in and around Henry County, Georgia, so the map has something to show.
 - **Dark mode is the default**, to match the owner's other sites; light mode is one click away.
 - **The heat map needs internet access in the browser** for the map tiles.
 - **The demo data in `references/demo/` was not used.** All dummy data is generated by `db/dummy/dummy_data.sql`.

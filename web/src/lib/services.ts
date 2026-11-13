@@ -8,8 +8,12 @@ import {
 } from './docs';
 import {
   AGENCY_ROLES, FACILITY_ROLES, ROLE_LABELS, canEditAgency, canEditFacility, canReadAgency, canWriteAgency, canWriteFacility,
-  isAdmin, type CurrentUser,
+  canManageUsers, isAdmin, type CurrentUser,
 } from './perms';
+import {
+  PASSWORD_RULES, idpAccounts, idpAdminUrl, idpCreate, idpDelete, idpExists, idpForcePasswordChange, idpManaged, idpTemporaryPassword, idpUpdate,
+  type IdpAccount, type Profile,
+} from './idp';
 
 export type Option = { code: string; label: string; category: string | null; active: boolean; short?: string | null };
 export type Lists = Record<string, Option[]>;
@@ -59,7 +63,7 @@ async function responseIdentifiers(db: Db, ids: string[]): Promise<Map<string, R
 export async function listResponses(user: CurrentUser) {
   return withUser(user.id, async db => {
     const rows = (await db.query(`
-      select r.id, r.case_id, r.agency_id, r.destination_facility_id, r.unit_notified_at, r.unit_call_sign, r.age, r.is_dummy,
+      select r.id, r.case_id, c.registry_number, r.agency_id, r.destination_facility_id, r.unit_notified_at, r.unit_call_sign, r.age, r.is_dummy,
              transfuser.agency_name(r.agency_id) as agency_name, f.name as destination_name, transfuser.agency_zone(r.agency_id) as zone,
              ${label('local.bleeding_cause', 'r.bleeding_cause')} as bleeding_cause,
              ${label('list.Impression', 'r.primary_impression')} as primary_impression,
@@ -105,8 +109,9 @@ export async function getResponse(user: CurrentUser, id: string) {
       identifiers = Object.fromEntries(RESPONSE_PHI.map(k => [k, found?.[k] ?? null]));
     }
     const pcrs = await casePcrs(db, user, doc.case_id as string);
+    const registry = (await db.query('select transfuser.registry_number($1) as n', [doc.case_id])).rows[0].n as string | null;
     return { doc, identifiers, canWrite, own: canReadAgency(user, doc.agency_id as string),
-      patient: { case_id: doc.case_id as string, pcrs, canManage: pcrs.some(p => p.canWrite) } };
+      patient: { case_id: doc.case_id as string, registry_number: registry, pcrs, canManage: pcrs.some(p => p.canWrite) } };
   });
 }
 
@@ -147,7 +152,10 @@ async function writableResponse(db: Db, user: CurrentUser, id: string) {
   return row as { agency_id: string; case_id: string };
 }
 
-/** PCRs that could be the same patient: within 24 hours of this PCR, or matching a PCR or incident number exactly. */
+/**
+ * PCRs that could be the same patient: within 24 hours of this PCR (other units on the same incident first), or
+ * matching a PCR number, an incident number or a registry number exactly.
+ */
 export async function linkCandidates(user: CurrentUser, id: string, number?: string) {
   return withUser(user.id, async db => {
     const row = await writableResponse(db, user, id);
@@ -194,7 +202,7 @@ export async function listFollowups(user: CurrentUser) {
   return withUser(user.id, async db => {
     const rows = (await db.query(`
       select e.id, e.case_id, e.facility_id, e.ed_arrival_at, e.is_dummy, f.name as facility_name, transfuser.zone_name(f.time_zone, f.daylight_savings) as zone,
-             s.unit_notified_at, s.agency_name,
+             s.unit_notified_at, s.agency_name, s.registry_number,
              s.transfusion_count, s.pcr_count,
              ${label('ntds.ed_discharge_disposition', 'e.ed_disposition')} as ed_disposition,
              ${label('local.yes_no_unknown', 'e.alive_30d')} as alive_30d
@@ -213,18 +221,19 @@ export async function listFollowups(user: CurrentUser) {
   });
 }
 
-/** Find the patient for a follow-up by the PCR number and incident number of any of their PCRs. The search is logged. */
-export async function lookupResponse(user: CurrentUser, input: Row) {
-  const facility = str(input.facility_id), pcr = str(input.pcr_number), incident = str(input.incident_number);
-  if (!facility || !pcr || !incident) throw badRequest('Choose the hospital and enter the PCR number and the incident number.');
-  if (!canWriteFacility(user, facility)) throw forbidden('You cannot enter hospital data for this hospital.');
-  return withUser(user.id, async db => {
-    const found = (await db.query('select transfuser_phi.find_case_for_followup($1, $2, $3) as id', [pcr, incident, facility])).rows[0].id as string | null;
-    if (!found) return { found: false as const };
-    const existing = (await db.query('select id from transfuser.hospital_encounter where case_id = $1', [found])).rows[0]?.id ?? null;
-    return { found: true as const, case_id: found, existing_followup_id: existing, summary: await caseSummary(db, found) };
-  });
+/**
+ * The pick lists of the new follow-up form: patients taken to this hospital who have no follow-up yet, each with the
+ * incident number and the PCR number of the transporting unit. Reading the list is logged for every record in it.
+ */
+export async function followupCandidates(user: CurrentUser, facilityId: string) {
+  if (!facilityId) throw badRequest('Choose the hospital.');
+  if (!canWriteFacility(user, facilityId)) throw forbidden('You cannot enter hospital data for this hospital.');
+  return withUser(user.id, async db => (await db.query('select * from transfuser_phi.followup_candidates($1)', [facilityId])).rows as FollowupCandidate[]);
 }
+export type FollowupCandidate = {
+  response_id: string; case_id: string; registry_number: string; agency_name: string; incident_number: string; pcr_number: string;
+  unit_call_sign: string | null; unit_notified_at: string; zone: string;
+};
 
 export async function getFollowup(user: CurrentUser, id: string) {
   return withUser(user.id, async db => {
@@ -237,7 +246,7 @@ export async function getFollowup(user: CurrentUser, id: string) {
       const enc = (await db.query('select * from transfuser_phi.get_encounter_identifiers($1::uuid[])', [[id]])).rows[0];
       pcrs = (await db.query('select * from transfuser_phi.get_case_identifiers($1)', [doc.case_id])).rows;
       const master = pcrs.find(p => p.is_master) ?? pcrs[0];
-      identifiers = { mrn: enc?.mrn ?? null, pcr_number: master?.pcr_number ?? null, incident_number: master?.incident_number ?? null };
+      identifiers = { mrn: enc?.mrn ?? null, incident_number: master?.incident_number ?? null, pcr_number: master?.pcr_number ?? null };
     }
     return { doc, identifiers, pcrs, canWrite, summary: await caseSummary(db, doc.case_id as string) };
   });
@@ -253,11 +262,11 @@ export async function saveFollowup(user: CurrentUser, id: string | null, input: 
     } else {
       const facility = str(input.facility_id);
       if (!canWriteFacility(user, facility)) throw forbidden('You cannot enter hospital data for this hospital.');
-      const ident = (input.identifiers ?? {}) as Row;
-      const pcr = str(ident.pcr_number), incident = str(ident.incident_number);
-      if (!pcr || !incident) throw badRequest('Enter the PCR number and the incident number to find the patient.');
-      const found = (await db.query('select transfuser_phi.find_case_for_followup($1, $2, $3) as id', [pcr, incident, facility])).rows[0].id;
-      if (!found) throw new ApiError(404, 'No patient with that PCR number and incident number was taken to this hospital.');
+      // The patient is named by the PCR of the transporting unit, chosen from the pick lists.
+      const response = str(input.response_id);
+      if (!response) throw badRequest('Choose the hospital, the incident number and the PCR number of the patient.');
+      const found = (await db.query('select transfuser.followup_case($1, $2) as id', [response, facility])).rows[0].id;
+      if (!found) throw new ApiError(404, 'That PCR is not the transporting unit\'s record of a patient taken to this hospital.');
       const existing = await db.query('select id from transfuser.hospital_encounter where case_id = $1', [found]);
       if (existing.rows.length) throw new ApiError(409, 'A follow-up record already exists for this patient.');
       fixed = { case_id: found, facility_id: facility };
@@ -313,6 +322,16 @@ export async function annualFromMonthly(user: CurrentUser, agencyId: string, yea
   if (!canReadAgency(user, agencyId)) throw forbidden();
   if (!Number.isInteger(year)) throw badRequest('Enter the year first.');
   return withUser(user.id, async db => (await db.query('select transfuser.annual_from_monthly($1, $2) as c', [agencyId, year])).rows[0].c);
+}
+
+/**
+ * What should be on hand at the start of a month, worked out from the report of the month before. The monthly form
+ * shows it beside the figure entered by hand, which stays the audit point.
+ */
+export async function carryOver(user: CurrentUser, agencyId: string, year: number, month: number) {
+  if (!canReadAgency(user, agencyId)) throw forbidden();
+  if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) throw badRequest('Enter the year and the month first.');
+  return withUser(user.id, async db => (await db.query('select transfuser.monthly_carry_over($1, $2, $3) as c', [agencyId, year, month])).rows[0].c);
 }
 
 export async function saveProgram(user: CurrentUser, kind: ProgramKind, id: string | null, input: Row): Promise<string> {
@@ -446,36 +465,147 @@ export async function deleteSupplier(user: CurrentUser, id: string) {
 }
 
 // --------------------------------------------------------- users and grants
+// The user portal. An Admin adds, edits, disables and removes users and gives them grants. Agency Admins and
+// Hospital Admins see the users who hold a grant for their agency or hospital and can require a password change.
+// A person who has signed in is never removed, only disabled; dummy accounts and accounts never used can be removed.
+// Sign-in accounts live at the OIDC provider: see lib/idp.ts for when the portal manages them too.
 const adminOnly = (user: CurrentUser) => { if (!isAdmin(user)) throw forbidden('Only an Admin can manage users and grants.'); };
+const text = (v: unknown) => str(v) || null;
+const fullName = (first: string | null, last: string | null) => [first, last].filter(Boolean).join(' ') || null;
+
+type UserRecord = {
+  id: string; username: string; first_name: string | null; last_name: string | null; display_name: string | null; email: string | null;
+  phone: string | null; active: boolean; last_login_at: string | null; is_dummy: boolean; has_signed_in: boolean; can_act: boolean;
+};
+type GrantRecord = { id: string; user_id: string; role: string; agency_id: string | null; facility_id: string | null; agency_name: string | null; facility_name: string | null };
 
 export async function listUsers(user: CurrentUser) {
-  adminOnly(user);
+  const admin = isAdmin(user);
+  if (!canManageUsers(user)) throw forbidden('Only an Admin, an Agency Admin or a Hospital Admin can see users.');
+  const managed = idpManaged();
+  let accounts: Map<string, IdpAccount> | null = null;
+  let warning: string | null = null;
+  if (managed) {
+    try { accounts = await idpAccounts(); } catch (err) { warning = err instanceof ApiError ? err.message : 'The sign-in service cannot be reached.'; }
+  }
   return withUser(user.id, async db => {
-    const users = (await db.query('select id, username, display_name, email, active, last_login_at, is_dummy, oidc_subject is not null as has_signed_in from transfuser.app_user order by username')).rows;
+    // Row-level security returns every user to an Admin, and to an Agency or Hospital Admin the users (and grants) in their scope.
+    const users = (await db.query(`
+      select id, username, first_name, last_name, display_name, email, phone, active, last_login_at, is_dummy,
+             oidc_subject is not null as has_signed_in, transfuser.can_act_on_user(id) as can_act
+      from transfuser.app_user order by is_dummy, lower(coalesce(last_name, display_name, username)), username`)).rows as UserRecord[];
     const grants = (await db.query(`
       select g.id, g.user_id, g.role, g.agency_id, g.facility_id, a.name as agency_name, f.name as facility_name
       from transfuser.user_grant g left join transfuser.agency a on a.id = g.agency_id left join transfuser.facility f on f.id = g.facility_id
-      order by g.role, a.name, f.name`)).rows;
-    return users.map(u => ({ ...u, grants: grants.filter(g => g.user_id === u.id).map(g => ({ ...g, role_label: ROLE_LABELS[g.role] ?? g.role })) }));
+      order by g.role, a.name, f.name`)).rows as GrantRecord[];
+    return {
+      admin, managed, adminUrl: idpAdminUrl(), warning, passwordRules: managed ? PASSWORD_RULES : null,
+      users: users.map(u => {
+        const account = accounts?.get(u.username.toLowerCase()) ?? null;
+        return {
+          ...u,
+          name: fullName(u.first_name, u.last_name) ?? u.display_name ?? u.username,
+          removable: admin && u.id !== user.id && (u.is_dummy || !u.has_signed_in),
+          account: accounts ? { exists: !!account, enabled: account?.enabled ?? false, passwordChangeRequired: account?.passwordChangeRequired ?? false } : null,
+          grants: grants.filter(g => g.user_id === u.id).map(g => ({ ...g, role_label: ROLE_LABELS[g.role] ?? g.role })),
+        };
+      }),
+    };
   });
 }
+export type UserList = Awaited<ReturnType<typeof listUsers>>;
 
+function userFields(input: Row) {
+  const email = text(input.email)?.toLowerCase() ?? null;
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw badRequest('The email address does not look right.');
+  return { first_name: text(input.first_name), last_name: text(input.last_name), email, phone: text(input.phone) };
+}
+
+/**
+ * Add a user. With the bundled sign-in service the sign-in account is created too, with a temporary password that
+ * is returned once and stored nowhere. With another provider the username must match the one at that provider.
+ */
 export async function createUser(user: CurrentUser, input: Row) {
   adminOnly(user);
   const username = str(input.username).toLowerCase();
-  if (!username) throw badRequest('Enter a username. It must match the username at the sign-in provider.');
-  return withUser(user.id, async db => (await db.query(
-    'insert into transfuser.app_user (username, display_name, email) values ($1, $2, $3) returning id',
-    [username, str(input.display_name) || null, str(input.email) || null])).rows[0].id as string);
+  if (!/^[a-z0-9][a-z0-9._@-]{1,63}$/.test(username)) throw badRequest('Enter a username: 2 to 64 letters, numbers, dots, dashes or underscores.');
+  const f = userFields(input);
+  const managed = idpManaged();
+  if (managed && (!f.first_name || !f.last_name || !f.email)) throw badRequest('Enter the first name, the last name and the email.');
+  return withUser(user.id, async db => {
+    if ((await db.query('select 1 from transfuser.app_user where lower(username) = $1', [username])).rows.length) {
+      throw new ApiError(409, 'A user with this username already exists.');
+    }
+    const id = (await db.query(
+      'insert into transfuser.app_user (username, first_name, last_name, display_name, email, phone) values ($1, $2, $3, $4, $5, $6) returning id',
+      [username, f.first_name, f.last_name, fullName(f.first_name, f.last_name) ?? text(input.display_name), f.email, f.phone])).rows[0].id as string;
+    let temporaryPassword: string | null = null;
+    // A sign-in account that already exists (made at the provider) is left as it is.
+    if (managed && !(await idpExists(username))) {
+      temporaryPassword = await idpCreate(username, { firstName: f.first_name, lastName: f.last_name, email: f.email });
+      await db.query('select transfuser.log_user_action($1, $2)', [id, 'sign_in_account_created']);
+    }
+    return { id, temporary_password: temporaryPassword };
+  });
 }
 
+/** Edit the name, email and phone, or disable and enable the account. Disabling also blocks the sign-in account. */
 export async function updateUser(user: CurrentUser, id: string, input: Row) {
   adminOnly(user);
-  if (id === user.id && input.active === false) throw badRequest('You cannot deactivate your own account.');
+  if (id === user.id && input.active === false) throw badRequest('You cannot disable your own account.');
   return withUser(user.id, async db => {
-    const res = await db.query('update transfuser.app_user set active = coalesce($2, active), display_name = coalesce($3, display_name) where id = $1',
-      [id, typeof input.active === 'boolean' ? input.active : null, str(input.display_name) || null]);
-    if (!res.rowCount) throw notFound();
+    const cur = (await db.query('select username, first_name, last_name, display_name, email, phone, active from transfuser.app_user where id = $1', [id])).rows[0];
+    if (!cur) throw notFound();
+    const f = userFields({ first_name: cur.first_name, last_name: cur.last_name, email: cur.email, phone: cur.phone,
+      ...Object.fromEntries(['first_name', 'last_name', 'email', 'phone'].filter(k => k in input).map(k => [k, input[k]])) });
+    const active = typeof input.active === 'boolean' ? input.active : cur.active as boolean;
+    await db.query('update transfuser.app_user set first_name = $2, last_name = $3, email = $4, phone = $5, active = $6, display_name = $7 where id = $1',
+      [id, f.first_name, f.last_name, f.email, f.phone, active, fullName(f.first_name, f.last_name) ?? cur.display_name]);
+    if (idpManaged()) {
+      const change: Profile = {};
+      if (f.first_name !== cur.first_name) change.firstName = f.first_name;
+      if (f.last_name !== cur.last_name) change.lastName = f.last_name;
+      if (f.email !== cur.email) change.email = f.email;
+      if (active !== cur.active) change.enabled = active;
+      if (Object.keys(change).length) await idpUpdate(cur.username, change);
+    }
+  });
+}
+
+/**
+ * 'force': the person must choose a new password at their next sign-in (Admin, or the Agency or Hospital Admin of the user).
+ * 'temporary': a new temporary password for a forgotten one (Admin only), returned once.
+ */
+export async function userPassword(user: CurrentUser, id: string, action: string) {
+  if (action !== 'force' && action !== 'temporary') throw badRequest('Unknown action.');
+  if (action === 'temporary') adminOnly(user);
+  if (!canManageUsers(user)) throw forbidden();
+  if (!idpManaged()) throw badRequest('Passwords are managed by your organization\'s sign-in provider, not in TransfuseR.');
+  return withUser(user.id, async db => {
+    const row = (await db.query('select username, transfuser.can_act_on_user(id) as ok from transfuser.app_user where id = $1', [id])).rows[0];
+    if (!row) throw notFound();
+    if (!row.ok) throw forbidden('You can only do this for users of your own agency or hospital.');
+    if (action === 'force') {
+      await idpForcePasswordChange(row.username);
+      await db.query('select transfuser.log_user_action($1, $2)', [id, 'force_password_change']);
+      return { ok: true, temporary_password: null as string | null };
+    }
+    const password = await idpTemporaryPassword(row.username);
+    await db.query('select transfuser.log_user_action($1, $2)', [id, 'temporary_password']);
+    return { ok: true, temporary_password: password as string | null };
+  });
+}
+
+/** Remove a dummy account or an account that was never used. Anyone who has signed in is disabled instead. */
+export async function deleteUser(user: CurrentUser, id: string) {
+  adminOnly(user);
+  if (id === user.id) throw badRequest('You cannot remove your own account.');
+  return withUser(user.id, async db => {
+    const row = (await db.query('select username, is_dummy, oidc_subject is not null as has_signed_in from transfuser.app_user where id = $1', [id])).rows[0];
+    if (!row) throw notFound();
+    if (!row.is_dummy && row.has_signed_in) throw new ApiError(409, 'A user who has signed in is never removed. Disable the account instead.');
+    await db.query('delete from transfuser.app_user where id = $1', [id]);
+    if (idpManaged()) await idpDelete(row.username);
   });
 }
 

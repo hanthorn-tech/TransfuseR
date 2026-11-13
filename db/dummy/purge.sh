@@ -12,6 +12,8 @@ tables=$(grep -v '^\s*$' db/dummy/purge_order.txt)
   echo "create temporary table purge_count (ord serial, tbl text, before_rows bigint, after_rows bigint) on commit drop;"
   for t in $tables; do echo "insert into purge_count (tbl, before_rows) select '$t', count(*) from $t where is_dummy;"; done
   for t in $tables; do echo "delete from $t where is_dummy;"; done
+  # Removing the dummy users is itself written to the audit log: remove those rows too.
+  echo "delete from transfuser.audit_log where is_dummy;"
   for t in $tables; do echo "update purge_count set after_rows = (select count(*) from $t where is_dummy) where tbl = '$t';"; done
   echo "\\echo 'Dummy rows per table (before -> after):'"
   echo "select rpad(tbl, 44) || lpad(before_rows::text, 7) || ' -> ' || after_rows from purge_count order by ord;"

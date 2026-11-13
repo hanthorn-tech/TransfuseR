@@ -25,6 +25,68 @@ end $$;
 create trigger audit_grant after insert or update or delete on transfuser.user_grant
   for each row execute function transfuser.audit_grant();
 
+-- User accounts. Changes to an account are logged. A person who has signed in is never removed, only disabled,
+-- so the audit trail of their work keeps its owner; dummy accounts and accounts never used can be removed.
+create function transfuser.audit_user() returns trigger language plpgsql security definer set search_path = pg_temp as $$
+declare
+  v_row transfuser.app_user;
+  v_detail jsonb;
+begin
+  if tg_op = 'DELETE' then v_row := old; else v_row := new; end if;
+  if tg_op = 'UPDATE' then
+    if (new.username, new.email, new.first_name, new.last_name, new.phone, new.active)
+       is not distinct from (old.username, old.email, old.first_name, old.last_name, old.phone, old.active) then
+      return new;
+    end if;
+    v_detail := jsonb_build_object(
+      'before', jsonb_build_object('username', old.username, 'email', old.email, 'first_name', old.first_name, 'last_name', old.last_name, 'phone', old.phone, 'active', old.active),
+      'after', jsonb_build_object('username', new.username, 'email', new.email, 'first_name', new.first_name, 'last_name', new.last_name, 'phone', new.phone, 'active', new.active));
+  else
+    v_detail := jsonb_build_object('username', v_row.username, 'active', v_row.active);
+  end if;
+  insert into transfuser.audit_log (user_id, table_name, record_id, action, detail, is_dummy)
+  values (transfuser.current_user_id(), 'app_user', v_row.id, lower(tg_op), v_detail, v_row.is_dummy or transfuser.is_dummy_user());
+  return v_row;
+end $$;
+create trigger audit_user after insert or update or delete on transfuser.app_user
+  for each row execute function transfuser.audit_user();
+
+create function transfuser.protect_user() returns trigger language plpgsql as $$
+begin
+  if not old.is_dummy and old.oidc_subject is not null then
+    raise exception 'A user who has signed in is never removed. Disable the account instead.' using errcode = '23514';
+  end if;
+  return old;
+end $$;
+create trigger protect_user before delete on transfuser.app_user
+  for each row execute function transfuser.protect_user();
+
+-- Actions on a sign-in account that leave no row change behind (a forced password change, a new temporary password).
+-- An Admin can act on anyone; an Agency Admin or Hospital Admin on users with a grant for their agency or hospital,
+-- but not on an Admin.
+create function transfuser.can_act_on_user(p_user uuid) returns boolean language sql stable security definer set search_path = pg_temp as $$
+  select transfuser.is_admin()
+      or (transfuser.can_manage_user(p_user)
+          and not exists (select 1 from transfuser.user_grant g where g.user_id = p_user and g.role = 'admin'))
+$$;
+grant execute on function transfuser.can_act_on_user(uuid) to transfuser_app;
+
+create function transfuser.log_user_action(p_user uuid, p_action text) returns void
+language plpgsql security definer set search_path = pg_temp as $$
+begin
+  if p_action not in ('force_password_change', 'temporary_password', 'sign_in_account_created', 'sign_in_account_removed') then
+    raise exception 'Unknown action' using errcode = '22023';
+  end if;
+  if not transfuser.can_act_on_user(p_user) then
+    raise exception 'Not allowed' using errcode = '42501';
+  end if;
+  insert into transfuser.audit_log (user_id, table_name, record_id, action, detail, is_dummy)
+  select transfuser.current_user_id(), 'app_user', u.id, p_action, jsonb_build_object('username', u.username), u.is_dummy or transfuser.is_dummy_user()
+  from transfuser.app_user u where u.id = p_user;
+end $$;
+revoke execute on function transfuser.log_user_action(uuid, text) from public;
+grant execute on function transfuser.log_user_action(uuid, text) to transfuser_app;
+
 -- Program forms: draft and submitted. Submitting stamps the form; any change to a submitted form is logged.
 create function transfuser.form_status() returns trigger language plpgsql as $$
 begin
@@ -111,6 +173,33 @@ language sql stable as $$
     'by_product', (select coalesce(jsonb_object_agg(category, n), '{}'::jsonb) from (select category, count(*) as n from unit group by category) x),
     'by_product_supplier', (select coalesce(jsonb_agg(jsonb_build_object('product_category', category, 'supplier_id', supplier_id, 'units', n)), '[]'::jsonb)
        from (select category, supplier_id, count(*) as n from unit group by category, supplier_id) x))
+$$;
+
+-- What should be on hand at the start of a month, worked out from the month before:
+-- on hand at its start + received - transfused (counted from the PCRs) - returned - expired - wasted.
+-- The monthly form shows this beside the figure entered by hand.
+create function transfuser.monthly_carry_over(p_agency uuid, p_year integer, p_month integer) returns jsonb
+language sql stable as $$
+  with prev as (
+    select m.id, m.report_year as y, m.report_month as mo from transfuser.agency_monthly_report m
+    where m.agency_id = p_agency and m.report_year = case when p_month = 1 then p_year - 1 else p_year end
+      and m.report_month = case when p_month = 1 then 12 else p_month - 1 end),
+  used as (
+    select x ->> 'product_category' as category, nullif(x ->> 'supplier_id', '')::uuid as supplier_id, (x ->> 'units')::int as n
+    from prev, jsonb_array_elements(transfuser.monthly_calculated(p_agency, prev.y, prev.mo) -> 'by_product_supplier') x)
+  select jsonb_build_object('previous_report', exists (select 1 from prev), 'rows', coalesce((
+    select jsonb_agg(jsonb_build_object('product_category', i.product_category, 'supplier_id', i.supplier_id,
+      'expected', greatest(0, coalesce(i.units_on_hand, 0) + coalesce(i.units_received, 0) - coalesce(u.n, 0)
+                             - coalesce(i.units_returned, 0) - coalesce(i.units_expired, 0) - coalesce(i.units_wasted, 0))))
+    from prev join transfuser.agency_monthly_inventory i on i.monthly_id = prev.id
+    -- Units given count against the row of their supplier; a row without a supplier takes the units of every
+    -- supplier that has no row of its own for that product.
+    left join lateral (
+      select sum(x.n)::int as n from used x
+      where x.category = i.product_category
+        and (x.supplier_id = i.supplier_id
+          or (i.supplier_id is null and not exists (select 1 from transfuser.agency_monthly_inventory j
+                where j.monthly_id = prev.id and j.product_category = i.product_category and j.supplier_id = x.supplier_id)))) u on true), '[]'::jsonb))
 $$;
 
 -- Annual statistics from the twelve monthly reports of a year. Counts are summed; the service area size and
@@ -213,8 +302,16 @@ create constraint trigger transfusion_rule after insert or update or delete on t
 -- One patient can have several PCRs: a first-response unit and the ambulance, ground EMS and a helicopter,
 -- or a fire department that carries the blood and an agency that transports. Every EMS response belongs to a
 -- patient case. Linked PCRs share the case. The PCR of the unit that transported the patient is the master record.
-create function transfuser.new_case(p_dummy boolean) returns uuid language sql security definer set search_path = pg_temp as $$
-  insert into transfuser.patient_case (is_dummy) values (coalesce(p_dummy, false)) returning id
+-- Each case gets a registry number, TFR-<year of the incident>-<running number>: TransfuseR's own number for one
+-- patient on one incident. Linked PCRs and the hospital record share it. It is not an identifier.
+create sequence transfuser.registry_number_seq;
+create function transfuser.new_case(p_dummy boolean, p_year integer) returns uuid language sql security definer set search_path = pg_temp as $$
+  insert into transfuser.patient_case (is_dummy, registry_number)
+  values (coalesce(p_dummy, false), format('TFR-%s-%s', coalesce(p_year, extract(year from now())::int), lpad(nextval('transfuser.registry_number_seq')::text, 6, '0')))
+  returning id
+$$;
+create function transfuser.registry_number(p_case uuid) returns text language sql stable security definer set search_path = pg_temp as $$
+  select registry_number from transfuser.patient_case where id = p_case
 $$;
 
 -- Choose the master record and remove a case that has no PCR left.
@@ -246,7 +343,9 @@ create function transfuser.assign_case() returns trigger language plpgsql as $$
 begin
   if tg_op = 'INSERT' then
     if current_user = 'transfuser_app' then new.case_id := null; end if;
-    if new.case_id is null then new.case_id := transfuser.new_case(new.is_dummy); end if;
+    if new.case_id is null then
+      new.case_id := transfuser.new_case(new.is_dummy, extract(year from new.unit_notified_at at time zone transfuser.agency_zone(new.agency_id))::int);
+    end if;
   elsif current_user = 'transfuser_app' and new.case_id is distinct from old.case_id then
     raise exception 'PCRs are linked and unlinked with the linking functions' using errcode = '42501';
   end if;
@@ -267,32 +366,39 @@ begin
 end $$;
 create trigger case_changed after insert or update or delete on transfuser.ems_response for each row execute function transfuser.case_changed();
 
--- PCRs that could belong to the same patient: other responses within p_hours of this one, or the given ids.
+-- PCRs that could belong to the same patient: PCRs of the same agency with the same incident number (listed first),
+-- other responses within p_hours of this one, or the given ids. An incident number is the same for every unit and
+-- every patient of an agency on an incident, so it suggests a link but never makes one.
 -- Shows what is needed to recognise the patient, and no identifiers.
 create function transfuser.link_candidates(p_response uuid, p_hours integer default 24, p_ids uuid[] default null)
-returns table (response_id uuid, case_id uuid, agency_name text, unit_call_sign text, unit_notified_at timestamptz, age integer, sex text,
-               destination_name text, transport_disposition text, units integer, linked_pcrs integer)
+returns table (response_id uuid, case_id uuid, registry_number text, agency_name text, unit_call_sign text, unit_notified_at timestamptz, age integer, sex text,
+               destination_name text, transport_disposition text, units integer, linked_pcrs integer, same_incident boolean)
 language plpgsql stable security definer set search_path = pg_temp as $$
 begin
   if not transfuser.can_write_agency(transfuser.response_agency(p_response)) then
     raise exception 'Not allowed to link this PCR' using errcode = '42501';
   end if;
   return query
-    select c.id, c.case_id, a.name, c.unit_call_sign, c.unit_notified_at, c.age,
+    select c.id, c.case_id, pc.registry_number, a.name, c.unit_call_sign, c.unit_notified_at, c.age,
            (select o.label from transfuser.choice_option o where o.set_code = 'ePatient.25' and o.code = c.sex),
            f.name,
            (select o.label from transfuser.choice_option o where o.set_code = 'eDisposition.30' and o.code = c.transport_disposition),
            (select count(*)::int from transfuser.transfusion t where t.response_id = c.id),
-           (select count(*)::int from transfuser.ems_response x where x.case_id = c.case_id)
+           (select count(*)::int from transfuser.ems_response x where x.case_id = c.case_id),
+           s.same
     from transfuser.ems_response me
     join transfuser.ems_response c on c.case_id <> me.case_id and c.is_dummy = me.is_dummy
+    join transfuser.patient_case pc on pc.id = c.case_id
     join transfuser.agency a on a.id = c.agency_id
     left join transfuser.facility f on f.id = c.destination_facility_id
+    cross join lateral (select c.agency_id = me.agency_id and exists (
+        select 1 from transfuser_phi.response_identifier mi join transfuser_phi.response_identifier ci on ci.incident_number = mi.incident_number
+        where mi.response_id = me.id and ci.response_id = c.id) as same) s
     where me.id = p_response
       and case when p_ids is null
-               then c.unit_notified_at between me.unit_notified_at - make_interval(hours => p_hours) and me.unit_notified_at + make_interval(hours => p_hours)
+               then s.same or c.unit_notified_at between me.unit_notified_at - make_interval(hours => p_hours) and me.unit_notified_at + make_interval(hours => p_hours)
                else c.id = any (p_ids) end
-    order by abs(extract(epoch from c.unit_notified_at - me.unit_notified_at))
+    order by s.same desc, abs(extract(epoch from c.unit_notified_at - me.unit_notified_at))
     limit 50;
 end $$;
 
@@ -315,16 +421,23 @@ begin
      and exists (select 1 from transfuser.hospital_encounter where case_id = v_other.case_id) then
     raise exception 'Both patients already have a hospital follow-up record. Remove one of them before linking.' using errcode = '23514';
   end if;
-  -- Keep the case that has the hospital follow-up; otherwise keep the other PCR's case.
+  -- Keep the case that has the hospital follow-up; otherwise keep the case that was opened first, so the patient
+  -- keeps the registry number that was given first. The other registry number is retired and never used again.
   if exists (select 1 from transfuser.hospital_encounter where case_id = v_mine.case_id) then
     v_keep := v_mine.case_id; v_drop := v_other.case_id;
-  else
+  elsif exists (select 1 from transfuser.hospital_encounter where case_id = v_other.case_id) then
     v_keep := v_other.case_id; v_drop := v_mine.case_id;
+  else
+    select c.id into v_keep from transfuser.patient_case c where c.id in (v_mine.case_id, v_other.case_id)
+      order by split_part(c.registry_number, '-', 3)::bigint nulls last, c.id limit 1;
+    v_drop := case when v_keep = v_mine.case_id then v_other.case_id else v_mine.case_id end;
   end if;
+  perform transfuser.audit('patient_case', v_drop, 'registry_number_retired', jsonb_build_object('registry_number', transfuser.registry_number(v_drop), 'merged_into', transfuser.registry_number(v_keep)));
   update transfuser.patient_case set master_locked = false where id = v_keep;
   update transfuser.ems_response set case_id = v_keep where case_id = v_drop;
   perform transfuser.refresh_case(v_keep);
-  perform transfuser.audit('patient_case', v_keep, 'link', jsonb_build_object('response', p_response, 'linked_to', p_other, 'merged_case', v_drop));
+  perform transfuser.audit('patient_case', v_keep, 'link', jsonb_build_object('response', p_response, 'linked_to', p_other, 'merged_case', v_drop,
+    'registry_number', transfuser.registry_number(v_keep)));
   return v_keep;
 end $$;
 
@@ -341,7 +454,7 @@ begin
   if (select count(*) from transfuser.ems_response where case_id = v_row.case_id) < 2 then
     raise exception 'This PCR is not linked to another PCR' using errcode = '23514';
   end if;
-  v_new := transfuser.new_case(v_row.is_dummy);
+  v_new := transfuser.new_case(v_row.is_dummy, extract(year from v_row.unit_notified_at at time zone transfuser.agency_zone(v_row.agency_id))::int);
   update transfuser.ems_response set case_id = v_new where id = p_response;
   perform transfuser.audit('patient_case', v_row.case_id, 'unlink', jsonb_build_object('response', p_response, 'new_case', v_new));
   return v_new;
@@ -380,14 +493,15 @@ create trigger check_destination before insert or update of case_id, facility_id
 -- Limited view of a patient case for the hospital follow-up form: no identifiers.
 create function transfuser.case_summary(p_case uuid)
 returns table (case_id uuid, unit_notified_at timestamptz, agency_name text, destination_name text, transfusion_count integer,
-               pcr_count integer, agencies text)
+               pcr_count integer, agencies text, registry_number text)
 language sql stable security definer set search_path = pg_temp as $$
   select c.id,
          (select min(r.unit_notified_at) from transfuser.ems_response r where r.case_id = c.id),
          a.name, f.name,
          (select count(*)::int from transfuser.transfusion t join transfuser.ems_response r on r.id = t.response_id where r.case_id = c.id),
          (select count(*)::int from transfuser.ems_response r where r.case_id = c.id),
-         (select string_agg(distinct x.name, ', ') from transfuser.ems_response r join transfuser.agency x on x.id = r.agency_id where r.case_id = c.id)
+         (select string_agg(distinct x.name, ', ') from transfuser.ems_response r join transfuser.agency x on x.id = r.agency_id where r.case_id = c.id),
+         c.registry_number
   from transfuser.patient_case c
   left join transfuser.ems_response m on m.id = c.master_response_id
   left join transfuser.agency a on a.id = m.agency_id
@@ -439,6 +553,11 @@ begin
   if not transfuser.can_write_agency(transfuser.response_agency(p_response)) then
     raise exception 'Not allowed to write identifiers for this response' using errcode = '42501';
   end if;
+  if nullif(p_pcr, '') is not null and exists (
+       select 1 from transfuser_phi.response_identifier i join transfuser.ems_response r on r.id = i.response_id
+       where i.pcr_number = p_pcr and i.response_id <> p_response and r.agency_id = transfuser.response_agency(p_response)) then
+    raise exception 'PCR number % is already used by another PCR of this agency', p_pcr using errcode = '23505';
+  end if;
   insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number, response_number)
   values (p_response, nullif(p_pcr, ''), nullif(p_incident, ''), nullif(p_response_number, ''))
   on conflict on constraint response_identifier_response_id_key do update
@@ -473,26 +592,19 @@ begin
   perform transfuser_phi.log_access('write', 'encounter_identifier', p_encounter, 'mrn');
 end $$;
 
--- Hospital follow-up is found by the PCR number and incident number of any PCR of the patient.
-create function transfuser_phi.find_case_for_followup(p_pcr text, p_incident text, p_facility uuid) returns uuid
-language plpgsql security definer set search_path = pg_temp as $$
-declare
-  v_response uuid;
-  v_case uuid;
+-- A follow-up is opened from the pick lists of the new follow-up form (transfuser_phi.followup_candidates), which
+-- name the PCR of the transporting unit. This returns the patient of that PCR when it is the master record and
+-- the patient was taken to the hospital.
+create function transfuser.followup_case(p_response uuid, p_facility uuid) returns uuid
+language plpgsql stable security definer set search_path = pg_temp as $$
 begin
   if not transfuser.can_write_facility(p_facility) then
     raise exception 'Not allowed to create follow-up records for this hospital' using errcode = '42501';
   end if;
-  select r.id, r.case_id into v_response, v_case
-    from transfuser_phi.response_identifier i
-    join transfuser.ems_response r on r.id = i.response_id
-    where i.pcr_number = p_pcr and i.incident_number = p_incident
-      and (exists (select 1 from transfuser.ems_response x where x.case_id = r.case_id and x.destination_facility_id = p_facility)
-        or not exists (select 1 from transfuser.ems_response x where x.case_id = r.case_id and x.destination_facility_id is not null))
-    limit 1;
-  perform transfuser_phi.log_access('search', 'response_identifier', v_response, 'pcr_number,incident_number');
-  return v_case;
+  return (select c.id from transfuser.patient_case c join transfuser.ems_response r on r.id = c.master_response_id
+          where r.id = p_response and r.destination_facility_id = p_facility);
 end $$;
+grant execute on function transfuser.followup_case(uuid, uuid) to transfuser_app;
 
 -- The PCR numbers of every PCR of a patient, for users who may see identifiers of that PCR. Each read is logged.
 create function transfuser_phi.get_case_identifiers(p_case uuid)
@@ -517,7 +629,38 @@ begin
     order by a.is_master desc, a.unit_notified_at;
 end $$;
 
--- Find PCRs to link by an exact PCR number or incident number, across agencies. The search is logged.
+-- The pick lists of the new follow-up form: patients taken to this hospital who have no follow-up yet.
+-- One row per patient, with the incident number and PCR number of the transporting unit (the master record).
+create function transfuser_phi.followup_candidates(p_facility uuid)
+returns table (response_id uuid, case_id uuid, registry_number text, agency_name text, incident_number text, pcr_number text,
+               unit_call_sign text, unit_notified_at timestamptz, zone text)
+language plpgsql security definer set search_path = pg_temp as $$
+begin
+  if not transfuser.can_write_facility(p_facility) then
+    raise exception 'Not allowed to create follow-up records for this hospital' using errcode = '42501';
+  end if;
+  return query
+    with waiting as (
+      select r.id, r.case_id, c.registry_number, a.name, i.incident_number, i.pcr_number, r.unit_call_sign, r.unit_notified_at,
+             transfuser.zone_name(a.time_zone, a.daylight_savings) as zone
+      from transfuser.patient_case c
+      join transfuser.ems_response r on r.id = c.master_response_id
+      join transfuser.agency a on a.id = r.agency_id
+      join transfuser_phi.response_identifier i on i.response_id = r.id
+      where r.destination_facility_id = p_facility and i.pcr_number is not null and i.incident_number is not null
+        and not exists (select 1 from transfuser.hospital_encounter e where e.case_id = c.id)
+      order by r.unit_notified_at desc
+      limit 300),
+    logged as (
+      insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_dummy)
+      select transfuser.current_user_id(), 'read', 'response_identifier', w.id, 'pcr_number,incident_number (follow-up list)', transfuser.is_dummy_user()
+      from waiting w returning 1)
+    select w.id, w.case_id, w.registry_number, w.name, w.incident_number, w.pcr_number, w.unit_call_sign, w.unit_notified_at, w.zone
+    from waiting w where (select count(*) from logged) >= 0
+    order by w.unit_notified_at desc;
+end $$;
+
+-- Find PCRs to link by an exact PCR number, incident number or registry number, across agencies. The search is logged.
 create function transfuser_phi.find_link_candidates(p_response uuid, p_number text) returns uuid[]
 language plpgsql security definer set search_path = pg_temp as $$
 declare
@@ -526,8 +669,11 @@ begin
   if not transfuser.can_write_agency(transfuser.response_agency(p_response)) then
     raise exception 'Not allowed to link this PCR' using errcode = '42501';
   end if;
-  select coalesce(array_agg(i.response_id), '{}') into v_ids from transfuser_phi.response_identifier i
-    where (i.pcr_number = p_number or i.incident_number = p_number) and i.response_id <> p_response;
+  select coalesce(array_agg(r.id), '{}') into v_ids
+    from transfuser.ems_response r
+    left join transfuser_phi.response_identifier i on i.response_id = r.id
+    left join transfuser.patient_case c on c.id = r.case_id
+    where r.id <> p_response and (i.pcr_number = p_number or i.incident_number = p_number or c.registry_number = upper(p_number));
   perform transfuser_phi.log_access('search', 'response_identifier', p_response, 'pcr_number,incident_number (link search)');
   return v_ids;
 end $$;
@@ -537,6 +683,6 @@ grant execute on function transfuser_phi.get_response_identifiers(uuid[]) to tra
 grant execute on function transfuser_phi.set_response_identifier(uuid, text, text, text) to transfuser_app;
 grant execute on function transfuser_phi.get_encounter_identifiers(uuid[]) to transfuser_app;
 grant execute on function transfuser_phi.set_encounter_identifier(uuid, text) to transfuser_app;
-grant execute on function transfuser_phi.find_case_for_followup(text, text, uuid) to transfuser_app;
 grant execute on function transfuser_phi.get_case_identifiers(uuid) to transfuser_app;
 grant execute on function transfuser_phi.find_link_candidates(uuid, text) to transfuser_app;
+grant execute on function transfuser_phi.followup_candidates(uuid) to transfuser_app;
