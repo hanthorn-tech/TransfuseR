@@ -18,7 +18,7 @@ tables=$(grep -v '^\s*$' db/dummy/purge_order.txt)
   echo "select 'TOTAL' || repeat(' ', 39) || lpad(sum(before_rows)::text, 7) || ' -> ' || sum(after_rows) from purge_count;"
   echo "select case when sum(after_rows) = 0 then 'PURGE_OK' else 'PURGE_INCOMPLETE' end from purge_count;"
   echo "commit;"
-} | $DOCKER compose exec -T db psql -v ON_ERROR_STOP=1 -q -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" | tee /tmp/transfuser-purge.$$ 
+} | $DOCKER compose exec -T db psql -v ON_ERROR_STOP=1 -q -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" | tee /tmp/transfuser-purge.$$ | grep -v "^PURGE_"
 grep -q PURGE_OK /tmp/transfuser-purge.$$ || { rm -f /tmp/transfuser-purge.$$; echo "Some dummy rows were not removed."; exit 1; }
 rm -f /tmp/transfuser-purge.$$
 

@@ -18,8 +18,9 @@ for file in db/migrations/*.sql; do
   have_table=t
 done
 # Login passwords come from .env, never from the repository.
-psql -v app_pw="$APP_DB_PASSWORD" -v report_pw="$REPORT_DB_PASSWORD" <<'SQL'
+psql -v app_pw="$APP_DB_PASSWORD" -v report_pw="$REPORT_DB_PASSWORD" -v owner="$POSTGRES_USER" -v owner_pw="$POSTGRES_PASSWORD" <<'SQL'
 alter role transfuser_app login password :'app_pw';
 alter role transfuser_report login password :'report_pw';
+alter role :"owner" password :'owner_pw';
 SQL
 echo "database is up to date"
