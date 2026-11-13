@@ -262,7 +262,8 @@ let temporaryPassword = '';
   // 4. Dashboard and report, for the same Read Only user.
   await page.goto(`${WEB}/reports`);
   const [dash] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open the dashboard' }).click()]);
-  dash.on('pageerror', e => errors.push(`dashboard: ${e.message}`));
+  // A map tile that cannot be fetched (the test machine may not reach OpenStreetMap) is reported by the map library as a page error.
+  dash.on('pageerror', e => { if (!/^Mapbox error/.test(e.message)) errors.push(`dashboard: ${e.message}`); });
   const tab = name => dash.locator('.navbar a.nav-link', { hasText: name }).click();
   const open = async title => {            // open a launcher card full screen and wait for its chart
     const card = dash.locator('.launcher-card', { has: dash.locator('.launcher-title', { hasText: title }) }).first();
@@ -308,26 +309,27 @@ let temporaryPassword = '';
   await close();
 
   await tab('Geospatial Heat Map');
-  full = await open('Prehospital Transfusion Geospatial Performance Map');
-  await full.locator('.js-plotly-plot .mapboxgl-canvas').waitFor({ timeout: 45000 });
-  check('The heat map is drawn from scene ZIP codes', await full.locator('.js-plotly-plot .mapboxgl-canvas').count() === 1);
+  const mapPane = dash.locator('.tab-pane[data-value="Geospatial Heat Map"]');
+  await mapPane.locator('.js-plotly-plot .mapboxgl-canvas').waitFor({ timeout: 45000 });
+  check('The heat map opens full size on its page, with no tile to click first', await mapPane.locator('.launcher-card').count() === 0
+    && await mapPane.locator('.js-plotly-plot').evaluate(el => el.getBoundingClientRect().height >= 500));
+  check('The heat map is drawn from scene ZIP codes', await mapPane.locator('.js-plotly-plot .mapboxgl-canvas').count() === 1);
   await dash.waitForTimeout(5000);
   await dash.screenshot({ path: `${OUT}/5d-dashboard-map.png` });
-  await close();
 
   await tab('Case Registry');
-  full = await open('SEMSTAR Prehospital Patient Registry');
-  await full.locator('table.dataTable tbody tr').first().waitFor({ timeout: 30000 });
-  check('The case registry lists patients with sorting and paging', await full.locator('table.dataTable tbody tr').count() === 10 && /Showing 1 to 10/.test(await full.innerText()));
+  const reg = dash.locator('.tab-pane[data-value="Case Registry"]');
+  await reg.locator('table.dataTable tbody tr').first().waitFor({ timeout: 30000 });
+  check('The case registry opens directly on its page', await reg.locator('.launcher-card').count() === 0);
+  check('The case registry lists patients with sorting and paging', await reg.locator('table.dataTable tbody tr').count() === 10 && /Showing 1 to 10/.test(await reg.innerText()));
   check('The dashboard shows no identifiers', !/DEMO-(PCR|INC|MRN)/.test(await dash.content()));
-  const [csv] = await Promise.all([dash.waitForEvent('download', { timeout: 60000 }), full.locator('#download_registry').click()]);
+  const [csv] = await Promise.all([dash.waitForEvent('download', { timeout: 60000 }), reg.locator('#download_registry').click()]);
   await csv.saveAs(`${OUT}/registry.csv`);
   const csvText = fs.readFileSync(`${OUT}/registry.csv`, 'utf8');
   check('The filtered registry downloads as CSV, with scene ZIP codes and without identifiers',
     csvText.split('\n').length > patients && /"SceneZIP"/.test(csvText) && /"30253"|"30281"|"30233"/.test(csvText) && !/DEMO-(PCR|INC|MRN)/.test(csvText));
-  check('Patients are labelled with their registry number in the dashboard and the export', /"TFR-\d{4}-\d{6}"/.test(csvText) && /TFR-\d{4}-\d{6}/.test(await full.innerText()));
+  check('Patients are labelled with their registry number in the dashboard and the export', /"TFR-\d{4}-\d{6}"/.test(csvText) && /TFR-\d{4}-\d{6}/.test(await reg.innerText()));
   await dash.screenshot({ path: `${OUT}/5e-dashboard-registry.png` });
-  await close();
 
   await tab('Hospital Outcomes');
   full = await open('Survival After Hospital Arrival');

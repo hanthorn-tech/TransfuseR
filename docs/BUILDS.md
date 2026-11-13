@@ -3,6 +3,11 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261113.10
+
+- **The heat map and the case registry open full size** on their own pages, with no tile to click first, because each
+  is the only report on its page.
+
 ## 0.0.1 build 20261113.9
 
 - **A key figure on every dashboard tile**, under the icon and above the title, for the records the filters select:
