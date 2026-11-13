@@ -304,7 +304,8 @@ let temporaryPassword = '';
 
   await tab('Demographics & Injury Profile');
   full = await open('Time of Day');
-  await full.locator('.js-plotly-plot .barlayer .point').first().waitFor({ timeout: 30000 });
+  // An hour without patients is a bar of no height, which is not "visible": wait for the bars to exist.
+  await full.locator('.js-plotly-plot .barlayer .point').first().waitFor({ state: 'attached', timeout: 30000 });
   check('The time-of-day chart uses a 24-hour local clock', /23:00/.test(await full.innerText()) && !/\b[AP]M\b/.test(await full.innerText()));
   await close();
 
