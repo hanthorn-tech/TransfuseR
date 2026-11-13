@@ -49,6 +49,12 @@ test_that("the per-patient table has the timings, vitals, products and place of 
   df <- case_table(d, centroids = centroids)
 
   expect_equal(df$PatientID, c("P-A", "P-B"))                       # the untransfused patient is not in the table
+  # The patient label is the registry number; a record without one gets a short code.
+  expect_equal(patient_label(data.frame(id = c("a", "b", "c"), registry_number = c("TFR-2026-000042", NA, ""), stringsAsFactors = FALSE)),
+               c("TFR-2026-000042", "P-B", "P-C"))
+  expect_equal(patient_label(data.frame(id = character(0))), character(0))
+  d2 <- d; d2$responses$registry_number <- c("TFR-2026-000001", "TFR-2026-000002", "TFR-2026-000003")[seq_len(nrow(d2$responses))]
+  expect_equal(case_table(d2, centroids = centroids)$PatientID, c("TFR-2026-000001", "TFR-2026-000002"))
   a <- df[1, ]
   expect_equal(a$TimeToBlood, 10)                                   # scene arrival to first blood
   expect_equal(a$TimePSAPToBlood, 23)                               # 911 call to first blood
