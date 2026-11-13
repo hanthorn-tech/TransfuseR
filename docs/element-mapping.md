@@ -96,9 +96,10 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | eResponse.05 | Type of Service Requested | Mandatory | `transfuser.ems_response.service_requested` |  |
 | eResponse.14 | EMS Unit Call Sign | Mandatory | `transfuser.ems_response.unit_call_sign` |  |
 | eScene.09 | Incident Location Type | Required | `transfuser.ems_response.incident_location_type` | SEMSTAR core 7. |
-| eScene.17 | Incident City | Recommended | `transfuser_phi.response_identifier.incident_city` | PHI. |
+| eScene.17 | Incident City | Recommended | `transfuser.ems_response.incident_city` | Scene city. Not an identifier. |
 | eScene.18 | Incident State | Required | `transfuser.ems_response.incident_state` |  |
-| eScene.19 | Incident ZIP Code | Required | `transfuser_phi.response_identifier.incident_zip` | PHI. |
+| eScene.19 | Incident ZIP Code | Required | `transfuser.ems_response.incident_zip` | Scene ZIP code. Not an identifier. Used for the heat map. |
+| eScene.21 | Incident county |  | `transfuser.ems_response.incident_county` |  |
 | eSituation.09 | Primary Symptom | Required | `transfuser.ems_response.primary_symptom` |  |
 | eSituation.11 | Provider's Primary Impression | Required | `transfuser.ems_response.primary_impression` |  |
 | eSituation.12 | Provider's Secondary Impressions | Required | `transfuser.ems_response.secondary_impression` |  |

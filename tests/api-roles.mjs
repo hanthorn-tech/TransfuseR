@@ -147,7 +147,7 @@ check('NASEMSO rule: blood product without the transfusion procedure is refused'
   (await call(entry, 'POST', '/api/responses', { ...base, transfusions: [tx, tx] })).status === 400);
 check('NASEMSO rule: transfusion procedure without a blood product is refused',
   (await call(entry, 'POST', '/api/responses', { ...base, procedures: [{ procedure_code: '116859006' }] })).status === 400);
-const created = await call(entry, 'POST', '/api/responses', { ...base, destination_facility_id: ID.X, transfusions: [tx, { ...tx, product_code: '71493000' }], procedures: [{ procedure_code: '116859006', performed_at: now }] });
+const created = await call(entry, 'POST', '/api/responses', { ...base, destination_facility_id: ID.X, incident_city: 'Rome', incident_zip: '30161', transfusions: [tx, { ...tx, product_code: '71493000' }], procedures: [{ procedure_code: '116859006', performed_at: now }] });
 check('EMS Data Entry: creates a response with two transfusions in its agency', created.status === 200, created.text);
 const rid = created.json?.id;
 const loaded = await get(entry, `/api/responses/${rid}`);
@@ -160,6 +160,9 @@ check('EMS Data Entry: cannot create in another agency', (await call(entry, 'POS
 const bravo = allResponses.find(r => r.agency_id === ID.B && !allResponses.some(x => x.case_id === r.case_id && x.agency_id === ID.A));
 check('EMS Data Entry: cannot edit a response of another agency', [403, 404].includes((await call(entry, 'PUT', `/api/responses/${bravo.id}`, { agency_id: ID.B, unit_notified_at: now })).status));
 check('EMS Data Entry: cannot move a response to another agency', (await call(entry, 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, agency_id: ID.B })).status === 403);
+check('identifiers are the PCR, incident and response numbers only', JSON.stringify(Object.keys(loaded.json?.identifiers ?? {}).sort()) === JSON.stringify(['incident_number', 'pcr_number', 'response_number']));
+check('scene city and ZIP code are not identifiers: Read Only sees them', await (async () => {
+  const r = await get('dummy-ems-read', `/api/responses/${rid}`); return r.json?.doc.incident_zip === '30161' && r.json.doc.incident_city === 'Rome'; })());
 check('EMS Read Only in the same agency sees the new response without identifiers', await (async () => {
   const r = await get('dummy-ems-read', `/api/responses/${rid}`); return r.status === 200 && r.json.identifiers === null && !r.text.includes('DUMMY-PCR-TEST'); })());
 check('mixed grants: read only in Alpha, so no edit there', (await call('dummy-mixed', 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, notes: 'x' })).status === 403);

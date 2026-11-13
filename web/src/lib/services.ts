@@ -38,7 +38,7 @@ export async function getRefs(user: CurrentUser): Promise<Refs> {
 }
 
 // ---------------------------------------------------------------- responses
-const RESPONSE_PHI = ['pcr_number', 'incident_number', 'response_number', 'incident_city', 'incident_zip'];
+const RESPONSE_PHI = ['pcr_number', 'incident_number', 'response_number'];
 
 async function responseIdentifiers(db: Db, ids: string[]): Promise<Map<string, Row>> {
   if (!ids.length) return new Map();
@@ -115,8 +115,8 @@ export async function saveResponse(user: CurrentUser, id: string | null, input: 
     const ident = input.identifiers;
     if (ident && typeof ident === 'object') {
       const i = ident as Row;
-      await db.query('select transfuser_phi.set_response_identifier($1, $2, $3, $4, $5, $6)',
-        [saved, str(i.pcr_number), str(i.incident_number), str(i.response_number), str(i.incident_city), str(i.incident_zip)]);
+      await db.query('select transfuser_phi.set_response_identifier($1, $2, $3, $4)',
+        [saved, str(i.pcr_number), str(i.incident_number), str(i.response_number)]);
     }
     return saved;
   });

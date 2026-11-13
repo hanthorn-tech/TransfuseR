@@ -57,7 +57,7 @@ services:
     depends_on: [db, keycloak]
 
   shiny:
-    image: rocker/shiny-verse:4.4.2
+    build: ./shiny
     command: ["Rscript", "-e", "shiny::runApp('/srv/transfuser/shiny', host = '0.0.0.0', port = 3838)"]
     environment:
       PGHOST: db

@@ -17,7 +17,11 @@ Version 0.0.1 is a proof of concept. All data entry is manual. The current build
 - **Program forms.** Annual agency statistics and a monthly PHBT program report with blood inventory and suppliers.
   Draft and submitted status; changes after submission are logged.
 - **Admin menu.** Agencies, hospitals, users and grants.
-- **Reports.** A Shiny dashboard and an R Markdown report with the SEMSTAR core metrics, for the records the user can see.
+- **Dashboard.** An interactive Shiny dashboard for the records the user can see: KPIs, transfusion and agency timelines,
+  product volumes and Whole Blood Equivalent Units, co-therapies, SEMSTAR clinical cohorts on a heart rate vs. SBP map,
+  vital signs and Shock Index before and after blood, demographics and injury profile, a geospatial heat map by scene
+  ZIP code, a case registry with CSV export, and hospital outcomes. Each report opens full screen from its card.
+- **Report.** An R Markdown report with the SEMSTAR core metrics.
 
 ## Stack
 
@@ -26,7 +30,7 @@ Version 0.0.1 is a proof of concept. All data entry is manual. The current build
 | Web application | Next.js and React (TypeScript), in `web/` |
 | Database | PostgreSQL 16, schema generated from `model/*.csv` |
 | Sign-in | OIDC. Development uses Keycloak with the realm in `keycloak/` |
-| Analysis and reports | R, R Shiny and R Markdown, in `r/`, `shiny/` and `reports/` |
+| Analysis and reports | R, R Shiny (plotly, DT) and R Markdown, in `r/`, `shiny/` and `reports/` |
 
 ## Run the demo
 
@@ -73,7 +77,8 @@ A user holds any number of grants. A grant is one role plus one scope: an EMS ag
 
 A user who can read one PCR of a patient can also read the linked PCRs of other agencies, read-only.
 
-Only Admin and Data Entry roles see identifiers (PCR number, incident number, response number, incident city and ZIP, MRN).
+Only Admin and Data Entry roles see identifiers (PCR number, incident number, response number, MRN).
+Scene city, county and ZIP code are not identifiers: they are part of the EMS response and feed the heat map.
 Identifiers live in a separate schema, are reached only through database functions that check the user's grants,
 and every read, write and search is logged. Identifiers of a linked PCR stay with the agency that owns that PCR. Access rules are enforced in the API and again in the database with
 row-level security. See `docs/design.md`.
@@ -85,7 +90,7 @@ row-level security. See `docs/design.md`.
 | `model/` | The data model as CSV: tables, columns, choice lists. The single source of truth |
 | `db/` | Generated and hand-written migrations, `migrate.sh`, the model build tool, dummy data scripts |
 | `web/` | Next.js application: pages, API routes, permission checks |
-| `r/` | R functions: intervals, SEMSTAR core metrics, charts, with tests |
+| `r/` | R functions: intervals, SEMSTAR core metrics, clinical cohorts, the per-patient dashboard table, charts, with tests; ZIP code centroids in `r/data/` |
 | `shiny/` | The dashboard |
 | `reports/` | The R Markdown report |
 | `keycloak/` | Development realm |

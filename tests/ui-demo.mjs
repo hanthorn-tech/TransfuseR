@@ -135,15 +135,79 @@ const PCR = `DUMMY-PCR-UI-${stamp}`;
   await page.goto(`${WEB}/reports`);
   const [dash] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open the dashboard' }).click()]);
   dash.on('pageerror', e => errors.push(`dashboard: ${e.message}`));
-  await dash.getByText('Patients transfused before hospital arrival').waitFor({ timeout: 60000 });
-  const dashText = await dash.locator('body').innerText();
-  check('The dashboard shows the SEMSTAR core metrics for the dummy data', dashText.includes('Unit notified to first blood product') && dashText.includes('Alive at 30 days'));
-  check('The dashboard shows no identifiers', !/DUMMY-(PCR|INC|MRN)/.test(await dash.content()));
+  const tab = name => dash.locator('.navbar a.nav-link', { hasText: name }).click();
+  const open = async title => {            // open a launcher card full screen and wait for its chart
+    const card = dash.locator('.launcher-card', { has: dash.locator('.launcher-title', { hasText: title }) }).first();
+    await card.locator('.launcher-body').click();
+    await dash.locator(".launcher-card[data-full-screen='true']").waitFor();
+    return dash.locator(".launcher-card[data-full-screen='true']");
+  };
+  const close = () => dash.locator(".launcher-card[data-full-screen='true'] .btn-exit-card").click();
+
+  await dash.locator('#kpi_total_patients').filter({ hasText: /^\d+$/ }).waitFor({ timeout: 60000 });
+  const patients = Number(await dash.locator('#kpi_total_patients').innerText());
+  check('The dashboard shows the patient count and KPIs for the dummy data', patients > 20 && /min/.test(await dash.locator('#kpi_median_time').innerText())
+    && /%/.test(await dash.locator('#kpi_hcc_rate').innerText()));
+  await dash.setViewportSize({ width: 1500, height: 1500 });
   await dash.waitForTimeout(1500);
-  await dash.screenshot({ path: `${OUT}/5-dashboard.png`, fullPage: true });
-  await dash.locator('a.nav-link', { hasText: 'Hospital outcomes' }).click();
-  await dash.locator('#p_survival img').waitFor({ timeout: 30000 });
-  await dash.screenshot({ path: `${OUT}/6-dashboard-outcomes.png`, fullPage: true });
+  await dash.screenshot({ path: `${OUT}/5-dashboard-summary.png` });
+  await dash.setViewportSize({ width: 1500, height: 950 });
+
+  let full = await open('Transfusion Timelines');
+  await full.locator('.js-plotly-plot .plot-container').waitFor({ timeout: 30000 });
+  check('A launcher card opens an interactive chart full screen', await full.locator('.js-plotly-plot .boxlayer .trace').count() >= 2);
+  await dash.waitForTimeout(600);
+  await dash.screenshot({ path: `${OUT}/5b-dashboard-timelines.png` });
+  await close();
+
+  await tab('Clinical & Shock Analysis');
+  full = await open('Heart Rate vs. SBP Physiological Mapping');
+  await full.locator('.js-plotly-plot .plot-container').waitFor({ timeout: 30000 });
+  check('The HR vs. SBP cohort map plots the patients', await full.locator('.js-plotly-plot .scatterlayer .point').count() > 20);
+  await dash.waitForTimeout(600);
+  await dash.screenshot({ path: `${OUT}/5c-dashboard-cohorts.png` });
+  await close();
+
+  await tab('Demographics & Injury Profile');
+  full = await open('Clinical Etiology: Trauma vs. Medical Split');
+  await full.locator('.js-plotly-plot .pielayer .slice').first().waitFor({ timeout: 30000 });
+  check('The trauma vs. medical chart is drawn', await full.locator('.js-plotly-plot .pielayer .slice').count() === 2);
+  await close();
+
+  await tab('Geospatial Heat Map');
+  full = await open('Prehospital Transfusion Geospatial Performance Map');
+  await full.locator('.js-plotly-plot .mapboxgl-canvas').waitFor({ timeout: 45000 });
+  check('The heat map is drawn from scene ZIP codes', await full.locator('.js-plotly-plot .mapboxgl-canvas').count() === 1);
+  await dash.waitForTimeout(5000);
+  await dash.screenshot({ path: `${OUT}/5d-dashboard-map.png` });
+  await close();
+
+  await tab('Case Registry');
+  full = await open('SEMSTAR Prehospital Patient Registry');
+  await full.locator('table.dataTable tbody tr').first().waitFor({ timeout: 30000 });
+  check('The case registry lists patients with sorting and paging', await full.locator('table.dataTable tbody tr').count() === 10 && /Showing 1 to 10/.test(await full.innerText()));
+  check('The dashboard shows no identifiers', !/DUMMY-(PCR|INC|MRN)/.test(await dash.content()));
+  const [csv] = await Promise.all([dash.waitForEvent('download', { timeout: 60000 }), full.locator('#download_registry').click()]);
+  await csv.saveAs(`${OUT}/registry.csv`);
+  const csvText = fs.readFileSync(`${OUT}/registry.csv`, 'utf8');
+  check('The filtered registry downloads as CSV, with scene ZIP codes and without identifiers',
+    csvText.split('\n').length > patients && /"SceneZIP"/.test(csvText) && /"30161"|"31201"|"31204"/.test(csvText) && !/DUMMY-(PCR|INC|MRN)/.test(csvText));
+  await dash.screenshot({ path: `${OUT}/5e-dashboard-registry.png` });
+  await close();
+
+  await tab('Hospital Outcomes');
+  full = await open('Survival After Hospital Arrival');
+  await full.locator('.js-plotly-plot .barlayer .point').first().waitFor({ timeout: 30000 });
+  check('Hospital outcomes are charted from the follow-up records', await full.locator('.js-plotly-plot .barlayer .point').count() === 5);
+  await close();
+
+  // Filters: one agency only.
+  await dash.locator('#filter_agency').selectOption({ label: 'DUMMY Alpha County EMS' });
+  await dash.waitForFunction(n => Number(document.querySelector('#kpi_total_patients')?.textContent) < n, patients, { timeout: 30000 });
+  check('The agency filter narrows every figure', Number(await dash.locator('#kpi_total_patients').innerText()) < patients);
+
+  await tab('SEMSTAR Core Metrics');
+  await dash.getByText('Patients transfused before hospital arrival').waitFor({ timeout: 30000 });
   const [download] = await Promise.all([dash.waitForEvent('download', { timeout: 120000 }), dash.locator('#report').click()]);
   await download.saveAs(`${OUT}/semstar-core-report.html`);
   const report = fs.readFileSync(`${OUT}/semstar-core-report.html`, 'utf8');

@@ -3,6 +3,22 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261113.3
+
+- **Dashboard rebuilt on the owner's first dashboard.** Filter sidebar (agency, age, sex, clinical cohort, etiology,
+  dates), launcher cards that open each report full screen, and its tabs and charts: Executive Summary (KPIs,
+  transfusion timelines, agency timelines, product volumes, WBEU, co-therapies, AVPU), Clinical & Shock Analysis
+  (heart rate vs. SBP cohort map, cohort distribution, vital signs and Shock Index before and after blood),
+  Demographics & Injury Profile, Geospatial Heat Map, Case Registry with CSV export, and SEMSTAR Framework Info.
+  Hospital Outcomes and the SEMSTAR Core Metrics table are extra tabs.
+- **Interactive charts.** The dashboard uses plotly and DT; the dashboard image now installs them (`shiny/Dockerfile`).
+- **Scene city, county and ZIP code are not identifiers.** They moved from the restricted schema to the EMS response
+  (eScene.17, eScene.21, eScene.19) and are visible to reports. Identifiers are now the PCR number, incident number,
+  response number and MRN.
+- **Heat map.** Scene ZIP codes are placed at ZIP code centroids from the US Census ZCTA gazetteer (`r/data/zcta_centroids.csv`).
+- **SEMSTAR clinical cohorts** (HCC, At Risk, Low Risk), trauma or medical etiology, and Whole Blood Equivalent Units
+  are computed in `r/R/dashboard.R`, with tests.
+
 ## 0.0.1 build 20261113.2
 
 - **Patient cases.** One patient can have PCRs from several agencies (a first-response unit and the ambulance, ground EMS

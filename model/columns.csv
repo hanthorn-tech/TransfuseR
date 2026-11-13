@@ -67,7 +67,10 @@ ems_response,arrived_destination_at,timestamptz,,,,,eTimes.11,NEMSIS,Times,,1,,
 ems_response,transfer_of_care_at,timestamptz,,,,,eTimes.12,NEMSIS,Times,,1,,
 ems_response,back_in_service_at,timestamptz,,,,,eTimes.13,NEMSIS,Times,,1,,
 ems_response,incident_location_type,choice,,,,list.IncidentLocationType,eScene.09,NEMSIS,Scene,,1,,SEMSTAR core 7.
+ems_response,incident_city,text,,,,,eScene.17,NEMSIS,Scene,,1,,Scene city. Not an identifier.
+ems_response,incident_county,text,,,,,eScene.21,NEMSIS,Scene,,1,,
 ems_response,incident_state,text,,,,,eScene.18,NEMSIS,Scene,,1,,
+ems_response,incident_zip,text,,,,,eScene.19,NEMSIS,Scene,,1,,Scene ZIP code. Not an identifier. Used for the heat map.
 ems_response,age,int,,,,,ePatient.15,NEMSIS,Patient,,1,,
 ems_response,age_units,choice,,,,ePatient.16,ePatient.16,NEMSIS,Patient,,1,,
 ems_response,sex,choice,,,,ePatient.25,ePatient.25,NEMSIS,Patient,,1,,
@@ -228,8 +231,6 @@ response_identifier,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
 response_identifier,pcr_number,text,,,,,eRecord.01,NEMSIS,,,1,,PHI.
 response_identifier,incident_number,text,,,,,eResponse.03,NEMSIS,,,1,,PHI.
 response_identifier,response_number,text,,,,,eResponse.04,NEMSIS,,,1,,PHI.
-response_identifier,incident_city,text,,,,,eScene.17,NEMSIS,,,1,,PHI.
-response_identifier,incident_zip,text,,,,,eScene.19,NEMSIS,,,1,,PHI.
 encounter_identifier,encounter_id,uuid,1,,hospital_encounter,,,,,Hospital follow-up,0,,
 encounter_identifier,mrn,text,,,,,,Local,,Hospital medical record number (MRN),1,,PHI.
 phi_access_log,at,timestamptz,1,now(),,,,,,At,0,,

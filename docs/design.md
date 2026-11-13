@@ -63,19 +63,35 @@
 
 ## Identifiers (PHI)
 
-- PCR number, incident number, response number, incident city and ZIP, and MRN live in the `transfuser_phi` schema.
+- PCR number, incident number, response number and MRN live in the `transfuser_phi` schema. Scene city, county and ZIP
+  code are not identifiers; they are columns of the EMS response (owner decision) and are visible to reports.
 - The application role has no table privileges there. It calls functions that check the caller's grants, return or
   write the identifiers, and add a row to `transfuser_phi.phi_access_log` for every record read, written or searched.
 - Write access is identifier access: Admin, Data Entry, Agency Admin and Hospital Admin. Read Only roles get no
   identifiers from the API or the UI.
 - The dashboard connects as `transfuser_report`, which is read-only and has no access to `transfuser_phi`.
 
-## Reports
+## Dashboard and report
 
 - The web application issues a token that lasts 8 hours. The dashboard exchanges it in the database for the user's
   identity, and row-level security then limits what the dashboard can read to that user's records.
-- `r/R/metrics.R` computes the SEMSTAR core metrics; `r/R/charts.R` draws the charts. The dashboard and the
-  R Markdown report use the same functions.
+- `tf_load()` reads the records and `collapse_cases()` combines linked PCRs, so every row is one patient.
+- `case_table()` in `r/R/dashboard.R` builds the per-patient table behind the charts: scene and PSAP intervals to the
+  first blood product, vital signs just before blood and the last set after it, product counts, Whole Blood Equivalent
+  Units (1 whole blood, or 1 PRBC + 1 plasma), TXA and calcium, the SEMSTAR clinical cohort, trauma or medical etiology,
+  and the scene ZIP code with its centroid.
+- Clinical cohorts: Cohort 1 HCC (SBP < 70, or SBP < 90 with heart rate > 108, or SBP < 90 with no heart rate, or
+  cardiac arrest), Cohort 2 At Risk (Shock Index >= 1.0), Cohort 3 Low Risk (Shock Index < 1.0), Unknown.
+- Etiology: the recorded SEMSTAR cause of bleeding decides; otherwise the cause of injury group and the impression code.
+- Intervals outside plausible limits (scene to blood over 180 minutes, PSAP to blood over 300 minutes) are treated as
+  data errors and left out.
+- The dashboard (`shiny/app.R`) uses plotly and DT. Each report is a launcher card that opens full screen. Charts are
+  drawn in the background so a card opens at once; the map is drawn when its card opens.
+- The heat map places each scene ZIP code at its centroid from the US Census ZCTA gazetteer (`r/data/zcta_centroids.csv`),
+  on OpenStreetMap tiles, which the browser loads from the internet.
+- `r/R/metrics.R` computes the SEMSTAR core metric table; the dashboard's Core Metrics tab and the R Markdown report use it.
+- The registry CSV export holds the per-patient table. It has no identifiers; the patient label is a short form of
+  the internal case key.
 
 ## Program forms
 

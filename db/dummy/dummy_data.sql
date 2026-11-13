@@ -8,6 +8,15 @@ create function pg_temp.pick(p_set text, p_like text default '%') returns text l
     (select code from transfuser.choice_option where set_code = p_set and active order by random() limit 1))
 $$;
 create function pg_temp.chance(p numeric) returns boolean language sql volatile as $$ select random() < p $$;
+-- Scene locations for the heat map. Real Georgia ZIP codes and town names; the incidents placed there are dummy.
+create temporary table dummy_place (agency text, zip text, city text, county text) on commit drop;
+insert into dummy_place values
+  ('DUMMY-001', '30161', 'Rome', 'Floyd'), ('DUMMY-001', '30165', 'Rome', 'Floyd'), ('DUMMY-001', '30161', 'Rome', 'Floyd'),
+  ('DUMMY-001', '30747', 'Summerville', 'Chattooga'), ('DUMMY-001', '30753', 'Trion', 'Chattooga'), ('DUMMY-001', '30701', 'Calhoun', 'Gordon'),
+  ('DUMMY-001', '30120', 'Cartersville', 'Bartow'), ('DUMMY-001', '30125', 'Cedartown', 'Polk'),
+  ('DUMMY-002', '31201', 'Macon', 'Bibb'), ('DUMMY-002', '31204', 'Macon', 'Bibb'), ('DUMMY-002', '31206', 'Macon', 'Bibb'),
+  ('DUMMY-002', '31211', 'Macon', 'Bibb'), ('DUMMY-002', '31210', 'Macon', 'Bibb'), ('DUMMY-002', '31061', 'Milledgeville', 'Baldwin'),
+  ('DUMMY-002', '31088', 'Warner Robins', 'Houston'), ('DUMMY-002', '31008', 'Byron', 'Peach');
 create function pg_temp.between(lo int, hi int) returns int language sql volatile as $$ select lo + floor(random() * (hi - lo + 1))::int $$;
 
 -- Agencies and hospitals
@@ -72,6 +81,7 @@ declare
   v_dead boolean;
   v_hr int;
   v_sbp int;
+  v_place dummy_place;
   i int;
 begin
   for v_agency in select id, state_agency_id, case state_agency_id when 'DUMMY-001' then 26 else 18 end as n
@@ -86,15 +96,16 @@ begin
       v_shock := pg_temp.chance(0.6);
       v_units := case when pg_temp.chance(0.55) then 1 when pg_temp.chance(0.7) then 2 else 3 end;
       select id into v_facility from transfuser.facility where is_dummy and state = 'GA' order by random() limit 1;
+      select * into v_place from dummy_place where agency = v_agency.state_agency_id order by random() limit 1;
 
       insert into transfuser.ems_response (agency_id, unit_call_sign, service_requested, destination_facility_id, transport_disposition, psap_call_at, unit_notified_at,
           unit_enroute_at, arrived_scene_at, arrived_patient_at, left_scene_at, arrived_destination_at, transfer_of_care_at, back_in_service_at,
-          incident_location_type, incident_state, age, age_units, sex, race, weight_kg, primary_symptom, primary_impression, cause_of_injury,
+          incident_location_type, incident_city, incident_county, incident_state, incident_zip, age, age_units, sex, race, weight_kg, primary_symptom, primary_impression, cause_of_injury,
           bleeding_cause, alcohol_drug_indicators, anticoagulant_use, antiplatelet_use, airway_self_protected, notes)
       values (v_agency.id, 'DUMMY-M' || pg_temp.between(1, 9), pg_temp.pick('eResponse.05', '%911%'), v_facility, '4230001',
           v_notified - interval '2 minutes', v_notified, v_notified + interval '1 minute', v_scene, v_scene + interval '2 minutes',
           v_scene + pg_temp.between(8, 24) * interval '1 minute', v_dest, v_dest + interval '6 minutes', v_dest + interval '35 minutes',
-          pg_temp.pick('list.IncidentLocationType'), 'GA', pg_temp.between(16, 88), pg_temp.pick('ePatient.16', 'Years'), pg_temp.pick('ePatient.25', '%ale'),
+          pg_temp.pick('list.IncidentLocationType'), v_place.city, v_place.county, 'GA', v_place.zip, pg_temp.between(16, 88), pg_temp.pick('ePatient.16', 'Years'), pg_temp.pick('ePatient.25', '%ale'),
           array[pg_temp.pick('ePatient.14')], pg_temp.between(52, 118), pg_temp.pick('list.Symptom'), pg_temp.pick('list.Impression'),
           case when v_trauma then pg_temp.pick('list.CauseOfInjury') end,
           case when v_trauma then (array['shooting', 'stabbing', 'mvc', 'mvc', 'fall', 'assault', 'pedestrian_struck', 'blast'])[pg_temp.between(1, 8)]
@@ -104,8 +115,8 @@ begin
           (array['yes', 'yes', 'no'])[pg_temp.between(1, 3)], 'DUMMY record ' || v_n)
       returning id into v_response;
 
-      insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number, response_number, incident_city, incident_zip)
-      values (v_response, 'DUMMY-PCR-' || lpad(v_n::text, 4, '0'), 'DUMMY-INC-' || lpad(v_n::text, 4, '0'), 'DUMMY-RSP-' || lpad(v_n::text, 4, '0'), 'Dummyville', '00000');
+      insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number, response_number)
+      values (v_response, 'DUMMY-PCR-' || lpad(v_n::text, 4, '0'), 'DUMMY-INC-' || lpad(v_n::text, 4, '0'), 'DUMMY-RSP-' || lpad(v_n::text, 4, '0'));
 
       -- vital signs: initial, just before blood, first after blood, hand-off
       v_hr := case when v_shock then pg_temp.between(112, 148) else pg_temp.between(88, 118) end;
@@ -204,13 +215,14 @@ begin
                 order by r.unit_notified_at limit 5 loop
     v_n := v_n + 1;
     insert into transfuser.ems_response (agency_id, unit_call_sign, service_requested, transport_disposition, unit_notified_at, unit_enroute_at,
-        arrived_scene_at, arrived_patient_at, incident_location_type, incident_state, age, age_units, sex, bleeding_cause, notes)
+        arrived_scene_at, arrived_patient_at, incident_location_type, incident_city, incident_county, incident_zip, incident_state, age, age_units, sex, bleeding_cause, notes)
     values (v_bravo, 'DUMMY-QRV' || v_n, v_main.service_requested, '4230005', v_main.unit_notified_at - interval '1 minute', v_main.unit_notified_at,
-        v_main.arrived_scene_at - interval '6 minutes', v_main.arrived_scene_at - interval '5 minutes', v_main.incident_location_type, 'GA',
+        v_main.arrived_scene_at - interval '6 minutes', v_main.arrived_scene_at - interval '5 minutes', v_main.incident_location_type,
+        v_main.incident_city, v_main.incident_county, v_main.incident_zip, 'GA',
         v_main.age, v_main.age_units, v_main.sex, v_main.bleeding_cause, 'DUMMY first-response unit, linked to the transporting PCR')
     returning id into v_new;
-    insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number, incident_city, incident_zip)
-    values (v_new, 'DUMMY-PCR-L' || lpad(v_n::text, 3, '0'), 'DUMMY-INC-L' || lpad(v_n::text, 3, '0'), 'Dummyville', '00000');
+    insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number)
+    values (v_new, 'DUMMY-PCR-L' || lpad(v_n::text, 3, '0'), 'DUMMY-INC-L' || lpad(v_n::text, 3, '0'));
     insert into transfuser.vital_sign (response_id, taken_at, heart_rate, sbp, dbp, spo2, resp_rate)
     values (v_new, v_main.arrived_scene_at - interval '4 minutes', pg_temp.between(118, 146), pg_temp.between(64, 88), 50, pg_temp.between(88, 97), pg_temp.between(18, 30));
     if v_n <= 2 then
@@ -230,15 +242,15 @@ begin
     v_n := v_n + 1;
     insert into transfuser.ems_response (agency_id, unit_call_sign, service_requested, destination_facility_id, transport_disposition, unit_notified_at,
         unit_enroute_at, arrived_scene_at, arrived_patient_at, left_scene_at, arrived_destination_at, transfer_of_care_at,
-        incident_state, age, age_units, sex, weight_kg, primary_impression, cause_of_injury, bleeding_cause, notes)
+        incident_city, incident_county, incident_zip, incident_state, age, age_units, sex, weight_kg, primary_impression, cause_of_injury, bleeding_cause, notes)
     values (v_charlie, 'DUMMY-AIR' || v_n, v_main.service_requested, v_main.destination_facility_id, '4230001', v_main.arrived_scene_at + interval '4 minutes',
         v_main.arrived_scene_at + interval '8 minutes', v_main.left_scene_at + interval '2 minutes', v_main.left_scene_at + interval '3 minutes',
         v_main.left_scene_at + interval '12 minutes', v_main.arrived_destination_at, v_main.transfer_of_care_at,
-        'GA', v_main.age, v_main.age_units, v_main.sex, v_main.weight_kg, v_main.primary_impression, v_main.cause_of_injury, v_main.bleeding_cause,
+        v_main.incident_city, v_main.incident_county, v_main.incident_zip, 'GA', v_main.age, v_main.age_units, v_main.sex, v_main.weight_kg, v_main.primary_impression, v_main.cause_of_injury, v_main.bleeding_cause,
         'DUMMY flight, linked to the ground PCR that gave the blood')
     returning id into v_new;
-    insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number, incident_city, incident_zip)
-    values (v_new, 'DUMMY-PCR-A' || lpad(v_n::text, 3, '0'), 'DUMMY-INC-A' || lpad(v_n::text, 3, '0'), 'Dummy Springs', '00000');
+    insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number)
+    values (v_new, 'DUMMY-PCR-A' || lpad(v_n::text, 3, '0'), 'DUMMY-INC-A' || lpad(v_n::text, 3, '0'));
     insert into transfuser.vital_sign (response_id, taken_at, heart_rate, sbp, dbp, spo2, resp_rate)
     values (v_new, v_main.left_scene_at + interval '6 minutes', pg_temp.between(96, 120), pg_temp.between(92, 116), 60, pg_temp.between(93, 99), pg_temp.between(14, 24)),
            (v_new, v_main.arrived_destination_at - interval '1 minute', pg_temp.between(90, 112), pg_temp.between(98, 122), 64, pg_temp.between(94, 99), pg_temp.between(14, 22));

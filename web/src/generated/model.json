@@ -1024,6 +1024,34 @@
      "notes": "SEMSTAR core 7."
     },
     {
+     "name": "incident_city",
+     "type": "text",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eScene.17",
+     "source": "NEMSIS",
+     "section": "Scene",
+     "label": "Incident City",
+     "ui": true,
+     "temp": false,
+     "notes": "Scene city. Not an identifier."
+    },
+    {
+     "name": "incident_county",
+     "type": "text",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eScene.21",
+     "source": "NEMSIS",
+     "section": "Scene",
+     "label": "Incident county",
+     "ui": true,
+     "temp": false,
+     "notes": null
+    },
+    {
      "name": "incident_state",
      "type": "text",
      "required": false,
@@ -1036,6 +1064,20 @@
      "ui": true,
      "temp": false,
      "notes": null
+    },
+    {
+     "name": "incident_zip",
+     "type": "text",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eScene.19",
+     "source": "NEMSIS",
+     "section": "Scene",
+     "label": "Incident ZIP Code",
+     "ui": true,
+     "temp": false,
+     "notes": "Scene ZIP code. Not an identifier. Used for the heat map."
     },
     {
      "name": "age",
@@ -3399,34 +3441,6 @@
      "source": "NEMSIS",
      "section": null,
      "label": "EMS Response Number",
-     "ui": true,
-     "temp": false,
-     "notes": "PHI."
-    },
-    {
-     "name": "incident_city",
-     "type": "text",
-     "required": false,
-     "ref": null,
-     "choiceSet": null,
-     "element": "eScene.17",
-     "source": "NEMSIS",
-     "section": null,
-     "label": "Incident City",
-     "ui": true,
-     "temp": false,
-     "notes": "PHI."
-    },
-    {
-     "name": "incident_zip",
-     "type": "text",
-     "required": false,
-     "ref": null,
-     "choiceSet": null,
-     "element": "eScene.19",
-     "source": "NEMSIS",
-     "section": null,
-     "label": "Incident ZIP Code",
      "ui": true,
      "temp": false,
      "notes": "PHI."

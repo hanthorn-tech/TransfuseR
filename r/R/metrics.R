@@ -32,7 +32,9 @@ collapse_cases <- function(d) {
       m$arrived_scene_at <- first_time(x$arrived_scene_at)
       if (is.na(m$left_scene_at)) m$left_scene_at <- last_time(x$left_scene_at)
       if (is.na(m$arrived_destination_at)) m$arrived_destination_at <- last_time(x$arrived_destination_at)
-      for (col in intersect(c("age", "weight_kg", "sex", "bleeding_cause", "incident_location"), names(x))) {
+      if ("psap_call_at" %in% names(x)) m$psap_call_at <- first_time(x$psap_call_at)
+      for (col in intersect(c("age", "weight_kg", "sex", "race", "bleeding_cause", "bleeding_cause_code", "incident_location", "incident_zip",
+                              "incident_city", "incident_county", "impression", "impression_code", "injury_code"), names(x))) {
         if (is.na(m[[col]])) m[[col]] <- first_known(x[[col]])
       }
       m$pcr_count <- nrow(x)

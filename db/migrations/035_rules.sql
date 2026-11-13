@@ -317,7 +317,7 @@ language sql stable security definer set search_path = pg_temp as $$
 $$;
 
 create function transfuser_phi.get_response_identifiers(p_responses uuid[])
-returns table (response_id uuid, pcr_number text, incident_number text, response_number text, incident_city text, incident_zip text)
+returns table (response_id uuid, pcr_number text, incident_number text, response_number text)
 language plpgsql security definer set search_path = pg_temp as $$
 #variable_conflict use_column
 begin
@@ -328,24 +328,23 @@ begin
     logged as (
       insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_dummy)
       select transfuser.current_user_id(), 'read', 'response_identifier', a.response_id,
-             'pcr_number,incident_number,response_number,incident_city,incident_zip', transfuser.is_dummy_user()
+             'pcr_number,incident_number,response_number', transfuser.is_dummy_user()
       from allowed a returning 1)
-    select a.response_id, a.pcr_number, a.incident_number, a.response_number, a.incident_city, a.incident_zip
+    select a.response_id, a.pcr_number, a.incident_number, a.response_number
     from allowed a where (select count(*) from logged) >= 0;
 end $$;
 
-create function transfuser_phi.set_response_identifier(p_response uuid, p_pcr text, p_incident text, p_response_number text, p_city text, p_zip text)
+create function transfuser_phi.set_response_identifier(p_response uuid, p_pcr text, p_incident text, p_response_number text)
 returns void language plpgsql security definer set search_path = pg_temp as $$
 begin
   if not transfuser.can_write_agency(transfuser.response_agency(p_response)) then
     raise exception 'Not allowed to write identifiers for this response' using errcode = '42501';
   end if;
-  insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number, response_number, incident_city, incident_zip)
-  values (p_response, nullif(p_pcr, ''), nullif(p_incident, ''), nullif(p_response_number, ''), nullif(p_city, ''), nullif(p_zip, ''))
+  insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number, response_number)
+  values (p_response, nullif(p_pcr, ''), nullif(p_incident, ''), nullif(p_response_number, ''))
   on conflict on constraint response_identifier_response_id_key do update
-    set pcr_number = excluded.pcr_number, incident_number = excluded.incident_number, response_number = excluded.response_number,
-        incident_city = excluded.incident_city, incident_zip = excluded.incident_zip;
-  perform transfuser_phi.log_access('write', 'response_identifier', p_response, 'pcr_number,incident_number,response_number,incident_city,incident_zip');
+    set pcr_number = excluded.pcr_number, incident_number = excluded.incident_number, response_number = excluded.response_number;
+  perform transfuser_phi.log_access('write', 'response_identifier', p_response, 'pcr_number,incident_number,response_number');
 end $$;
 
 create function transfuser_phi.get_encounter_identifiers(p_encounters uuid[])
@@ -436,7 +435,7 @@ end $$;
 
 revoke execute on all functions in schema transfuser_phi from public;
 grant execute on function transfuser_phi.get_response_identifiers(uuid[]) to transfuser_app;
-grant execute on function transfuser_phi.set_response_identifier(uuid, text, text, text, text, text) to transfuser_app;
+grant execute on function transfuser_phi.set_response_identifier(uuid, text, text, text) to transfuser_app;
 grant execute on function transfuser_phi.get_encounter_identifiers(uuid[]) to transfuser_app;
 grant execute on function transfuser_phi.set_encounter_identifier(uuid, text) to transfuser_app;
 grant execute on function transfuser_phi.find_case_for_followup(text, text, uuid) to transfuser_app;

@@ -128,7 +128,10 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `transfer_of_care_at` | timestamptz |  | eTimes.12 | NEMSIS |  | Destination Patient Transfer of Care Date/Time |  |
 | `back_in_service_at` | timestamptz |  | eTimes.13 | NEMSIS |  | Unit Back in Service Date/Time |  |
 | `incident_location_type` | choice |  | eScene.09 | NEMSIS | `list.IncidentLocationType` | Incident Location Type | SEMSTAR core 7. |
+| `incident_city` | text |  | eScene.17 | NEMSIS |  | Incident City | Scene city. Not an identifier. |
+| `incident_county` | text |  | eScene.21 | NEMSIS |  | Incident county |  |
 | `incident_state` | text |  | eScene.18 | NEMSIS |  | Incident State |  |
+| `incident_zip` | text |  | eScene.19 | NEMSIS |  | Incident ZIP Code | Scene ZIP code. Not an identifier. Used for the heat map. |
 | `age` | int |  | ePatient.15 | NEMSIS |  | Age |  |
 | `age_units` | choice |  | ePatient.16 | NEMSIS | `ePatient.16` | Age Units |  |
 | `sex` | choice |  | ePatient.25 | NEMSIS | `ePatient.25` | Sex |  |
@@ -365,8 +368,6 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `pcr_number` | text |  | eRecord.01 | NEMSIS |  | Patient Care Report Number | PHI. |
 | `incident_number` | text |  | eResponse.03 | NEMSIS |  | Incident Number | PHI. |
 | `response_number` | text |  | eResponse.04 | NEMSIS |  | EMS Response Number | PHI. |
-| `incident_city` | text |  | eScene.17 | NEMSIS |  | Incident City | PHI. |
-| `incident_zip` | text |  | eScene.19 | NEMSIS |  | Incident ZIP Code | PHI. |
 
 ### Hospital encounter identifiers (PHI) (`transfuser_phi.encounter_identifier`)
 
