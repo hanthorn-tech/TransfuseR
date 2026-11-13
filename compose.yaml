@@ -1,0 +1,73 @@
+# Development stack: PostgreSQL, Keycloak (OIDC), the web application and the Shiny dashboard.
+# Settings come from .env (created by scripts/init-env.sh).
+name: transfuser
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${DB_PORT}:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME: http://${PUBLIC_HOST}:${KEYCLOAK_PORT}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      # Placeholders used by keycloak/realm-transfuser.json
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      TRANSFUSER_WEB_URL: http://${PUBLIC_HOST}:${WEB_PORT}
+    ports:
+      - "${KEYCLOAK_PORT}:8080"
+    volumes:
+      - ./keycloak/realm-transfuser.json:/opt/keycloak/data/import/realm-transfuser.json:ro
+      - kcdata:/opt/keycloak/data/h2
+
+  web:
+    build: ./web
+    # Host networking, so the application reaches the OIDC issuer at the same URL as the browser.
+    network_mode: host
+    environment:
+      PORT: ${WEB_PORT}
+      HOSTNAME: 0.0.0.0
+      DATABASE_URL: postgres://transfuser_app:${APP_DB_PASSWORD}@127.0.0.1:${DB_PORT}/${POSTGRES_DB}
+      OIDC_ISSUER: ${OIDC_ISSUER:-http://${PUBLIC_HOST}:${KEYCLOAK_PORT}/realms/transfuser}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      NEXTAUTH_URL: http://${PUBLIC_HOST}:${WEB_PORT}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      DASHBOARD_URL: http://${PUBLIC_HOST}:${SHINY_PORT}
+      BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME}
+    depends_on: [db, keycloak]
+
+  shiny:
+    image: rocker/shiny-verse:4.4.2
+    command: ["Rscript", "-e", "shiny::runApp('/srv/transfuser/shiny', host = '0.0.0.0', port = 3838)"]
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: transfuser_report
+      PGPASSWORD: ${REPORT_DB_PASSWORD}
+      TRANSFUSER_WEB_URL: http://${PUBLIC_HOST}:${WEB_PORT}
+    ports:
+      - "${SHINY_PORT}:3838"
+    volumes:
+      - ./r:/srv/transfuser/r:ro
+      - ./shiny:/srv/transfuser/shiny:ro
+      - ./reports:/srv/transfuser/reports:ro
+    depends_on: [db]
+
+volumes:
+  dbdata:
+  kcdata:

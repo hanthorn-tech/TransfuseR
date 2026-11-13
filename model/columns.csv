@@ -1,0 +1,247 @@
+table,column,type,required,default,ref,choice_set,element,source,section,label,ui,temp,notes
+choice_option,set_code,text,1,,,,,,,Choice set,0,,
+choice_option,code,text,1,,,,,,,Code,0,,
+choice_option,label,text,1,,,,,,,Label,0,,
+choice_option,source_label,text,,,,,,,,Source label,0,,
+choice_option,category,text,,,,,,,,Category,0,,
+choice_option,sort_order,int,1,0,,,,,,Sort order,0,,
+choice_option,active,bool,1,true,,,,,,Active,0,,
+agency,state,text,1,,,,dAgency.04,NEMSIS,Identity,,1,,Two-letter state. Part of the agency key.
+agency,state_agency_id,text,1,,,,dAgency.01,NEMSIS,Identity,,1,,Part of the agency key.
+agency,agency_number,text,,,,,dAgency.02,NEMSIS,Identity,,1,,
+agency,name,text,1,,,,dAgency.03,NEMSIS,Information,,1,,
+agency,primary_service_type,choice,,,,dAgency.09,dAgency.09,NEMSIS,Information,,1,,
+agency,levels_of_service,choices,,,,dAgency.11,dAgency.11,NEMSIS,Information,,1,,
+agency,organization_status,choice,,,,dAgency.12,dAgency.12,NEMSIS,Information,,1,,
+agency,organizational_type,choice,,,,dAgency.13,dAgency.13,NEMSIS,Information,,1,,
+agency,address_street,text,,,,,dContact.05,NEMSIS,Information,Street address,1,,
+agency,address_city,text,,,,,dContact.06,NEMSIS,Information,City,1,,
+agency,address_zip,text,,,,,dContact.08,NEMSIS,Information,ZIP code,1,,
+agency,phone,text,,,,,dContact.10,NEMSIS,Information,Agency phone,1,,
+agency,contact_name,text,,,,,dContact.02,NEMSIS,Contacts,Program contact name,1,,
+agency,contact_email,text,,,,,dContact.11,NEMSIS,Contacts,Program contact email,1,,
+agency,contact_phone,text,,,,,dContact.10,NEMSIS,Contacts,Program contact phone,1,,
+agency,medical_director_name,text,,,,,dContact.02,NEMSIS,Contacts,Medical director name,1,,
+agency,is_phbt_program,bool,1,false,,,,Local,PHBT program,Agency has a prehospital blood program,1,,
+agency,phbt_start_date,date,,,,,,Local,PHBT program,PHBT program start date,1,,
+agency,active,bool,1,true,,,,Local,Identity,Active,1,,Only an Admin can change this.
+facility,name,text,1,,,,dFacility.02,NEMSIS,Identity,,1,,
+facility,state,text,1,,,,dFacility.09,NEMSIS,Identity,,1,,Two-letter state.
+facility,facility_type,choice,,,,dFacility.01,dFacility.01,NEMSIS,Information,,1,,
+facility,designations,choices,,,,dFacility.04,dFacility.04,NEMSIS,Information,,1,,
+facility,address_street,text,,,,,dFacility.07,NEMSIS,Information,,1,,
+facility,address_city,text,,,,,dFacility.08,NEMSIS,Information,,1,,
+facility,address_zip,text,,,,,dFacility.10,NEMSIS,Information,,1,,
+facility,phone,text,,,,,dFacility.15,NEMSIS,Information,,1,,
+facility,contact_name,text,,,,,,Local,Contacts,Program contact name,1,,
+facility,contact_email,text,,,,,,Local,Contacts,Program contact email,1,,
+facility,active,bool,1,true,,,,Local,Identity,Active,1,,Only an Admin can change this.
+facility_location_code,facility_id,uuid,1,,facility,,,,,Hospital,0,,
+facility_location_code,state,text,1,,,,dFacility.09,NEMSIS,,State repository,1,,State whose facility list holds this code.
+facility_location_code,code,text,1,,,,dFacility.03,NEMSIS,,,1,,
+app_user,oidc_subject,text,,,,,,OIDC,,OIDC subject,0,,Set at first login.
+app_user,username,text,1,,,,,OIDC,,Username,1,,
+app_user,email,text,,,,,,OIDC,,Email,1,,
+app_user,display_name,text,,,,,,OIDC,,Name,1,,
+app_user,active,bool,1,true,,,,Local,,Active,1,,
+app_user,last_login_at,timestamptz,,,,,,Local,,Last login,0,,
+user_grant,user_id,uuid,1,,app_user,,,,,User,0,,
+user_grant,role,choice,1,,,local.role,,Local,,Role,1,,
+user_grant,agency_id,uuid,,,agency,,,,,EMS agency,1,,Scope for agency-level roles.
+user_grant,facility_id,uuid,,,facility,,,,,Hospital,1,,Scope for hospital-level roles.
+ems_response,agency_id,uuid,1,,agency,,eResponse.01,NEMSIS,Response,EMS agency,1,,Agency name is eResponse.02 (SEMSTAR expanded 3).
+ems_response,unit_call_sign,text,,,,,eResponse.14,NEMSIS,Response,,1,,
+ems_response,service_requested,choice,,,,eResponse.05,eResponse.05,NEMSIS,Response,,1,,
+ems_response,destination_facility_id,uuid,,,facility,,eDisposition.01,NEMSIS,Response,Destination hospital,1,,
+ems_response,psap_call_at,timestamptz,,,,,eTimes.01,NEMSIS,Times,,1,,
+ems_response,unit_notified_at,timestamptz,1,,,,eTimes.03,NEMSIS,Times,,1,,SEMSTAR incident date and time (core 2-3).
+ems_response,unit_enroute_at,timestamptz,,,,,eTimes.05,NEMSIS,Times,,1,,
+ems_response,arrived_scene_at,timestamptz,,,,,eTimes.06,NEMSIS,Times,,1,,
+ems_response,arrived_patient_at,timestamptz,,,,,eTimes.07,NEMSIS,Times,,1,,
+ems_response,left_scene_at,timestamptz,,,,,eTimes.09,NEMSIS,Times,,1,,
+ems_response,arrived_destination_at,timestamptz,,,,,eTimes.11,NEMSIS,Times,,1,,
+ems_response,transfer_of_care_at,timestamptz,,,,,eTimes.12,NEMSIS,Times,,1,,
+ems_response,back_in_service_at,timestamptz,,,,,eTimes.13,NEMSIS,Times,,1,,
+ems_response,incident_location_type,choice,,,,list.IncidentLocationType,eScene.09,NEMSIS,Scene,,1,,SEMSTAR core 7.
+ems_response,incident_state,text,,,,,eScene.18,NEMSIS,Scene,,1,,
+ems_response,age,int,,,,,ePatient.15,NEMSIS,Patient,,1,,
+ems_response,age_units,choice,,,,ePatient.16,ePatient.16,NEMSIS,Patient,,1,,
+ems_response,sex,choice,,,,ePatient.25,ePatient.25,NEMSIS,Patient,,1,,
+ems_response,race,choices,,,,ePatient.14,ePatient.14,NEMSIS,Patient,,1,,
+ems_response,weight_kg,numeric,,,,,eExam.01,NEMSIS,Patient,,1,,SEMSTAR core 1.
+ems_response,primary_symptom,choice,,,,list.Symptom,eSituation.09,NEMSIS,Situation,,1,,
+ems_response,primary_impression,choice,,,,list.Impression,eSituation.11,NEMSIS,Situation,,1,,
+ems_response,secondary_impression,choice,,,,list.Impression,eSituation.12,NEMSIS,Situation,,1,,
+ems_response,cause_of_injury,choice,,,,list.CauseOfInjury,eInjury.01,NEMSIS,Situation,,1,,
+ems_response,bleeding_cause,choice,,,,local.bleeding_cause,,SEMSTAR,Situation,Cause of bleeding (SEMSTAR category),1,,SEMSTAR core 9-20 and expanded 8. Entered by the user; the coded detail stays in eSituation.11/.12 and eInjury.01.
+ems_response,medical_history,choices,,,,list.MedicalSurgicalHistory,eHistory.08,NEMSIS,History,,1,,
+ems_response,alcohol_drug_indicators,choices,,,,eHistory.17,eHistory.17,NEMSIS,History,,1,,SEMSTAR core 8.
+ems_response,anticoagulant_use,ynu,,,,,eHistory.12,SEMSTAR,History,Anticoagulant use,1,,SEMSTAR expanded 6. Entered by the user from current medications.
+ems_response,antiplatelet_use,ynu,,,,,eHistory.12,SEMSTAR,History,Antiplatelet use,1,,SEMSTAR expanded 7.
+ems_response,airway_self_protected,ynu,,,,,,SEMSTAR,History,Patient protecting own airway,1,,SEMSTAR core 30. Manual entry.
+ems_response,notes,text,,,,,,Local,Notes,Notes (no identifiers),1,,
+vital_sign,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
+vital_sign,taken_at,timestamptz,1,,,,eVitals.01,NEMSIS,,,1,,
+vital_sign,prior_to_ems_care,choice,,,,eVitals.02,eVitals.02,NEMSIS,,,1,,
+vital_sign,cardiac_rhythm,choice,,,,eVitals.03,eVitals.03,NEMSIS,,,1,,
+vital_sign,sbp,int,,,,,eVitals.06,NEMSIS,,,1,,
+vital_sign,dbp,int,,,,,eVitals.07,NEMSIS,,,1,,
+vital_sign,bp_unable,bool,1,false,,,eVitals.06,NEMSIS,,Unable to obtain blood pressure,1,,Pertinent negative 8801023 Unable to Complete.
+vital_sign,bp_method,choice,,,,eVitals.08,eVitals.08,NEMSIS,,,1,,
+vital_sign,heart_rate,int,,,,,eVitals.10,NEMSIS,,,1,,
+vital_sign,spo2,int,,,,,eVitals.12,NEMSIS,,,1,,
+vital_sign,resp_rate,int,,,,,eVitals.14,NEMSIS,,,1,,
+vital_sign,etco2,int,,,,,eVitals.16,NEMSIS,,,1,,
+vital_sign,gcs_total,int,,,,,eVitals.23,NEMSIS,,,1,,
+vital_sign,avpu,choice,,,,eVitals.26,eVitals.26,NEMSIS,,,1,,
+procedure_performed,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
+procedure_performed,performed_at,timestamptz,,,,,eProcedures.01,NEMSIS,,,1,,
+procedure_performed,procedure_code,choice,1,,,list.Procedure,eProcedures.03,NEMSIS,,,1,,116859006 is Transfusion of blood product.
+procedure_performed,equipment_size,text,,,,,eProcedures.04,NEMSIS,,,1,,IV catheter gauge for SEMSTAR core 59-60.
+procedure_performed,attempts,int,,,,,eProcedures.05,NEMSIS,,,1,,
+procedure_performed,successful,choice,,,,eProcedures.06,eProcedures.06,NEMSIS,,,1,,
+procedure_performed,complication,choice,,,,eProcedures.07,eProcedures.07,NEMSIS,,,1,,
+procedure_performed,vascular_access_location,choice,,,,eProcedures.13,eProcedures.13,NEMSIS,,,1,,
+medication_administered,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
+medication_administered,administered_at,timestamptz,,,,,eMedications.01,NEMSIS,,,1,,
+medication_administered,medication_code,choice,1,,,list.Medication,eMedications.03,NEMSIS,,,1,,Blood products are recorded as transfusion rows.
+medication_administered,route,choice,,,,eMedications.04,eMedications.04,NEMSIS,,,1,,
+medication_administered,dose,numeric,,,,,eMedications.05,NEMSIS,,,1,,
+medication_administered,dose_units,choice,,,,eMedications.06,eMedications.06,NEMSIS,,,1,,
+medication_administered,response,choice,,,,eMedications.07,eMedications.07,NEMSIS,,,1,,
+medication_administered,complication,choice,,,,eMedications.08,eMedications.08,NEMSIS,,,1,,
+transfusion,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
+transfusion,started_at,timestamptz,1,,,,eMedications.01,NEMSIS,,Transfusion started,1,,SEMSTAR core 5.
+transfusion,stopped_at,timestamptz,,,,,,SEMSTAR,,Transfusion completed,1,1,SEMSTAR core 6. Manual entry. NASEMSO names it custom element eMedications.908.
+transfusion,product_code,choice,1,,,nasemso.blood_product,eMedications.03,NASEMSO,,Blood product,1,,SNOMED CT codes from the NASEMSO guidance.
+transfusion,product_subtype,choice,,,,local.product_subtype,,SEMSTAR,,Product subtype,1,,SEMSTAR core 52-56. Manual entry.
+transfusion,route,choice,,,,eMedications.04,eMedications.04,NEMSIS,,,1,,
+transfusion,volume,numeric,,,,,eMedications.05,NEMSIS,,Volume or quantity,1,,
+transfusion,volume_units,choice,,,,eMedications.06,eMedications.06,NEMSIS,,Units of volume,1,,
+transfusion,unit_number,text,,,,,,NASEMSO,,Blood product unit number,1,1,Temporary local field. NASEMSO names it custom element eMedications.905.
+transfusion,donor_abo,choice,,,,local.abo,,NASEMSO,,Donor blood type (ABO),1,1,Temporary local field. NASEMSO names it custom element eMedications.906.
+transfusion,donor_rh,choice,,,,local.rh,,NASEMSO,,Donor Rh factor,1,1,Temporary local field. NASEMSO names it custom element eMedications.907.
+transfusion,blood_facility_id,text,,,,,,NASEMSO,,Blood facility ID number,1,1,Temporary local field. NASEMSO names it custom element eMedications.909.
+transfusion,complication,choice,,,,eMedications.08,eMedications.08,NEMSIS,,Complication or suspected reaction,1,,
+cardiac_arrest,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
+cardiac_arrest,cardiac_arrest,choice,1,,,eArrest.01,eArrest.01,NEMSIS,,,1,,
+cardiac_arrest,etiology,choice,,,,eArrest.02,eArrest.02,NEMSIS,,,1,,
+cardiac_arrest,witnessed_by,choices,,,,eArrest.04,eArrest.04,NEMSIS,,,1,,
+cardiac_arrest,first_monitored_rhythm,choice,,,,eArrest.11,eArrest.11,NEMSIS,,,1,,
+cardiac_arrest,pea_qrs,choice,,,,local.pea_qrs,,SEMSTAR,,PEA complex width,1,,SEMSTAR expanded 11-12. Manual review of the monitor file.
+cardiac_arrest,rosc,choices,,,,eArrest.12,eArrest.12,NEMSIS,,,1,,
+cardiac_arrest,who_initiated_cpr,choice,,,,eArrest.20,eArrest.20,NEMSIS,,,1,,
+cardiac_arrest,arrest_at,timestamptz,,,,,eArrest.14,NEMSIS,,,1,,
+cardiac_arrest,end_of_event,choice,,,,eArrest.18,eArrest.18,NEMSIS,,,1,,
+hospital_encounter,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
+hospital_encounter,facility_id,uuid,1,,facility,,,,Arrival,Hospital,0,,
+hospital_encounter,ed_arrival_at,timestamptz,,,,,ED/Hospital Arrival Date,NTDS,Arrival,ED/hospital arrival date and time,1,,
+hospital_encounter,initial_weight_kg,numeric,,,,,Initial ED/Hospital Weight,NTDS,Arrival,Initial ED/hospital weight (kg),1,,SEMSTAR core 1.
+hospital_encounter,iss,int,,,,,Locally Calculated ISS,ITDX,Arrival,Injury Severity Score (ISS),1,,Per-region ISS and AIS are not in v0.0.1 (SME review pending).
+hospital_encounter,blood_type,choice,,,,local.abo,,SEMSTAR,Blood bank,Patient blood type (ABO),1,,SEMSTAR expanded 42. Manual entry.
+hospital_encounter,rh_status,choice,,,,local.rh,,SEMSTAR,Blood bank,Patient Rh status,1,,SEMSTAR expanded 43. Manual entry.
+hospital_encounter,antibodies,text,,,,,,SEMSTAR,Blood bank,Antibodies,1,,SEMSTAR expanded 44. Manual entry.
+hospital_encounter,hcg_qualitative,choice,,,,local.hcg_qualitative,,SEMSTAR,Blood bank,hCG qualitative,1,,SEMSTAR expanded 45. Manual entry.
+hospital_encounter,prbc_4h_ml,numeric,,,,,Packed Red Blood Cells,NTDS,First 4 hours,Packed red blood cells in first 4 hours (mL),1,,SEMSTAR core 65.
+hospital_encounter,whole_blood_4h_ml,numeric,,,,,Whole Blood,NTDS,First 4 hours,Whole blood in first 4 hours (mL),1,,SEMSTAR core 65.
+hospital_encounter,plasma_4h_ml,numeric,,,,,Plasma,NTDS,First 4 hours,Plasma in first 4 hours (mL),1,,SEMSTAR core 65.
+hospital_encounter,platelets_4h_ml,numeric,,,,,Platelets,NTDS,First 4 hours,Platelets in first 4 hours (mL),1,,SEMSTAR core 65.
+hospital_encounter,cryo_4h_ml,numeric,,,,,Cryoprecipitate,NTDS,First 4 hours,Cryoprecipitate in first 4 hours (mL),1,,SEMSTAR core 65.
+hospital_encounter,surgery_hemorrhage_control,choice,,,,ntds.surgery_hemorrhage_control,Surgery for Hemorrhage Control Type,NTDS,Interventions,Surgery for hemorrhage control type,1,,SEMSTAR core 66.
+hospital_encounter,angiography,choice,,,,ntds.angiography,Angiography,NTDS,Interventions,Angiography,1,,SEMSTAR expanded 49.
+hospital_encounter,ed_txa,ynu,,,,,,SEMSTAR,Interventions,TXA given in the ED,1,,SEMSTAR expanded 52. Manual entry.
+hospital_encounter,ed_disposition,choice,,,,ntds.ed_discharge_disposition,ED Discharge Disposition,NTDS,Disposition,ED discharge disposition,1,,SEMSTAR core 67 and 73-79.
+hospital_encounter,hospital_disposition,choice,,,,ntds.hospital_discharge_disposition,Hospital Discharge Disposition,NTDS,Disposition,Hospital discharge disposition,1,,SEMSTAR core 78-79.
+hospital_encounter,disposition_detail,text,,,,,,SEMSTAR,Disposition,Disposition detail (subacute rehab; SNF or LTC facility type),1,,SEMSTAR expanded 57-58. Manual entry.
+hospital_encounter,hospital_discharge_at,timestamptz,,,,,Hospital Discharge Date,NTDS,Disposition,Hospital discharge date and time,1,,SEMSTAR expanded 59.
+hospital_encounter,icu_los_days,int,,,,,Total ICU Length of Stay,NTDS,Disposition,Total ICU length of stay (days),1,,SEMSTAR expanded 56.
+hospital_encounter,alive_at_arrival,ynu,,,,,ED Discharge Disposition,SEMSTAR,Outcome,Alive at hospital arrival,1,,SEMSTAR core 67.
+hospital_encounter,alive_6h,ynu,,,,,,SEMSTAR,Outcome,Alive at 6 hours after arrival,1,,SEMSTAR core 68. Manual entry.
+hospital_encounter,alive_12h,ynu,,,,,,SEMSTAR,Outcome,Alive at 12 hours after arrival,1,,SEMSTAR core 69. Manual entry.
+hospital_encounter,alive_24h,ynu,,,,,,SEMSTAR,Outcome,Alive at 24 hours after arrival,1,,SEMSTAR expanded 54. Manual entry.
+hospital_encounter,alive_72h,ynu,,,,,,SEMSTAR,Outcome,Alive at 72 hours after arrival,1,,SEMSTAR core 70. Manual entry.
+hospital_encounter,alive_30d,ynu,,,,,,SEMSTAR,Outcome,Alive at 30 days after arrival,1,,SEMSTAR core 71. Manual entry.
+hospital_encounter,neuro_outcome,text,,,,,,SEMSTAR,Outcome,Neurological outcome,1,,SEMSTAR core 72. Manual entry.
+hospital_encounter,death_at,timestamptz,,,,,,SEMSTAR,Outcome,Date and time of death,1,,SEMSTAR core 80. Manual entry.
+hospital_encounter,death_from_hemorrhage,ynu,,,,,,SEMSTAR,Outcome,Death attributed to hemorrhage,1,,SEMSTAR core 81. Manual entry.
+hospital_encounter,transfusion_reaction_24h,ynu,,,,,,SEMSTAR,Outcome,Transfusion reaction in first 24 hours,1,,SEMSTAR core 86. Manual entry.
+hospital_encounter,notes,text,,,,,,Local,Notes,Notes (no identifiers),1,,
+hospital_lab,encounter_id,uuid,1,,hospital_encounter,,,,,Hospital follow-up,0,,
+hospital_lab,lab_type,choice,1,,,local.lab_type,,SEMSTAR,,Lab,1,,SEMSTAR core 64 and expanded 36-41. Manual entry.
+hospital_lab,drawn_at,timestamptz,,,,,,SEMSTAR,,Drawn at,1,,
+hospital_lab,value,numeric,,,,,,SEMSTAR,,Value,1,,
+hospital_lab,units,text,,,,,,SEMSTAR,,Units,1,,
+hospital_lab,result_text,text,,,,,,SEMSTAR,,Result text,1,,For results that are not one number (for example TEG).
+hospital_procedure,encounter_id,uuid,1,,hospital_encounter,,,,,Hospital follow-up,0,,
+hospital_procedure,category,choice,1,,,local.hospital_procedure_category,ICD-10 Hospital Procedures,NTDS,,Hospital intervention,1,,SEMSTAR expanded 46-53.
+hospital_procedure,icd10_pcs_code,text,,,,,ICD-10 Hospital Procedures,NTDS,,ICD-10-PCS code,1,,
+hospital_procedure,performed_at,timestamptz,,,,,Hospital Procedure Start Date,NTDS,,Performed at,1,,
+transfusion_reaction,encounter_id,uuid,1,,hospital_encounter,,,,,Hospital follow-up,0,,
+transfusion_reaction,reaction_type,choice,1,,,local.transfusion_reaction_type,,SEMSTAR,,Reaction type,1,,SEMSTAR expanded 70-82. Manual entry.
+transfusion_reaction,recognized_at,timestamptz,,,,,,SEMSTAR,,Recognized at,1,,
+transfusion_reaction,notes,text,,,,,,Local,,Notes (no identifiers),1,,
+agency_annual_statistic,agency_id,uuid,1,,agency,,dAgency.01,NEMSIS,Report,EMS agency,1,,
+agency_annual_statistic,stat_year,int,1,,,,dAgency.15,NEMSIS,Report,,1,,
+agency_annual_statistic,status,choice,1,draft,,local.form_status,,Local,Report,Status,0,,
+agency_annual_statistic,submitted_at,timestamptz,,,,,,Local,Report,Submitted at,0,,
+agency_annual_statistic,submitted_by,uuid,,,,,,Local,Report,Submitted by,0,,
+agency_annual_statistic,service_area_sq_miles,numeric,,,,,dAgency.16,NEMSIS,Service area,,1,,
+agency_annual_statistic,service_area_population,int,,,,,dAgency.17,NEMSIS,Service area,,1,,
+agency_annual_statistic,call_center_volume,int,,,,,dAgency.18,NEMSIS,Volumes,,1,,
+agency_annual_statistic,dispatch_volume,int,,,,,dAgency.19,NEMSIS,Volumes,,1,,
+agency_annual_statistic,transport_volume,int,,,,,dAgency.20,NEMSIS,Volumes,,1,,NASEMSO utilization is per 1000 EMS transports.
+agency_annual_statistic,patient_contact_volume,int,,,,,dAgency.21,NEMSIS,Volumes,,1,,
+agency_annual_statistic,units_carrying_blood,int,,,,,,NASEMSO,PHBT program,Response units carrying blood products,1,,NASEMSO metric: Agency Utilization Tracking.
+agency_annual_statistic,providers_trained_phbt,int,,,,,,Local,PHBT program,Providers trained to transfuse,1,,
+agency_annual_statistic,notes,text,,,,,,Local,Notes,Notes,1,,
+agency_monthly_report,agency_id,uuid,1,,agency,,dAgency.01,NEMSIS,Report,EMS agency,1,,
+agency_monthly_report,report_year,int,1,,,,,Local,Report,Year,1,,
+agency_monthly_report,report_month,int,1,,,,,Local,Report,Month (1-12),1,,
+agency_monthly_report,status,choice,1,draft,,local.form_status,,Local,Report,Status,0,,
+agency_monthly_report,submitted_at,timestamptz,,,,,,Local,Report,Submitted at,0,,
+agency_monthly_report,submitted_by,uuid,,,,,,Local,Report,Submitted by,0,,
+agency_monthly_report,ems_transports,int,,,,,dAgency.20,NEMSIS,Program totals,EMS patient transports this month,1,,NASEMSO metric: Agency Utilization Tracking (use per 1000 EMS transports).
+agency_monthly_report,patients_meeting_criteria,int,,,,,,NASEMSO,Program totals,Patients meeting blood inclusion criteria,1,,NASEMSO metric: Appropriate Patient(s) for Administration.
+agency_monthly_report,patients_transfused,int,,,,,eMedications.03,NASEMSO,Program totals,Patients transfused,1,,NASEMSO metric: Appropriate Patient(s) for Administration.
+agency_monthly_report,suspected_reactions,int,,,,,eMedications.08,NASEMSO,Program totals,Suspected transfusion reactions reported,1,,NASEMSO metric: Adverse Reaction Reporting.
+agency_monthly_report,cold_chain_excursions,int,,,,,,AABB,Program totals,Cold chain excursions,1,,AABB measure named in the NASEMSO guidance: cold-chain integrity.
+agency_monthly_report,notes,text,,,,,,Local,Notes,Notes,1,,
+agency_monthly_inventory,monthly_id,uuid,1,,agency_monthly_report,,,,,Monthly report,0,,
+agency_monthly_inventory,product_code,choice,1,,,nasemso.blood_product,eMedications.03,NASEMSO,,Blood product,1,,
+agency_monthly_inventory,product_subtype,choice,,,,local.product_subtype,,SEMSTAR,,Product subtype,1,,
+agency_monthly_inventory,units_start,int,,,,,,Local,,Units on hand at start of month,1,,
+agency_monthly_inventory,units_received,int,,,,,,Local,,Units received,1,,
+agency_monthly_inventory,units_transfused,int,,,,,eMedications.03,NASEMSO,,Units transfused,1,,
+agency_monthly_inventory,units_returned,int,,,,,,AABB,,Units returned or rotated to the supplier,1,,AABB measure: traceability and final disposition.
+agency_monthly_inventory,units_wasted,int,,,,,,AABB,,Units wasted,1,,AABB measure: waste rate.
+agency_monthly_inventory,units_expired,int,,,,,,AABB,,Units expired,1,,AABB measure: waste rate.
+agency_monthly_supplier,monthly_id,uuid,1,,agency_monthly_report,,,,,Monthly report,0,,
+agency_monthly_supplier,supplier_name,text,1,,,,,Local,,Supplier (blood bank or hospital),1,,NASEMSO names the unit-level field custom element eMedications.909.
+agency_monthly_supplier,product_code,choice,,,,nasemso.blood_product,eMedications.03,NASEMSO,,Blood product,1,,
+agency_monthly_supplier,units_supplied,int,,,,,,Local,,Units supplied,1,,
+agency_monthly_supplier,notes,text,,,,,,Local,,Notes,1,,
+response_identifier,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
+response_identifier,pcr_number,text,,,,,eRecord.01,NEMSIS,,,1,,PHI.
+response_identifier,incident_number,text,,,,,eResponse.03,NEMSIS,,,1,,PHI.
+response_identifier,response_number,text,,,,,eResponse.04,NEMSIS,,,1,,PHI.
+response_identifier,incident_city,text,,,,,eScene.17,NEMSIS,,,1,,PHI.
+response_identifier,incident_zip,text,,,,,eScene.19,NEMSIS,,,1,,PHI.
+encounter_identifier,encounter_id,uuid,1,,hospital_encounter,,,,,Hospital follow-up,0,,
+encounter_identifier,mrn,text,,,,,,Local,,Hospital medical record number (MRN),1,,PHI.
+phi_access_log,at,timestamptz,1,now(),,,,,,At,0,,
+phi_access_log,user_id,uuid,,,,,,,,User,0,,
+phi_access_log,action,text,1,,,,,,,Action,0,,read / write / search
+phi_access_log,table_name,text,1,,,,,,,Table,0,,
+phi_access_log,record_id,uuid,,,,,,,,Record,0,,
+phi_access_log,fields,text,,,,,,,,Fields,0,,
+phi_access_log,is_dummy,bool,1,false,,,,,,Dummy,0,,
+audit_log,at,timestamptz,1,now(),,,,,,At,0,,
+audit_log,user_id,uuid,,,,,,,,User,0,,
+audit_log,table_name,text,1,,,,,,,Table,0,,
+audit_log,record_id,uuid,,,,,,,,Record,0,,
+audit_log,action,text,1,,,,,,,Action,0,,
+audit_log,detail,jsonb,,,,,,,,Detail,0,,
+audit_log,is_dummy,bool,1,false,,,,,,Dummy,0,,
+report_token,token,text,1,,,,,,,Token,0,,
+report_token,user_id,uuid,1,,app_user,,,,,User,0,,
+report_token,expires_at,timestamptz,1,,,,,,,Expires at,0,,

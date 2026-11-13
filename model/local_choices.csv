@@ -1,0 +1,125 @@
+set_code,code,label,sort_order,active,source
+local.yes_no_unknown,yes,Yes,1,1,Local
+local.yes_no_unknown,no,No,2,1,Local
+local.yes_no_unknown,unknown,Unknown,3,1,Local
+local.form_status,draft,Draft,1,1,Local
+local.form_status,submitted,Submitted,2,1,Local
+local.role,admin,Admin,1,1,Local
+local.role,all_data_entry,All Data Entry,2,1,Local
+local.role,all_ems_data_entry,All EMS Data Entry,3,1,Local
+local.role,all_hospital_data_entry,All Hospital Data Entry,4,1,Local
+local.role,all_read_only,All Read Only,5,1,Local
+local.role,all_ems_read_only,All EMS Read Only,6,1,Local
+local.role,all_hospital_read_only,All Hospital Read Only,7,1,Local
+local.role,ems_data_entry,EMS Data Entry,8,1,Local
+local.role,hospital_data_entry,Hospital Data Entry,9,1,Local
+local.role,ems_read_only,EMS Read Only,10,1,Local
+local.role,hospital_read_only,Hospital Read Only,11,1,Local
+local.role,agency_admin,Agency Admin,12,1,Local
+local.role,hospital_admin,Hospital Admin,13,1,Local
+nasemso.blood_product,33389009,Whole blood,1,1,NASEMSO guidance (SNOMED CT)
+nasemso.blood_product,71493000,Packed red blood cells (RBC),2,1,NASEMSO guidance (SNOMED CT)
+nasemso.blood_product,116861002,Plasma,3,1,NASEMSO guidance (SNOMED CT)
+nasemso.blood_product,180208003,Platelets,4,1,NASEMSO guidance (SNOMED CT)
+nasemso.blood_product,116795008,Cryoprecipitate,5,1,NASEMSO guidance (SNOMED CT)
+nasemso.blood_product,116865006,Albumin,6,1,NASEMSO guidance (SNOMED CT)
+nasemso.blood_product,116762002,Other blood product,7,1,NASEMSO guidance (SNOMED CT)
+local.product_subtype,ltowb,Low-titer O whole blood (LTOWB),1,1,SEMSTAR core 52
+local.product_subtype,o_neg_whole_blood,O negative whole blood,2,1,SEMSTAR core 53
+local.product_subtype,liquid_plasma,Liquid plasma,3,1,SEMSTAR core 55
+local.product_subtype,dried_plasma,Dried plasma,4,1,SEMSTAR core 56
+local.product_subtype,other,Other,5,1,Local
+local.abo,A,A,1,1,Local
+local.abo,B,B,2,1,Local
+local.abo,AB,AB,3,1,Local
+local.abo,O,O,4,1,Local
+local.rh,positive,Positive,1,1,Local
+local.rh,negative,Negative,2,1,Local
+local.pea_qrs,wide,Wide complex,1,1,SEMSTAR expanded 11
+local.pea_qrs,narrow,Narrow complex,2,1,SEMSTAR expanded 12
+local.pea_qrs,unknown,Not reviewed or unknown,3,1,Local
+local.hcg_qualitative,positive,Positive,1,1,SEMSTAR expanded 45
+local.hcg_qualitative,negative,Negative,2,1,SEMSTAR expanded 45
+local.hcg_qualitative,not_done,Not done,3,1,Local
+local.bleeding_cause,gi_bleed,GI bleed,1,1,SEMSTAR core 9
+local.bleeding_cause,vaginal_bleed,Vaginal bleed NOS,2,1,SEMSTAR core 10
+local.bleeding_cause,peripartum,Peripartum hemorrhage,3,1,SEMSTAR core 11
+local.bleeding_cause,vascular_access_device,Vascular access device (for example fistula),4,1,SEMSTAR core 12
+local.bleeding_cause,other_medical,Other medical cause,5,1,SEMSTAR core 13
+local.bleeding_cause,chronic_wound,Medical or chronic wound,6,1,SEMSTAR expanded 8
+local.bleeding_cause,shooting,Shooting victim,7,1,SEMSTAR core 14
+local.bleeding_cause,stabbing,Stabbing or slashing victim,8,1,SEMSTAR core 15
+local.bleeding_cause,blast,Blast or shrapnel,9,1,SEMSTAR core 16
+local.bleeding_cause,mvc,MVC victim,10,1,SEMSTAR core 17
+local.bleeding_cause,fall,Fall,11,1,SEMSTAR core 18
+local.bleeding_cause,assault,Assault,12,1,SEMSTAR core 19
+local.bleeding_cause,pedestrian_struck,Pedestrian struck by auto,13,1,SEMSTAR core 20
+local.lab_type,hemoglobin,Initial hemoglobin,1,1,SEMSTAR expanded 36
+local.lab_type,ionized_calcium,Initial ionized calcium,2,1,SEMSTAR expanded 37
+local.lab_type,platelets,Initial platelets,3,1,SEMSTAR expanded 38
+local.lab_type,inr,Initial INR,4,1,SEMSTAR expanded 39
+local.lab_type,teg,TEG,5,1,SEMSTAR expanded 40
+local.lab_type,lactate,Initial lactate,6,1,SEMSTAR expanded 41
+local.lab_type,base_deficit,Initial base deficit,7,1,SEMSTAR expanded 41
+local.lab_type,hcg_quantitative,hCG quantitative,8,1,SEMSTAR core 64
+local.hospital_procedure_category,thoracotomy_sternotomy,Thoracotomy and/or sternotomy,1,1,SEMSTAR expanded 46
+local.hospital_procedure_category,thoracostomy,Tube or finger thoracostomy,2,1,SEMSTAR expanded 47
+local.hospital_procedure_category,exploratory_laparotomy,Exploratory laparotomy,3,1,SEMSTAR expanded 48
+local.hospital_procedure_category,angiography,Angiography,4,1,SEMSTAR expanded 49
+local.hospital_procedure_category,reboa,REBOA,5,1,SEMSTAR expanded 50
+local.hospital_procedure_category,intubation,Intubation,6,1,SEMSTAR expanded 51
+local.hospital_procedure_category,ac_reversal,Anticoagulation reversal,7,1,SEMSTAR expanded 53
+local.hospital_procedure_category,other,Other,8,1,Local
+local.transfusion_reaction_type,allergic,Allergic reaction,1,1,SEMSTAR expanded 70
+local.transfusion_reaction_type,anaphylaxis,Anaphylaxis,2,1,SEMSTAR expanded 71
+local.transfusion_reaction_type,febrile_non_hemolytic,Febrile non-hemolytic reaction,3,1,SEMSTAR expanded 72
+local.transfusion_reaction_type,trali,TRALI,4,1,SEMSTAR expanded 73
+local.transfusion_reaction_type,taco,TACO,5,1,SEMSTAR expanded 74
+local.transfusion_reaction_type,infection,Infection,6,1,SEMSTAR expanded 75
+local.transfusion_reaction_type,fluid_overload,Fluid overload,7,1,SEMSTAR expanded 76
+local.transfusion_reaction_type,citrate_toxicity,Citrate toxicity,8,1,SEMSTAR expanded 77
+local.transfusion_reaction_type,delay_to_definitive_care,Delay to definitive care based on arrival time,9,1,SEMSTAR expanded 78
+local.transfusion_reaction_type,isoimmunization,Isoimmunization,10,1,SEMSTAR expanded 79
+local.transfusion_reaction_type,hemolysis,Hemolysis,11,1,SEMSTAR expanded 80
+local.transfusion_reaction_type,administration_harm,Harm related to the method of administration,12,1,SEMSTAR expanded 81
+local.transfusion_reaction_type,clotting_with_lr,Clotting when Ringer's lactate combined with blood,13,1,SEMSTAR expanded 82
+ntds.ed_discharge_disposition,1,Floor bed (general admission; non-specialty unit bed),1,1,NTDS 2027
+ntds.ed_discharge_disposition,2,Observation unit,2,1,NTDS 2027
+ntds.ed_discharge_disposition,3,Telemetry/step-down unit (less acuity than ICU),3,1,NTDS 2027
+ntds.ed_discharge_disposition,4,Home with services (retired),4,0,NTDS 2027
+ntds.ed_discharge_disposition,5,Deceased/expired,5,1,NTDS 2027
+ntds.ed_discharge_disposition,6,Other (jail; institutional care; mental health; etc.),6,1,NTDS 2027
+ntds.ed_discharge_disposition,7,Operating Room (Hybrid OR),7,1,NTDS 2027
+ntds.ed_discharge_disposition,8,Intensive Care Unit (ICU),8,1,NTDS 2027
+ntds.ed_discharge_disposition,9,Home without services (retired),9,0,NTDS 2027
+ntds.ed_discharge_disposition,10,Left against medical advice,10,1,NTDS 2027
+ntds.ed_discharge_disposition,11,Transferred to another hospital,11,1,NTDS 2027
+ntds.ed_discharge_disposition,12,Interventional Radiology Suite,12,1,NTDS 2027
+ntds.ed_discharge_disposition,13,Hospice,13,1,NTDS 2027
+ntds.ed_discharge_disposition,14,Home,14,1,NTDS 2027
+ntds.hospital_discharge_disposition,1,Discharged/Transferred to a short-term general hospital for inpatient care,1,1,NTDS 2027
+ntds.hospital_discharge_disposition,2,Discharged/Transferred to an Intermediate Care Facility (ICF),2,1,NTDS 2027
+ntds.hospital_discharge_disposition,3,Discharged/Transferred to home under care of organized home health service,3,1,NTDS 2027
+ntds.hospital_discharge_disposition,4,Left against medical advice or discontinued care,4,1,NTDS 2027
+ntds.hospital_discharge_disposition,5,Deceased/Expired,5,1,NTDS 2027
+ntds.hospital_discharge_disposition,6,Discharged to home or self-care (routine discharge),6,1,NTDS 2027
+ntds.hospital_discharge_disposition,7,Discharged/Transferred to Skilled Nursing Facility (SNF),7,1,NTDS 2027
+ntds.hospital_discharge_disposition,8,Discharged/Transferred to hospice care,8,1,NTDS 2027
+ntds.hospital_discharge_disposition,10,Discharged/Transferred to court/law enforcement,10,1,NTDS 2027
+ntds.hospital_discharge_disposition,11,Discharged/Transferred to inpatient rehab or designated unit,11,1,NTDS 2027
+ntds.hospital_discharge_disposition,12,Discharged/Transferred to Long Term Care Hospital (LTCH),12,1,NTDS 2027
+ntds.hospital_discharge_disposition,13,Discharged/Transferred to a psychiatric hospital or psychiatric distinct part unit of a hospital,13,1,NTDS 2027
+ntds.hospital_discharge_disposition,14,Discharged/Transferred to another type of institution not defined elsewhere,14,1,NTDS 2027
+ntds.surgery_hemorrhage_control,1,None,1,1,NTDS 2027
+ntds.surgery_hemorrhage_control,2,Laparotomy,2,1,NTDS 2027
+ntds.surgery_hemorrhage_control,3,Thoracotomy,3,1,NTDS 2027
+ntds.surgery_hemorrhage_control,4,Sternotomy,4,1,NTDS 2027
+ntds.surgery_hemorrhage_control,5,Extremity,5,1,NTDS 2027
+ntds.surgery_hemorrhage_control,6,Neck,6,1,NTDS 2027
+ntds.surgery_hemorrhage_control,7,Mangled extremity/traumatic amputation,7,1,NTDS 2027
+ntds.surgery_hemorrhage_control,8,Other skin/soft tissue,8,1,NTDS 2027
+ntds.surgery_hemorrhage_control,9,Extraperitoneal Pelvic Packing,9,1,NTDS 2027
+ntds.angiography,1,None,1,1,NTDS 2027
+ntds.angiography,2,Angiogram only,2,1,NTDS 2027
+ntds.angiography,3,Angiogram with embolization,3,1,NTDS 2027
+ntds.angiography,4,Angiogram with stenting,4,1,NTDS 2027

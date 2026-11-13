@@ -1,0 +1,26 @@
+{
+  "realm": "transfuser",
+  "displayName": "TransfuseR (development)",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "resetPasswordAllowed": false,
+  "accessTokenLifespan": 3600,
+  "clients": [
+    {
+      "clientId": "${OIDC_CLIENT_ID}",
+      "name": "TransfuseR web application",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${OIDC_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["${TRANSFUSER_WEB_URL}/*"],
+      "webOrigins": ["${TRANSFUSER_WEB_URL}"],
+      "attributes": { "post.logout.redirect.uris": "${TRANSFUSER_WEB_URL}/*" }
+    }
+  ]
+}

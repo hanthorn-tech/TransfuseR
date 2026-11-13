@@ -1,0 +1,97 @@
+element,name,usage
+dAgency.01,EMS Agency Unique State ID,Mandatory
+dAgency.02,EMS Agency Number,Mandatory
+dAgency.03,EMS Agency Name,Recommended
+dAgency.04,EMS Agency State,Mandatory
+dAgency.09,Primary Type of Service,Mandatory
+dAgency.11,Level of Service,Mandatory
+dAgency.12,Organization Status,Mandatory
+dAgency.13,Organizational Type,Mandatory
+dAgency.15,Statistical Calendar Year,Recommended
+dAgency.16,Total Primary Service Area Size,Recommended
+dAgency.17,Total Service Area Population,Recommended
+dAgency.18,911 EMS Call Center Volume per Year,Recommended
+dAgency.19,EMS Dispatch Volume per Year,Recommended
+dAgency.20,EMS Patient Transport Volume per Year,Recommended
+dAgency.21,EMS Patient Contact Volume per Year,Recommended
+dContact.02,Agency Contact Last Name,Recommended
+dContact.05,Agency Contact Address,Recommended
+dContact.06,Agency Contact City,Recommended
+dContact.08,Agency Contact ZIP Code,Recommended
+dContact.10,Agency Contact Phone Number,Recommended
+dContact.11,Agency Contact Email Address,Recommended
+dFacility.01,Type of Facility,Optional
+dFacility.02,Facility Name,Optional
+dFacility.03,Facility Location Code,Optional
+dFacility.04,Hospital Designations,Optional
+dFacility.07,Facility Street Address,Optional
+dFacility.08,Facility City,Optional
+dFacility.09,Facility State,Optional
+dFacility.10,Facility ZIP Code,Optional
+dFacility.15,Facility Phone Number,Optional
+eArrest.01,Cardiac Arrest,Required
+eArrest.02,Cardiac Arrest Etiology,Required
+eArrest.04,Arrest Witnessed By,Required
+eArrest.11,First Monitored Arrest Rhythm of the Patient,Required
+eArrest.12,Any Return of Spontaneous Circulation,Required
+eArrest.14,Date/Time of Cardiac Arrest,Required
+eArrest.18,End of EMS Cardiac Arrest Event,Required
+eArrest.20,Who First Initiated CPR,Required
+eDisposition.01,"Destination/Transferred To, Name",Recommended
+eExam.01,Estimated Body Weight in Kilograms,Recommended
+eHistory.08,Medical/Surgical History,Recommended
+eHistory.12,Current Medications,Recommended
+eHistory.17,Alcohol/Drug Use Indicators,Required
+eInjury.01,Cause of Injury,Required
+eMedications.01,Date/Time Medication Administered,Required
+eMedications.03,Medication Administered,Required
+eMedications.04,Medication Administered Route,Required
+eMedications.05,Medication Dosage,Required
+eMedications.06,Medication Dosage Units,Required
+eMedications.07,Response to Medication,Required
+eMedications.08,Medication Complication,Required
+ePatient.14,Race,Required
+ePatient.15,Age,Required
+ePatient.16,Age Units,Required
+ePatient.25,Sex,Required
+eProcedures.01,Date/Time Procedure Performed,Required
+eProcedures.03,Procedure,Required
+eProcedures.04,Size of Procedure Equipment,Optional
+eProcedures.05,Number of Procedure Attempts,Required
+eProcedures.06,Procedure Successful,Required
+eProcedures.07,Procedure Complication,Required
+eProcedures.13,Vascular Access Location,Recommended
+eRecord.01,Patient Care Report Number,Mandatory
+eResponse.01,EMS Agency Number,Mandatory
+eResponse.03,Incident Number,Required
+eResponse.04,EMS Response Number,Required
+eResponse.05,Type of Service Requested,Mandatory
+eResponse.14,EMS Unit Call Sign,Mandatory
+eScene.09,Incident Location Type,Required
+eScene.17,Incident City,Recommended
+eScene.18,Incident State,Required
+eScene.19,Incident ZIP Code,Required
+eSituation.09,Primary Symptom,Required
+eSituation.11,Provider's Primary Impression,Required
+eSituation.12,Provider's Secondary Impressions,Required
+eTimes.01,PSAP Call Date/Time,Required
+eTimes.03,Unit Notified by Dispatch Date/Time,Mandatory
+eTimes.05,Unit En Route Date/Time,Required
+eTimes.06,Unit Arrived on Scene Date/Time,Required
+eTimes.07,Arrived at Patient Date/Time,Required
+eTimes.09,Unit Left Scene Date/Time,Required
+eTimes.11,Patient Arrived at Destination Date/Time,Required
+eTimes.12,Destination Patient Transfer of Care Date/Time,Required
+eTimes.13,Unit Back in Service Date/Time,Mandatory
+eVitals.01,Date/Time Vital Signs Taken,Required
+eVitals.02,Obtained Prior to this Unit's EMS Care,Required
+eVitals.03,Cardiac Rhythm / Electrocardiography (ECG),Required
+eVitals.06,SBP (Systolic Blood Pressure),Required
+eVitals.07,DBP (Diastolic Blood Pressure),Recommended
+eVitals.08,Method of Blood Pressure Measurement,Recommended
+eVitals.10,Heart Rate,Required
+eVitals.12,Pulse Oximetry,Required
+eVitals.14,Respiratory Rate,Required
+eVitals.16,End Tidal Carbon Dioxide (ETCO2),Required
+eVitals.23,Total Glasgow Coma Score,Recommended
+eVitals.26,Level of Responsiveness (AVPU),Required
