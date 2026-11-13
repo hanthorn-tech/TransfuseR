@@ -1,14 +1,14 @@
 -- Business rules, audit logging and the PHI access functions.
 
 -- ------------------------------------------------------------------ audit
-create function transfuser.is_dummy_user() returns boolean language sql stable security definer set search_path = pg_temp as $$
-  select coalesce((select is_dummy from transfuser.app_user where id = transfuser.current_user_id()), false)
+create function transfuser.is_demo_user() returns boolean language sql stable security definer set search_path = pg_temp as $$
+  select coalesce((select is_demo from transfuser.app_user where id = transfuser.current_user_id()), false)
 $$;
 
 create function transfuser.audit(p_table text, p_record uuid, p_action text, p_detail jsonb) returns void
 language sql security definer set search_path = pg_temp as $$
-  insert into transfuser.audit_log (user_id, table_name, record_id, action, detail, is_dummy)
-  values (transfuser.current_user_id(), p_table, p_record, p_action, p_detail, transfuser.is_dummy_user())
+  insert into transfuser.audit_log (user_id, table_name, record_id, action, detail, is_demo)
+  values (transfuser.current_user_id(), p_table, p_record, p_action, p_detail, transfuser.is_demo_user())
 $$;
 revoke execute on function transfuser.audit(text, uuid, text, jsonb) from public;
 
@@ -26,7 +26,7 @@ create trigger audit_grant after insert or update or delete on transfuser.user_g
   for each row execute function transfuser.audit_grant();
 
 -- User accounts. Changes to an account are logged. A person who has signed in is never removed, only disabled,
--- so the audit trail of their work keeps its owner; dummy accounts and accounts never used can be removed.
+-- so the audit trail of their work keeps its owner; demo accounts and accounts never used can be removed.
 create function transfuser.audit_user() returns trigger language plpgsql security definer set search_path = pg_temp as $$
 declare
   v_row transfuser.app_user;
@@ -44,8 +44,8 @@ begin
   else
     v_detail := jsonb_build_object('username', v_row.username, 'active', v_row.active);
   end if;
-  insert into transfuser.audit_log (user_id, table_name, record_id, action, detail, is_dummy)
-  values (transfuser.current_user_id(), 'app_user', v_row.id, lower(tg_op), v_detail, v_row.is_dummy or transfuser.is_dummy_user());
+  insert into transfuser.audit_log (user_id, table_name, record_id, action, detail, is_demo)
+  values (transfuser.current_user_id(), 'app_user', v_row.id, lower(tg_op), v_detail, v_row.is_demo or transfuser.is_demo_user());
   return v_row;
 end $$;
 create trigger audit_user after insert or update or delete on transfuser.app_user
@@ -53,7 +53,7 @@ create trigger audit_user after insert or update or delete on transfuser.app_use
 
 create function transfuser.protect_user() returns trigger language plpgsql as $$
 begin
-  if not old.is_dummy and old.oidc_subject is not null then
+  if not old.is_demo and old.oidc_subject is not null then
     raise exception 'A user who has signed in is never removed. Disable the account instead.' using errcode = '23514';
   end if;
   return old;
@@ -80,12 +80,17 @@ begin
   if not transfuser.can_act_on_user(p_user) then
     raise exception 'Not allowed' using errcode = '42501';
   end if;
-  insert into transfuser.audit_log (user_id, table_name, record_id, action, detail, is_dummy)
-  select transfuser.current_user_id(), 'app_user', u.id, p_action, jsonb_build_object('username', u.username), u.is_dummy or transfuser.is_dummy_user()
+  insert into transfuser.audit_log (user_id, table_name, record_id, action, detail, is_demo)
+  select transfuser.current_user_id(), 'app_user', u.id, p_action, jsonb_build_object('username', u.username), u.is_demo or transfuser.is_demo_user()
   from transfuser.app_user u where u.id = p_user;
 end $$;
 revoke execute on function transfuser.log_user_action(uuid, text) from public;
 grant execute on function transfuser.log_user_action(uuid, text) to transfuser_app;
+
+-- The Glasgow Coma Score: eye 1 to 4, verbal 1 to 5, motor 1 to 6, total 3 to 15.
+alter table transfuser.vital_sign add constraint vital_sign_gcs_range check (
+  (gcs_eye is null or gcs_eye between 1 and 4) and (gcs_verbal is null or gcs_verbal between 1 and 5)
+  and (gcs_motor is null or gcs_motor between 1 and 6) and (gcs_total is null or gcs_total between 3 and 15));
 
 -- Program forms: draft and submitted. Submitting stamps the form; any change to a submitted form is logged.
 create function transfuser.form_status() returns trigger language plpgsql as $$
@@ -168,8 +173,8 @@ language sql stable as $$
     'patients_transfused', (select count(distinct case_id) from unit),
     'units_transfused', (select count(*) from unit),
     'complications_documented', (select count(*) from unit u
-       where u.complication is not null and not exists (select 1 from transfuser.choice_option o
-         where o.set_code = 'eMedications.08' and o.code = u.complication and o.label = 'None')),
+       where exists (select 1 from unnest(u.complication) c
+         where not exists (select 1 from transfuser.choice_option o where o.set_code = 'eMedications.08' and o.code = c and o.label = 'None'))),
     'by_product', (select coalesce(jsonb_object_agg(category, n), '{}'::jsonb) from (select category, count(*) as n from unit group by category) x),
     'by_product_supplier', (select coalesce(jsonb_agg(jsonb_build_object('product_category', category, 'supplier_id', supplier_id, 'units', n)), '[]'::jsonb)
        from (select category, supplier_id, count(*) as n from unit group by category, supplier_id) x))
@@ -305,9 +310,9 @@ create constraint trigger transfusion_rule after insert or update or delete on t
 -- Each case gets a registry number, TFR-<year of the incident>-<running number>: TransfuseR's own number for one
 -- patient on one incident. Linked PCRs and the hospital record share it. It is not an identifier.
 create sequence transfuser.registry_number_seq;
-create function transfuser.new_case(p_dummy boolean, p_year integer) returns uuid language sql security definer set search_path = pg_temp as $$
-  insert into transfuser.patient_case (is_dummy, registry_number)
-  values (coalesce(p_dummy, false), format('TFR-%s-%s', coalesce(p_year, extract(year from now())::int), lpad(nextval('transfuser.registry_number_seq')::text, 6, '0')))
+create function transfuser.new_case(p_demo boolean, p_year integer) returns uuid language sql security definer set search_path = pg_temp as $$
+  insert into transfuser.patient_case (is_demo, registry_number)
+  values (coalesce(p_demo, false), format('TFR-%s-%s', coalesce(p_year, extract(year from now())::int), lpad(nextval('transfuser.registry_number_seq')::text, 6, '0')))
   returning id
 $$;
 create function transfuser.registry_number(p_case uuid) returns text language sql stable security definer set search_path = pg_temp as $$
@@ -344,7 +349,7 @@ begin
   if tg_op = 'INSERT' then
     if current_user = 'transfuser_app' then new.case_id := null; end if;
     if new.case_id is null then
-      new.case_id := transfuser.new_case(new.is_dummy, extract(year from new.unit_notified_at at time zone transfuser.agency_zone(new.agency_id))::int);
+      new.case_id := transfuser.new_case(new.is_demo, extract(year from new.unit_notified_at at time zone transfuser.agency_zone(new.agency_id))::int);
     end if;
   elsif current_user = 'transfuser_app' and new.case_id is distinct from old.case_id then
     raise exception 'PCRs are linked and unlinked with the linking functions' using errcode = '42501';
@@ -387,7 +392,7 @@ begin
            (select count(*)::int from transfuser.ems_response x where x.case_id = c.case_id),
            s.same
     from transfuser.ems_response me
-    join transfuser.ems_response c on c.case_id <> me.case_id and c.is_dummy = me.is_dummy
+    join transfuser.ems_response c on c.case_id <> me.case_id and c.is_demo = me.is_demo
     join transfuser.patient_case pc on pc.id = c.case_id
     join transfuser.agency a on a.id = c.agency_id
     left join transfuser.facility f on f.id = c.destination_facility_id
@@ -416,7 +421,7 @@ begin
   if v_mine.id is null or v_other.id is null then raise exception 'PCR not found' using errcode = '23503'; end if;
   if not transfuser.can_write_agency(v_mine.agency_id) then raise exception 'Not allowed to link this PCR' using errcode = '42501'; end if;
   if v_mine.case_id = v_other.case_id then return v_mine.case_id; end if;
-  if v_mine.is_dummy <> v_other.is_dummy then raise exception 'A dummy record cannot be linked to a real record' using errcode = '23514'; end if;
+  if v_mine.is_demo <> v_other.is_demo then raise exception 'A demo record cannot be linked to a real record' using errcode = '23514'; end if;
   if exists (select 1 from transfuser.hospital_encounter where case_id = v_mine.case_id)
      and exists (select 1 from transfuser.hospital_encounter where case_id = v_other.case_id) then
     raise exception 'Both patients already have a hospital follow-up record. Remove one of them before linking.' using errcode = '23514';
@@ -454,7 +459,7 @@ begin
   if (select count(*) from transfuser.ems_response where case_id = v_row.case_id) < 2 then
     raise exception 'This PCR is not linked to another PCR' using errcode = '23514';
   end if;
-  v_new := transfuser.new_case(v_row.is_dummy, extract(year from v_row.unit_notified_at at time zone transfuser.agency_zone(v_row.agency_id))::int);
+  v_new := transfuser.new_case(v_row.is_demo, extract(year from v_row.unit_notified_at at time zone transfuser.agency_zone(v_row.agency_id))::int);
   update transfuser.ems_response set case_id = v_new where id = p_response;
   perform transfuser.audit('patient_case', v_row.case_id, 'unlink', jsonb_build_object('response', p_response, 'new_case', v_new));
   return v_new;
@@ -517,8 +522,8 @@ $$;
 -- and writes one row to transfuser_phi.phi_access_log for each record read, written or searched.
 create function transfuser_phi.log_access(p_action text, p_table text, p_record uuid, p_fields text) returns void
 language sql security definer set search_path = pg_temp as $$
-  insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_dummy)
-  values (transfuser.current_user_id(), p_action, p_table, p_record, p_fields, transfuser.is_dummy_user())
+  insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_demo)
+  values (transfuser.current_user_id(), p_action, p_table, p_record, p_fields, transfuser.is_demo_user())
 $$;
 revoke execute on function transfuser_phi.log_access(text, text, uuid, text) from public;
 
@@ -539,9 +544,9 @@ begin
       select i.* from transfuser_phi.response_identifier i
       where i.response_id = any (p_responses) and transfuser_phi.can_phi_response(i.response_id)),
     logged as (
-      insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_dummy)
+      insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_demo)
       select transfuser.current_user_id(), 'read', 'response_identifier', a.response_id,
-             'pcr_number,incident_number,response_number', transfuser.is_dummy_user()
+             'pcr_number,incident_number,response_number', transfuser.is_demo_user()
       from allowed a returning 1)
     select a.response_id, a.pcr_number, a.incident_number, a.response_number
     from allowed a where (select count(*) from logged) >= 0;
@@ -566,7 +571,7 @@ begin
 end $$;
 
 create function transfuser_phi.get_encounter_identifiers(p_encounters uuid[])
-returns table (encounter_id uuid, mrn text)
+returns table (encounter_id uuid, mrn text, csn text)
 language plpgsql security definer set search_path = pg_temp as $$
 #variable_conflict use_column
 begin
@@ -575,21 +580,24 @@ begin
       select i.* from transfuser_phi.encounter_identifier i
       where i.encounter_id = any (p_encounters) and transfuser.can_write_facility(transfuser.encounter_facility(i.encounter_id))),
     logged as (
-      insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_dummy)
-      select transfuser.current_user_id(), 'read', 'encounter_identifier', a.encounter_id, 'mrn', transfuser.is_dummy_user()
+      insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_demo)
+      select transfuser.current_user_id(), 'read', 'encounter_identifier', a.encounter_id, 'mrn,csn', transfuser.is_demo_user()
       from allowed a returning 1)
-    select a.encounter_id, a.mrn from allowed a where (select count(*) from logged) >= 0;
+    select a.encounter_id, a.mrn, a.csn from allowed a where (select count(*) from logged) >= 0;
 end $$;
 
-create function transfuser_phi.set_encounter_identifier(p_encounter uuid, p_mrn text)
+-- The medical record number (this patient, every encounter at the hospital) and the chart number, or CSN (this
+-- patient, this encounter). A value that is not given (null) is left as it is; an empty value clears it.
+create function transfuser_phi.set_encounter_identifier(p_encounter uuid, p_mrn text, p_csn text default null)
 returns void language plpgsql security definer set search_path = pg_temp as $$
 begin
   if not transfuser.can_write_facility(transfuser.encounter_facility(p_encounter)) then
     raise exception 'Not allowed to write identifiers for this follow-up' using errcode = '42501';
   end if;
-  insert into transfuser_phi.encounter_identifier (encounter_id, mrn) values (p_encounter, nullif(p_mrn, ''))
-  on conflict on constraint encounter_identifier_encounter_id_key do update set mrn = excluded.mrn;
-  perform transfuser_phi.log_access('write', 'encounter_identifier', p_encounter, 'mrn');
+  insert into transfuser_phi.encounter_identifier as i (encounter_id, mrn, csn) values (p_encounter, nullif(p_mrn, ''), nullif(p_csn, ''))
+  on conflict on constraint encounter_identifier_encounter_id_key do update
+    set mrn = case when p_mrn is null then i.mrn else excluded.mrn end, csn = case when p_csn is null then i.csn else excluded.csn end;
+  perform transfuser_phi.log_access('write', 'encounter_identifier', p_encounter, 'mrn,csn');
 end $$;
 
 -- A follow-up is opened from the pick lists of the new follow-up form (transfuser_phi.followup_candidates), which
@@ -621,8 +629,8 @@ begin
       left join transfuser_phi.response_identifier i on i.response_id = r.id
       where r.case_id = p_case and transfuser_phi.can_phi_response(r.id)),
     logged as (
-      insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_dummy)
-      select transfuser.current_user_id(), 'read', 'response_identifier', a.id, 'pcr_number,incident_number', transfuser.is_dummy_user()
+      insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_demo)
+      select transfuser.current_user_id(), 'read', 'response_identifier', a.id, 'pcr_number,incident_number', transfuser.is_demo_user()
       from allowed a returning 1)
     select a.id, a.name, a.is_master, a.pcr_number, a.incident_number from allowed a
     where (select count(*) from logged) >= 0
@@ -652,8 +660,8 @@ begin
       order by r.unit_notified_at desc
       limit 300),
     logged as (
-      insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_dummy)
-      select transfuser.current_user_id(), 'read', 'response_identifier', w.id, 'pcr_number,incident_number (follow-up list)', transfuser.is_dummy_user()
+      insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_demo)
+      select transfuser.current_user_id(), 'read', 'response_identifier', w.id, 'pcr_number,incident_number (follow-up list)', transfuser.is_demo_user()
       from waiting w returning 1)
     select w.id, w.case_id, w.registry_number, w.name, w.incident_number, w.pcr_number, w.unit_call_sign, w.unit_notified_at, w.zone
     from waiting w where (select count(*) from logged) >= 0
@@ -682,7 +690,7 @@ revoke execute on all functions in schema transfuser_phi from public;
 grant execute on function transfuser_phi.get_response_identifiers(uuid[]) to transfuser_app;
 grant execute on function transfuser_phi.set_response_identifier(uuid, text, text, text) to transfuser_app;
 grant execute on function transfuser_phi.get_encounter_identifiers(uuid[]) to transfuser_app;
-grant execute on function transfuser_phi.set_encounter_identifier(uuid, text) to transfuser_app;
+grant execute on function transfuser_phi.set_encounter_identifier(uuid, text, text) to transfuser_app;
 grant execute on function transfuser_phi.get_case_identifiers(uuid) to transfuser_app;
 grant execute on function transfuser_phi.find_link_candidates(uuid, text) to transfuser_app;
 grant execute on function transfuser_phi.followup_candidates(uuid) to transfuser_app;

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LocalTime } from '@/components/bits';
-import { Dummy, NoAccess } from '@/components/tags';
+import { Demo, NoAccess } from '@/components/tags';
 import { capabilities } from '@/lib/perms';
 import { listResponses } from '@/lib/services';
 import { requireUser } from '@/lib/session';
@@ -27,7 +27,7 @@ export default async function ResponsesPage() {
         <tbody>
           {rows.map(r => (
             <tr key={r.id}>
-              <td><Link href={`/responses/${r.id}`}><LocalTime iso={r.unit_notified_at} zone={r.zone} /></Link><Dummy on={r.is_dummy} /></td>
+              <td><Link href={`/responses/${r.id}`}><LocalTime iso={r.unit_notified_at} zone={r.zone} /></Link><Demo on={r.is_demo} /></td>
               <td>{r.registry_number ?? '—'}</td>
               <td>{r.agency_name}{!r.own && <span className="tag" title="A PCR of another agency, linked to one of your patients. Read only.">Linked</span>}</td>
               <td>{r.unit_call_sign ?? '—'}</td><td>{r.destination_name ?? '—'}</td><td>{r.bleeding_cause ?? '—'}</td><td>{r.units}</td>

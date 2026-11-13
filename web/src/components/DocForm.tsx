@@ -1,7 +1,7 @@
 'use client';
 // One form for every "document" (a root record plus its child rows). The fields, labels, NEMSIS element
 // numbers and choice lists all come from the generated model, so the form follows model/*.csv.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { formColumns, table, type Column } from '@/lib/model';
 import { browserZone, fromZoned, tidyTime, toZoned, zoneAbbreviation } from '@/lib/time';
@@ -39,6 +39,29 @@ type Props = {
 type Carry = { previous_report: boolean; rows: { product_category: string; supplier_id: string | null; expected: number }[] };
 
 const TRANSFUSION_PROCEDURE = '116859006';
+const NO_CARDIAC_ARREST = '3001001';                       // eArrest.01 "No"
+const LB_PER_KG = 2.20462;
+/** Whole-number ranges of the Glasgow Coma Score: eye, verbal, motor and the total. */
+const RANGES: Record<string, [number, number]> = { gcs_eye: [1, 4], gcs_verbal: [1, 5], gcs_motor: [1, 6], gcs_total: [3, 15] };
+const GCS_PARTS = ['gcs_eye', 'gcs_verbal', 'gcs_motor'];
+
+/** A weight stored in kilograms, entered in kilograms or in pounds: typing one works out the other. */
+function WeightInput({ value, disabled, label, onChange }: { value: unknown; disabled: boolean; label: string; onChange: (v: string | null) => void }) {
+  const kg = value === null || value === undefined || value === '' ? '' : String(value);
+  const pounds = (k: string) => (k === '' || Number.isNaN(Number(k)) ? '' : String(Math.round(Number(k) * LB_PER_KG * 10) / 10));
+  const [lb, setLb] = useState(() => pounds(kg));
+  const typedPounds = useRef(false);
+  useEffect(() => { if (typedPounds.current) { typedPounds.current = false; return; } setLb(pounds(kg)); }, [kg]);
+  return (
+    <span className="weight">
+      <span className="unit"><input type="number" step="any" min="0" aria-label={label} disabled={disabled} value={kg}
+        onChange={e => onChange(e.target.value === '' ? null : e.target.value)} /> kg</span>
+      <span className="unit"><input type="number" step="any" min="0" aria-label={`${label} (pounds)`} disabled={disabled} value={lb}
+        onChange={e => { typedPounds.current = true; setLb(e.target.value);
+          onChange(e.target.value === '' ? null : String(Math.round(Number(e.target.value) / LB_PER_KG * 10) / 10)); }} /> lb</span>
+    </span>
+  );
+}
 /** Date and 24-hour time in the record's time zone. The value is an instant (ISO text) once both parts are valid. */
 function DateTimeInput({ value, zone, disabled, label, onChange }: { value: unknown; zone: string; disabled: boolean; label: string; onChange: (v: string | null) => void }) {
   const [local, setLocal] = useState(() => toZoned(value, zone));
@@ -99,7 +122,7 @@ function Field({ col, value, onChange, lists, refs, disabled, zone }: {
   } else if (col.type === 'choices') {
     const selected = Array.isArray(value) ? (value as string[]) : [];
     const options = (lists[col.choiceSet ?? ''] ?? []).filter(o => o.active || selected.includes(o.code));
-    input = options.length <= 14 ? (
+    input = options.length <= 24 ? (
       <span className="checks">
         {options.map(o => (
           <label key={o.code}>
@@ -125,15 +148,19 @@ function Field({ col, value, onChange, lists, refs, disabled, zone }: {
     input = <DateTimeInput value={value} zone={zone} disabled={disabled} label={col.label} onChange={onChange} />;
   } else if (col.type === 'date') {
     input = <input {...common} type="date" value={String(value ?? '')} onChange={e => onChange(e.target.value || null)} />;
+  } else if (/weight_kg$/.test(col.name)) {
+    input = <WeightInput value={value} disabled={disabled} label={col.label} onChange={onChange} />;
   } else if (col.type === 'int' || col.type === 'numeric') {
-    input = <input {...common} type="number" step={col.type === 'int' ? 1 : 'any'} value={value === null || value === undefined ? '' : String(value)}
+    input = <input {...common} type="number" step={col.type === 'int' ? 1 : 'any'} min={RANGES[col.name]?.[0]} max={RANGES[col.name]?.[1]} value={value === null || value === undefined ? '' : String(value)}
       onChange={e => onChange(e.target.value === '' ? null : e.target.value)} />;
   } else if (/notes$/.test(col.name)) {
     input = <textarea {...common} rows={3} value={String(value ?? '')} onChange={e => onChange(e.target.value)} />;
   } else {
     input = <input {...common} type="text" value={String(value ?? '')} onChange={e => onChange(e.target.value)} />;
   }
-  return <label className={'field' + (col.type === 'choices' || /notes$/.test(col.name) ? ' wide' : '')}><FieldLabel col={col} />{input}</label>;
+  // A group of tick boxes is not one control, so it is a group with a caption, not a label around all of them.
+  if (col.type === 'choices') return <div className="field wide" role="group" aria-label={col.label}><FieldLabel col={col} />{input}</div>;
+  return <label className={'field' + (/notes$/.test(col.name) ? ' wide' : '')}><FieldLabel col={col} />{input}</label>;
 }
 
 export default function DocForm(props: Props) {
@@ -267,8 +294,18 @@ export default function DocForm(props: Props) {
       ))}
 
       {childTables.map(def => {
-        const cols = formColumns(def.table);
+        const allCols = formColumns(def.table);
         const rows = rowsOf(def);
+        const arrest = def.table === 'cardiac_arrest';
+        /** Change one value of a child row. The three parts of the Glasgow Coma Score add up to the total. */
+        const change = (row: Row, name: string, v: unknown): Row => {
+          const next: Row = { ...row, [name]: v };
+          if (def.table === 'vital_sign' && GCS_PARTS.includes(name)) {
+            const parts = GCS_PARTS.map(k => (next[k] === null || next[k] === undefined || next[k] === '' ? NaN : Number(next[k])));
+            if (parts.every(n => Number.isFinite(n))) next.gcs_total = String(parts.reduce((a, b) => a + b, 0));
+          }
+          return next;
+        };
         return (
           <fieldset key={def.key}>
             <legend>{def.title}{!def.single && <span className="count">{rows.length}</span>}</legend>
@@ -278,19 +315,29 @@ export default function DocForm(props: Props) {
                 ? 'On hand at the start of the month is entered by hand as an audit point. Under each row is the figure carried over from last month\'s report: on hand at its start + received − transfused (counted from the PCRs) − returned − expired − wasted.'
                 : 'There is no report for the month before, so there is no carry-over to compare with the count on hand at the start of the month.'}</p>
             )}
-            {rows.map((row, i) => (
+            {rows.map((row, i) => {
+              // "No cardiac arrest" needs nothing more than the answer itself.
+              const cols = arrest && row.cardiac_arrest === NO_CARDIAC_ARREST ? allCols.filter(c => c.name === 'cardiac_arrest') : allCols;
+              return (
               <div className="child" key={(row.id as string) ?? `new-${i}`}>
                 <div className="grid">
                   {cols.map(col => (
                     <Field key={col.name} col={col} value={row[col.name]} lists={lists} refs={refs} disabled={readOnly} zone={zone}
-                      onChange={v => setRows(def, rows.map((r, j) => (j === i ? { ...r, [col.name]: v } : r)))} />
+                      onChange={v => setRows(def, rows.map((r, j) => (j === i ? change(r, col.name, v) : r)))} />
                   ))}
                 </div>
                 {props.carryOver && def.table === 'agency_monthly_inventory' && carryNote(row)}
                 {!readOnly && <button type="button" className="link danger" onClick={() => setRows(def, rows.filter((_, j) => j !== i))}>Remove</button>}
               </div>
-            ))}
-            {!readOnly && (!def.single || rows.length === 0) && (
+              );
+            })}
+            {!readOnly && arrest && rows.length === 0 && (
+              <div className="actions" style={{ margin: 0 }}>
+                <button type="button" className="secondary" onClick={() => setRows(def, [{ cardiac_arrest: NO_CARDIAC_ARREST }])}>No cardiac arrest</button>
+                <button type="button" className="secondary" onClick={() => setRows(def, [{}])}>Cardiac arrest: add details</button>
+              </div>
+            )}
+            {!readOnly && !arrest && (!def.single || rows.length === 0) && (
               <button type="button" className="secondary" onClick={() => setRows(def, [...rows, {}])}>
                 Add {table(def.table).label.toLowerCase().replace(/ \(.*\)/, '')}
               </button>

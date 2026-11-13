@@ -8,12 +8,12 @@ cat <<INFO
 
 TransfuseR demo is running
 --------------------------
-  Web application   http://${PUBLIC_HOST}:${WEB_PORT}
-  Dashboard         open it from the Reports page of the web application (http://${PUBLIC_HOST}:${SHINY_PORT})
-  Sign-in service   http://${PUBLIC_HOST}:${KEYCLOAK_PORT}  (Keycloak, development realm "transfuser")
+  Web application   ${PUBLIC_WEB_URL:-http://${PUBLIC_HOST}:${WEB_PORT}}
+  Dashboard         open it from the Reports page of the web application (${PUBLIC_DASHBOARD_URL:-http://${PUBLIC_HOST}:${SHINY_PORT}})
+  Sign-in service   ${PUBLIC_AUTH_URL:-http://${PUBLIC_HOST}:${KEYCLOAK_PORT}}  (Keycloak, development realm "transfuser")
 
-Test logins (all DUMMY users have the same password)
-  Password: ${DUMMY_PASSWORD}
+Test logins (all DEMO users have the same password)
+  Password: ${DEMO_PASSWORD}
 
 INFO
 $DOCKER compose exec -T db psql -At -F '|' -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "
@@ -23,7 +23,7 @@ $DOCKER compose exec -T db psql -At -F '|' -U "$POSTGRES_USER" -d "$POSTGRES_DB"
   left join transfuser.choice_option o on o.set_code = 'local.role' and o.code = g.role
   left join transfuser.agency a on a.id = g.agency_id
   left join transfuser.facility f on f.id = g.facility_id
-  where u.is_dummy group by u.username order by min(o.sort_order) nulls last, u.username" |
+  where u.is_demo group by u.username order by min(o.sort_order) nulls last, u.username" |
   awk -F'|' '{ printf "  %-22s %s\n", $1, $2 }'
 cat <<INFO
 
@@ -31,5 +31,5 @@ Administrator
   The account "admin" is the first administrator. Its temporary password was shown when the stack first started.
   For a new one:  make admin-password
 
-Remove every dummy record with:  make demo-clean
+Remove every demo record with:  make demo-clean
 INFO

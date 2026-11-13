@@ -19,7 +19,7 @@ export default async function ResponsePage({ params }: { params: Promise<{ id: s
   return (
     <>
       <p><Link href="/responses">← EMS responses</Link></p>
-      <h1>{isNew ? 'New EMS response' : 'EMS response'}{record?.doc.is_dummy ? <span className="tag dummy">DUMMY</span> : null}</h1>
+      <h1>{isNew ? 'New EMS response' : 'EMS response'}{record?.doc.is_demo ? <span className="tag demo">DEMO</span> : null}</h1>
       {record?.patient.registry_number && <p className="registry">Registry # <strong>{record.patient.registry_number}</strong>
         <span className="muted small"> · TransfuseR&apos;s number for this patient. Every linked PCR and the hospital follow-up share it.</span></p>}
       {!canWrite && <p className="message info">{record && !record.own

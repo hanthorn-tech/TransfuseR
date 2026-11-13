@@ -12,7 +12,7 @@ library(DT)
 for (f in list.files(file.path("..", "r", "R"), full.names = TRUE)) source(f)
 web_url <- Sys.getenv("TRANSFUSER_WEB_URL", "")
 build <- Sys.getenv("TRANSFUSER_BUILD", "development")
-report_rmd <- normalizePath(file.path("..", "reports", "semstar_core_report.Rmd"), mustWork = FALSE)
+report_rmd <- normalizePath(file.path("..", "reports", "semstar_metrics_report.Rmd"), mustWork = FALSE)
 stakeholder_rmd <- normalizePath(file.path("..", "reports", "stakeholder_report.Rmd"), mustWork = FALSE)
 # Every SEMSTAR core and expanded metric with its data elements and where it is stored (generated from the model).
 semstar_map <- utils::read.csv(file.path("..", "r", "data", "semstar_mapping.csv"), check.names = FALSE, stringsAsFactors = FALSE)
@@ -246,9 +246,11 @@ ui <- function(request) {
 
     nav_panel("SEMSTAR Metrics",
       navset_card_tab(
-        nav_panel("Core metrics", div(class = "d-flex justify-content-end mb-2", downloadButton("report", "Download core metrics report", class = "btn-sm")),
+        nav_panel("Core metrics", div(class = "d-flex justify-content-end mb-2", downloadButton("report", "Download core & expanded metrics (PDF)", class = "btn-sm")),
                   tableOutput("metrics")),
-        nav_panel("Expanded metrics", p(class = "text-muted small", "Expanded metrics this build has no field for are listed as \"Not collected\"."),
+        nav_panel("Expanded metrics", div(class = "d-flex justify-content-between align-items-center mb-2",
+                    span(class = "text-muted small", "Expanded metrics this build has no field for are listed as \"Not collected\"."),
+                    downloadButton("report_expanded", "Download core & expanded metrics (PDF)", class = "btn-sm")),
                   tableOutput("metrics_expanded")))),
 
     nav_panel("Stakeholder Reports",
@@ -612,15 +614,15 @@ server <- function(input, output, session) {
   # ------------------------------------------- core metrics and the report
   output$metrics <- renderTable(metrics(), striped = TRUE, width = "100%")
   outputOptions(output, "metrics", suspendWhenHidden = FALSE)
-  output$report <- downloadHandler(
-    filename = function() paste0("semstar-core-report-", Sys.Date(), ".html"),
-    content = function(file) {
-      tmp <- file.path(tempdir(), "semstar_core_report.Rmd")
-      file.copy(report_rmd, tmp, overwrite = TRUE)
-      rmarkdown::render(tmp, output_file = file, quiet = TRUE, envir = new.env(parent = globalenv()),
-        params = list(data = dat(), user = user(), agency = if (identical(input$filter_agency, "all")) "All agencies you can see" else input$filter_agency,
-                      from = as.character(input$filter_date[1]), to = as.character(input$filter_date[2])))
-    })
+  # One PDF with the core and the expanded metrics, for the patients of the current filters. The same report from both tabs.
+  metrics_report <- function() downloadHandler(
+    filename = function() paste0("TransfuseR_SEMSTAR_Core_and_Expanded_Metrics_", Sys.Date(), ".pdf"),
+    content = function(file) render_metrics_report(dat(), file, user(),
+      agency = if (identical(input$filter_agency, "all")) "All agencies you can see" else input$filter_agency,
+      from = as.character(input$filter_date[1]), to = as.character(input$filter_date[2]), rmd = report_rmd),
+    contentType = "application/pdf")
+  output$report <- metrics_report()
+  output$report_expanded <- metrics_report()
 
   output$metrics_expanded <- renderTable(expanded_metrics(dat()), striped = TRUE, width = "100%")
   outputOptions(output, "metrics_expanded", suspendWhenHidden = FALSE)

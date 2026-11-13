@@ -28,22 +28,22 @@ begin
   else
     new.created_at := old.created_at;
     new.created_by := old.created_by;
-    new.is_dummy := old.is_dummy;
+    new.is_demo := old.is_demo;
   end if;
   new.updated_at := now();
   new.updated_by := coalesce(transfuser.current_user_id(), new.updated_by);
   return new;
 end $$;
 
--- A row created under a dummy parent is dummy too, so one purge removes everything made during a demo.
-create function transfuser.inherit_dummy() returns trigger language plpgsql security definer set search_path = pg_temp as $$
+-- A row created under a demo parent is demo too, so one purge removes everything made during a demo.
+create function transfuser.inherit_demo() returns trigger language plpgsql security definer set search_path = pg_temp as $$
 declare
   v_parent uuid := (to_jsonb(new) ->> tg_argv[1])::uuid;
-  v_dummy boolean;
+  v_demo boolean;
 begin
   if v_parent is not null then
-    execute format('select is_dummy from %s where id = $1', tg_argv[0]) into v_dummy using v_parent;
-    new.is_dummy := new.is_dummy or coalesce(v_dummy, false);
+    execute format('select is_demo from %s where id = $1', tg_argv[0]) into v_demo using v_parent;
+    new.is_demo := new.is_demo or coalesce(v_demo, false);
   end if;
   return new;
 end $$;

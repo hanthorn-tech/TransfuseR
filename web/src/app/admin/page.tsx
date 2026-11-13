@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Dummy, NoAccess } from '@/components/tags';
+import { Demo, NoAccess } from '@/components/tags';
 import { isAdmin } from '@/lib/perms';
 import { listOrgs, listSuppliers, listUsers } from '@/lib/services';
 import { requireUser } from '@/lib/session';
@@ -18,7 +18,7 @@ export default async function AdminPage() {
           <table className="list">
             <thead><tr><th>Name</th><th>State · ID</th><th>PHBT</th><th>Status</th></tr></thead>
             <tbody>{agencies.map(a => (
-              <tr key={a.id}><td><Link href={`/agencies/${a.id}`}>{a.name}</Link><Dummy on={a.is_dummy} /></td><td>{a.state_abbr} · {a.state_agency_id}</td>
+              <tr key={a.id}><td><Link href={`/agencies/${a.id}`}>{a.name}</Link><Demo on={a.is_demo} /></td><td>{a.state_abbr} · {a.state_agency_id}</td>
                 <td>{a.is_phbt_program ? 'Yes' : 'No'}</td><td>{a.active ? 'Active' : <span className="tag off">Inactive</span>}</td></tr>
             ))}{agencies.length === 0 && <tr><td colSpan={4} className="muted">No agencies yet.</td></tr>}</tbody>
           </table>
@@ -28,7 +28,7 @@ export default async function AdminPage() {
           <table className="list">
             <thead><tr><th>Name</th><th>State</th><th>Location codes</th><th>Status</th></tr></thead>
             <tbody>{facilities.map(f => (
-              <tr key={f.id}><td><Link href={`/facilities/${f.id}`}>{f.name}</Link><Dummy on={f.is_dummy} /></td><td>{f.state_abbr}</td>
+              <tr key={f.id}><td><Link href={`/facilities/${f.id}`}>{f.name}</Link><Demo on={f.is_demo} /></td><td>{f.state_abbr}</td>
                 <td>{f.location_codes || '—'}</td><td>{f.active ? 'Active' : <span className="tag off">Inactive</span>}</td></tr>
             ))}{facilities.length === 0 && <tr><td colSpan={4} className="muted">No hospitals yet.</td></tr>}</tbody>
           </table>

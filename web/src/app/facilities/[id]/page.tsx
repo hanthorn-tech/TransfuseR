@@ -19,7 +19,7 @@ export default async function FacilityPage({ params }: { params: Promise<{ id: s
   return (
     <>
       <p><Link href="/facilities">← Hospitals</Link></p>
-      <h1>{isNew ? 'Add hospital' : String(record!.doc.name)}{record?.doc.is_dummy ? <span className="tag dummy">DUMMY</span> : null}</h1>
+      <h1>{isNew ? 'Add hospital' : String(record!.doc.name)}{record?.doc.is_demo ? <span className="tag demo">DEMO</span> : null}</h1>
       {canEdit && !admin && <p className="message info">You can edit this hospital's information. Only an Admin can change the state, the active flag or the state location codes{codes ? ` (${codes})` : ''}.</p>}
       <DocForm rootTable="facility" childTables={admin || !canEdit ? FACILITY_CHILDREN : []} initial={record?.doc ?? { active: true }} lists={lists}
         refs={{ agencies: [], facilities: [] }} readOnly={!canEdit} locked={admin ? [] : ['state', 'active']}

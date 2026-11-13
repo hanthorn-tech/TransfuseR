@@ -63,7 +63,7 @@ async function responseIdentifiers(db: Db, ids: string[]): Promise<Map<string, R
 export async function listResponses(user: CurrentUser) {
   return withUser(user.id, async db => {
     const rows = (await db.query(`
-      select r.id, r.case_id, c.registry_number, r.agency_id, r.destination_facility_id, r.unit_notified_at, r.unit_call_sign, r.age, r.is_dummy,
+      select r.id, r.case_id, c.registry_number, r.agency_id, r.destination_facility_id, r.unit_notified_at, r.unit_call_sign, r.age, r.is_demo,
              transfuser.agency_name(r.agency_id) as agency_name, f.name as destination_name, transfuser.agency_zone(r.agency_id) as zone,
              ${label('local.bleeding_cause', 'r.bleeding_cause')} as bleeding_cause,
              ${label('list.Impression', 'r.primary_impression')} as primary_impression,
@@ -201,7 +201,7 @@ async function caseSummary(db: Db, caseId: string): Promise<Row | null> {
 export async function listFollowups(user: CurrentUser) {
   return withUser(user.id, async db => {
     const rows = (await db.query(`
-      select e.id, e.case_id, e.facility_id, e.ed_arrival_at, e.is_dummy, f.name as facility_name, transfuser.zone_name(f.time_zone, f.daylight_savings) as zone,
+      select e.id, e.case_id, e.facility_id, e.ed_arrival_at, e.is_demo, f.name as facility_name, transfuser.zone_name(f.time_zone, f.daylight_savings) as zone,
              s.unit_notified_at, s.agency_name, s.registry_number,
              s.transfusion_count, s.pcr_count,
              ${label('ntds.ed_discharge_disposition', 'e.ed_disposition')} as ed_disposition,
@@ -212,12 +212,12 @@ export async function listFollowups(user: CurrentUser) {
       order by e.ed_arrival_at desc nulls last
       limit 500`)).rows;
     const allowed = rows.filter(r => canWriteFacility(user, r.facility_id)).map(r => r.id);
-    const mrn = new Map<string, string | null>();
+    const mrn = new Map<string, string | null>(), csn = new Map<string, string | null>();
     if (allowed.length) {
       const res = await db.query('select * from transfuser_phi.get_encounter_identifiers($1::uuid[])', [allowed]);
-      for (const r of res.rows) mrn.set(r.encounter_id, r.mrn);
+      for (const r of res.rows) { mrn.set(r.encounter_id, r.mrn); csn.set(r.encounter_id, r.csn); }
     }
-    return rows.map(r => ({ ...r, phi: canWriteFacility(user, r.facility_id), mrn: mrn.get(r.id) ?? null }));
+    return rows.map(r => ({ ...r, phi: canWriteFacility(user, r.facility_id), mrn: mrn.get(r.id) ?? null, csn: csn.get(r.id) ?? null }));
   });
 }
 
@@ -246,7 +246,7 @@ export async function getFollowup(user: CurrentUser, id: string) {
       const enc = (await db.query('select * from transfuser_phi.get_encounter_identifiers($1::uuid[])', [[id]])).rows[0];
       pcrs = (await db.query('select * from transfuser_phi.get_case_identifiers($1)', [doc.case_id])).rows;
       const master = pcrs.find(p => p.is_master) ?? pcrs[0];
-      identifiers = { mrn: enc?.mrn ?? null, incident_number: master?.incident_number ?? null, pcr_number: master?.pcr_number ?? null };
+      identifiers = { mrn: enc?.mrn ?? null, csn: enc?.csn ?? null, incident_number: master?.incident_number ?? null, pcr_number: master?.pcr_number ?? null };
     }
     return { doc, identifiers, pcrs, canWrite, summary: await caseSummary(db, doc.case_id as string) };
   });
@@ -273,8 +273,10 @@ export async function saveFollowup(user: CurrentUser, id: string | null, input: 
     }
     const saved = await saveDoc(db, FOLLOWUP_DOC, id, input, { fixed });
     const ident = input.identifiers;
-    if (ident && typeof ident === 'object' && 'mrn' in (ident as Row)) {
-      await db.query('select transfuser_phi.set_encounter_identifier($1, $2)', [saved, str((ident as Row).mrn)]);
+    // MRN: this patient, every encounter. CSN: this patient, this encounter. A number that is not sent is left as it is.
+    if (ident && typeof ident === 'object' && ('mrn' in (ident as Row) || 'csn' in (ident as Row))) {
+      const i = ident as Row;
+      await db.query('select transfuser_phi.set_encounter_identifier($1, $2, $3)', [saved, 'mrn' in i ? str(i.mrn) : null, 'csn' in i ? str(i.csn) : null]);
     }
     return saved;
   });
@@ -299,7 +301,7 @@ const PROGRAM: Record<ProgramKind, { spec: DocSpec; order: string; period: strin
 export async function listProgram(user: CurrentUser, kind: ProgramKind) {
   const p = PROGRAM[kind];
   return withUser(user.id, async db => (await db.query(`
-    select s.id, s.agency_id, a.name as agency_name, ${p.period}, s.status, s.submitted_at, s.is_dummy
+    select s.id, s.agency_id, a.name as agency_name, ${p.period}, s.status, s.submitted_at, s.is_demo
     from transfuser.${p.spec.root} s join transfuser.agency a on a.id = s.agency_id
     order by ${p.order}, a.name limit 500`)).rows);
 }
@@ -467,7 +469,7 @@ export async function deleteSupplier(user: CurrentUser, id: string) {
 // --------------------------------------------------------- users and grants
 // The user portal. An Admin adds, edits, disables and removes users and gives them grants. Agency Admins and
 // Hospital Admins see the users who hold a grant for their agency or hospital and can require a password change.
-// A person who has signed in is never removed, only disabled; dummy accounts and accounts never used can be removed.
+// A person who has signed in is never removed, only disabled; demo accounts and accounts never used can be removed.
 // Sign-in accounts live at the OIDC provider: see lib/idp.ts for when the portal manages them too.
 const adminOnly = (user: CurrentUser) => { if (!isAdmin(user)) throw forbidden('Only an Admin can manage users and grants.'); };
 const text = (v: unknown) => str(v) || null;
@@ -475,7 +477,7 @@ const fullName = (first: string | null, last: string | null) => [first, last].fi
 
 type UserRecord = {
   id: string; username: string; first_name: string | null; last_name: string | null; display_name: string | null; email: string | null;
-  phone: string | null; active: boolean; last_login_at: string | null; is_dummy: boolean; has_signed_in: boolean; can_act: boolean;
+  phone: string | null; active: boolean; last_login_at: string | null; is_demo: boolean; has_signed_in: boolean; can_act: boolean;
 };
 type GrantRecord = { id: string; user_id: string; role: string; agency_id: string | null; facility_id: string | null; agency_name: string | null; facility_name: string | null };
 
@@ -491,9 +493,9 @@ export async function listUsers(user: CurrentUser) {
   return withUser(user.id, async db => {
     // Row-level security returns every user to an Admin, and to an Agency or Hospital Admin the users (and grants) in their scope.
     const users = (await db.query(`
-      select id, username, first_name, last_name, display_name, email, phone, active, last_login_at, is_dummy,
+      select id, username, first_name, last_name, display_name, email, phone, active, last_login_at, is_demo,
              oidc_subject is not null as has_signed_in, transfuser.can_act_on_user(id) as can_act
-      from transfuser.app_user order by is_dummy, lower(coalesce(last_name, display_name, username)), username`)).rows as UserRecord[];
+      from transfuser.app_user order by is_demo, lower(coalesce(last_name, display_name, username)), username`)).rows as UserRecord[];
     const grants = (await db.query(`
       select g.id, g.user_id, g.role, g.agency_id, g.facility_id, a.name as agency_name, f.name as facility_name
       from transfuser.user_grant g left join transfuser.agency a on a.id = g.agency_id left join transfuser.facility f on f.id = g.facility_id
@@ -505,7 +507,7 @@ export async function listUsers(user: CurrentUser) {
         return {
           ...u,
           name: fullName(u.first_name, u.last_name) ?? u.display_name ?? u.username,
-          removable: admin && u.id !== user.id && (u.is_dummy || !u.has_signed_in),
+          removable: admin && u.id !== user.id && (u.is_demo || !u.has_signed_in),
           account: accounts ? { exists: !!account, enabled: account?.enabled ?? false, passwordChangeRequired: account?.passwordChangeRequired ?? false } : null,
           grants: grants.filter(g => g.user_id === u.id).map(g => ({ ...g, role_label: ROLE_LABELS[g.role] ?? g.role })),
         };
@@ -596,14 +598,14 @@ export async function userPassword(user: CurrentUser, id: string, action: string
   });
 }
 
-/** Remove a dummy account or an account that was never used. Anyone who has signed in is disabled instead. */
+/** Remove a demo account or an account that was never used. Anyone who has signed in is disabled instead. */
 export async function deleteUser(user: CurrentUser, id: string) {
   adminOnly(user);
   if (id === user.id) throw badRequest('You cannot remove your own account.');
   return withUser(user.id, async db => {
-    const row = (await db.query('select username, is_dummy, oidc_subject is not null as has_signed_in from transfuser.app_user where id = $1', [id])).rows[0];
+    const row = (await db.query('select username, is_demo, oidc_subject is not null as has_signed_in from transfuser.app_user where id = $1', [id])).rows[0];
     if (!row) throw notFound();
-    if (!row.is_dummy && row.has_signed_in) throw new ApiError(409, 'A user who has signed in is never removed. Disable the account instead.');
+    if (!row.is_demo && row.has_signed_in) throw new ApiError(409, 'A user who has signed in is never removed. Disable the account instead.');
     await db.query('delete from transfuser.app_user where id = $1', [id]);
     if (idpManaged()) await idpDelete(row.username);
   });

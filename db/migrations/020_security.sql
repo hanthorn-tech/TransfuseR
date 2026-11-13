@@ -155,9 +155,9 @@ begin
   update transfuser.app_user set email = coalesce(p_email, email), display_name = coalesce(p_name, display_name),
       first_name = coalesce(p_first_name, first_name), last_name = coalesce(p_last_name, last_name), last_login_at = now()
     where id = v_id;
-  -- First real administrator: the configured username becomes Admin if no non-dummy Admin exists yet.
+  -- First real administrator: the configured username becomes Admin if no non-demo Admin exists yet.
   if p_bootstrap_admin is not null and p_bootstrap_admin <> '' and lower(p_bootstrap_admin) = lower(p_username)
-     and not exists (select 1 from transfuser.user_grant g where g.role = 'admin' and not g.is_dummy) then
+     and not exists (select 1 from transfuser.user_grant g where g.role = 'admin' and not g.is_demo) then
     insert into transfuser.user_grant (user_id, role) values (v_id, 'admin') on conflict do nothing;
   end if;
   return query select v_id, v_active;

@@ -8,9 +8,9 @@ NODE_RUN = $(DOCKER) run --rm --network host -v "$(CURDIR):/repo:ro" node:22-boo
 .PHONY: help up demo demo-clean down migrate generate admin-password test test-r test-api test-report test-ui logs
 
 help:
-	@echo "make demo        start the stack, load the dummy data, print the URLs and test logins"
-	@echo "make demo-clean  remove all dummy data (database rows and DUMMY sign-in users)"
-	@echo "make up          start the stack without dummy data"
+	@echo "make demo        start the stack, load the demo data, print the URLs and test logins"
+	@echo "make demo-clean  remove all demo data (database rows and DEMO sign-in users)"
+	@echo "make up          start the stack without demo data"
 	@echo "make down        stop the stack (data is kept)"
 	@echo "make admin-password  give the first administrator, admin, a new temporary password"
 	@echo "make migrate     apply db/migrations to the database"
@@ -23,11 +23,11 @@ up:
 	./scripts/up.sh
 
 demo: up
-	./db/dummy/load.sh
+	./db/demo/load.sh
 	./scripts/demo-info.sh
 
 demo-clean:
-	./db/dummy/purge.sh
+	./db/demo/purge.sh
 
 down:
 	$(DOCKER) compose down

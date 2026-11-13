@@ -18,7 +18,7 @@ export default async function AgencyPage({ params }: { params: Promise<{ id: str
   return (
     <>
       <p><Link href="/agencies">← Agencies</Link></p>
-      <h1>{isNew ? 'Add EMS agency' : String(record!.doc.name)}{record?.doc.is_dummy ? <span className="tag dummy">DUMMY</span> : null}</h1>
+      <h1>{isNew ? 'Add EMS agency' : String(record!.doc.name)}{record?.doc.is_demo ? <span className="tag demo">DEMO</span> : null}</h1>
       {canEdit && !admin && <p className="message info">You can edit this agency's information. Only an Admin can change the state, the state ID or the active flag.</p>}
       <DocForm rootTable="agency" initial={record?.doc ?? { active: true, is_phbt_program: false }} lists={lists} refs={{ agencies: [], facilities: [] }}
         readOnly={!canEdit} locked={admin ? [] : ['state', 'state_agency_id', 'active']}

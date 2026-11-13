@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LocalTime } from '@/components/bits';
-import { Dummy, NoAccess, Status } from '@/components/tags';
+import { Demo, NoAccess, Status } from '@/components/tags';
 import { capabilities } from '@/lib/perms';
 import { listProgram } from '@/lib/services';
 import { requireUser } from '@/lib/session';
@@ -23,7 +23,7 @@ export default async function ProgramPage() {
         <tbody>
           {rows.map(r => (
             <tr key={r.id}>
-              <td><Link href={`/program/${kind}/${r.id}`}>{r.month ? `${MONTHS[r.month]} ` : ''}{r.year}</Link><Dummy on={r.is_dummy} /></td>
+              <td><Link href={`/program/${kind}/${r.id}`}>{r.month ? `${MONTHS[r.month]} ` : ''}{r.year}</Link><Demo on={r.is_demo} /></td>
               <td>{r.agency_name}</td><td><Status value={r.status} /></td><td>{r.submitted_at ? <LocalTime iso={r.submitted_at} /> : '—'}</td>
             </tr>
           ))}

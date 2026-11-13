@@ -27,7 +27,7 @@ export default async function ProgramFormPage({ params }: { params: Promise<{ ki
     <>
       <p><Link href="/program">← Program data</Link></p>
       <h1>{kind === 'annual' ? 'Annual agency statistics' : 'Monthly PHBT program report'} <Status value={status} />
-        {record?.doc.is_dummy ? <span className="tag dummy">DUMMY</span> : null}</h1>
+        {record?.doc.is_demo ? <span className="tag demo">DEMO</span> : null}</h1>
       {status === 'submitted' && <p className="message info">This form was submitted{record?.doc.submitted_at ? <> on <LocalTime iso={record.doc.submitted_at as string} /></> : null}. Changes made now are logged.</p>}
       {calc && (
         <div className="card">

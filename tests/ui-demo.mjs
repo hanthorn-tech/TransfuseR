@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 
 const env = Object.fromEntries(fs.readFileSync('/repo/.env', 'utf8').split('\n')
   .filter(l => l && !l.startsWith('#') && l.includes('=')).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
-const WEB = `http://${env.PUBLIC_HOST}:${env.WEB_PORT}`;
+const WEB = env.PUBLIC_WEB_URL || `http://${env.PUBLIC_HOST}:${env.WEB_PORT}`;
 const OUT = '/repo/tests/out';
 let failed = 0;
 const check = (name, ok) => { console.log(`${ok ? 'ok   ' : 'FAIL '} ${name}`); if (!ok) failed++; };
@@ -13,7 +13,7 @@ const check = (name, ok) => { console.log(`${ok ? 'ok   ' : 'FAIL '} ${name}`); 
 const browser = await chromium.launch();
 const errors = [];
 
-async function signIn(username, password = env.DUMMY_PASSWORD) {
+async function signIn(username, password = env.DEMO_PASSWORD) {
   const context = await browser.newContext({ viewport: { width: 1380, height: 900 }, acceptDownloads: true });
   const page = await context.newPage();
   page.on('pageerror', e => errors.push(`${username}: ${e.message}`));
@@ -22,7 +22,7 @@ async function signIn(username, password = env.DUMMY_PASSWORD) {
   await page.locator('#username').fill(username);
   await page.locator('#password').fill(password);
   await page.locator('#kc-login').click();
-  if (password === env.DUMMY_PASSWORD) await page.waitForURL(`${WEB}/`);
+  if (password === env.DEMO_PASSWORD) await page.waitForURL(`${WEB}/`);
   return { context, page };
 }
 const field = (page, label) => page.locator(`[aria-label="${label}"]`);
@@ -33,35 +33,35 @@ const setTime = async (page, label, date, time, nth = 0) => {
   await field(page, label).nth(nth).blur();
 };
 const stamp = Date.now().toString().slice(-6);
-const PCR = `DUMMY-PCR-UI-${stamp}`;
-const NEW_USER = `dummy-ui-${stamp}`;
-const NEW_PASSWORD = `Dummy-Ui-${stamp}-9!`;
+const PCR = `DEMO-PCR-UI-${stamp}`;
+const NEW_USER = `demo-ui-${stamp}`;
+const NEW_PASSWORD = `Demo-Ui-${stamp}-9!`;
 let temporaryPassword = '';
 
-// 1. Admin: the admin menu lists the DUMMY agencies and hospitals, and grants can be changed.
+// 1. Admin: the admin menu lists the DEMO agencies and hospitals, and grants can be changed.
 {
-  const { context, page } = await signIn('dummy-admin');
+  const { context, page } = await signIn('demo-admin');
   await page.goto(`${WEB}/admin`);
   const text = await page.locator('main').innerText();
-  check('Admin menu lists the DUMMY agencies', text.includes('DUMMY Alpha County EMS') && text.includes('DUMMY Bravo Fire Rescue'));
-  check('Admin menu lists the DUMMY hospitals', text.includes('DUMMY Xray Regional Medical Center') && text.includes('DUMMY Zulu Trauma Center'));
+  check('Admin menu lists the DEMO agencies', text.includes('DEMO Alpha County EMS') && text.includes('DEMO Bravo Fire Rescue'));
+  check('Admin menu lists the DEMO hospitals', text.includes('DEMO Xray Regional Medical Center') && text.includes('DEMO Zulu Trauma Center'));
   await page.screenshot({ path: `${OUT}/1-admin.png`, fullPage: true });
 
   // 1b. The user portal: roles, a new user with a temporary password, edit, require a password change.
   await page.getByRole('link', { name: 'Manage users' }).click();
   await page.waitForURL(`${WEB}/users`);
-  const row = page.locator('tr[data-username="dummy-nogrant"]');
-  await row.locator('select[aria-label="Role for dummy-nogrant"]').selectOption('ems_read_only');
-  await row.locator('select[aria-label="EMS agency"]').selectOption({ label: 'DUMMY Bravo Fire Rescue' });
+  const row = page.locator('tr[data-username="demo-nogrant"]');
+  await row.locator('select[aria-label="Role for demo-nogrant"]').selectOption('ems_read_only');
+  await row.locator('select[aria-label="EMS agency"]').selectOption({ label: 'DEMO Bravo Fire Rescue' });
   await row.getByRole('button', { name: 'Add' }).click();
-  await row.locator('li', { hasText: 'EMS Read Only · DUMMY Bravo Fire Rescue' }).waitFor();
+  await row.locator('li', { hasText: 'EMS Read Only · DEMO Bravo Fire Rescue' }).waitFor();
   check('Admin gives a role in the user portal', true);
   await row.getByRole('button', { name: 'remove', exact: true }).click();
   await row.getByText('No roles yet').waitFor();
   check('Admin takes the role away again', true);
   check('The portal states the password rules', /At least 12 characters/.test(await page.locator('main').innerText()));
   const form = page.locator('form.card');
-  for (const [label, value] of [['Username', NEW_USER], ['First name', 'DUMMY'], ['Last name', 'Portal User'], ['Email', `${NEW_USER}@example.invalid`], ['Phone', '000-000-0277']]) {
+  for (const [label, value] of [['Username', NEW_USER], ['First name', 'DEMO'], ['Last name', 'Portal User'], ['Email', `${NEW_USER}@example.invalid`], ['Phone', '000-000-0277']]) {
     await form.locator('label.field', { hasText: label }).locator('input').fill(value);
   }
   await form.getByRole('button', { name: 'Add user' }).click();
@@ -71,7 +71,7 @@ let temporaryPassword = '';
   check('Admin adds a user and is shown a temporary password once', temporaryPassword.length >= 12);
   const added = page.locator(`tr[data-username="${NEW_USER}"]`);
   check('The new user is listed with name, email, phone and a pending password change',
-    /DUMMY Portal User/.test(await added.innerText()) && /000-000-0277/.test(await added.innerText()) && /Password change required/.test(await added.innerText()));
+    /DEMO Portal User/.test(await added.innerText()) && /000-000-0277/.test(await added.innerText()) && /Password change required/.test(await added.innerText()));
   await added.getByRole('button', { name: 'Edit' }).click();
   await added.locator('input[aria-label="Phone"]').fill('000-000-0288');
   await added.getByRole('button', { name: 'Save' }).click();
@@ -89,27 +89,60 @@ let temporaryPassword = '';
 
 // 2. EMS Data Entry: create an EMS response with two transfusions, and find it in the registry.
 {
-  const { context, page } = await signIn('dummy-ems-entry');
+  const { context, page } = await signIn('demo-ems-entry');
   await page.goto(`${WEB}/responses/new`);
   await field(page, 'EMS agency').waitFor();
   const agencies = await field(page, 'EMS agency').locator('option').allInnerTexts();
-  check('EMS Data Entry can pick only its own agency', agencies.filter(a => a !== 'Select…').length === 1 && agencies.some(a => a.startsWith('DUMMY Alpha')));
+  check('EMS Data Entry can pick only its own agency', agencies.filter(a => a !== 'Select…').length === 1 && agencies.some(a => a.startsWith('DEMO Alpha')));
   await field(page, 'EMS agency').selectOption({ index: 1 });
   await setTime(page, 'Unit Notified by Dispatch Date/Time', '2026-11-12', '2230');
   check('Times are typed on a 24-hour clock: 2230 becomes 22:30', await field(page, 'Unit Notified by Dispatch Date/Time').inputValue() === '22:30');
   check('The form says which local time zone it uses', /Times are local time on a 24-hour clock in/.test(await page.locator('form.doc').innerText()));
   await page.locator('fieldset.phi label.field', { hasText: 'Patient Care Report Number' }).locator('input').fill(PCR);
-  await page.locator('fieldset.phi label.field', { hasText: 'Incident Number' }).locator('input').fill(`DUMMY-INC-UI-${stamp}`);
+  await page.locator('fieldset.phi label.field', { hasText: 'Incident Number' }).locator('input').fill(`DEMO-INC-UI-${stamp}`);
+  // Every NEMSIS eTimes element has a field.
+  const times = ['PSAP Call', 'Dispatch Notified', 'Unit Notified by Dispatch', 'Dispatch Acknowledged', 'Unit En Route', 'Unit Arrived at Staging Area', 'Unit Arrived on Scene',
+    'Arrived at Patient', 'Transfer of EMS Patient Care', 'Unit Left Scene', 'Arrival at Destination Landing Area', 'Patient Arrived at Destination', 'Destination Patient Transfer of Care',
+    'Unit Back in Service', 'Unit Canceled', 'Unit Back at Home Location', 'EMS Call Completed'];
+  const missing = [];
+  for (const t of times) if (await field(page, `${t} Date/Time`).count() !== 1) missing.push(t);
+  check('All 17 eTimes date/times are on the EMS form', missing.length === 0 && new Set((await page.locator('form.doc').innerText()).match(/eTimes\.\d\d/g)).size === 17);
+  // Weight: kilograms or pounds, each working out the other.
+  await field(page, 'Estimated Body Weight in Kilograms (pounds)').fill('220');
+  check('Typing pounds works out kilograms', await field(page, 'Estimated Body Weight in Kilograms').inputValue() === '99.8');
+  await field(page, 'Estimated Body Weight in Kilograms').fill('80');
+  check('Typing kilograms works out pounds', await field(page, 'Estimated Body Weight in Kilograms (pounds)').inputValue() === '176.4');
+  // Vital signs: the three parts of the Glasgow Coma Score add up to the total.
+  await page.getByRole('button', { name: 'Add vital sign' }).click();
+  await setTime(page, 'Date/Time Vital Signs Taken', '2026-11-12', '2245');
+  await field(page, 'Glasgow Coma Score-Eye').fill('3');
+  await field(page, 'Glasgow Coma Score-Verbal').fill('4');
+  await field(page, 'Glasgow Coma Score-Motor').fill('5');
+  check('The eye, verbal and motor scores of the GCS add up to the total', await field(page, 'Total Glasgow Coma Score').inputValue() === '12');
+  // Cardiac arrest: one click records that there was none.
+  await page.getByRole('button', { name: 'No cardiac arrest' }).click();
+  const arrest = page.locator('fieldset', { hasText: 'Cardiac arrest' }).last();
+  check('"No cardiac arrest" records the answer and asks nothing more', await field(page, 'Cardiac Arrest').evaluate(el => el.selectedOptions[0].textContent) === 'No'
+    && await arrest.locator('.child label.field').count() === 1);
   for (let i = 0; i < 2; i++) {
     await page.getByRole('button', { name: 'Add transfusion' }).click();
     await setTime(page, 'Transfusion started', '2026-11-12', `225${i}`, i);
     await field(page, 'Blood product').nth(i).selectOption(i === 0 ? '33389009' : '116861002');
   }
+  // More than one complication can be ticked for a unit.
+  const unit = page.locator('fieldset', { hasText: 'Blood products transfused' }).locator('.child').first();
+  await unit.getByLabel('Itching').check();
+  await unit.getByLabel('Urticaria').check();
   await page.screenshot({ path: `${OUT}/2-new-response.png`, fullPage: true });
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.waitForURL(/\/responses\/[0-9a-f-]{36}/);
   await field(page, 'Transfusion started').first().waitFor();
   check('The response is saved with two transfusion rows', await field(page, 'Transfusion started').count() === 2);
+  const savedUnit = page.locator('fieldset', { hasText: 'Blood products transfused' }).locator('.child').first();
+  check('Both complications of the unit are saved', await savedUnit.getByLabel('Itching').isChecked() && await savedUnit.getByLabel('Urticaria').isChecked() && !(await savedUnit.getByLabel('Nausea').isChecked()));
+  check('The weight, the GCS scores and "No cardiac arrest" are saved', await field(page, 'Estimated Body Weight in Kilograms').inputValue() === '80'
+    && await field(page, 'Glasgow Coma Score-Motor').inputValue() === '5' && await field(page, 'Total Glasgow Coma Score').inputValue() === '12'
+    && await field(page, 'Cardiac Arrest').evaluate(el => el.selectedOptions[0].textContent) === 'No');
   const procedures = await field(page, 'Procedure').evaluateAll(els => els.map(e => e.value));
   check('The transfusion procedure (116859006) was added with it', procedures.includes('116859006'));
   check('The entered PCR number is shown to the Data Entry user', await page.locator('fieldset.phi label.field', { hasText: 'Patient Care Report Number' }).locator('input').inputValue() === PCR);
@@ -129,19 +162,19 @@ let temporaryPassword = '';
   await page.locator('tr', { hasText: PCR }).getByRole('link', { name: 'Link…' }).click();
   await page.waitForURL(/\/responses\/[0-9a-f-]{36}\/links/);
   await page.getByRole('heading', { name: 'Find PCRs to link' }).waitFor();
-  await page.locator('form.inline-form input').fill('DUMMY-PCR-0040');
+  await page.locator('form.inline-form input').fill('DEMO-PCR-0040');
   await page.getByRole('button', { name: 'Search' }).click();
-  const candidate = page.locator('table.list').last().locator('tbody tr', { hasText: 'DUMMY Bravo Fire Rescue' });
+  const candidate = page.locator('table.list').last().locator('tbody tr', { hasText: 'DEMO Bravo Fire Rescue' });
   await candidate.waitFor();
-  check('The linking menu finds another agency\'s PCR by its number, without showing identifiers', !/DUMMY-PCR-0040/.test(await candidate.innerText()));
+  check('The linking menu finds another agency\'s PCR by its number, without showing identifiers', !/DEMO-PCR-0040/.test(await candidate.innerText()));
   await candidate.getByRole('button', { name: 'Link' }).click();
   const linkedTable = page.locator('table.list').first();
-  await linkedTable.locator('tbody tr', { hasText: 'DUMMY Bravo Fire Rescue' }).waitFor();
+  await linkedTable.locator('tbody tr', { hasText: 'DEMO Bravo Fire Rescue' }).waitFor();
   check('The two PCRs are linked to one patient', await linkedTable.locator('tbody tr').count() >= 2);
   check('One PCR is marked as the master record', await linkedTable.getByText('Master record').count() === 1);
   await page.screenshot({ path: `${OUT}/3b-link-pcrs.png`, fullPage: true });
   await linkedTable.locator('tbody tr', { hasText: 'This PCR' }).getByRole('button', { name: 'Unlink' }).click();
-  await page.locator('table.list').first().locator('tbody tr', { hasText: 'DUMMY Bravo Fire Rescue' }).waitFor({ state: 'detached' });
+  await page.locator('table.list').first().locator('tbody tr', { hasText: 'DEMO Bravo Fire Rescue' }).waitFor({ state: 'detached' });
   check('Unlinking gives the PCR its own patient again', await page.locator('table.list').first().locator('tbody tr').count() === 1);
 
   // 2c. Theme: dark by default, light on request, remembered.
@@ -158,9 +191,9 @@ let temporaryPassword = '';
 
 // 2d. Agency Admin: the state is a list, the agency has a time zone, and a supplier can be requested.
 {
-  const { context, page } = await signIn('dummy-agency-admin');
+  const { context, page } = await signIn('demo-agency-admin');
   await page.goto(`${WEB}/agencies`);
-  await page.getByRole('link', { name: 'DUMMY Alpha County EMS' }).click();
+  await page.getByRole('link', { name: 'DEMO Alpha County EMS' }).click();
   await field(page, 'EMS Agency State').waitFor();
   check('The agency state is a list of states, not free text', await field(page, 'EMS Agency State').evaluate(el => el.tagName === 'SELECT' && el.options.length > 50 && el.selectedOptions[0].textContent.includes('Georgia')));
   check('The agency form has the medical director email and phone, and the time zone',
@@ -168,12 +201,12 @@ let temporaryPassword = '';
   await page.goto(`${WEB}/suppliers`);
   check('The supplier list shows type, ISBT 128 facility number and FDA identifier', /Community or regional blood center/.test(await page.locator('main').innerText()) && /D0001/.test(await page.locator('main').innerText()));
   await page.getByRole('link', { name: 'Request a supplier' }).click();
-  await field(page, 'Supplier name').fill(`DUMMY UI Blood Bank ${stamp}`);
+  await field(page, 'Supplier name').fill(`DEMO UI Blood Bank ${stamp}`);
   await field(page, 'Supplier type').selectOption('hospital_blood_bank');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.waitForURL(/\/suppliers\/[0-9a-f-]{36}/);
   await page.goto(`${WEB}/suppliers`);
-  check('An Agency Admin\'s supplier request waits for an Admin', (await page.locator('main').innerText()).includes(`DUMMY UI Blood Bank ${stamp}`) && /Requests waiting for an Admin/.test(await page.locator('main').innerText()));
+  check('An Agency Admin\'s supplier request waits for an Admin', (await page.locator('main').innerText()).includes(`DEMO UI Blood Bank ${stamp}`) && /Requests waiting for an Admin/.test(await page.locator('main').innerText()));
   await page.goto(`${WEB}/program`);
   await page.locator('table.list').nth(1).locator('tbody tr a').first().click();
   await page.getByText('Counted from the PCRs for this month').waitFor();
@@ -188,19 +221,19 @@ let temporaryPassword = '';
   await page.goto(`${WEB}/users`);
   const mine = await page.locator('table.users').innerText();
   check('An Agency Admin sees the users of the agency, and can require a password change but not edit them',
-    /dummy-ems-entry/.test(mine) && !/dummy-hosp-entry/.test(mine) && await page.getByRole('button', { name: 'Require password change' }).count() > 0
+    /demo-ems-entry/.test(mine) && !/demo-hosp-entry/.test(mine) && await page.getByRole('button', { name: 'Require password change' }).count() > 0
     && await page.getByRole('button', { name: 'Edit' }).count() === 0 && await page.getByRole('button', { name: 'Add user' }).count() === 0);
   await context.close();
 }
 {
-  const { context, page } = await signIn('dummy-admin');
+  const { context, page } = await signIn('demo-admin');
   await page.goto(`${WEB}/suppliers`);
-  const row = page.locator('tr', { hasText: `DUMMY UI Blood Bank ${stamp}` });
+  const row = page.locator('tr', { hasText: `DEMO UI Blood Bank ${stamp}` });
   await row.getByRole('button', { name: 'Approve' }).click();
-  await page.locator('table.list').last().locator('tr', { hasText: `DUMMY UI Blood Bank ${stamp}` }).waitFor();
+  await page.locator('table.list').last().locator('tr', { hasText: `DEMO UI Blood Bank ${stamp}` }).waitFor();
   check('The Admin approves the supplier request', true);
   await page.goto(`${WEB}/program/annual/new`);
-  await field(page, 'EMS agency').selectOption({ label: 'DUMMY Alpha County EMS (GA)' });
+  await field(page, 'EMS agency').selectOption({ label: 'DEMO Alpha County EMS (GA)' });
   await field(page, 'Statistical calendar year').fill(String(new Date().getFullYear() - 1));
   await page.getByRole('button', { name: 'Calculate from the monthly reports' }).click();
   await page.getByText('Filled in from the twelve monthly reports').waitFor();
@@ -210,20 +243,20 @@ let temporaryPassword = '';
 
 // 3. Read Only: no identifier is visible anywhere.
 {
-  const { context, page } = await signIn('dummy-all-read');
+  const { context, page } = await signIn('demo-all-read');
   await page.goto(`${WEB}/responses`);
   const list = await page.content();
   check('Read Only sees the registry', (await page.locator('table.list tbody tr').count()) > 10);
-  check('Read Only sees no PCR or incident number in the registry', !/DUMMY-(PCR|INC)/.test(list) && !list.includes('PCR number'));
+  check('Read Only sees no PCR or incident number in the registry', !/DEMO-(PCR|INC)/.test(list) && !list.includes('PCR number'));
   check('Read Only sees the registry number of each patient', (list.match(/TFR-\d{4}-\d{6}/g) ?? []).length > 10);
   await page.locator('table.list tbody tr a').first().click();
   await page.waitForURL(/\/responses\/[0-9a-f-]{36}/);
   await field(page, 'EMS agency').waitFor();
   const one = await page.content();
-  check('Read Only opens a response without the identifier block', !one.includes('Identifiers (PHI)') && !/DUMMY-(PCR|INC|RSP)/.test(one));
+  check('Read Only opens a response without the identifier block', !one.includes('Identifiers (PHI)') && !/DEMO-(PCR|INC|RSP)/.test(one));
   check('Read Only cannot edit, save or link', (await page.getByRole('button', { name: 'Save', exact: true }).count()) === 0 && await field(page, 'EMS agency').isDisabled() && (await page.getByRole('link', { name: 'Link PCRs' }).count()) === 0);
   await page.goto(`${WEB}/followups`);
-  check('Read Only sees no MRN in hospital follow-up', !/DUMMY-MRN/.test(await page.content()));
+  check('Read Only sees no MRN in hospital follow-up', !/DEMO-MRN/.test(await page.content()));
   await page.screenshot({ path: `${OUT}/4-read-only.png`, fullPage: true });
 
   // 4. Dashboard and report, for the same Read Only user.
@@ -241,7 +274,7 @@ let temporaryPassword = '';
 
   await dash.locator('#kpi_total_patients').filter({ hasText: /^\d+$/ }).waitFor({ timeout: 60000 });
   const patients = Number(await dash.locator('#kpi_total_patients').innerText());
-  check('The dashboard shows the patient count and KPIs for the dummy data', patients > 20 && /min/.test(await dash.locator('#kpi_median_time').innerText())
+  check('The dashboard shows the patient count and KPIs for the demo data', patients > 20 && /min/.test(await dash.locator('#kpi_median_time').innerText())
     && /%/.test(await dash.locator('#kpi_hcc_rate').innerText()));
   await dash.setViewportSize({ width: 1500, height: 1500 });
   await dash.waitForTimeout(1500);
@@ -281,12 +314,12 @@ let temporaryPassword = '';
   full = await open('SEMSTAR Prehospital Patient Registry');
   await full.locator('table.dataTable tbody tr').first().waitFor({ timeout: 30000 });
   check('The case registry lists patients with sorting and paging', await full.locator('table.dataTable tbody tr').count() === 10 && /Showing 1 to 10/.test(await full.innerText()));
-  check('The dashboard shows no identifiers', !/DUMMY-(PCR|INC|MRN)/.test(await dash.content()));
+  check('The dashboard shows no identifiers', !/DEMO-(PCR|INC|MRN)/.test(await dash.content()));
   const [csv] = await Promise.all([dash.waitForEvent('download', { timeout: 60000 }), full.locator('#download_registry').click()]);
   await csv.saveAs(`${OUT}/registry.csv`);
   const csvText = fs.readFileSync(`${OUT}/registry.csv`, 'utf8');
   check('The filtered registry downloads as CSV, with scene ZIP codes and without identifiers',
-    csvText.split('\n').length > patients && /"SceneZIP"/.test(csvText) && /"30253"|"30281"|"30233"/.test(csvText) && !/DUMMY-(PCR|INC|MRN)/.test(csvText));
+    csvText.split('\n').length > patients && /"SceneZIP"/.test(csvText) && /"30253"|"30281"|"30233"/.test(csvText) && !/DEMO-(PCR|INC|MRN)/.test(csvText));
   check('Patients are labelled with their registry number in the dashboard and the export', /"TFR-\d{4}-\d{6}"/.test(csvText) && /TFR-\d{4}-\d{6}/.test(await full.innerText()));
   await dash.screenshot({ path: `${OUT}/5e-dashboard-registry.png` });
   await close();
@@ -298,7 +331,7 @@ let temporaryPassword = '';
   await close();
 
   // Filters: one agency only.
-  await dash.locator('#filter_agency').selectOption({ label: 'DUMMY Alpha County EMS' });
+  await dash.locator('#filter_agency').selectOption({ label: 'DEMO Alpha County EMS' });
   await dash.waitForFunction(n => Number(document.querySelector('#kpi_total_patients')?.textContent) < n, patients, { timeout: 30000 });
   check('The agency filter narrows every figure', Number(await dash.locator('#kpi_total_patients').innerText()) < patients);
 
@@ -324,7 +357,7 @@ let temporaryPassword = '';
   await dash.locator('#rep_screen .report-screen').getByText('Blood inventory').waitFor({ timeout: 120000 });
   const screen = await dash.locator('#rep_screen .report-screen').innerText();
   check('The report is shown on screen, rendered from R Markdown', /Annual report: All agencies/.test(screen) && /On hand at start/.test(screen) && /Units per 1,000 transports/.test(screen)
-    && await dash.locator('#rep_screen .report-screen img').count() >= 1 && !/DUMMY-(PCR|INC|MRN)/.test(screen));
+    && await dash.locator('#rep_screen .report-screen img').count() >= 1 && !/DEMO-(PCR|INC|MRN)/.test(screen));
   await dash.locator('#rep_period').selectOption('month');
   await dash.locator('#rep_screen .report-screen').getByText('Monthly report: All agencies').waitFor({ timeout: 120000 });
   check('Choosing another period shows that report', true);
@@ -357,40 +390,48 @@ let temporaryPassword = '';
   await dash.locator('a.nav-link', { hasText: 'Expanded metrics' }).click();
   await dash.getByText('Blood given by intraosseous route').waitFor({ timeout: 30000 });
   check('The SEMSTAR expanded metrics are on the dashboard', /Anticoagulation/.test(await dash.locator('#metrics_expanded').innerText()) && /Not collected/.test(await dash.locator('#metrics_expanded').innerText()));
+  check('The expanded metrics page has the download button too', /Download core & expanded metrics \(PDF\)/.test(await dash.locator('#report_expanded').innerText()));
+  const [expandedPdf] = await Promise.all([dash.waitForEvent('download', { timeout: 240000 }), dash.locator('#report_expanded').click()]);
+  await expandedPdf.saveAs(`${OUT}/semstar-metrics-report.pdf`);
+  check('The core and expanded metrics download as one PDF from the expanded metrics page',
+    fs.readFileSync(`${OUT}/semstar-metrics-report.pdf`).subarray(0, 5).toString() === '%PDF-' && /Core_and_Expanded_Metrics.*\.pdf$/.test(expandedPdf.suggestedFilename()));
   await dash.locator('a.nav-link', { hasText: 'Core metrics' }).click();
-  const [download] = await Promise.all([dash.waitForEvent('download', { timeout: 120000 }), dash.locator('#report').click()]);
-  await download.saveAs(`${OUT}/semstar-core-report.html`);
-  const report = fs.readFileSync(`${OUT}/semstar-core-report.html`, 'utf8');
-  check('The R Markdown report downloads from the dashboard', report.includes('SEMSTAR core metrics report') && report.includes('Patients transfused before hospital arrival'));
+  const [download] = await Promise.all([dash.waitForEvent('download', { timeout: 240000 }), dash.locator('#report').click()]);
+  check('The same PDF downloads from the core metrics page: no report is exported as HTML', /\.pdf$/.test(download.suggestedFilename()));
   await context.close();
 }
 
 // 5. Hospital Data Entry: a new follow-up from the pick lists. Sign-out really signs out.
 {
-  const { context, page } = await signIn('dummy-hosp-entry');
+  const { context, page } = await signIn('demo-hosp-entry');
   page.on('dialog', d => d.accept());
   await page.goto(`${WEB}/followups/new`);
   const hospital = page.locator('select[aria-label="Hospital"]'), incident = page.locator('select[aria-label="Incident number"]'), pcr = page.locator('select[aria-label="PCR number"]');
   await incident.locator('option').nth(1).waitFor({ state: 'attached' });
   check('The hospital, incident number and PCR number are pick lists', await page.locator('.card input[type=text]').count() === 0
-    && /DUMMY Xray/.test(await hospital.locator('option:checked').innerText()) && await pcr.isDisabled());
+    && /DEMO Xray/.test(await hospital.locator('option:checked').innerText()) && await pcr.isDisabled());
   const incidents = await incident.locator('option').allInnerTexts();
-  check('The incident numbers are those of patients brought to this hospital', incidents.length > 2 && incidents.slice(1).every(t => /^DUMMY-INC-/.test(t)));
+  check('The incident numbers are those of patients brought to this hospital', incidents.length > 2 && incidents.slice(1).every(t => /^DEMO-INC-/.test(t)));
   await incident.selectOption({ index: 1 });
   await page.getByText(/Registry # TFR-\d{4}-\d{6}/).waitFor();
-  check('Choosing the incident number narrows the PCR numbers to that incident', await pcr.locator('option').count() === 2 && /^DUMMY-PCR-/.test(await pcr.locator('option:checked').innerText()));
+  check('Choosing the incident number narrows the PCR numbers to that incident', await pcr.locator('option').count() === 2 && /^DEMO-PCR-/.test(await pcr.locator('option:checked').innerText()));
   const ids = page.locator('fieldset.phi');
   check('The form opens with the incident and PCR number filled in and locked',
-    await ids.locator('label.field', { hasText: 'Incident Number' }).locator('input').isDisabled() && /^DUMMY-PCR-/.test(await ids.locator('label.field', { hasText: 'Patient Care Report Number' }).locator('input').inputValue()));
+    await ids.locator('label.field', { hasText: 'Incident Number' }).locator('input').isDisabled() && /^DEMO-PCR-/.test(await ids.locator('label.field', { hasText: 'Patient Care Report Number' }).locator('input').inputValue()));
   await page.screenshot({ path: `${OUT}/6-followup-new.png`, fullPage: true });
-  await ids.locator('label.field', { hasText: 'MRN' }).locator('input').fill(`DUMMY-MRN-UI-${stamp}`);
+  check('The hospital form has the medical record number and the chart number, and says what each covers',
+    /This patient, every encounter at the hospital/.test(await ids.innerText()) && /This patient, this encounter/.test(await ids.innerText()));
+  await ids.locator('label.field', { hasText: 'MRN' }).locator('input').fill(`DEMO-MRN-UI-${stamp}`);
+  await ids.locator('label.field', { hasText: 'CSN' }).locator('input').fill(`DEMO-CSN-UI-${stamp}`);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.waitForURL(/\/followups\/[0-9a-f-]{36}/);
   await page.getByText(/Registry # TFR-\d{4}-\d{6}/).waitFor();
   check('The follow-up is saved for the chosen patient and shows the registry number', true);
+  check('The MRN and the chart number are saved', await page.locator('fieldset.phi label.field', { hasText: 'CSN' }).locator('input').inputValue() === `DEMO-CSN-UI-${stamp}`
+    && await page.locator('fieldset.phi label.field', { hasText: 'MRN' }).locator('input').inputValue() === `DEMO-MRN-UI-${stamp}`);
   await page.getByRole('button', { name: 'Delete' }).click();
   await page.waitForURL(`${WEB}/followups`);
-  check('Hospital Data Entry sees follow-up records with MRN', /DUMMY-MRN/.test(await page.content()));
+  check('Hospital Data Entry sees follow-up records with MRN', /DEMO-MRN/.test(await page.content()));
   await page.getByRole('link', { name: 'Sign out' }).click();
   await page.waitForURL(`${WEB}/login`);
   await page.goto(`${WEB}/responses`);
@@ -428,7 +469,7 @@ let temporaryPassword = '';
   await context.close();
 }
 {
-  const { context, page } = await signIn('dummy-admin');
+  const { context, page } = await signIn('demo-admin');
   page.on('dialog', d => d.accept());
   await page.goto(`${WEB}/users`);
   const row = page.locator(`tr[data-username="${NEW_USER}"]`);

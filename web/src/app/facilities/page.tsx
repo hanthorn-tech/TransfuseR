@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Dummy } from '@/components/tags';
+import { Demo } from '@/components/tags';
 import { isAdmin } from '@/lib/perms';
 import { listOrgs } from '@/lib/services';
 import { requireUser } from '@/lib/session';
@@ -19,7 +19,7 @@ export default async function OrgListPage() {
         <tbody>
           {rows.map(r => (
             <tr key={r.id}>
-              <td><Link href={`/facilities/${r.id}`}>{r.name}</Link><Dummy on={r.is_dummy} /></td>
+              <td><Link href={`/facilities/${r.id}`}>{r.name}</Link><Demo on={r.is_demo} /></td>
               <td>{r.state_abbr}</td>
               <td>{r.address_city ?? "—"}</td><td>{r.location_codes || "—"}</td>
               <td>{r.active ? 'Active' : <span className="tag off">Inactive</span>}</td>

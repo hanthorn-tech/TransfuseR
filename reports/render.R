@@ -1,6 +1,6 @@
 # Render a report outside the dashboard.
-#   Rscript reports/render.R <report token> <output file>
-#       the SEMSTAR core metrics report (HTML)
+#   Rscript reports/render.R <report token> <output.pdf>
+#       the SEMSTAR core and expanded metrics report (PDF)
 #   Rscript reports/render.R <report token> <output.pdf> <audience> <scope name> <month|quarter|year> <year> [month or quarter] [short|full]
 #       a stakeholder report; audience is agency, hospital, supplier, state or system. "full" adds every chart of the
 #       dashboard to the short report. An output file that ends in
@@ -27,10 +27,8 @@ if (length(args) >= 6) {
   render_stakeholder_report(stakeholder_data(data, args[3], scope, report_period(args[5], args[6], n), sections), out, user,
                             file.path(reports_dir, "stakeholder_report.Rmd"), format = if (grepl("\\.html$", out)) "html" else "pdf")
 } else {
-  rmd <- file.path(tempdir(), "semstar_core_report.Rmd")
-  file.copy(file.path(reports_dir, "semstar_core_report.Rmd"), rmd, overwrite = TRUE)
   data <- filter_data(data)
   dates <- if (nrow(data$responses)) as.character(range(data$responses$incident_date)) else c("", "")
-  rmarkdown::render(rmd, output_file = out, quiet = TRUE, params = list(data = data, user = user, from = dates[1], to = dates[2]))
+  render_metrics_report(data, out, user, from = dates[1], to = dates[2], rmd = file.path(reports_dir, "semstar_metrics_report.Rmd"))
 }
 cat("report written to", args[2], "\n")

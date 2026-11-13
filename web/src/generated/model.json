@@ -1327,6 +1327,20 @@
      "notes": null
     },
     {
+     "name": "dispatch_notified_at",
+     "type": "timestamptz",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eTimes.02",
+     "source": "NEMSIS",
+     "section": "Times",
+     "label": "Dispatch Notified Date/Time",
+     "ui": true,
+     "temp": false,
+     "notes": null
+    },
+    {
      "name": "unit_notified_at",
      "type": "timestamptz",
      "required": true,
@@ -1341,6 +1355,20 @@
      "notes": "SEMSTAR incident date and time (core 2-3)."
     },
     {
+     "name": "dispatch_acknowledged_at",
+     "type": "timestamptz",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eTimes.04",
+     "source": "NEMSIS",
+     "section": "Times",
+     "label": "Dispatch Acknowledged Date/Time",
+     "ui": true,
+     "temp": false,
+     "notes": null
+    },
+    {
      "name": "unit_enroute_at",
      "type": "timestamptz",
      "required": false,
@@ -1353,6 +1381,20 @@
      "ui": true,
      "temp": false,
      "notes": null
+    },
+    {
+     "name": "arrived_staging_at",
+     "type": "timestamptz",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eTimes.17",
+     "source": "NEMSIS",
+     "section": "Times",
+     "label": "Unit Arrived at Staging Area Date/Time",
+     "ui": true,
+     "temp": false,
+     "notes": "Before arrival on scene."
     },
     {
      "name": "arrived_scene_at",
@@ -1383,6 +1425,20 @@
      "notes": null
     },
     {
+     "name": "ems_transfer_of_care_at",
+     "type": "timestamptz",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eTimes.08",
+     "source": "NEMSIS",
+     "section": "Times",
+     "label": "Transfer of EMS Patient Care Date/Time",
+     "ui": true,
+     "temp": false,
+     "notes": "Patient care handed to another EMS agency or unit."
+    },
+    {
      "name": "left_scene_at",
      "type": "timestamptz",
      "required": false,
@@ -1395,6 +1451,20 @@
      "ui": true,
      "temp": false,
      "notes": null
+    },
+    {
+     "name": "arrived_landing_area_at",
+     "type": "timestamptz",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eTimes.10",
+     "source": "NEMSIS",
+     "section": "Times",
+     "label": "Arrival at Destination Landing Area Date/Time",
+     "ui": true,
+     "temp": false,
+     "notes": "Air medical."
     },
     {
      "name": "arrived_destination_at",
@@ -1434,6 +1504,48 @@
      "source": "NEMSIS",
      "section": "Times",
      "label": "Unit Back in Service Date/Time",
+     "ui": true,
+     "temp": false,
+     "notes": null
+    },
+    {
+     "name": "unit_canceled_at",
+     "type": "timestamptz",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eTimes.14",
+     "source": "NEMSIS",
+     "section": "Times",
+     "label": "Unit Canceled Date/Time",
+     "ui": true,
+     "temp": false,
+     "notes": null
+    },
+    {
+     "name": "back_at_home_at",
+     "type": "timestamptz",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eTimes.15",
+     "source": "NEMSIS",
+     "section": "Times",
+     "label": "Unit Back at Home Location Date/Time",
+     "ui": true,
+     "temp": false,
+     "notes": null
+    },
+    {
+     "name": "call_completed_at",
+     "type": "timestamptz",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eTimes.16",
+     "source": "NEMSIS",
+     "section": "Times",
+     "label": "EMS Call Completed Date/Time",
      "ui": true,
      "temp": false,
      "notes": null
@@ -1910,6 +2022,48 @@
      "notes": null
     },
     {
+     "name": "gcs_eye",
+     "type": "int",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eVitals.19",
+     "source": "NEMSIS",
+     "section": null,
+     "label": "Glasgow Coma Score-Eye",
+     "ui": true,
+     "temp": false,
+     "notes": "1 to 4."
+    },
+    {
+     "name": "gcs_verbal",
+     "type": "int",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eVitals.20",
+     "source": "NEMSIS",
+     "section": null,
+     "label": "Glasgow Coma Score-Verbal",
+     "ui": true,
+     "temp": false,
+     "notes": "1 to 5."
+    },
+    {
+     "name": "gcs_motor",
+     "type": "int",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": "eVitals.21",
+     "source": "NEMSIS",
+     "section": null,
+     "label": "Glasgow Coma Score-Motor",
+     "ui": true,
+     "temp": false,
+     "notes": "1 to 6."
+    },
+    {
      "name": "gcs_total",
      "type": "int",
      "required": false,
@@ -2358,7 +2512,7 @@
     },
     {
      "name": "complication",
-     "type": "choice",
+     "type": "choices",
      "required": false,
      "ref": null,
      "choiceSet": "eMedications.08",
@@ -3841,10 +3995,24 @@
      "element": null,
      "source": "Local",
      "section": null,
-     "label": "Hospital medical record number (MRN)",
+     "label": "Medical record number (MRN)",
      "ui": true,
      "temp": false,
-     "notes": "PHI."
+     "notes": "PHI. This patient, all encounters at the hospital."
+    },
+    {
+     "name": "csn",
+     "type": "text",
+     "required": false,
+     "ref": null,
+     "choiceSet": null,
+     "element": null,
+     "source": "Local",
+     "section": null,
+     "label": "Chart number (CSN)",
+     "ui": true,
+     "temp": false,
+     "notes": "PHI. This patient, this encounter."
     }
    ]
   },
@@ -3940,7 +4108,7 @@
      "notes": null
     },
     {
-     "name": "is_dummy",
+     "name": "is_demo",
      "type": "bool",
      "required": true,
      "ref": null,
@@ -3948,7 +4116,7 @@
      "element": null,
      "source": null,
      "section": null,
-     "label": "Dummy",
+     "label": "Demo",
      "ui": false,
      "temp": false,
      "notes": null
@@ -4047,7 +4215,7 @@
      "notes": null
     },
     {
-     "name": "is_dummy",
+     "name": "is_demo",
      "type": "bool",
      "required": true,
      "ref": null,
@@ -4055,7 +4223,7 @@
      "element": null,
      "source": null,
      "section": null,
-     "label": "Dummy",
+     "label": "Demo",
      "ui": false,
      "temp": false,
      "notes": null

@@ -45,7 +45,7 @@ reviewed and redirected by the author. Commits made with AI assistance name the 
 **Review and responsibility.** The author reviews the final work product for accuracy and is responsible for it.
 
 **Data.** This repository contains no patient data. All demonstration and test data are synthetic and are marked
-`DUMMY`.
+`DEMO`.
 
 ## Technologies
 

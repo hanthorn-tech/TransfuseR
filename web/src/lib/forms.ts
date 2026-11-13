@@ -36,7 +36,8 @@ export const RESPONSE_IDENTIFIERS: IdentifierField[] = formColumns('response_ide
   .sort((a, b) => IDENTIFIER_ORDER.indexOf(a.name) - IDENTIFIER_ORDER.indexOf(b.name));
 const pick = (name: string) => RESPONSE_IDENTIFIERS.find(f => f.name === name)!;
 export const FOLLOWUP_IDENTIFIERS: IdentifierField[] = [
-  { name: 'mrn', label: 'Hospital medical record number (MRN)' },
+  { name: 'mrn', label: 'Medical record number (MRN)', help: 'This patient, every encounter at the hospital.' },
+  { name: 'csn', label: 'Chart number (CSN)', help: 'This patient, this encounter.' },
   { ...pick('incident_number'), readOnly: true, help: 'From the EMS record of the transporting unit.' },
   { ...pick('pcr_number'), readOnly: true, help: 'The transporting unit\'s PCR: the master record of this patient.' },
 ];

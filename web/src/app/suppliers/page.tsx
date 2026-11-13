@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import SupplierActions from '@/components/SupplierActions';
-import { Dummy, NoAccess } from '@/components/tags';
+import { Demo, NoAccess } from '@/components/tags';
 import { capabilities } from '@/lib/perms';
 import { listSuppliers } from '@/lib/services';
 import { requireUser } from '@/lib/session';
@@ -30,7 +30,7 @@ export default async function SuppliersPage() {
             <thead><tr><th>Requested name</th><th>Type</th><th>Requested by</th><th>Note</th>{can.admin && <th>Decision</th>}</tr></thead>
             <tbody>{requested.map(r => (
               <tr key={r.id}>
-                <td>{can.admin ? <Link href={`/suppliers/${r.id}`}>{r.name}</Link> : r.name}<Dummy on={r.is_dummy} /></td>
+                <td>{can.admin ? <Link href={`/suppliers/${r.id}`}>{r.name}</Link> : r.name}<Demo on={r.is_demo} /></td>
                 <td>{r.supplier_type_label}</td><td>{r.requested_by_agency ?? '—'}</td><td>{r.request_note ?? '—'}</td>
                 {can.admin && <td><SupplierActions id={r.id} approved={approved} /></td>}
               </tr>
@@ -45,7 +45,7 @@ export default async function SuppliersPage() {
         <tbody>
           {rows.filter(r => r.status === 'approved').map(r => (
             <tr key={r.id}>
-              <td><Link href={`/suppliers/${r.id}`}>{r.name}</Link><Dummy on={r.is_dummy} />{r.facility_name && <div className="muted small">{r.facility_name}</div>}</td>
+              <td><Link href={`/suppliers/${r.id}`}>{r.name}</Link><Demo on={r.is_demo} />{r.facility_name && <div className="muted small">{r.facility_name}</div>}</td>
               <td>{r.supplier_type_label}</td><td>{r.isbt_fin ?? '—'}</td><td>{r.fda_fei_number ?? '—'}</td>
               <td>{r.aabb_accredited === 'yes' ? 'Yes' : r.aabb_accredited === 'no' ? 'No' : '—'}</td>
               <td>{[r.address_city, r.state_abbr].filter(Boolean).join(', ') || '—'}</td><td>{r.units_transfused}</td>

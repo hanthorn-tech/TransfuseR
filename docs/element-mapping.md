@@ -98,14 +98,22 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | eSituation.11 | Provider's Primary Impression | Required | `transfuser.ems_response.primary_impression` |  |
 | eSituation.12 | Provider's Secondary Impressions | Required | `transfuser.ems_response.secondary_impression` |  |
 | eTimes.01 | PSAP Call Date/Time | Required | `transfuser.ems_response.psap_call_at` |  |
+| eTimes.02 | Dispatch Notified Date/Time | Optional | `transfuser.ems_response.dispatch_notified_at` |  |
 | eTimes.03 | Unit Notified by Dispatch Date/Time | Mandatory | `transfuser.ems_response.unit_notified_at` | SEMSTAR incident date and time (core 2-3). |
+| eTimes.04 | Dispatch Acknowledged Date/Time | Optional | `transfuser.ems_response.dispatch_acknowledged_at` |  |
 | eTimes.05 | Unit En Route Date/Time | Required | `transfuser.ems_response.unit_enroute_at` |  |
 | eTimes.06 | Unit Arrived on Scene Date/Time | Required | `transfuser.ems_response.arrived_scene_at` |  |
 | eTimes.07 | Arrived at Patient Date/Time | Required | `transfuser.ems_response.arrived_patient_at` |  |
+| eTimes.08 | Transfer of EMS Patient Care Date/Time | Recommended | `transfuser.ems_response.ems_transfer_of_care_at` | Patient care handed to another EMS agency or unit. |
 | eTimes.09 | Unit Left Scene Date/Time | Required | `transfuser.ems_response.left_scene_at` |  |
+| eTimes.10 | Arrival at Destination Landing Area Date/Time | Optional | `transfuser.ems_response.arrived_landing_area_at` | Air medical. |
 | eTimes.11 | Patient Arrived at Destination Date/Time | Required | `transfuser.ems_response.arrived_destination_at` |  |
 | eTimes.12 | Destination Patient Transfer of Care Date/Time | Required | `transfuser.ems_response.transfer_of_care_at` |  |
 | eTimes.13 | Unit Back in Service Date/Time | Mandatory | `transfuser.ems_response.back_in_service_at` |  |
+| eTimes.14 | Unit Canceled Date/Time | Optional | `transfuser.ems_response.unit_canceled_at` |  |
+| eTimes.15 | Unit Back at Home Location Date/Time | Optional | `transfuser.ems_response.back_at_home_at` |  |
+| eTimes.16 | EMS Call Completed Date/Time | Optional | `transfuser.ems_response.call_completed_at` |  |
+| eTimes.17 | Unit Arrived at Staging Area Date/Time | Optional | `transfuser.ems_response.arrived_staging_at` | Before arrival on scene. |
 | eVitals.01 | Date/Time Vital Signs Taken | Required | `transfuser.vital_sign.taken_at` |  |
 | eVitals.02 | Obtained Prior to this Unit's EMS Care | Required | `transfuser.vital_sign.prior_to_ems_care` |  |
 | eVitals.03 | Cardiac Rhythm / Electrocardiography (ECG) | Required | `transfuser.vital_sign.cardiac_rhythm` |  |
@@ -117,6 +125,9 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | eVitals.12 | Pulse Oximetry | Required | `transfuser.vital_sign.spo2` |  |
 | eVitals.14 | Respiratory Rate | Required | `transfuser.vital_sign.resp_rate` |  |
 | eVitals.16 | End Tidal Carbon Dioxide (ETCO2) | Required | `transfuser.vital_sign.etco2` |  |
+| eVitals.19 | Glasgow Coma Score-Eye | Recommended | `transfuser.vital_sign.gcs_eye` | 1 to 4. |
+| eVitals.20 | Glasgow Coma Score-Verbal | Recommended | `transfuser.vital_sign.gcs_verbal` | 1 to 5. |
+| eVitals.21 | Glasgow Coma Score-Motor | Recommended | `transfuser.vital_sign.gcs_motor` | 1 to 6. |
 | eVitals.23 | Total Glasgow Coma Score | Recommended | `transfuser.vital_sign.gcs_total` |  |
 | eVitals.26 | Level of Responsiveness (AVPU) | Required | `transfuser.vital_sign.avpu` |  |
 

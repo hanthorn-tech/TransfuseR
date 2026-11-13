@@ -21,7 +21,7 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
   return (
     <>
       <p><Link href="/suppliers">← Blood suppliers</Link></p>
-      <h1>{isNew ? (admin ? 'Add blood supplier' : 'Request a blood supplier') : String(record!.doc.name)}{record?.doc.is_dummy ? <span className="tag dummy">DUMMY</span> : null}</h1>
+      <h1>{isNew ? (admin ? 'Add blood supplier' : 'Request a blood supplier') : String(record!.doc.name)}{record?.doc.is_demo ? <span className="tag demo">DEMO</span> : null}</h1>
       {isNew && !admin && <p className="message info">Check the supplier list first. Your request for {agency?.name ?? 'your agency'} goes to an Admin, who approves it or
         links it to a supplier that is already listed. You can use it on your forms while it waits.</p>}
       {record?.doc.status === 'requested' && <p className="message info">This supplier is a request and is waiting for an Admin.</p>}

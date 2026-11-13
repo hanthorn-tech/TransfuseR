@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LocalTime } from '@/components/bits';
-import { Dummy, NoAccess } from '@/components/tags';
+import { Demo, NoAccess } from '@/components/tags';
 import { capabilities } from '@/lib/perms';
 import { listLinkable } from '@/lib/services';
 import { requireUser } from '@/lib/session';
@@ -20,7 +20,7 @@ export default async function LinkMenuPage() {
         <tbody>
           {rows.map(r => (
             <tr key={r.id}>
-              <td><Link href={`/responses/${r.id}`}><LocalTime iso={r.unit_notified_at} zone={r.zone} /></Link><Dummy on={r.is_dummy} /></td>
+              <td><Link href={`/responses/${r.id}`}><LocalTime iso={r.unit_notified_at} zone={r.zone} /></Link><Demo on={r.is_demo} /></td>
               <td>{r.registry_number ?? '—'}</td><td>{r.agency_name}</td><td>{r.unit_call_sign ?? '—'}</td><td className="phi">{r.pcr_number ?? '—'}</td><td>{r.units}</td>
               <td>{r.linked_pcrs > 1 ? <>{r.linked_pcrs} linked{r.is_master && <span className="tag master">Master record</span>}</> : <span className="muted">Not linked</span>}</td>
               <td><Link className="button small secondary" href={`/responses/${r.id}/links`}>{r.linked_pcrs > 1 ? 'Manage links' : 'Link…'}</Link></td>

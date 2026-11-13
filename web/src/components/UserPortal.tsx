@@ -108,7 +108,7 @@ export default function UserPortal({ data, refs, me }: { data: UserList; refs: R
                       <input type="text" aria-label="Last name" placeholder="Last name" value={edit.last_name} onChange={e => set({ last_name: e.target.value })} />
                     </div>
                   ) : <strong>{u.name}</strong>}
-                  {u.is_dummy && <span className="tag dummy">DUMMY</span>}{u.id === me && <span className="tag master">You</span>}
+                  {u.is_demo && <span className="tag demo">DEMO</span>}{u.id === me && <span className="tag master">You</span>}
                   <br /><span className="muted small">{u.username}</span>
                 </td>
                 <td>

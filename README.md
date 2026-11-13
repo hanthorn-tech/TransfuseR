@@ -60,12 +60,12 @@ You need Docker with Compose, `make`, `bash` and `curl`.
 make demo
 ```
 
-This starts PostgreSQL, Keycloak, the web application and the dashboard, builds the database, loads dummy data and
+This starts PostgreSQL, Keycloak, the web application and the dashboard, builds the database, loads demo data and
 prints the URLs and the test logins (one for each role). The first run builds the web image and downloads the
 container images, so it takes several minutes.
 
-Every dummy record is flagged `is_dummy` and named `DUMMY`. Records you create under a dummy agency or hospital
-are dummy too. Remove all of them, and the DUMMY sign-in users, with:
+Every demo record is flagged `is_demo` and named `DEMO`. Records you create under a demo agency or hospital
+are demo too. Remove all of them, and the DEMO sign-in users, with:
 
 ```
 make demo-clean
@@ -73,6 +73,11 @@ make demo-clean
 
 Settings are in `.env`, which `make demo` creates from `.env.example` with random secrets. If your browser is on
 another machine, set `PUBLIC_HOST` in `.env` to this machine's name or address before the first start.
+
+Behind a reverse proxy (HTTPS, one host name), set `PUBLIC_WEB_URL`, `PUBLIC_AUTH_URL`, `PUBLIC_DASHBOARD_URL` and
+`KEYCLOAK_PATH` in `.env` as shown in `.env.example`, and run `make up` again. The proxy sends `/` to the web
+application, `/auth` to the sign-in service and `/dashboard/` (prefix removed, WebSocket allowed) to the dashboard.
+Do not publish the sign-in service's administration paths (`/auth/admin`, `/auth/realms/master`).
 
 ## Users, sign-in and passwords
 
@@ -111,7 +116,7 @@ A user holds any number of grants. A grant is one role plus one scope: an EMS ag
 
 A user who can read one PCR of a patient can also read the linked PCRs of other agencies, read-only.
 
-Only Admin and Data Entry roles see identifiers (PCR number, incident number, response number, MRN).
+Only Admin and Data Entry roles see identifiers (PCR number, incident number, response number, MRN and chart number).
 Scene city, county and ZIP code are not identifiers: they are part of the EMS response and feed the heat map.
 Identifiers live in a separate schema, are reached only through database functions that check the user's grants,
 and every read, write and search is logged. Identifiers of a linked PCR stay with the agency that owns that PCR. Access rules are enforced in the API and again in the database with
@@ -122,11 +127,11 @@ row-level security. See `docs/design.md`.
 | Path | Contents |
 |---|---|
 | `model/` | The data model as CSV: tables, columns, choice lists. The single source of truth |
-| `db/` | Generated and hand-written migrations, `migrate.sh`, the model build tool, dummy data scripts |
+| `db/` | Generated and hand-written migrations, `migrate.sh`, the model build tool, demo data scripts |
 | `web/` | Next.js application: pages, API routes, permission checks |
 | `r/` | R functions: intervals, SEMSTAR core metrics, clinical cohorts, the per-patient dashboard table, charts, with tests; ZIP code centroids in `r/data/` |
 | `shiny/` | The dashboard |
-| `reports/` | R Markdown reports: the stakeholder report (on screen and PDF) and the SEMSTAR core metrics report |
+| `reports/` | R Markdown reports: the stakeholder report (on screen and PDF) and the SEMSTAR core and expanded metrics report (PDF) |
 | `keycloak/` | Development realm |
 | `tests/` | API role tests, report tests, browser walk-through |
 | `docs/` | Design notes, data dictionary, element mapping, build log, build status |

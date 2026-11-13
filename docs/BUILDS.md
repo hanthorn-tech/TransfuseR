@@ -3,6 +3,28 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261113.7
+
+- **"Demo", not "dummy".** The word is replaced everywhere: the demo agencies, hospitals and suppliers are named
+  `DEMO`, the test users are `demo-admin`, `demo-ems-entry` and so on, the flag is `is_demo`, the setting is
+  `DEMO_PASSWORD`, and the scripts are in `db/demo/`.
+- **All unit times.** The EMS response has every NEMSIS eTimes element, eTimes.01 to eTimes.17, in the order they
+  happen: dispatch notified, dispatch acknowledged, staging area, transfer of EMS patient care, landing area, unit
+  canceled, back at home location and call completed were added.
+- **Weight in kilograms and pounds.** Type either one and the other is worked out. The weight is stored in kilograms.
+- **Glasgow Coma Score.** Vital signs take the eye, verbal and motor scores (eVitals.19 to .21); the total is added up.
+- **Cardiac arrest.** A "No cardiac arrest" button records the answer in one click.
+- **Complications.** "Complication or suspected reaction" of a blood product takes more than one answer.
+- **Medical record number and chart number.** The hospital follow-up holds the MRN (this patient, every encounter at
+  the hospital) and the chart number, CSN (this patient, this encounter). Both are identifiers: only Admin and Data
+  Entry accounts see them and every read is logged.
+- **Metrics report as a PDF.** "Download core & expanded metrics (PDF)" is on the Core metrics and the Expanded
+  metrics pages and gives one PDF with both. No report is exported as HTML any more.
+- **Behind a reverse proxy.** `PUBLIC_WEB_URL`, `PUBLIC_AUTH_URL`, `PUBLIC_DASHBOARD_URL` and `KEYCLOAK_PATH` put the
+  web application, the sign-in service and the dashboard behind one host name with HTTPS.
+- Decided without the owner, easy to change: the chart number is shown as "Chart number (CSN)"; a group of up to 24
+  answers is shown as tick boxes.
+
 ## 0.0.1 build 20261113.6
 
 - **Short report and full report.** The Stakeholder Reports tab offers two reports. The short report is the report
@@ -39,7 +61,7 @@ and is shown in the footer of the web application and on the dashboard.
 - **Reports on screen.** The Stakeholder Reports tab renders the R Markdown report in the page for the chosen
   audience, scope and period. "Export PDF" gives the same report as a PDF for the month, quarter or year.
 - **User portal.** A Users page: add, edit, disable and remove users, with first name, last name, email and phone,
-  and give them roles. A user who has signed in is never removed, only disabled; dummy accounts and accounts never
+  and give them roles. A user who has signed in is never removed, only disabled; demo accounts and accounts never
   used can be removed. Admins can require a password change and set a new temporary password. Agency Admins and
   Hospital Admins see the users of their agency or hospital and can require a password change. With the bundled
   sign-in service the portal also creates, updates, disables and removes the sign-in account; with another OIDC
@@ -47,9 +69,9 @@ and is shown in the footer of the web application and on the dashboard.
 - **Password rules** (bundled sign-in service): at least 12 characters with an upper-case letter, a lower-case letter,
   a number and a symbol; not one of the last 3 passwords; changed at least every 360 days.
 - **First administrator.** The first start creates the account `admin` with a generated temporary password, shown
-  once; the first sign-in asks for a new password. `make admin-password` gives a new temporary password. The dummy
+  once; the first sign-in asks for a new password. `make admin-password` gives a new temporary password. The demo
   data and its users can be removed and `admin` stays.
-- **Dummy data in one area.** The dummy agencies, hospitals, suppliers and incidents are all placed in and around
+- **Demo data in one area.** The demo agencies, hospitals, suppliers and incidents are all placed in and around
   Henry County, Georgia, on Eastern time: a Level 3 trauma center, a community hospital without a trauma
   designation, a Level 1 trauma center and a pediatric Level 1 trauma center, with pediatric patients, two units of
   one agency on the same incident, and inventory that follows on from month to month.
@@ -122,4 +144,4 @@ and is shown in the footer of the web application and on the dashboard.
 ## 0.0.1 build 20261113.1
 
 - First build: data model generated from `model/*.csv`, OIDC sign-in, 13 roles with grants, EMS entry, hospital
-  follow-up, program forms, admin menu, Shiny dashboard, R Markdown report, dummy data with one-command removal.
+  follow-up, program forms, admin menu, Shiny dashboard, R Markdown report, demo data with one-command removal.

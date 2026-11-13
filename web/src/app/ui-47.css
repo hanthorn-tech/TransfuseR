@@ -110,7 +110,7 @@
 
 /* tags and messages */
 [data-ui="lcars"] .tag { border: none; background: var(--bluey); color: #000; font-weight: 400; font-size: .72rem; padding: 1px 10px; }
-[data-ui="lcars"] .tag.dummy, [data-ui="lcars"] .tag.phi-tag { background: var(--mauve); color: #000; }
+[data-ui="lcars"] .tag.demo, [data-ui="lcars"] .tag.phi-tag { background: var(--mauve); color: #000; }
 [data-ui="lcars"] .tag.status-draft, [data-ui="lcars"] .tag.off { background: var(--lilac); color: #000; }
 [data-ui="lcars"] .tag.status-submitted { background: var(--barley); color: #000; }
 [data-ui="lcars"] .tag.master { background: var(--lorange); color: #000; }

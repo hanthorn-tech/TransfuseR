@@ -76,7 +76,7 @@ export default function FollowupNew({ lists, refs, childTables, identifierFields
       {chosen && (
         <DocForm key={chosen.response_id} rootTable="hospital_encounter" childTables={childTables} initial={{ facility_id: facility, response_id: chosen.response_id }}
           lists={lists} refs={refs} readOnly={false} saveUrl="/api/followups" method="POST" listPath="/followups" locked={['facility_id']}
-          identifiers={{ title: 'Record identifiers', fields: identifierFields, values: { incident_number: chosen.incident_number, pcr_number: chosen.pcr_number, mrn: '' } }} />
+          identifiers={{ title: 'Record identifiers', fields: identifierFields, values: { incident_number: chosen.incident_number, pcr_number: chosen.pcr_number, mrn: '', csn: '' } }} />
       )}
     </>
   );

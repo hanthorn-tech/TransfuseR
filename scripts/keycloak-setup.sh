@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 set -a; . ./.env; set +a
 DOCKER=${DOCKER:-docker}
 kc() { $DOCKER compose exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@" --config /tmp/kcadm.config; }
-kc config credentials --server http://localhost:8080 --realm master --user "$KEYCLOAK_ADMIN" --password "$KEYCLOAK_ADMIN_PASSWORD" >/dev/null 2>&1
+kc config credentials --server "http://localhost:8080${KEYCLOAK_PATH:-}" --realm master --user "$KEYCLOAK_ADMIN" --password "$KEYCLOAK_ADMIN_PASSWORD" >/dev/null 2>&1
 
 # At least 12 characters with an upper-case letter, a lower-case letter, a number and a symbol;
 # not one of the last 3 passwords; changed at least every 360 days.
@@ -18,4 +18,9 @@ client=$(kc get clients -r transfuser -q "clientId=$OIDC_CLIENT_ID" --fields id 
 kc update "clients/$client" -r transfuser -s serviceAccountsEnabled=true >/dev/null
 kc add-roles -r transfuser --uusername "service-account-$OIDC_CLIENT_ID" --cclientid realm-management \
   --rolename manage-users --rolename view-users --rolename query-users >/dev/null 2>&1
+# The web application's address, for sign-in and sign-out redirects. Set again on every start, so a change of
+# PUBLIC_WEB_URL or PUBLIC_HOST in .env takes effect.
+web_url=${PUBLIC_WEB_URL:-http://${PUBLIC_HOST}:${WEB_PORT}}
+kc update "clients/$client" -r transfuser -s "redirectUris=[\"$web_url/*\"]" -s "webOrigins=[\"$web_url\"]" \
+  -s "attributes.\"post.logout.redirect.uris\"=$web_url/*" >/dev/null
 echo "sign-in service: password policy and user management are set"

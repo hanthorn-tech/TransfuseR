@@ -39,7 +39,7 @@
   (`link_responses`, `unlink_response`, `set_case_master` in `035_rules.sql`) change cases.
 - Hospital follow-up belongs to the case. It is found by the numbers of any linked PCR. Two cases that both have a
   follow-up cannot be linked until one follow-up is removed.
-- A dummy PCR cannot be linked to a real one.
+- A demo PCR cannot be linked to a real one.
 - Reports combine linked PCRs into one patient (`collapse_cases()` in `r/R/metrics.R`): patient details, agency and
   destination times from the master record, first notification and first arrival from whichever unit was first, and
   one timeline of vital signs, procedures, medications and blood products. An agency's patients are those with a PCR
@@ -70,7 +70,7 @@
 
 ## Identifiers (PHI)
 
-- PCR number, incident number, response number and MRN live in the `transfuser_phi` schema. Scene city, county and ZIP
+- PCR number, incident number, response number, MRN and chart number (CSN) live in the `transfuser_phi` schema. Scene city, county and ZIP
   code are not identifiers; they are columns of the EMS response (owner decision) and are visible to reports.
 - The application role has no table privileges there. It calls functions that check the caller's grants, return or
   write the identifiers, and add a row to `transfuser_phi.phi_access_log` for every record read, written or searched.
@@ -89,13 +89,13 @@
   Keycloak admin API, as its own service account (`web/src/lib/idp.ts`; the permission is given by
   `scripts/keycloak-setup.sh`, which also sets the password policy). With another provider the portal changes only
   TransfuseR's record.
-- A user who has signed in is never deleted: a trigger refuses it, and the portal offers "Disable" instead. Dummy
+- A user who has signed in is never deleted: a trigger refuses it, and the portal offers "Disable" instead. Demo
   accounts and accounts never used can be removed. Disabling also blocks the sign-in account and ends its sessions.
 - Agency Admins and Hospital Admins read the users (and only the grants) of their own agency or hospital through
   row-level security, and can require a password change (`transfuser.can_act_on_user()`).
 - Changes to a user, forced password changes and temporary passwords are written to `transfuser.audit_log`. A
   temporary password is shown once and stored nowhere.
-- `scripts/create-admin.sh` makes the first administrator, `admin`, when no Admin exists that is not a dummy.
+- `scripts/create-admin.sh` makes the first administrator, `admin`, when no Admin exists that is not a demo.
 
 ## Dashboard and report
 
@@ -189,9 +189,9 @@
 - Planned roll-up levels beyond these: region and federal region, between state and national. They need a region
   assigned to each agency and are not built.
 
-## Dummy data
+## Demo data
 
-- Every data table has `is_dummy`. A row created under a dummy parent inherits the flag, so anything entered
+- Every data table has `is_demo`. A row created under a demo parent inherits the flag, so anything entered
   during a demo is removed with the rest.
-- `db/dummy/purge.sh` deletes dummy rows in the order of `db/dummy/purge_order.txt` (generated) and removes the
-  DUMMY sign-in users from the development Keycloak realm.
+- `db/demo/purge.sh` deletes demo rows in the order of `db/demo/purge_order.txt` (generated) and removes the
+  DEMO sign-in users from the development Keycloak realm.

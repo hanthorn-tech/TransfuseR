@@ -156,3 +156,16 @@ render_stakeholder_report <- function(rep, file, user, rmd = "/srv/transfuser/re
   file.copy(out, file, overwrite = TRUE)
   invisible(file)
 }
+
+#' Render the SEMSTAR core and expanded metrics report to a PDF file. `d` is the data from tf_load(), already filtered.
+render_metrics_report <- function(d, file, user, agency = "All agencies you can see", from = "", to = "", rmd = "/srv/transfuser/reports/semstar_metrics_report.Rmd") {
+  work <- tempfile("report"); dir.create(work)
+  on.exit(unlink(work, recursive = TRUE))
+  old <- options(transfuser.dark = FALSE); on.exit(options(old), add = TRUE)
+  tmp <- file.path(work, "semstar_metrics_report.Rmd")
+  file.copy(rmd, tmp, overwrite = TRUE)
+  out <- rmarkdown::render(tmp, output_file = "report.pdf", output_dir = work, quiet = TRUE, envir = new.env(parent = globalenv()),
+    params = list(data = d, user = user, agency = agency, from = from, to = to, generated = report_now(), build = Sys.getenv("TRANSFUSER_BUILD", "development")))
+  file.copy(out, file, overwrite = TRUE)
+  invisible(file)
+}

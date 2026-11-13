@@ -114,7 +114,7 @@ button.small, .button.small { padding: 4px 12px; min-height: 30px; font-size: 13
 .message.info { background: var(--info-soft); border-color: var(--info-line); }
 .tag { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 9px; margin-left: 6px; vertical-align: middle;
   background: var(--accent-soft); color: var(--link); border: 1px solid var(--accent-line); }
-.tag.dummy, .tag.phi-tag { background: var(--phi-soft); color: var(--phi-text); border-color: var(--phi-line); }
+.tag.demo, .tag.phi-tag { background: var(--phi-soft); color: var(--phi-text); border-color: var(--phi-line); }
 .tag.status-draft, .tag.off { background: transparent; color: var(--muted); border-color: var(--line-strong); }
 .tag.status-submitted { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
 .tag.master { background: var(--info-soft); color: var(--blue); border-color: var(--info-line); }
@@ -151,3 +151,8 @@ code.secret { font: 600 1.05rem ui-monospace, "SF Mono", Menlo, Consolas, monosp
 .registry { margin: -6px 0 12px; font-size: 1.05rem; }
 .carry { margin: 8px 0 2px; }
 .tag.differs { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-line); }
+
+/* A weight in kilograms and pounds */
+.weight { display: flex; gap: 10px; }
+.weight .unit { display: flex; align-items: center; gap: 5px; flex: 1 1 0; min-width: 0; color: var(--muted); font-size: 13px; }
+.weight .unit input { min-width: 0; }

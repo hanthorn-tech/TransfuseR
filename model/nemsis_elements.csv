@@ -77,14 +77,22 @@ eSituation.09,Primary Symptom,Required
 eSituation.11,Provider's Primary Impression,Required
 eSituation.12,Provider's Secondary Impressions,Required
 eTimes.01,PSAP Call Date/Time,Required
+eTimes.02,Dispatch Notified Date/Time,Optional
 eTimes.03,Unit Notified by Dispatch Date/Time,Mandatory
+eTimes.04,Dispatch Acknowledged Date/Time,Optional
 eTimes.05,Unit En Route Date/Time,Required
 eTimes.06,Unit Arrived on Scene Date/Time,Required
 eTimes.07,Arrived at Patient Date/Time,Required
+eTimes.08,Transfer of EMS Patient Care Date/Time,Recommended
 eTimes.09,Unit Left Scene Date/Time,Required
+eTimes.10,Arrival at Destination Landing Area Date/Time,Optional
 eTimes.11,Patient Arrived at Destination Date/Time,Required
 eTimes.12,Destination Patient Transfer of Care Date/Time,Required
 eTimes.13,Unit Back in Service Date/Time,Mandatory
+eTimes.14,Unit Canceled Date/Time,Optional
+eTimes.15,Unit Back at Home Location Date/Time,Optional
+eTimes.16,EMS Call Completed Date/Time,Optional
+eTimes.17,Unit Arrived at Staging Area Date/Time,Optional
 eVitals.01,Date/Time Vital Signs Taken,Required
 eVitals.02,Obtained Prior to this Unit's EMS Care,Required
 eVitals.03,Cardiac Rhythm / Electrocardiography (ECG),Required
@@ -95,5 +103,8 @@ eVitals.10,Heart Rate,Required
 eVitals.12,Pulse Oximetry,Required
 eVitals.14,Respiratory Rate,Required
 eVitals.16,End Tidal Carbon Dioxide (ETCO2),Required
+eVitals.19,Glasgow Coma Score-Eye,Recommended
+eVitals.20,Glasgow Coma Score-Verbal,Recommended
+eVitals.21,Glasgow Coma Score-Motor,Recommended
 eVitals.23,Total Glasgow Coma Score,Recommended
 eVitals.26,Level of Responsiveness (AVPU),Required

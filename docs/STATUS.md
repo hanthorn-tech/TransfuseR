@@ -6,7 +6,7 @@ Updated after every step of section 8 of the build brief.
 
 ## Done
 
-1. **Database.** `model/*.csv` is the source of truth (26 tables, 277 columns, 1,496 choice values).
+1. **Database.** `model/*.csv` is the source of truth (26 tables, 289 columns, 1,496 choice values).
    `node db/tools/build.mjs schema` generates the SQL, row-level security, the web model and `docs/data-dictionary.md`.
    `db/migrate.sh` builds the schema on an empty PostgreSQL 16 database with no errors.
    Checked by hand: the NASEMSO procedure and blood product rule, choice validation, read-only users get no identifiers,
@@ -14,7 +14,7 @@ Updated after every step of section 8 of the build brief.
 
 2. **Auth.** Keycloak runs in `compose.yaml` with the committed realm `keycloak/realm-transfuser.json`. The web
    application signs in with OIDC (issuer URL, client ID and client secret only). Grants are stored in PostgreSQL
-   and checked on every API route and again by row-level security. `db/dummy/load.sh` makes one test user for each
+   and checked on every API route and again by row-level security. `db/demo/load.sh` makes one test user for each
    of the 13 roles, plus one with mixed grants and one with none.
 3. **EMS entry.** One form for an EMS response: times, scene, patient, situation, history, vital signs, procedures,
    medications, blood products (one row per unit) and cardiac arrest. Each field shows its NEMSIS element.
@@ -28,18 +28,18 @@ Updated after every step of section 8 of the build brief.
 8. **Program forms.** Annual agency statistics and the monthly PHBT report with inventory and suppliers.
    Draft and submitted status; edits after submission are logged and listed on the form.
 
-9. **Reports.** `shiny/app.R` is the dashboard and `reports/semstar_core_report.Rmd` is the report. Both use the
+9. **Reports.** `shiny/app.R` is the dashboard and `reports/semstar_metrics_report.Rmd` is the metrics report (PDF). Both use the
    functions in `r/R/` and show the SEMSTAR core metrics for the records the signed-in user can see. The dashboard
-   is opened from the Reports page with an 8-hour token; its "Download report" button renders the report.
+   is opened from the Reports page with an 8-hour token; the "Download core & expanded metrics (PDF)" buttons render the report.
 
-`make demo` starts everything and loads the dummy data; `make demo-clean` removes it. See `README.md`.
+`make demo` starts everything and loads the demo data; `make demo-clean` removes it. See `README.md`.
 
 ## Checks (section 10 of the brief)
 
 | Check | Result | How |
 |---|---|---|
 | Schema builds from scratch on an empty PostgreSQL 16 database | Pass | `db/reset.sh`, and a clean checkout |
-| Each of the 13 roles tested with a Keycloak test user; Read Only sees no PHI; Data Entry limited to its scope | Pass | `make test-api` (419 checks) and `make test-ui` |
+| Each of the 13 roles tested with a Keycloak test user; Read Only sees no PHI; Data Entry limited to its scope | Pass | `make test-api` (426 checks) and `make test-ui` |
 | A mixed-grant user sees exactly the records of each grant | Pass | `make test-api` |
 | A response with two transfusions makes two rows and passes the NASEMSO rule | Pass | `make test-api`, `make test-ui` |
 | R interval functions give the expected values for fixed timestamps | Pass | `make test-r` (169 checks) |
@@ -55,12 +55,12 @@ Updated after every step of section 8 of the build brief.
 
 All six steps were run from a clean clone on empty volumes, and again on the developer machine:
 
-1. `make demo` starts the four services, builds the database, loads the dummy data and prints the URLs and logins. Pass.
-2. Admin sees the DUMMY agencies and hospitals in the admin menu and changes a grant. Pass (`make test-ui`).
+1. `make demo` starts the four services, builds the database, loads the demo data and prints the URLs and logins. Pass.
+2. Admin sees the DEMO agencies and hospitals in the admin menu and changes a grant. Pass (`make test-ui`).
 3. EMS Data Entry creates a response with two transfusions and finds it in the registry. Pass (`make test-ui`).
 4. Read Only sees no identifier in the registry, on a record, or in hospital follow-up. Pass (`make test-ui`, `make test-api`).
-5. The dashboard and the downloaded R Markdown report show the dummy data. Pass (`make test-ui`, `make test-report`).
-6. `make demo-clean` removes every dummy row (1,038 -> 0 in the last run) and the 15 DUMMY sign-in users. Pass.
+5. The dashboard and the downloaded R Markdown report show the demo data. Pass (`make test-ui`, `make test-report`).
+6. `make demo-clean` removes every demo row (1,038 -> 0 in the last run) and the 15 DEMO sign-in users. Pass.
 
 ## Partly done
 
@@ -115,16 +115,16 @@ Choices made without the owner, most conservative option taken. Change any of th
   - Agency Admins and Hospital Admins see the users who hold a role for their agency or hospital and can require a
     password change. Adding users, changing roles, disabling and temporary passwords stay with the Admin.
   - A scoped admin cannot require a password change of an Admin.
-  - The password rules are set in the bundled Keycloak realm and apply to every account there, the dummy accounts
+  - The password rules are set in the bundled Keycloak realm and apply to every account there, the demo accounts
     included. With another provider the rules are that provider's.
   - "Signed in" means the account has been used at least once. An account that was never used can be removed.
   - The phone number is kept in TransfuseR only; name and email are also kept at the sign-in service.
-  - Usernames that start with `dummy-` belong to the dummy data.
+  - Usernames that start with `demo-` belong to the demo data.
 - **Registry numbers (build 20261113.5).** One running number for all years; the year in the number is the year of
   the incident in the agency's local time. A number is never reused: linking retires the newer number, and a PCR
   that is unlinked gets a new one.
 - **Development sign-in.** The Keycloak realm allows the password grant so the API tests can sign in as each
-  dummy user. Turn it off for any realm that holds real accounts.
+  demo user. Turn it off for any realm that holds real accounts.
 - **The web application container uses host networking**, so it reaches the OIDC issuer at the same URL as the browser.
 - **An agency or hospital with records cannot be removed**, only deactivated, so records are not lost by accident.
 - **Program forms, suppliers, local time and reports (build 20261113.4).** Decided by the owner: PDF reports with a
@@ -147,7 +147,7 @@ Choices made without the owner, most conservative option taken. Change any of th
   - The primary impression chart uses the NEMSIS impression labels instead of a hand-written code table.
   - Etiology uses the recorded SEMSTAR cause of bleeding first, then the first dashboard's rules.
   - The map uses OpenStreetMap tiles in both colour modes; the free dark map style now needs an API key.
-  - The dummy incidents are placed at real ZIP codes in and around Henry County, Georgia, so the map has something to show.
+  - The demo incidents are placed at real ZIP codes in and around Henry County, Georgia, so the map has something to show.
 - **Dark mode is the default**, to match the owner's other sites; light mode is one click away.
 - **The heat map needs internet access in the browser** for the map tiles.
-- **The demo data in `references/demo/` was not used.** All dummy data is generated by `db/dummy/dummy_data.sql`.
+- **The owner's sample files in `references/demo/` were not used.** All demo data is generated by `db/demo/demo_data.sql`.
