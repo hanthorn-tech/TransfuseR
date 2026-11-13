@@ -96,6 +96,10 @@ People sign in through an OIDC provider. Two ways to run it:
 
 A user who has signed in is never removed, only disabled, so the record of who entered what stays complete.
 
+## Screen sizes
+
+The web application and the dashboard adapt to a phone, a tablet or small desktop, and a wide desktop or TV.
+
 ## Appearance
 
 Solarized colours with frosted-glass cards. Dark mode is the default; the button in the header switches to light mode

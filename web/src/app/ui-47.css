@@ -132,6 +132,16 @@
   [data-ui="lcars"] main { padding: calc(var(--bar) + 14px) 4px 20px; }
 }
 
+@media (width <= 640px) {
+  [data-ui="lcars"] .menu-toggle { border: none; border-radius: 999px; background: var(--violet); width: 56px; }
+  [data-ui="lcars"] .menu-toggle span { background: #000; width: 22px; }
+  [data-ui="lcars"] header.top { align-items: center; }
+  [data-ui="lcars"] header.top .brand { flex: 1 1 0; border-radius: 40px 0 0 0; }
+  [data-ui="lcars"] header.top[data-open] nav { flex: 1 0 100%; }
+  [data-ui="lcars"] body { font-size: 18px; }
+  [data-ui="lcars"] h1 { font-size: 2rem; }
+}
+
 /* the mark after the build number */
 .mark { all: unset; cursor: default; margin-left: .5em; }
 .mark:focus-visible { outline: 1px dotted currentColor; }

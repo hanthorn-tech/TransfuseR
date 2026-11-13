@@ -484,8 +484,42 @@ let temporaryPassword = '';
   await context.close();
   const blocked = await signIn(NEW_USER, NEW_PASSWORD);
   await blocked.page.waitForTimeout(1500);
-  check('A disabled user cannot sign in', !blocked.page.url().startsWith(`${WEB}/`) || blocked.page.url().endsWith('/login'));
+  check('A disabled user cannot sign in', blocked.page.url().split('?')[0] !== `${WEB}/` && /Account is disabled|Invalid username or password/i.test(await blocked.page.locator('body').innerText()));
   await blocked.context.close();
+}
+
+// 7. Screen sizes: a phone, a tablet, a laptop, a desktop and a TV. No page is wider than the screen; a phone gets a menu button.
+{
+  const sizes = { phone: [390, 844, true], tablet: [820, 1180, true], laptop: [1366, 768, false], desktop: [1920, 1080, false], ultrawide: [2560, 1080, false], tv: [3840, 2160, false] };
+  for (const [name, [w, h, touch]] of Object.entries(sizes)) {
+    const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: name === 'phone' });
+    const page = await context.newPage();
+    await page.goto(`${WEB}/login`); await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.locator('#username').fill('demo-admin'); await page.locator('#password').fill(env.DEMO_PASSWORD); await page.locator('#kc-login').click(); await page.waitForURL(`${WEB}/`);
+    const resp = await (await page.request.get(`${WEB}/api/responses`)).json();
+    const wide = [];
+    for (const p of ['/', '/responses', `/responses/${resp[0].id}`, '/followups/new', '/users', '/link', '/admin', '/reports']) {
+      await page.goto(`${WEB}${p}`, { waitUntil: 'networkidle' }); await page.waitForTimeout(300);
+      if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) wide.push(p);
+    }
+    check(`${name} (${w}x${h}): no page is wider than the screen`, wide.length === 0 && true);
+    if (wide.length) console.log('   too wide:', wide.join(', '));
+    if (name === 'phone') {
+      await page.goto(`${WEB}/responses`);
+      check('phone: the menu is a button, closed until it is tapped', await page.locator('.menu-toggle').isVisible() && !(await page.locator('header.top nav').isVisible()));
+      await page.locator('.menu-toggle').tap(); 
+      check('phone: tapping the button shows the menu, and a link in it closes it again', await page.locator('header.top nav').isVisible()
+        && (await page.locator('header.top nav a', { hasText: 'Reports' }).tap(), await page.waitForURL(/\/reports/), !(await page.locator('header.top nav').isVisible())));
+      await page.goto(`${WEB}/responses`);
+      check('phone: a wide table scrolls inside the page', await page.evaluate(() => { const t = document.querySelector('table.list'); return t.scrollWidth > t.clientWidth; }));
+      check('phone: buttons are big enough to touch', (await page.getByRole('link', { name: 'New EMS response' }).boundingBox()).height >= 40);
+    }
+    if (name === 'tv') check('tv: the page is scaled up to be read from a distance', await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).zoom) >= 1.5));
+    if (name === 'ultrawide') check('ultrawide: the type is not enlarged, and the content uses the width', await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).zoom || '1') === 1
+      && document.querySelector('main').getBoundingClientRect().width > 1800));
+    await page.screenshot({ path: `${OUT}/8-${name}.png` });
+    await context.close();
+  }
 }
 
 check('No JavaScript errors in the browser', errors.length === 0);

@@ -156,3 +156,77 @@ code.secret { font: 600 1.05rem ui-monospace, "SF Mono", Menlo, Consolas, monosp
 .weight { display: flex; gap: 10px; }
 .weight .unit { display: flex; align-items: center; gap: 5px; flex: 1 1 0; min-width: 0; color: var(--muted); font-size: 13px; }
 .weight .unit input { min-width: 0; }
+
+/* ------------------------------------------------------------------ responsive
+   Three kinds of screen: a phone (up to 640px), a tablet or small desktop (up to 1100px), and a wide desktop or TV
+   (from 1800px, scaled up so it can be read from a distance). */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, svg, canvas, video { max-width: 100%; height: auto; }
+.menu-toggle { display: none; }
+
+/* Wide desktop, ultrawide and TV. A wide screen gets more room for content, not bigger type: the page is only scaled
+   up when the screen is also tall (a 4K TV), because that is the case where it is read from a distance. */
+@media (min-width: 1800px) { main { max-width: 1640px; } }
+@media (min-width: 2300px) { main { max-width: 2100px; } }
+@media (min-width: 2300px) and (min-height: 1300px) { html { zoom: 1.2; } }
+@media (min-width: 3000px) and (min-height: 1800px) { html { zoom: 1.7; } main { max-width: 1900px; } }
+
+/* Tablet and small desktop */
+@media (max-width: 1100px) {
+  header.top { padding: 8px 16px; gap: 4px 12px; }
+  header.top nav a { padding: 5px 9px; }
+  main { padding: 18px 16px 56px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .cols { grid-template-columns: 1fr; }
+  table.list { font-size: 13.5px; }
+}
+/* Tables never push the page wider than the screen: they scroll sideways inside it. */
+@media (max-width: 1100px) {
+  table.list { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  table.list thead, table.list tbody { white-space: nowrap; }
+  table.list td, table.list th { white-space: normal; min-width: 90px; }
+  table.list td:first-child, table.list th:first-child { position: sticky; left: 0; z-index: 1; background: var(--glass-strong); }
+}
+
+/* Phone */
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  header.top { flex-wrap: wrap; padding: 8px 12px; gap: 0 8px; }
+  header.top .brand { margin-right: auto; font-size: 18px; }
+  .menu-toggle { display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; width: 44px; height: 44px; min-height: 44px; padding: 0 11px;
+    background: transparent; border: 1px solid var(--line-strong); border-radius: 12px; }
+  .menu-toggle span { display: block; width: 20px; height: 2px; background: var(--text); border-radius: 2px; }
+  header.top nav, header.top .who, header.top .theme-toggle { display: none; }
+  header.top[data-open] nav { display: flex; flex-direction: column; flex: 1 0 100%; order: 3; padding: 8px 0 4px; gap: 2px; }
+  header.top[data-open] nav a { padding: 12px 14px; font-size: 16px; border-radius: 12px; }
+  header.top[data-open] .who { display: flex; flex: 1 0 100%; order: 4; justify-content: space-between; padding: 8px 14px 4px; }
+  header.top[data-open] .theme-toggle { display: inline-flex; order: 5; margin: 6px 0 4px; }
+  main { padding: 14px 12px 48px; }
+  h1 { font-size: 1.3rem; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .toolbar .button, .toolbar button { width: 100%; }
+  .card, fieldset { padding: 12px 12px; border-radius: 16px; }
+  .grid { grid-template-columns: 1fr; gap: 10px; }
+  .field.check { padding-top: 6px; }
+  .calc { grid-template-columns: repeat(2, 1fr); }
+  .actions { flex-direction: column; }
+  .actions button, .actions .button { width: 100%; }
+  .inline-form { flex-direction: column; align-items: stretch; }
+  .inline-form select, .inline-form input[type=text] { width: 100%; }
+  .inline-form button { width: 100%; }
+  .datetime { gap: 4px; }
+  .datetime input.time24 { flex: 0 0 72px; width: 72px; }
+  .child { padding: 10px; }
+  .login { margin: 8vh auto; padding: 22px; }
+  .checks { gap: 8px 14px; }
+  .stack input[type=text] { min-width: 0; width: 100%; }
+  footer.foot { padding: 0 12px 20px; }
+}
+/* Touch screens: fingers need bigger targets, and a size under 16px makes iOS zoom into a field. */
+@media (pointer: coarse) {
+  button, .button, select, input[type=text], input[type=number], input[type=date], textarea { min-height: 44px; font-size: 16px; }
+  button.link, button.small, .button.small { min-height: 36px; }
+  input[type=checkbox] { width: 22px; height: 22px; }
+  .checks label { padding: 4px 0; }
+  header.top nav a { min-height: 40px; display: inline-flex; align-items: center; }
+}

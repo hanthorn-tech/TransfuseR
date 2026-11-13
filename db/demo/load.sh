@@ -22,7 +22,10 @@ kc config credentials --server "http://localhost:8080${KEYCLOAK_PATH:-}" --realm
 for id in $(kc get users -r transfuser -q search='demo-*' -q max=500 --fields id,username --format csv --noquotes 2>/dev/null | awk -F, '$2 ~ /^demo-/ {print $1}'); do
   kc delete "users/$id" -r transfuser >/dev/null 2>&1 || true
 done
-# The password meets the sign-in service's password rules (scripts/keycloak-setup.sh).
+# The demo password may be short and simple so it is easy to share. The password rules of the sign-in service are meant
+# for real accounts, so they are lifted while the demo users are made and put back after (scripts/keycloak-setup.sh).
+kc update realms/transfuser -s passwordPolicy= >/dev/null 2>&1
+trap './scripts/keycloak-setup.sh >/dev/null 2>&1' EXIT
 $DOCKER compose exec -T db psql -At -F '|' -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
     -c "select username, coalesce(first_name, 'DEMO'), coalesce(last_name, username), email from transfuser.app_user where is_demo order by username" |
 while IFS='|' read -r u first last email; do

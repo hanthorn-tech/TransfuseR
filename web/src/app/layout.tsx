@@ -4,6 +4,7 @@ import './globals.css';
 import './ui-47.css';
 import { capabilities } from '@/lib/perms';
 import BuildMark from '@/components/BuildMark';
+import NavToggle from '@/components/NavToggle';
 import ThemeToggle from '@/components/ThemeToggle';
 import { themeScript } from '@/lib/theme';
 import { getCurrentUser } from '@/lib/session';
@@ -20,6 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <header className="top">
           <Link href="/" className="brand">TransfuseR</Link>
+          {user && can && <NavToggle />}
           {user && can && (
             <>
               <nav>

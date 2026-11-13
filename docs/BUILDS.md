@@ -3,6 +3,20 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261113.8
+
+- **Works on a phone, a tablet or small desktop, and a wide desktop or TV.** On a phone the menu is a button, the
+  forms are one column, buttons and fields are big enough to touch, and a wide table scrolls sideways inside the
+  page. A tablet or small desktop gets a compact header and two-column forms. From 1800 pixels wide the page is
+  scaled up (more at 4K), so a TV can be read from a distance. The dashboard follows the same rules.
+- **Wide and ultrawide screens use the width, not bigger type.** Only a tall wide screen, such as a 4K TV, is scaled
+  up. On a 2560 by 1080 display the web application gives its pages more room, and the dashboard shows its report
+  tiles in a compact grid, as many to a row as fit, with smaller icons and corners.
+- **Sign-out works behind HTTPS** (the session cookie was not being cleared), and the proxy hosts serve the
+  dashboard over HTTP/1.1, because HTTP/2 cut off report downloads.
+- **Demo password.** `db/demo/load.sh` lifts the sign-in service's password rules while the demo users are made and
+  puts them back, so the demo password can be short and easy to share. Real accounts keep the rules.
+
 ## 0.0.1 build 20261113.7
 
 - **"Demo", not "dummy".** The word is replaced everywhere: the demo agencies, hospitals and suppliers are named

@@ -17,8 +17,10 @@ export async function GET(request: NextRequest) {
     }
   } catch { /* provider not reachable: sign out locally only */ }
   const response = NextResponse.redirect(target);
+  // Behind HTTPS the session cookie is "__Secure-" prefixed, and a browser only accepts a change to such a cookie when it is marked Secure.
   for (const cookie of request.cookies.getAll()) {
-    if (cookie.name.includes('next-auth.session-token')) response.cookies.delete(cookie.name);
+    if (!cookie.name.includes('next-auth.session-token')) continue;
+    response.cookies.set(cookie.name, '', { expires: new Date(0), maxAge: 0, path: '/', httpOnly: true, sameSite: 'lax', secure: /^__(Secure|Host)-/.test(cookie.name) });
   }
   return response;
 }

@@ -57,6 +57,29 @@ css_for <- function(dark, alt = FALSE) {
     .dataTables_wrapper,.dataTables_wrapper label,.dataTables_info,.page-link{color:var(--tf-muted) !important}
     .dataTables_wrapper input,.dataTables_wrapper select,.page-link{background:var(--tf-soft) !important;border-color:var(--tf-line) !important;color:var(--tf-ink) !important}
 
+"
+  css2 <- "
+    /* Screen sizes: a wide desktop or TV is scaled up; a phone gets tighter spacing and tables that scroll inside the page. */
+    html{-webkit-text-size-adjust:100vw}
+    img,svg,canvas{max-width:100vw}
+    @media (min-width:2300px) and (min-height:1300px){html{zoom:1.2}}
+    @media (min-width:3000px) and (min-height:1800px){html{zoom:1.7}}
+    @media (max-width:1100px){
+      .navbar .navbar-brand{white-space:normal;font-size:.95rem;max-width:70vw}
+      .navbar .nav-link{padding:.6rem .8rem !important}
+      .report-screen{max-width:100vw}
+      .report-screen table,.table-responsive,.dataTables_wrapper{display:block;overflow-x:auto;max-width:100vw}
+      .btn,.form-select,.form-control{min-height:44px}
+    }
+    @media (max-width:640px){
+      .bslib-page-navbar>.navbar,.navbar{padding:.35rem .6rem}
+      .bslib-value-box .value-box-value{font-size:1.5rem}
+      .launcher-card .card-header{font-size:1rem}
+      .launcher-card[data-full-screen='true']{top:.5rem !important;left:.5rem !important;right:.5rem !important;bottom:.5rem !important}
+      .card-body{padding:.6rem}
+      .d-flex.align-items-center.gap-3{flex-wrap:wrap}
+    }
+
     /* A stakeholder report shown on the page */
     .report-screen{border-top:1px solid var(--tf-line);margin-top:1rem;padding-top:1rem;max-width:980px}
     .report-screen h1{font-size:1.25rem;margin:1.6rem 0 .6rem;color:var(--tf-accent)}
@@ -91,8 +114,24 @@ css_for <- function(dark, alt = FALSE) {
     .launcher-card[data-full-screen='true'] .report-content{position:relative !important;left:0 !important;top:0 !important;width:100%% !important;height:100%% !important;min-height:0 !important;display:flex !important;flex-direction:column !important;flex:1 1 auto !important;padding:16px 20px !important;box-sizing:border-box !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;z-index:1 !important}
     .launcher-card[data-full-screen='true'] .report-content .plotly{width:100%% !important;height:100%% !important;min-height:520px !important;flex:1 1 auto !important}
     .launcher-card[data-full-screen='true'] .report-content .datatables{width:100%% !important}"
-  paste0(sprintf(css, v$page, v$glass, v$solid, v$line, v$top, v$ink, v$muted, v$accent, v$soft), if (alt) ALT_CSS else "")
+  paste0(sprintf(css, v$page, v$glass, v$solid, v$line, v$top, v$ink, v$muted, v$accent, v$soft), gsub("%%", "%", css2, fixed = TRUE), COMPACT_CSS, if (alt) ALT_CSS else "")
 }
+# Compact tiles; written after the rules above so that they win.
+COMPACT_CSS <- "
+    /* Compact, professional tiles: as many to a row as the screen has room for, with modest icons and corners. */
+    .launcher-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100vw),1fr));gap:1rem;margin-top:1rem}
+    .launcher-grid>.card{margin:0}
+    .launcher-card[data-full-screen='false']{min-height:132px !important}
+    .launcher-card .launcher-body{padding:.6rem !important;gap:.15rem}
+    .launcher-icon,.launcher-card .launcher-icon{width:34px !important;height:34px !important;font-size:.95rem !important}
+    .launcher-title{font-size:.98rem !important}
+    .launcher-desc{font-size:.8rem !important}
+    .btn-launch-report{padding:3px 14px !important;font-size:.74rem !important}
+    .card,.bslib-value-box{border-radius:10px !important}
+    .bslib-value-box .value-box-showcase{display:none !important}
+    .bslib-value-box .value-box-value{font-size:1.7rem !important}
+"
+
 # Alternate display, chosen in the web application.
 ALT_PALETTE <- list(page = "#000", glass = "#000", solid = "#000", line = "rgba(186,164,229,.4)", top = "#000", ink = "#fcc19f", muted = "#d29b7f",
                     accent = "#eb943a", soft = "rgba(136,153,255,.22)")
@@ -167,21 +206,22 @@ ui <- function(request) {
         kpi("PSAP to Transfusion", "kpi_median_psap_time", "headset", "911 call to first blood"),
         kpi("HCC (Cohort 1)", "kpi_hcc_rate", "triangle-exclamation", "Circulatory collapse"),
         kpi("Shock Index Delta", "kpi_delta_si", "heart-pulse", "Pre- vs. post-transfusion")),
-      layout_columns(col_widths = c(6, 6), fill = FALSE,
+      div(class = "launcher-grid",
+      tagList(
         launcher("Transfusion Timelines", "PSAP call vs. scene arrival intervals.", "clock", chart("plot_timeline_distribution"),
                  "Interval from 911 call and scene arrival to first blood."),
         launcher("Agency Timelines", "Operational intervals by EMS agency.", "chart-bar", chart("plot_agency_timelines"),
                  "Median operational intervals stratified by agency.")),
-      layout_columns(col_widths = c(6, 6), fill = FALSE,
+      tagList(
         launcher("Product Volumes", "Blood products transfused by agency.", "droplet", chart("plot_product_types")),
         launcher("Resuscitation Intensity (WBEU)", "Whole Blood Equivalent Units by agency.", "flask", chart("plot_wbeu_agency"),
                  "1 WBEU = 1 Unit Whole Blood or (1 PRBC + 1 Plasma). Components = 0.5 WBEU.")),
-      layout_columns(col_widths = c(6, 6), fill = FALSE,
+      tagList(
         launcher("Resuscitation Co-Therapies", "TXA and Calcium adherence rates.", "notes-medical", chart("plot_co_therapies")),
-        launcher("Patient Acuity (AVPU)", "Baseline responsiveness before blood.", "brain", chart("plot_avpu")))),
-
+        launcher("Patient Acuity (AVPU)", "Baseline responsiveness before blood.", "brain", chart("plot_avpu"))))),
     nav_panel("Clinical & Shock Analysis",
-      layout_columns(col_widths = c(6, 6),
+      div(class = "launcher-grid",
+      tagList(
         launcher("Heart Rate vs. SBP Physiological Mapping",
           "Interactive 2D hemodynamic space mapping patients into SEMSTAR clinical zones (Cohort 1 HCC, Cohort 2 At Risk, Cohort 3 Low Risk).",
           "heart-pulse", chart("plot_physiological_space", "600px"),
@@ -194,36 +234,35 @@ ui <- function(request) {
           tagList(chart("plot_cohort_distribution", "350px"), hr(), strong("Shock Severity Index Overview"),
             p("The prehospital Shock Index (SI = Heart Rate / Systolic Blood Pressure) is a validated indicator of occult hemorrhage and systemic hypoperfusion. An SI >= 1.0 signifies severe circulatory failure requiring immediate blood administration."),
             p("SEMSTAR standardizes the identification of the highest-risk subgroup as ", strong("Hemorrhagic Circulatory Collapse (HCC)"), " to enable benchmarking of ultra-early resuscitation protocols.")))),
-      layout_columns(col_widths = c(6, 6),
+      tagList(
         launcher("Physiological Resuscitation Response (Pre- vs. Post-Transfusion)",
           "Multi-vital comparison of Systolic Blood Pressure, Heart Rate and Mean Arterial Pressure before and after blood product administration.",
           "chart-line", chart("plot_vitals_whisker", "500px"),
           "Box-and-whisker plot comparing Systolic BP (mmHg), Heart Rate (bpm) and Mean Arterial Pressure (MAP) before and after blood administration."),
         launcher("Shock Index Resuscitation Trend (Pre- vs. Post-Transfusion)",
           "Pre- vs. post-transfusion Shock Index reduction (Delta SI) achieved through intravascular volume restoration.", "gauge-high",
-          chart("plot_si_whisker", "500px"), "Shock Index (SI = Heart Rate / Systolic BP) before vs. after blood transfusion. SI < 1.0 represents safe hemodynamics."))),
-
+          chart("plot_si_whisker", "500px"), "Shock Index (SI = Heart Rate / Systolic BP) before vs. after blood transfusion. SI < 1.0 represents safe hemodynamics.")))),
     nav_panel("Demographics & Injury Profile",
-      layout_columns(col_widths = c(6, 6),
+      div(class = "launcher-grid",
+      tagList(
         launcher("Clinical Etiology: Trauma vs. Medical Split",
           "Proportion of prehospital transfusions for acute traumatic injury versus non-traumatic medical hemorrhage.", "scale-balanced",
           chart("plot_trauma_medical_split", "500px"), "Transfused patients categorized into acute traumatic injury vs. non-traumatic medical etiologies."),
         launcher("Trauma vs. Medical Split by EMS Agency", "Trauma versus medical transfusion case volumes for each EMS agency.", "hospital",
           chart("plot_etiology_agency", "500px"), "Cross-tabulation of trauma versus medical transfusion volume by agency.")),
-      layout_columns(col_widths = c(4, 4, 4),
+      tagList(
         launcher("Age Distribution", "Age distribution of transfused patients by EMS agency.", "users", chart("plot_age_hist", "500px")),
         launcher("Sex Split", "Proportion of patients receiving prehospital blood by sex (ePatient.25).", "venus-mars", chart("plot_gender_pie", "500px")),
         launcher("Race & Ethnicity Distribution", "Demographic profile by the NEMSIS race categories (ePatient.14).", "id-card", chart("plot_race_bar", "500px"))),
-      layout_columns(col_widths = c(6, 6),
+      tagList(
         launcher("Time of Day", "Hour of the 911 call, in the local time of the transporting agency (24-hour clock).", "clock",
           chart("plot_time_of_day", "500px"), "Local time of the transporting agency. Linked PCRs written in another time zone are converted to it."),
         launcher("Day of Week", "Patients transfused by day of the week (local date).", "calendar-days", chart("plot_weekday", "500px"))),
-      layout_columns(col_widths = c(6, 6),
+      tagList(
         launcher("External Cause of Injury (Trauma Subtypes)", "Trauma mechanisms including MVC/MCC, assault, falls and contact force.", "car-burst",
           chart("plot_injury_cause")),
         launcher("Primary Clinical Impression", "Primary provider impressions documented on the encounter (eSituation.11).", "stethoscope",
-          chart("plot_primary_symptom", "600px")))),
-
+          chart("plot_primary_symptom", "600px"))))),
     nav_panel("Geospatial Heat Map",
       launcher("Prehospital Transfusion Geospatial Performance Map",
         "Interactive map with transfusion density contours, ZIP-code clusters and Shock Index delta across the response area.", "map-location-dot",
