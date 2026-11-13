@@ -23,6 +23,11 @@ services:
       KC_HOSTNAME: http://${PUBLIC_HOST}:${KEYCLOAK_PORT}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_HTTP_ENABLED: "true"
+      # Keycloak keeps its data in its own database on the PostgreSQL service (created by scripts/up.sh).
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
       # Placeholders used by keycloak/realm-transfuser.json
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
@@ -31,7 +36,7 @@ services:
       - "${KEYCLOAK_PORT}:8080"
     volumes:
       - ./keycloak/realm-transfuser.json:/opt/keycloak/data/import/realm-transfuser.json:ro
-      - kcdata:/opt/keycloak/data/h2
+    depends_on: [db]
 
   web:
     build: ./web
@@ -70,4 +75,3 @@ services:
 
 volumes:
   dbdata:
-  kcdata:

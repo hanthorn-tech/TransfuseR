@@ -74,10 +74,11 @@ $$;
 create function transfuser.protect_identity() returns trigger language plpgsql as $$
 begin
   if current_user = 'transfuser_app' and not transfuser.is_admin() then
-    if tg_table_name = 'agency' and (new.state, new.state_agency_id, new.active) is distinct from (old.state, old.state_agency_id, old.active) then
-      raise exception 'Only an Admin can change an agency''s state, state ID or active flag' using errcode = '42501';
-    end if;
-    if tg_table_name = 'facility' and (new.state, new.active) is distinct from (old.state, old.active) then
+    if tg_table_name = 'agency' then
+      if (new.state, new.state_agency_id, new.active) is distinct from (old.state, old.state_agency_id, old.active) then
+        raise exception 'Only an Admin can change an agency''s state, state ID or active flag' using errcode = '42501';
+      end if;
+    elsif (new.state, new.active) is distinct from (old.state, old.active) then
       raise exception 'Only an Admin can change a hospital''s state or active flag' using errcode = '42501';
     end if;
   end if;

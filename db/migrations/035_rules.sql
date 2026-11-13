@@ -67,6 +67,22 @@ create trigger log_submitted_edit after update or delete on transfuser.agency_mo
 create trigger log_submitted_edit after insert or update or delete on transfuser.agency_monthly_inventory for each row execute function transfuser.log_submitted_edit('child');
 create trigger log_submitted_edit after insert or update or delete on transfuser.agency_monthly_supplier for each row execute function transfuser.log_submitted_edit('child');
 
+-- The log of changes made after submission, for anyone who can read the form.
+create function transfuser.form_edit_log(p_form uuid)
+returns table (at timestamptz, user_name text, table_name text, operation text)
+language sql stable security definer set search_path = pg_temp as $$
+  select l.at, coalesce(u.display_name, u.username), l.table_name, l.detail ->> 'operation'
+  from transfuser.audit_log l
+  left join transfuser.app_user u on u.id = l.user_id
+  where l.action = 'edit_after_submission'
+    and (l.record_id = p_form or l.detail -> 'old' ->> 'monthly_id' = p_form::text or l.detail -> 'new' ->> 'monthly_id' = p_form::text)
+    and transfuser.can_read_agency(coalesce(
+      (select agency_id from transfuser.agency_annual_statistic where id = p_form),
+      (select agency_id from transfuser.agency_monthly_report where id = p_form)))
+  order by l.at desc
+  limit 50
+$$;
+
 -- ------------------------------------------------- NASEMSO transfusion rule
 -- A response with the procedure 116859006 (Transfusion of blood product) must have at least one transfusion row,
 -- and a response with a transfusion row must have that procedure. Checked when the transaction commits.

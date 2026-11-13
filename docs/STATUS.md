@@ -10,13 +10,30 @@ Updated after every step of section 8 of the build brief.
    Checked by hand: the NASEMSO procedure and blood product rule, choice validation, read-only users get no identifiers,
    and every identifier read and write is logged.
 
+2. **Auth.** Keycloak runs in `compose.yaml` with the committed realm `keycloak/realm-transfuser.json`. The web
+   application signs in with OIDC (issuer URL, client ID and client secret only). Grants are stored in PostgreSQL
+   and checked on every API route and again by row-level security. `db/dummy/load.sh` makes one test user for each
+   of the 13 roles, plus one with mixed grants and one with none.
+3. **EMS entry.** One form for an EMS response: times, scene, patient, situation, history, vital signs, procedures,
+   medications, blood products (one row per unit) and cardiac arrest. Each field shows its NEMSIS element.
+4. **Hospital entry.** Follow-up form, found by PCR number and incident number. Labs, interventions, reactions and outcomes.
+5. **Lists.** Pick lists come from the NEMSIS lists and enumerations; labels are shown and codes are stored.
+   The database refuses a code that is not in its list.
+6. **Admin menu.** Add, edit and deactivate agencies and hospitals, set the PHBT flag, manage users and grants.
+7. **Agency and hospital information.** Agency Admin and Hospital Admin edit their own record, not its identity.
+8. **Program forms.** Annual agency statistics and the monthly PHBT report with inventory and suppliers.
+   Draft and submitted status; edits after submission are logged and listed on the form.
+
+Checked with `node tests/api-roles.mjs`: 293 checks pass (all 13 roles, scopes, mixed grants, identifiers hidden
+from Read Only accounts, the NASEMSO rule, program forms, admin functions).
+
 ## Partly done
 
-Nothing.
+- The forms have been checked through the API and by loading every page. They still need a pass in a real browser.
 
 ## Next
 
-2. Auth: Keycloak, OIDC login in the web application, grants enforced on every API route.
+9. Reports: the Shiny dashboard and the R Markdown report. Then `make demo`, `make demo-clean` and the README.
 
 ## Open decisions
 

@@ -1,0 +1,24 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { getToken } from 'next-auth/jwt';
+import { oidcDiscovery } from '@/lib/auth';
+
+// Sign out of TransfuseR and of the OIDC provider (RP-initiated logout), so the next sign-in asks for credentials.
+export async function GET(request: NextRequest) {
+  const base = (process.env.NEXTAUTH_URL ?? '').replace(/\/$/, '');
+  const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
+  let target = `${base}/login`;
+  try {
+    const conf = await oidcDiscovery();
+    if (conf.end_session_endpoint && token?.idToken) {
+      const url = new URL(conf.end_session_endpoint);
+      url.searchParams.set('id_token_hint', String(token.idToken));
+      url.searchParams.set('post_logout_redirect_uri', `${base}/login`);
+      target = url.toString();
+    }
+  } catch { /* provider not reachable: sign out locally only */ }
+  const response = NextResponse.redirect(target);
+  for (const cookie of request.cookies.getAll()) {
+    if (cookie.name.includes('next-auth.session-token')) response.cookies.delete(cookie.name);
+  }
+  return response;
+}

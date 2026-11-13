@@ -1,0 +1,46 @@
+// Shared settings for the document forms.
+import type { ChildDef, IdentifierField } from '@/components/DocForm';
+import { choiceSetsOf, formColumns } from './model';
+import { agencyScope, facilityScope, type CurrentUser } from './perms';
+import type { Refs } from './services';
+
+export const RESPONSE_CHILDREN: ChildDef[] = [
+  { key: 'vitals', table: 'vital_sign', title: 'Vital signs', help: 'Enter each set with its time, so it can be placed before or after the transfusion.' },
+  { key: 'procedures', table: 'procedure_performed', title: 'Procedures' },
+  { key: 'medications', table: 'medication_administered', title: 'Medications (not blood products)' },
+  { key: 'transfusions', table: 'transfusion', title: 'Blood products transfused',
+    help: 'One row per unit. The procedure "Transfusion of blood product" (116859006) is added for you when a unit is recorded (NASEMSO rule).' },
+  { key: 'arrest', table: 'cardiac_arrest', title: 'Cardiac arrest', single: true },
+];
+export const FOLLOWUP_CHILDREN: ChildDef[] = [
+  { key: 'labs', table: 'hospital_lab', title: 'Labs' },
+  { key: 'procedures', table: 'hospital_procedure', title: 'Hospital interventions' },
+  { key: 'reactions', table: 'transfusion_reaction', title: 'Transfusion reactions in the first 24 hours' },
+];
+export const MONTHLY_CHILDREN: ChildDef[] = [
+  { key: 'inventory', table: 'agency_monthly_inventory', title: 'Blood inventory', help: 'One row per blood product carried this month.' },
+  { key: 'suppliers', table: 'agency_monthly_supplier', title: 'Blood suppliers' },
+];
+export const FACILITY_CHILDREN: ChildDef[] = [
+  { key: 'location_codes', table: 'facility_location_code', title: 'State location codes', help: 'The code that identifies this hospital in each state facility list.' },
+];
+
+export const setsFor = (root: string, children: ChildDef[] = []) => choiceSetsOf(root, ...children.map(c => c.table));
+
+export const RESPONSE_IDENTIFIERS: IdentifierField[] = formColumns('response_identifier')
+  .map(c => ({ name: c.name, label: c.label, element: c.element ?? undefined }));
+const pick = (name: string) => RESPONSE_IDENTIFIERS.find(f => f.name === name)!;
+export const FOLLOWUP_IDENTIFIERS: IdentifierField[] = [
+  { name: 'mrn', label: 'Hospital medical record number (MRN)' },
+  { ...pick('pcr_number'), readOnly: true },
+  { ...pick('incident_number'), readOnly: true },
+];
+
+/** Keep only the agencies or hospitals the user may write to, for the pickers on entry forms. */
+export function writableRefs(user: CurrentUser, refs: Refs): Refs {
+  const a = agencyScope(user, 'write'), f = facilityScope(user, 'write');
+  return {
+    agencies: a === 'all' ? refs.agencies : refs.agencies.filter(x => a.includes(x.id)),
+    facilities: f === 'all' ? refs.facilities : refs.facilities.filter(x => f.includes(x.id)),
+  };
+}

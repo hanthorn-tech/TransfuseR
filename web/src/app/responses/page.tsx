@@ -1,0 +1,41 @@
+import Link from 'next/link';
+import { LocalTime } from '@/components/bits';
+import { Dummy, NoAccess } from '@/components/tags';
+import { capabilities } from '@/lib/perms';
+import { listResponses } from '@/lib/services';
+import { requireUser } from '@/lib/session';
+
+export default async function ResponsesPage() {
+  const user = await requireUser();
+  const can = capabilities(user);
+  if (!can.emsRead) return <NoAccess what="EMS records" />;
+  const rows = await listResponses(user);
+  const showPhi = rows.some(r => r.phi);
+  return (
+    <>
+      <div className="toolbar">
+        <h1>EMS responses</h1>
+        {can.emsWrite && <Link className="button" href="/responses/new">New EMS response</Link>}
+      </div>
+      <table className="list">
+        <thead>
+          <tr>
+            <th>Unit notified</th><th>Agency</th><th>Destination</th><th>Cause of bleeding</th><th>Primary impression</th><th>Units</th>
+            {showPhi && <><th className="phi">PCR number</th><th className="phi">Incident number</th></>}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(r => (
+            <tr key={r.id}>
+              <td><Link href={`/responses/${r.id}`}><LocalTime iso={r.unit_notified_at} /></Link><Dummy on={r.is_dummy} /></td>
+              <td>{r.agency_name}</td><td>{r.destination_name ?? '—'}</td><td>{r.bleeding_cause ?? '—'}</td><td>{r.primary_impression ?? '—'}</td><td>{r.units}</td>
+              {showPhi && <><td className="phi">{r.phi ? r.pcr_number ?? '—' : 'hidden'}</td><td className="phi">{r.phi ? r.incident_number ?? '—' : 'hidden'}</td></>}
+            </tr>
+          ))}
+          {rows.length === 0 && <tr><td colSpan={8} className="muted">No EMS responses yet.</td></tr>}
+        </tbody>
+      </table>
+      <p className="muted small">{rows.length} record{rows.length === 1 ? '' : 's'}. {showPhi ? 'Identifier columns are shown because you hold a Data Entry or Admin grant; each view is logged.' : 'Identifiers are not shown to Read Only accounts.'}</p>
+    </>
+  );
+}

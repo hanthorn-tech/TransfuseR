@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Remove every dummy row (is_dummy = true) and the DUMMY Keycloak test users.
+# Safe to run when the demo data was only partly loaded, and safe to run twice.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+set -a; . ./.env; set +a
+DOCKER=${DOCKER:-docker}
+tables=$(grep -v '^\s*$' db/dummy/purge_order.txt)
+
+{
+  echo "begin;"
+  echo "create temporary table purge_count (ord serial, tbl text, before_rows bigint, after_rows bigint) on commit drop;"
+  for t in $tables; do echo "insert into purge_count (tbl, before_rows) select '$t', count(*) from $t where is_dummy;"; done
+  for t in $tables; do echo "delete from $t where is_dummy;"; done
+  for t in $tables; do echo "update purge_count set after_rows = (select count(*) from $t where is_dummy) where tbl = '$t';"; done
+  echo "\\echo 'Dummy rows per table (before -> after):'"
+  echo "select rpad(tbl, 44) || lpad(before_rows::text, 7) || ' -> ' || after_rows from purge_count order by ord;"
+  echo "select 'TOTAL' || repeat(' ', 39) || lpad(sum(before_rows)::text, 7) || ' -> ' || sum(after_rows) from purge_count;"
+  echo "select case when sum(after_rows) = 0 then 'PURGE_OK' else 'PURGE_INCOMPLETE' end from purge_count;"
+  echo "commit;"
+} | $DOCKER compose exec -T db psql -v ON_ERROR_STOP=1 -q -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" | tee /tmp/transfuser-purge.$$ 
+grep -q PURGE_OK /tmp/transfuser-purge.$$ || { rm -f /tmp/transfuser-purge.$$; echo "Some dummy rows were not removed."; exit 1; }
+rm -f /tmp/transfuser-purge.$$
+
+# Keycloak test users
+kc() { $DOCKER compose exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@" --config /tmp/kcadm.config; }
+if kc config credentials --server http://localhost:8080 --realm master --user "$KEYCLOAK_ADMIN" --password "$KEYCLOAK_ADMIN_PASSWORD" >/dev/null 2>&1; then
+  ids=$(kc get users -r transfuser -q search='dummy-*' -q max=500 --fields id,username --format csv --noquotes 2>/dev/null | awk -F, '$2 ~ /^dummy-/ {print $1}')
+  n=0
+  for id in $ids; do kc delete "users/$id" -r transfuser >/dev/null 2>&1 && n=$((n + 1)); done
+  left=$(kc get users -r transfuser -q search='dummy-*' -q max=500 --fields username --format csv --noquotes 2>/dev/null | grep -c '^dummy-' || true)
+  echo "DUMMY sign-in users removed: $n (left: $left)"
+  [ "$left" = "0" ] || { echo "Some DUMMY sign-in users were not removed."; exit 1; }
+else
+  echo "Sign-in service not reachable: DUMMY sign-in users were not removed. Start the stack and run this again."
+  exit 1
+fi
+echo "All dummy data removed."

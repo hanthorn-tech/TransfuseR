@@ -1,0 +1,221 @@
+-- Dummy demo data. Everything created here is flagged is_dummy and named DUMMY, and is removed by db/dummy/purge.sh.
+-- Values are random and obviously fake. No real agency, hospital or patient is represented.
+select setseed(0.42);
+
+create function pg_temp.pick(p_set text, p_like text default '%') returns text language sql volatile as $$
+  select coalesce(
+    (select code from transfuser.choice_option where set_code = p_set and active and label ilike p_like order by random() limit 1),
+    (select code from transfuser.choice_option where set_code = p_set and active order by random() limit 1))
+$$;
+create function pg_temp.chance(p numeric) returns boolean language sql volatile as $$ select random() < p $$;
+create function pg_temp.between(lo int, hi int) returns int language sql volatile as $$ select lo + floor(random() * (hi - lo + 1))::int $$;
+
+-- Agencies and hospitals
+insert into transfuser.agency (state, state_agency_id, agency_number, name, primary_service_type, levels_of_service, address_city, address_zip,
+  contact_name, contact_email, medical_director_name, is_phbt_program, phbt_start_date, is_dummy) values
+  ('GA', 'DUMMY-001', 'D001', 'DUMMY Alpha County EMS', pg_temp.pick('dAgency.09', '911 Response%'), array[pg_temp.pick('dAgency.11', '%Paramedic%')], 'Dummyville', '00000',
+   'DUMMY Contact Alpha', 'alpha@example.invalid', 'DUMMY Director Alpha', true, date '2025-01-01', true),
+  ('GA', 'DUMMY-002', 'D002', 'DUMMY Bravo Fire Rescue', pg_temp.pick('dAgency.09', '911 Response%'), array[pg_temp.pick('dAgency.11', '%Paramedic%')], 'Dummy Springs', '00000',
+   'DUMMY Contact Bravo', 'bravo@example.invalid', 'DUMMY Director Bravo', true, date '2025-07-01', true),
+  ('AL', 'DUMMY-003', 'D003', 'DUMMY Charlie Air Medical', pg_temp.pick('dAgency.09', '%Air%'), array[pg_temp.pick('dAgency.11', '%Paramedic%')], 'Dummy Falls', '00000',
+   'DUMMY Contact Charlie', 'charlie@example.invalid', 'DUMMY Director Charlie', false, null, true);
+
+insert into transfuser.facility (name, state, facility_type, address_city, address_zip, contact_name, contact_email, is_dummy) values
+  ('DUMMY Xray Regional Medical Center', 'GA', pg_temp.pick('dFacility.01', 'Hospital'), 'Dummyville', '00000', 'DUMMY Registrar Xray', 'xray@example.invalid', true),
+  ('DUMMY Yankee Community Hospital', 'GA', pg_temp.pick('dFacility.01', 'Hospital'), 'Dummy Springs', '00000', 'DUMMY Registrar Yankee', 'yankee@example.invalid', true),
+  ('DUMMY Zulu Trauma Center', 'AL', pg_temp.pick('dFacility.01', 'Hospital'), 'Dummy Falls', '00000', 'DUMMY Registrar Zulu', 'zulu@example.invalid', true);
+insert into transfuser.facility_location_code (facility_id, state, code)
+  select id, state, 'DUMMY-' || upper(substr(split_part(name, ' ', 2), 1, 1)) || '01' from transfuser.facility where is_dummy;
+insert into transfuser.facility_location_code (facility_id, state, code)
+  select id, 'AL', 'DUMMY-X02' from transfuser.facility where name = 'DUMMY Xray Regional Medical Center';
+
+-- Users: one for each role, one with mixed grants, one with none. They sign in with the Keycloak users made by load.sh.
+insert into transfuser.app_user (username, display_name, email, is_dummy)
+  select u, 'DUMMY ' || n, u || '@example.invalid', true
+  from (values ('dummy-admin', 'Admin'), ('dummy-all-entry', 'All Data Entry'), ('dummy-all-ems-entry', 'All EMS Data Entry'),
+    ('dummy-all-hosp-entry', 'All Hospital Data Entry'), ('dummy-all-read', 'All Read Only'), ('dummy-all-ems-read', 'All EMS Read Only'),
+    ('dummy-all-hosp-read', 'All Hospital Read Only'), ('dummy-ems-entry', 'EMS Data Entry (Alpha)'), ('dummy-hosp-entry', 'Hospital Data Entry (Xray)'),
+    ('dummy-ems-read', 'EMS Read Only (Alpha)'), ('dummy-hosp-read', 'Hospital Read Only (Xray)'), ('dummy-agency-admin', 'Agency Admin (Alpha)'),
+    ('dummy-hosp-admin', 'Hospital Admin (Xray)'), ('dummy-mixed', 'Mixed Grants'), ('dummy-nogrant', 'No Grants')) as t(u, n);
+
+insert into transfuser.user_grant (user_id, role, agency_id, facility_id)
+  select u.id, g.role, a.id, f.id
+  from (values
+    ('dummy-admin', 'admin', null, null), ('dummy-all-entry', 'all_data_entry', null, null), ('dummy-all-ems-entry', 'all_ems_data_entry', null, null),
+    ('dummy-all-hosp-entry', 'all_hospital_data_entry', null, null), ('dummy-all-read', 'all_read_only', null, null),
+    ('dummy-all-ems-read', 'all_ems_read_only', null, null), ('dummy-all-hosp-read', 'all_hospital_read_only', null, null),
+    ('dummy-ems-entry', 'ems_data_entry', 'DUMMY-001', null), ('dummy-hosp-entry', 'hospital_data_entry', null, 'DUMMY Xray Regional Medical Center'),
+    ('dummy-ems-read', 'ems_read_only', 'DUMMY-001', null), ('dummy-hosp-read', 'hospital_read_only', null, 'DUMMY Xray Regional Medical Center'),
+    ('dummy-agency-admin', 'agency_admin', 'DUMMY-001', null), ('dummy-hosp-admin', 'hospital_admin', null, 'DUMMY Xray Regional Medical Center'),
+    ('dummy-mixed', 'ems_read_only', 'DUMMY-001', null), ('dummy-mixed', 'ems_data_entry', 'DUMMY-002', null),
+    ('dummy-mixed', 'hospital_data_entry', null, 'DUMMY Xray Regional Medical Center'), ('dummy-mixed', 'hospital_read_only', null, 'DUMMY Yankee Community Hospital')
+  ) as g(username, role, agency, facility)
+  join transfuser.app_user u on u.username = g.username
+  left join transfuser.agency a on a.state_agency_id = g.agency
+  left join transfuser.facility f on f.name = g.facility;
+
+-- EMS responses with vital signs, procedures, medications, transfusions, arrests and hospital follow-up
+do $$
+declare
+  v_agency record;
+  v_n int := 0;
+  v_response uuid;
+  v_encounter uuid;
+  v_facility uuid;
+  v_notified timestamptz;
+  v_scene timestamptz;
+  v_tx timestamptz;
+  v_dest timestamptz;
+  v_units int;
+  v_trauma boolean;
+  v_shock boolean;
+  v_dead boolean;
+  v_hr int;
+  v_sbp int;
+  i int;
+begin
+  for v_agency in select id, state_agency_id, case state_agency_id when 'DUMMY-001' then 26 else 18 end as n
+                  from transfuser.agency where is_dummy and is_phbt_program order by state_agency_id loop
+    for i in 1 .. v_agency.n loop
+      v_n := v_n + 1;
+      v_notified := date_trunc('minute', now() - (random() * 330 + 5) * interval '1 day');
+      v_scene := v_notified + pg_temp.between(5, 16) * interval '1 minute';
+      v_tx := v_scene + pg_temp.between(6, 22) * interval '1 minute';
+      v_dest := v_scene + pg_temp.between(18, 48) * interval '1 minute';
+      v_trauma := pg_temp.chance(0.72);
+      v_shock := pg_temp.chance(0.6);
+      v_units := case when pg_temp.chance(0.55) then 1 when pg_temp.chance(0.7) then 2 else 3 end;
+      select id into v_facility from transfuser.facility where is_dummy and state = 'GA' order by random() limit 1;
+
+      insert into transfuser.ems_response (agency_id, unit_call_sign, service_requested, destination_facility_id, psap_call_at, unit_notified_at,
+          unit_enroute_at, arrived_scene_at, arrived_patient_at, left_scene_at, arrived_destination_at, transfer_of_care_at, back_in_service_at,
+          incident_location_type, incident_state, age, age_units, sex, race, weight_kg, primary_symptom, primary_impression, cause_of_injury,
+          bleeding_cause, alcohol_drug_indicators, anticoagulant_use, antiplatelet_use, airway_self_protected, notes)
+      values (v_agency.id, 'DUMMY-M' || pg_temp.between(1, 9), pg_temp.pick('eResponse.05', '%911%'), v_facility,
+          v_notified - interval '2 minutes', v_notified, v_notified + interval '1 minute', v_scene, v_scene + interval '2 minutes',
+          v_scene + pg_temp.between(8, 24) * interval '1 minute', v_dest, v_dest + interval '6 minutes', v_dest + interval '35 minutes',
+          pg_temp.pick('list.IncidentLocationType'), 'GA', pg_temp.between(16, 88), pg_temp.pick('ePatient.16', 'Years'), pg_temp.pick('ePatient.25', '%ale'),
+          array[pg_temp.pick('ePatient.14')], pg_temp.between(52, 118), pg_temp.pick('list.Symptom'), pg_temp.pick('list.Impression'),
+          case when v_trauma then pg_temp.pick('list.CauseOfInjury') end,
+          case when v_trauma then (array['shooting', 'stabbing', 'mvc', 'mvc', 'fall', 'assault', 'pedestrian_struck', 'blast'])[pg_temp.between(1, 8)]
+               else (array['gi_bleed', 'gi_bleed', 'vaginal_bleed', 'peripartum', 'vascular_access_device', 'other_medical'])[pg_temp.between(1, 6)] end,
+          case when pg_temp.chance(0.2) then array[pg_temp.pick('eHistory.17')] end,
+          (array['yes', 'no', 'no', 'unknown'])[pg_temp.between(1, 4)], (array['yes', 'no', 'no', 'unknown'])[pg_temp.between(1, 4)],
+          (array['yes', 'yes', 'no'])[pg_temp.between(1, 3)], 'DUMMY record ' || v_n)
+      returning id into v_response;
+
+      insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number, response_number, incident_city, incident_zip)
+      values (v_response, 'DUMMY-PCR-' || lpad(v_n::text, 4, '0'), 'DUMMY-INC-' || lpad(v_n::text, 4, '0'), 'DUMMY-RSP-' || lpad(v_n::text, 4, '0'), 'Dummyville', '00000');
+
+      -- vital signs: initial, just before blood, first after blood, hand-off
+      v_hr := case when v_shock then pg_temp.between(112, 148) else pg_temp.between(88, 118) end;
+      v_sbp := case when v_shock then pg_temp.between(62, 92) else pg_temp.between(94, 128) end;
+      insert into transfuser.vital_sign (response_id, taken_at, prior_to_ems_care, cardiac_rhythm, sbp, dbp, bp_method, heart_rate, spo2, resp_rate, etco2, gcs_total, avpu)
+      select v_response, t.at, pg_temp.pick('eVitals.02', 'No'), pg_temp.pick('eVitals.03', 'Sinus Tachycardia'), t.sbp, round(t.sbp * 0.62), pg_temp.pick('eVitals.08', '%Automated%'),
+             t.hr, pg_temp.between(88, 99), pg_temp.between(14, 30), pg_temp.between(22, 40), pg_temp.between(9, 15), pg_temp.pick('eVitals.26')
+      from (values (v_scene + interval '4 minutes', v_hr, v_sbp),
+                   (v_tx - interval '2 minutes', v_hr + pg_temp.between(0, 8), v_sbp - pg_temp.between(0, 8)),
+                   (v_tx + interval '9 minutes', v_hr - pg_temp.between(4, 18), v_sbp + pg_temp.between(6, 22)),
+                   (v_dest, v_hr - pg_temp.between(8, 26), v_sbp + pg_temp.between(10, 30))) as t(at, hr, sbp);
+
+      insert into transfuser.procedure_performed (response_id, performed_at, procedure_code, attempts, successful)
+      values (v_response, v_tx, '116859006', 1, pg_temp.pick('eProcedures.06', 'Yes'));
+      insert into transfuser.procedure_performed (response_id, performed_at, procedure_code, equipment_size, attempts, successful, vascular_access_location)
+      values (v_response, v_scene + interval '5 minutes', pg_temp.pick('list.Procedure', '%venous%'), (array['16', '18', '20'])[pg_temp.between(1, 3)], pg_temp.between(1, 2),
+              pg_temp.pick('eProcedures.06', 'Yes'), pg_temp.pick('eProcedures.13', '%Antecubital%'));
+      if v_trauma and pg_temp.chance(0.45) then
+        insert into transfuser.procedure_performed (response_id, performed_at, procedure_code, attempts, successful)
+        values (v_response, v_scene + interval '3 minutes', pg_temp.pick('list.Procedure', '%tourniquet%'), 1, pg_temp.pick('eProcedures.06', 'Yes'));
+      end if;
+      if pg_temp.chance(0.6) then
+        insert into transfuser.medication_administered (response_id, administered_at, medication_code, route, dose, dose_units)
+        values (v_response, v_tx - interval '3 minutes', pg_temp.pick('list.Medication', '%tranexamic%'), pg_temp.pick('eMedications.04', 'Intravenous%'), 1, pg_temp.pick('eMedications.06', 'Grams%'));
+      end if;
+      if pg_temp.chance(0.45) then
+        insert into transfuser.medication_administered (response_id, administered_at, medication_code, route, dose, dose_units)
+        values (v_response, v_tx + interval '4 minutes', pg_temp.pick('list.Medication', '%calcium%'), pg_temp.pick('eMedications.04', 'Intravenous%'), 1, pg_temp.pick('eMedications.06', 'Grams%'));
+      end if;
+
+      insert into transfuser.transfusion (response_id, started_at, stopped_at, product_code, product_subtype, route, volume, volume_units, unit_number, donor_abo, donor_rh, blood_facility_id)
+      select v_response, v_tx + (u - 1) * interval '11 minutes', v_tx + (u - 1) * interval '11 minutes' + pg_temp.between(6, 14) * interval '1 minute',
+             p.code, case p.code when '33389009' then 'ltowb' when '116861002' then 'liquid_plasma' end,
+             pg_temp.pick('eMedications.04', case when pg_temp.chance(0.85) then 'Intravenous%' else 'Intraosseous%' end),
+             case p.code when '33389009' then 500 when '116861002' then 250 else 300 end, pg_temp.pick('eMedications.06', 'Milliliters%'),
+             'DUMMY-W' || lpad((v_n * 10 + u)::text, 6, '0'), 'O', (array['positive', 'positive', 'negative'])[pg_temp.between(1, 3)], 'DUMMY-BLOODBANK-1'
+      from generate_series(1, v_units) u
+      cross join lateral (select (array['33389009', '33389009', '33389009', '71493000', '116861002'])[pg_temp.between(1, 5) + 0 * u] as code) p;
+
+      if pg_temp.chance(0.14) then
+        insert into transfuser.cardiac_arrest (response_id, cardiac_arrest, etiology, witnessed_by, first_monitored_rhythm, pea_qrs, rosc, who_initiated_cpr, arrest_at, end_of_event)
+        values (v_response, pg_temp.pick('eArrest.01', 'Yes%'), pg_temp.pick('eArrest.02'), array[pg_temp.pick('eArrest.04')], pg_temp.pick('eArrest.11'),
+                (array['wide', 'narrow', 'unknown'])[pg_temp.between(1, 3)], array[pg_temp.pick('eArrest.12')], pg_temp.pick('eArrest.20'),
+                v_scene + interval '10 minutes', pg_temp.pick('eArrest.18'));
+      end if;
+
+      -- hospital follow-up for most patients
+      if pg_temp.chance(0.8) then
+        v_dead := pg_temp.chance(case when v_shock then 0.24 else 0.07 end);
+        insert into transfuser.hospital_encounter (response_id, facility_id, ed_arrival_at, initial_weight_kg, iss, blood_type, rh_status, prbc_4h_ml, whole_blood_4h_ml,
+            plasma_4h_ml, platelets_4h_ml, cryo_4h_ml, surgery_hemorrhage_control, angiography, ed_txa, ed_disposition, hospital_disposition,
+            hospital_discharge_at, icu_los_days, alive_at_arrival, alive_6h, alive_12h, alive_24h, alive_72h, alive_30d, death_at, death_from_hemorrhage,
+            transfusion_reaction_24h, notes)
+        values (v_response, v_facility, v_dest + interval '3 minutes', pg_temp.between(52, 118), case when v_trauma then pg_temp.between(9, 50) end,
+            (array['A', 'B', 'AB', 'O', 'O'])[pg_temp.between(1, 5)], (array['positive', 'positive', 'negative'])[pg_temp.between(1, 3)],
+            pg_temp.between(0, 4) * 300, pg_temp.between(0, 3) * 500, pg_temp.between(0, 4) * 250, pg_temp.between(0, 1) * 300, 0,
+            (array['1', '1', '2', '3', '5'])[pg_temp.between(1, 5)], (array['1', '1', '1', '2', '3'])[pg_temp.between(1, 5)], (array['yes', 'no', 'no'])[pg_temp.between(1, 3)],
+            case when v_dead and pg_temp.chance(0.3) then '5' else (array['7', '7', '8', '8', '3', '1'])[pg_temp.between(1, 6)] end,
+            case when v_dead then '5' else (array['6', '6', '6', '11', '7', '3'])[pg_temp.between(1, 6)] end,
+            v_dest + pg_temp.between(1, 21) * interval '1 day', pg_temp.between(0, 9), 'yes',
+            case when v_dead and pg_temp.chance(0.4) then 'no' else 'yes' end, null, null, null, case when v_dead then 'no' else 'yes' end,
+            case when v_dead then v_dest + pg_temp.between(2, 200) * interval '1 hour' end, case when v_dead then (array['yes', 'yes', 'no'])[pg_temp.between(1, 3)] end,
+            case when pg_temp.chance(0.06) then 'yes' else 'no' end, 'DUMMY follow-up ' || v_n)
+        returning id into v_encounter;
+        update transfuser.hospital_encounter set alive_12h = alive_6h, alive_24h = alive_6h, alive_72h = case when alive_6h = 'no' then 'no' else alive_30d end,
+               death_at = case when alive_6h = 'no' then ed_arrival_at + interval '3 hours' else death_at end
+          where id = v_encounter;
+        insert into transfuser_phi.encounter_identifier (encounter_id, mrn) values (v_encounter, 'DUMMY-MRN-' || lpad(v_n::text, 4, '0'));
+        insert into transfuser.hospital_lab (encounter_id, lab_type, drawn_at, value, units) values
+          (v_encounter, 'hemoglobin', v_dest + interval '12 minutes', round((6.5 + random() * 7)::numeric, 1), 'g/dL'),
+          (v_encounter, 'lactate', v_dest + interval '12 minutes', round((1.2 + random() * 7)::numeric, 1), 'mmol/L'),
+          (v_encounter, 'inr', v_dest + interval '12 minutes', round((0.9 + random() * 1.2)::numeric, 1), null);
+        if pg_temp.chance(0.35) then
+          insert into transfuser.hospital_procedure (encounter_id, category, performed_at)
+          values (v_encounter, (array['exploratory_laparotomy', 'thoracostomy', 'intubation', 'angiography'])[pg_temp.between(1, 4)], v_dest + interval '50 minutes');
+        end if;
+        insert into transfuser.transfusion_reaction (encounter_id, reaction_type, recognized_at, notes)
+          select v_encounter, (array['allergic', 'febrile_non_hemolytic', 'taco'])[pg_temp.between(1, 3)], v_dest + interval '5 hours', 'DUMMY reaction'
+          from transfuser.hospital_encounter e where e.id = v_encounter and e.transfusion_reaction_24h = 'yes';
+      end if;
+    end loop;
+  end loop;
+end $$;
+
+-- Program forms: annual statistics for two years, monthly reports for the last 12 months
+insert into transfuser.agency_annual_statistic (agency_id, stat_year, status, service_area_sq_miles, service_area_population, call_center_volume,
+    dispatch_volume, transport_volume, patient_contact_volume, units_carrying_blood, providers_trained_phbt, notes)
+  select a.id, y, case when y < extract(year from now())::int then 'submitted' else 'draft' end, pg_temp.between(180, 900), pg_temp.between(40, 400) * 1000,
+         pg_temp.between(20, 60) * 1000, pg_temp.between(12, 40) * 1000, pg_temp.between(8, 26) * 1000, pg_temp.between(10, 30) * 1000,
+         case when a.is_phbt_program then pg_temp.between(1, 6) else 0 end, case when a.is_phbt_program then pg_temp.between(8, 60) else 0 end, 'DUMMY annual statistics'
+  from transfuser.agency a cross join generate_series(extract(year from now())::int - 1, extract(year from now())::int) y
+  where a.is_dummy;
+
+insert into transfuser.agency_monthly_report (agency_id, report_year, report_month, status, ems_transports, patients_meeting_criteria, patients_transfused,
+    suspected_reactions, cold_chain_excursions, notes)
+  select a.id, extract(year from m)::int, extract(month from m)::int, case when m < date_trunc('month', now()) then 'submitted' else 'draft' end,
+         pg_temp.between(700, 2200), t.n + pg_temp.between(0, 3), t.n, case when pg_temp.chance(0.1) then 1 else 0 end, case when pg_temp.chance(0.12) then 1 else 0 end,
+         'DUMMY monthly report'
+  from transfuser.agency a
+  cross join generate_series(date_trunc('month', now()) - interval '11 months', date_trunc('month', now()), interval '1 month') m
+  cross join lateral (select count(*)::int as n from transfuser.ems_response r where r.agency_id = a.id and date_trunc('month', r.unit_notified_at) = m) t
+  where a.is_dummy and a.is_phbt_program;
+
+insert into transfuser.agency_monthly_inventory (monthly_id, product_code, product_subtype, units_start, units_received, units_transfused, units_returned, units_wasted, units_expired)
+  select r.id, p.code, p.subtype, 4, pg_temp.between(4, 10), t.n, pg_temp.between(2, 6), case when pg_temp.chance(0.15) then 1 else 0 end, case when pg_temp.chance(0.2) then 1 else 0 end
+  from transfuser.agency_monthly_report r
+  cross join (values ('33389009', 'ltowb'), ('116861002', 'liquid_plasma')) as p(code, subtype)
+  cross join lateral (select count(*)::int as n from transfuser.transfusion x join transfuser.ems_response e on e.id = x.response_id
+                      where e.agency_id = r.agency_id and x.product_code = p.code
+                        and extract(year from e.unit_notified_at) = r.report_year and extract(month from e.unit_notified_at) = r.report_month) t
+  where r.is_dummy;
+insert into transfuser.agency_monthly_supplier (monthly_id, supplier_name, product_code, units_supplied, notes)
+  select r.id, 'DUMMY Regional Blood Center', '33389009', pg_temp.between(4, 10), 'DUMMY supplier' from transfuser.agency_monthly_report r where r.is_dummy;
