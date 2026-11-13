@@ -156,6 +156,7 @@ check('EMS Data Entry: sees the identifiers it entered', loaded.json?.identifier
 check('a record made under a dummy agency is dummy', loaded.json?.doc.is_dummy === true);
 check('EMS Data Entry: edits its response', (await call(entry, 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, notes: 'edited', identifiers: loaded.json.identifiers })).status === 200);
 check('a bad code is refused', (await call(entry, 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, sex: 'not-a-code' })).status === 400);
+check('the incident state must be an ANSI state code', (await call(entry, 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, incident_state: 'GA' })).status === 400);
 check('EMS Data Entry: cannot create in another agency', (await call(entry, 'POST', '/api/responses', { ...base, agency_id: ID.B })).status === 403);
 const bravo = allResponses.find(r => r.agency_id === ID.B && !allResponses.some(x => x.case_id === r.case_id && x.agency_id === ID.A));
 check('EMS Data Entry: cannot edit a response of another agency', [403, 404].includes((await call(entry, 'PUT', `/api/responses/${bravo.id}`, { agency_id: ID.B, unit_notified_at: now })).status));
@@ -233,26 +234,28 @@ check('Hospital Data Entry: deletes the follow-up', (await call(hosp, 'DELETE', 
 // 5. Agency Admin and Hospital Admin: edit their own record's information, not its identity, and nothing else.
 const aa = 'dummy-agency-admin';
 const alpha = (await get(aa, `/api/agencies/${ID.A}`)).json.doc;
-check('Agency Admin: edits its agency information', (await call(aa, 'PUT', `/api/agencies/${ID.A}`, { ...alpha, phone: '000-000-0000', state: 'AL', state_agency_id: 'CHANGED', active: false })).status === 200);
+check('Agency Admin: edits its agency information', (await call(aa, 'PUT', `/api/agencies/${ID.A}`, { ...alpha, phone: '000-000-0000', state: '01', state_agency_id: 'CHANGED', active: false })).status === 200);
 const alphaAfter = (await get(admin, `/api/agencies/${ID.A}`)).json.doc;
-check('Agency Admin: cannot change the state, state ID or active flag', alphaAfter.phone === '000-000-0000' && alphaAfter.state === 'GA' && alphaAfter.state_agency_id === 'DUMMY-001' && alphaAfter.active === true);
+check('Agency Admin: cannot change the state, state ID or active flag', alphaAfter.phone === '000-000-0000' && alphaAfter.state === '13' && alphaAfter.state_agency_id === 'DUMMY-001' && alphaAfter.active === true);
 check('Agency Admin: cannot edit another agency', (await call(aa, 'PUT', `/api/agencies/${ID.B}`, { ...alpha })).status === 403);
 check('EMS Data Entry: cannot edit agency information', (await call(entry, 'PUT', `/api/agencies/${ID.A}`, { ...alpha })).status === 403);
 const ha = 'dummy-hosp-admin';
 const xray = (await get(ha, `/api/facilities/${ID.X}`)).json.doc;
-check('Hospital Admin: edits its hospital information', (await call(ha, 'PUT', `/api/facilities/${ID.X}`, { ...xray, phone: '000-000-0001', state: 'AL', location_codes: [] })).status === 200);
+check('Hospital Admin: edits its hospital information', (await call(ha, 'PUT', `/api/facilities/${ID.X}`, { ...xray, phone: '000-000-0001', state: '01', location_codes: [] })).status === 200);
 const xrayAfter = (await get(admin, `/api/facilities/${ID.X}`)).json.doc;
-check('Hospital Admin: cannot change the state or the location codes', xrayAfter.phone === '000-000-0001' && xrayAfter.state === 'GA' && xrayAfter.location_codes.length === 2);
+check('Hospital Admin: cannot change the state or the location codes', xrayAfter.phone === '000-000-0001' && xrayAfter.state === '13' && xrayAfter.location_codes.length === 2);
 check('Hospital Admin: cannot edit another hospital', (await call(ha, 'PUT', `/api/facilities/${ID.Y}`, { ...xray })).status === 403);
 
 // 6. Admin menu: agencies, hospitals and grants.
-const newAgency = await call(admin, 'POST', '/api/agencies', { state: 'GA', state_agency_id: 'DUMMY-TEST', name: 'DUMMY Test Agency', is_phbt_program: true, active: true });
+const newAgency = await call(admin, 'POST', '/api/agencies', { state: '13', state_agency_id: 'DUMMY-TEST', name: 'DUMMY Test Agency', time_zone: '1027005', is_phbt_program: true, active: true });
+check('an agency needs a time zone', (await call(admin, 'POST', '/api/agencies', { state: '13', state_agency_id: 'DUMMY-TZ', name: 'DUMMY No Zone' })).status === 400);
+check('a state must be an ANSI state code from the list', (await call(admin, 'POST', '/api/agencies', { state: 'GA', state_agency_id: 'DUMMY-ST', name: 'DUMMY Bad State', time_zone: '1027005' })).status === 400);
 check('Admin: adds an agency', newAgency.status === 200, newAgency.text);
-check('Admin: a second agency with the same state and state ID is refused', (await call(admin, 'POST', '/api/agencies', { state: 'GA', state_agency_id: 'DUMMY-TEST', name: 'DUMMY Twin' })).status === 409);
-check('Admin: deactivates the agency', (await call(admin, 'PUT', `/api/agencies/${newAgency.json?.id}`, { state: 'GA', state_agency_id: 'DUMMY-TEST', name: 'DUMMY Test Agency', active: false })).status === 200);
+check('Admin: a second agency with the same state and state ID is refused', (await call(admin, 'POST', '/api/agencies', { state: '13', state_agency_id: 'DUMMY-TEST', name: 'DUMMY Twin', time_zone: '1027005' })).status === 409);
+check('Admin: deactivates the agency', (await call(admin, 'PUT', `/api/agencies/${newAgency.json?.id}`, { state: '13', state_agency_id: 'DUMMY-TEST', name: 'DUMMY Test Agency', time_zone: '1027005', active: false })).status === 200);
 check('Admin: removes the agency', (await call(admin, 'DELETE', `/api/agencies/${newAgency.json?.id}`)).status === 200);
 check('Admin: an agency with records cannot be removed, only deactivated', (await call(admin, 'DELETE', `/api/agencies/${ID.A}`)).status === 409);
-const newHospital = await call(admin, 'POST', '/api/facilities', { state: 'GA', name: 'DUMMY Test Hospital', active: true, location_codes: [{ state: 'GA', code: 'DUMMY-T01' }] });
+const newHospital = await call(admin, 'POST', '/api/facilities', { state: '13', name: 'DUMMY Test Hospital', time_zone: '1027005', active: true, location_codes: [{ state: '13', code: 'DUMMY-T01' }] });
 check('Admin: adds a hospital with a location code', newHospital.status === 200, newHospital.text);
 check('Admin: removes the hospital', (await call(admin, 'DELETE', `/api/facilities/${newHospital.json?.id}`)).status === 200);
 const users = (await get(admin, '/api/admin/users')).json;
@@ -280,12 +283,60 @@ const annualAfter = (await get(entry, `/api/program/annual/${aid}`)).json;
 check('an edit after submission is logged', annualAfter.doc.status === 'submitted' && annualAfter.doc.submitted_at && annualAfter.log.length >= 1);
 check('EMS Read Only reads the form', (await get('dummy-ems-read', `/api/program/annual/${aid}`)).status === 200);
 check('a hospital user does not see program forms', (await get(hosp, '/api/program/annual')).json.length === 0);
-const monthly = await call(entry, 'POST', '/api/program/monthly', { agency_id: ID.A, report_year: 2031, report_month: 1, patients_transfused: 2,
-  inventory: [{ product_code: '33389009', units_received: 6, units_transfused: 2 }], suppliers: [{ supplier_name: 'DUMMY Blood Center', units_supplied: 6 }] });
-check('EMS Data Entry: saves a monthly report with inventory and supplier rows', monthly.status === 200, monthly.text);
-const mdoc = (await get(entry, `/api/program/monthly/${monthly.json?.id}`)).json?.doc;
-check('monthly report holds its inventory and supplier rows', mdoc?.inventory.length === 1 && mdoc.suppliers.length === 1);
+const regional = (await get(admin, '/api/suppliers')).json.find(x => x.name === 'DUMMY Regional Blood Center');
+const monthly = await call(entry, 'POST', '/api/program/monthly', { agency_id: ID.A, report_year: 2031, report_month: 1, program_status: 'active', transport_volume: 50,
+  inventory: [{ product_category: 'whole_blood', supplier_id: regional.id, units_received: 6, units_on_hand: 4 }, { product_category: 'prbc', units_received: 2 }] });
+check('EMS Data Entry: saves a monthly report with inventory rows by product and supplier', monthly.status === 200, monthly.text);
+const mrec = (await get(entry, `/api/program/monthly/${monthly.json?.id}`)).json;
+check('monthly report holds its inventory rows', mrec?.doc.inventory.length === 2 && mrec.doc.inventory.some(i => i.supplier_id === regional.id));
+check('units and patients transfused are counted from the PCRs, not entered', typeof mrec?.calculated?.units_transfused === 'number' && typeof mrec.calculated.patients_transfused === 'number'
+  && !('patients_transfused' in mrec.doc) && !('units_transfused' in (mrec.doc.inventory[0] ?? {})));
+check('the same product and supplier cannot be listed twice in one month', (await call(entry, 'PUT', `/api/program/monthly/${monthly.json?.id}`, { ...mrec.doc,
+  inventory: [{ product_category: 'prbc' }, { product_category: 'prbc' }] })).status === 409);
+const lastYear = new Date().getFullYear() - 1;
+const calc = (await get(entry, `/api/program-calc?agency_id=${ID.A}&year=${lastYear}`)).json;
+check('annual statistics are calculated from twelve submitted monthly reports', calc?.complete === true && calc.months_submitted === 12 && calc.values.transport_volume > 0 && calc.values.service_area_population > 0);
+const partial = (await get(entry, `/api/program-calc?agency_id=${ID.A}&year=2031`)).json;
+check('the annual calculation waits until all twelve months are submitted', partial?.complete === false && partial.months_submitted === 0);
+check('another agency\'s monthly reports cannot be used', (await get(entry, `/api/program-calc?agency_id=${ID.B}&year=${lastYear}`)).status === 403);
 check('month 13 is refused', (await call(entry, 'POST', '/api/program/monthly', { agency_id: ID.A, report_year: 2031, report_month: 13 })).status === 400);
+// 7b. Blood suppliers: one shared list. An Agency Admin requests, an Admin approves or merges.
+const suppliers = (await get(admin, '/api/suppliers')).json;
+const pending = suppliers.find(x => x.status === 'requested');
+check('the supplier list holds approved suppliers and a request', suppliers.filter(x => x.status === 'approved').length >= 2 && !!pending);
+check('an agency sees approved suppliers but not another agency\'s request', await (async () => {
+  const r = (await get('dummy-ems-read', '/api/suppliers')).json; return r.length >= 2 && r.every(x => x.status === 'approved'); })());
+check('the requesting agency sees its own request', (await get('dummy-mixed', '/api/suppliers')).json.some(x => x.id === pending.id));
+check('EMS Data Entry cannot request a supplier', (await call(entry, 'POST', '/api/suppliers', { name: 'DUMMY Nope', supplier_type: 'other', requested_by_agency_id: ID.A })).status === 403);
+const request = await call(aa, 'POST', '/api/suppliers', { name: 'DUMMY Requested Blood Bank', supplier_type: 'hospital_blood_bank', status: 'approved', requested_by_agency_id: ID.A, request_note: 'test' });
+check('Agency Admin requests a supplier', request.status === 200, request.text);
+const requested = (await get(admin, '/api/suppliers')).json.find(x => x.id === request.json?.id);
+check('a request is never approved by the requester', requested?.status === 'requested' && requested.requested_by_agency === 'DUMMY Alpha County EMS');
+check('Agency Admin cannot approve', (await call(aa, 'POST', `/api/suppliers/${request.json?.id}/approve`)).status === 403);
+check('Agency Admin cannot edit a supplier', (await call(aa, 'PUT', `/api/suppliers/${regional.id}`, { name: 'DUMMY Changed', supplier_type: 'other' })).status === 403);
+check('Admin approves the request', (await call(admin, 'POST', `/api/suppliers/${request.json?.id}/approve`)).status === 200
+  && (await get(entry, '/api/suppliers')).json.find(x => x.id === request.json?.id)?.status === 'approved');
+check('a facility number must be five characters', (await call(admin, 'POST', '/api/suppliers', { name: 'DUMMY Bad FIN', supplier_type: 'other', isbt_fin: 'TOO-LONG' })).status === 400);
+const fin = await call(admin, 'POST', '/api/suppliers', { name: 'DUMMY FIN Supplier', supplier_type: 'community_blood_center', isbt_fin: 'd9999', fda_fei_number: '0000000099' });
+check('Admin adds a supplier with its ISBT 128 facility number', fin.status === 200, fin.text);
+const withUnit = await call(entry, 'POST', '/api/responses', { agency_id: ID.A, unit_notified_at: now, transfusions: [{ ...tx, unit_number: 'D999926000001' }], procedures: [{ procedure_code: '116859006' }] });
+const unitDoc = (await get(entry, `/api/responses/${withUnit.json?.id}`)).json?.doc;
+check('a unit number fills in the supplier from its facility number', unitDoc?.transfusions[0].supplier_id === fin.json?.id);
+check('a supplier in use cannot be removed', (await call(admin, 'DELETE', `/api/suppliers/${fin.json?.id}`)).status === 409);
+check('Admin merges a duplicate request into the listed supplier', (await call(admin, 'POST', `/api/suppliers/${pending.id}/merge`, { into_id: regional.id })).status === 200
+  && !(await get(admin, '/api/suppliers')).json.some(x => x.id === pending.id));
+await call(entry, 'DELETE', `/api/responses/${withUnit.json?.id}`);
+check('Admin removes unused suppliers', (await call(admin, 'DELETE', `/api/suppliers/${fin.json?.id}`)).status === 200 && (await call(admin, 'DELETE', `/api/suppliers/${request.json?.id}`)).status === 200);
+
+// 7c. Local time: each agency and hospital has its own time zone; a linked PCR is read in the master record's zone.
+const refs = (await get(admin, '/api/refs')).json;
+check('agencies carry their time zone', refs.agencies.find(a => a.name.includes('Alpha')).zone === 'America/New_York' && refs.agencies.find(a => a.name.includes('Charlie')).zone === 'America/Chicago');
+check('states are shown by their postal abbreviation', refs.agencies.find(a => a.name.includes('Charlie')).state === 'AL' && refs.facilities.find(f => f.name.includes('Xray')).state === 'GA');
+const flown = allResponses.find(r => r.agency_name.includes('Charlie'));
+const flownPcrs = (await get(admin, `/api/responses/${flown.id}`)).json.patient.pcrs;
+check('a ground PCR in another time zone is converted to the flight\'s (master) time zone', flownPcrs.length === 2
+  && flownPcrs.every(p => p.master_zone === 'America/Chicago') && flownPcrs.some(p => p.zone === 'America/New_York'));
+
 check('EMS Data Entry: deletes its program forms', (await call(entry, 'DELETE', `/api/program/annual/${aid}`)).status === 200 && (await call(entry, 'DELETE', `/api/program/monthly/${monthly.json?.id}`)).status === 200);
 
 // clean up the test response

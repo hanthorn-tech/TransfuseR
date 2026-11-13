@@ -28,6 +28,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 {(can.emsRead || can.hospitalRead) && <Link href="/reports">Reports</Link>}
                 {(can.emsRead || can.agencyEdit) && <Link href="/agencies">Agencies</Link>}
                 <Link href="/facilities">Hospitals</Link>
+                {can.emsRead && <Link href="/suppliers">Suppliers</Link>}
                 {can.admin && <Link href="/admin">Admin</Link>}
               </nav>
               <span className="who">{user.displayName} · <a href="/api/logout">Sign out</a></span>

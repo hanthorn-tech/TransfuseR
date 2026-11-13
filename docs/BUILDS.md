@@ -3,6 +3,35 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261113.4
+
+- **Stakeholder reports (PDF).** Monthly, quarterly and annual reports made with R Markdown, for an EMS agency, a
+  hospital, a blood supplier, a state, or all agencies. The Stakeholder Reports screen of the dashboard sets who the
+  report is for, its scope and its period, shows what it will cover, and downloads the PDF.
+- **SEMSTAR Expanded metrics** on the dashboard, beside the Core metrics. Metrics with no field yet are listed as
+  "Not collected" (the per-region AIS and ISS scores).
+- **Complete NEMSIS-to-SEMSTAR mapping.** All 86 core and 82 expanded metrics, with their data elements and the field
+  that stores each one, searchable on the dashboard and in `docs/semstar-mapping.md`.
+- **Local time, 24-hour clock.** Every agency and hospital has a time zone (NEMSIS dAgency.23 and dAgency.24). Times
+  are typed as a date and HH:MM and shown in the local time of the record's agency or hospital, in the web
+  application, the dashboard and the reports. A linked PCR written in another time zone is shown in the master
+  record's local time, so one patient has one timeline. New Time of Day and Day of Week charts use local time.
+- **States** are picked from a list and stored as ANSI state codes, as NEMSIS does.
+- **Agency information.** Medical director email and phone, tax status, other types of service, service area states,
+  NPI and fire department ID. The program contact stays a general contact.
+- **Annual agency statistics** hold only the agency's volumes: service area size and population, scene responses,
+  total responses, transports, patient contacts and billable calls. No PHBT fields.
+- **Monthly program report** holds the PHBT program status, the same volume fields as the annual form, and the blood
+  inventory by product (and supplier): on hand, received, returned, expired and wasted. Units transfused, patients
+  transfused and documented complications are counted from the PCRs and shown, not entered.
+- **Annual from monthly.** A button on the annual form fills it from the twelve monthly reports, once all twelve are
+  submitted. Counts are added up; service area size and population come from the latest month.
+- **Blood supplier directory.** Name, type, ISBT 128 facility identification number, FDA establishment identifier,
+  AABB accreditation, location and contact. An Admin adds suppliers; an Agency Admin can request one, and the Admin
+  approves it or merges it into a supplier that is already listed. A unit number fills in its supplier from its
+  first five characters.
+- Decided without the owner, easy to change: "on hand" is the count at the end of the month.
+
 ## 0.0.1 build 20261113.3
 
 - **Dashboard rebuilt on the owner's first dashboard.** Filter sidebar (agency, age, sex, clinical cohort, etiology,

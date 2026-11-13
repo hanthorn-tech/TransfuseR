@@ -18,14 +18,22 @@ Version 0.0.1 is a proof of concept. All data entry is manual. The current build
   agency that transports. "Link PCRs" joins them into one patient. The transporting unit's PCR is the master record.
 - **Hospital follow-up.** One per patient. Found by the PCR number and incident number of any linked PCR. Labs, interventions, transfusion reactions and outcomes,
   using NTDS and ITDX element names.
-- **Program forms.** Annual agency statistics and a monthly PHBT program report with blood inventory and suppliers.
-  Draft and submitted status; changes after submission are logged.
+- **Program forms.** Annual agency statistics (the agency's volumes) and a monthly PHBT program report with the blood
+  inventory by product and supplier. The forms ask only for what the PCRs cannot tell: units and patients transfused
+  are counted from the PCRs. The annual form can be filled from the twelve monthly reports. Draft and submitted
+  status; changes after submission are logged.
+- **Blood suppliers.** One shared directory, identified by ISBT 128 facility number and FDA establishment identifier.
+  An Admin adds suppliers; an Agency Admin requests one and the Admin approves or merges it.
+- **Local time.** Every agency and hospital has a time zone. Times are entered and shown in that local time on a
+  24-hour clock, everywhere. A linked PCR from another time zone is shown in the master record's local time.
 - **Admin menu.** Agencies, hospitals, users and grants.
 - **Dashboard.** An interactive Shiny dashboard for the records the user can see: KPIs, transfusion and agency timelines,
   product volumes and Whole Blood Equivalent Units, co-therapies, SEMSTAR clinical cohorts on a heart rate vs. SBP map,
   vital signs and Shock Index before and after blood, demographics and injury profile, a geospatial heat map by scene
   ZIP code, a case registry with CSV export, and hospital outcomes. Each report opens full screen from its card.
-- **Report.** An R Markdown report with the SEMSTAR core metrics.
+- **SEMSTAR metrics.** Core and expanded metric tables, and the full NEMSIS-to-SEMSTAR mapping of all 168 metrics.
+- **Stakeholder reports.** Monthly, quarterly and annual PDF reports (R Markdown) for an EMS agency, a hospital, a blood
+  supplier, a state or all agencies. You set the scope and the period on the Stakeholder Reports screen and download the PDF.
 
 ## Stack
 
@@ -34,7 +42,7 @@ Version 0.0.1 is a proof of concept. All data entry is manual. The current build
 | Web application | Next.js and React (TypeScript), in `web/` |
 | Database | PostgreSQL 16, schema generated from `model/*.csv` |
 | Sign-in | OIDC. Development uses Keycloak with the realm in `keycloak/` |
-| Analysis and reports | R, R Shiny (plotly, DT) and R Markdown, in `r/`, `shiny/` and `reports/` |
+| Analysis and reports | R, R Shiny (plotly, DT), R Markdown and TinyTeX for PDF, in `r/`, `shiny/` and `reports/` |
 
 ## Run the demo
 
@@ -96,7 +104,7 @@ row-level security. See `docs/design.md`.
 | `web/` | Next.js application: pages, API routes, permission checks |
 | `r/` | R functions: intervals, SEMSTAR core metrics, clinical cohorts, the per-patient dashboard table, charts, with tests; ZIP code centroids in `r/data/` |
 | `shiny/` | The dashboard |
-| `reports/` | The R Markdown report |
+| `reports/` | R Markdown reports: the stakeholder report (PDF) and the SEMSTAR core metrics report |
 | `keycloak/` | Development realm |
 | `tests/` | API role tests, report tests, browser walk-through |
 | `docs/` | Design notes, data dictionary, element mapping, build log, build status |
@@ -115,6 +123,6 @@ defined lists, and needs those source files in `references/NEMSIS/`.
 With the demo running:
 
 ```
-make test       # R interval and metric tests, API tests for all 13 roles, report tests
+make test       # R tests, API tests for all 13 roles, report tests (PDF text checks use pdftotext when it is installed)
 make test-ui    # browser walk-through of the demo; screenshots in tests/out/
 ```

@@ -18,9 +18,11 @@ export const FOLLOWUP_CHILDREN: ChildDef[] = [
   { key: 'reactions', table: 'transfusion_reaction', title: 'Transfusion reactions in the first 24 hours' },
 ];
 export const MONTHLY_CHILDREN: ChildDef[] = [
-  { key: 'inventory', table: 'agency_monthly_inventory', title: 'Blood inventory', help: 'One row per blood product carried this month.' },
-  { key: 'suppliers', table: 'agency_monthly_supplier', title: 'Blood suppliers' },
+  { key: 'inventory', table: 'agency_monthly_inventory', title: 'Blood inventory',
+    help: 'One row for each blood product, and for each supplier when you track by supplier. Units transfused are not entered here: they are counted from the PCRs.' },
 ];
+/** A new monthly report starts with one row for each blood product. */
+export const MONTHLY_START = { inventory: ['whole_blood', 'prbc', 'plasma', 'dried_plasma', 'other'].map(product_category => ({ product_category })) };
 export const FACILITY_CHILDREN: ChildDef[] = [
   { key: 'location_codes', table: 'facility_location_code', title: 'State location codes', help: 'The code that identifies this hospital in each state facility list.' },
 ];
@@ -42,5 +44,6 @@ export function writableRefs(user: CurrentUser, refs: Refs): Refs {
   return {
     agencies: a === 'all' ? refs.agencies : refs.agencies.filter(x => a.includes(x.id)),
     facilities: f === 'all' ? refs.facilities : refs.facilities.filter(x => f.includes(x.id)),
+    suppliers: refs.suppliers,
   };
 }

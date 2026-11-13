@@ -25,7 +25,7 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 
 | Column | Type | Required | Element | Source | Choice set | Label | Notes |
 |---|---|---|---|---|---|---|---|
-| `state` | text | yes | dAgency.04 | NEMSIS |  | EMS Agency State | Two-letter state. Part of the agency key. |
+| `state` | choice | yes | dAgency.04 | NEMSIS | `ansi.state` | EMS Agency State | ANSI state code. Part of the agency key. |
 | `state_agency_id` | text | yes | dAgency.01 | NEMSIS |  | EMS Agency Unique State ID | Part of the agency key. |
 | `agency_number` | text |  | dAgency.02 | NEMSIS |  | EMS Agency Number |  |
 | `name` | text | yes | dAgency.03 | NEMSIS |  | EMS Agency Name |  |
@@ -33,14 +33,23 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `levels_of_service` | choices |  | dAgency.11 | NEMSIS | `dAgency.11` | Level of Service |  |
 | `organization_status` | choice |  | dAgency.12 | NEMSIS | `dAgency.12` | Organization Status |  |
 | `organizational_type` | choice |  | dAgency.13 | NEMSIS | `dAgency.13` | Organizational Type |  |
+| `tax_status` | choice |  | dAgency.14 | NEMSIS | `dAgency.14` | EMS Agency Organizational Tax Status |  |
+| `other_service_types` | choices |  | dAgency.10 | NEMSIS | `dAgency.10` | Other Types of Service |  |
+| `service_area_states` | choices |  | dAgency.05 | NEMSIS | `ansi.state` | EMS Agency Service Area States |  |
+| `npi` | text |  | dAgency.25 | NEMSIS |  | National Provider Identifier |  |
+| `fire_department_id` | text |  | dAgency.26 | NEMSIS |  | Fire Department ID Number |  |
+| `time_zone` | choice | yes | dAgency.23 | NEMSIS | `dAgency.23` | EMS Agency Time Zone | Times on this agency's PCRs are entered and shown in this time zone. |
+| `daylight_savings` | choice |  | dAgency.24 | NEMSIS | `dAgency.24` | EMS Agency Daylight Savings Time Use | Taken as Yes when left empty. |
 | `address_street` | text |  | dContact.05 | NEMSIS |  | Street address |  |
 | `address_city` | text |  | dContact.06 | NEMSIS |  | City |  |
 | `address_zip` | text |  | dContact.08 | NEMSIS |  | ZIP code |  |
 | `phone` | text |  | dContact.10 | NEMSIS |  | Agency phone |  |
-| `contact_name` | text |  | dContact.02 | NEMSIS |  | Program contact name |  |
+| `contact_name` | text |  | dContact.02 | NEMSIS |  | Program contact name | The person who handles this registry for the agency. |
 | `contact_email` | text |  | dContact.11 | NEMSIS |  | Program contact email |  |
 | `contact_phone` | text |  | dContact.10 | NEMSIS |  | Program contact phone |  |
 | `medical_director_name` | text |  | dContact.02 | NEMSIS |  | Medical director name |  |
+| `medical_director_email` | text |  | dContact.11 | NEMSIS |  | Medical director email |  |
+| `medical_director_phone` | text |  | dContact.10 | NEMSIS |  | Medical director phone |  |
 | `is_phbt_program` | bool | yes |  | Local |  | Agency has a prehospital blood program |  |
 | `phbt_start_date` | date |  |  | Local |  | PHBT program start date |  |
 | `active` | bool | yes |  | Local |  | Active | Only an Admin can change this. |
@@ -50,13 +59,15 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | Column | Type | Required | Element | Source | Choice set | Label | Notes |
 |---|---|---|---|---|---|---|---|
 | `name` | text | yes | dFacility.02 | NEMSIS |  | Facility Name |  |
-| `state` | text | yes | dFacility.09 | NEMSIS |  | Facility State | Two-letter state. |
+| `state` | choice | yes | dFacility.09 | NEMSIS | `ansi.state` | Facility State | ANSI state code. |
 | `facility_type` | choice |  | dFacility.01 | NEMSIS | `dFacility.01` | Type of Facility |  |
 | `designations` | choices |  | dFacility.04 | NEMSIS | `dFacility.04` | Hospital Designations |  |
 | `address_street` | text |  | dFacility.07 | NEMSIS |  | Facility Street Address |  |
 | `address_city` | text |  | dFacility.08 | NEMSIS |  | Facility City |  |
 | `address_zip` | text |  | dFacility.10 | NEMSIS |  | Facility ZIP Code |  |
 | `phone` | text |  | dFacility.15 | NEMSIS |  | Facility Phone Number |  |
+| `time_zone` | choice | yes |  | Local | `dAgency.23` | Hospital time zone | Follow-up times are entered and shown in this time zone. Uses the NEMSIS time zone list. |
+| `daylight_savings` | choice |  |  | Local | `dAgency.24` | Hospital uses daylight saving time | Taken as Yes when left empty. |
 | `contact_name` | text |  |  | Local |  | Program contact name |  |
 | `contact_email` | text |  |  | Local |  | Program contact email |  |
 | `active` | bool | yes |  | Local |  | Active | Only an Admin can change this. |
@@ -66,8 +77,28 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | Column | Type | Required | Element | Source | Choice set | Label | Notes |
 |---|---|---|---|---|---|---|---|
 | `facility_id` | uuid → facility | yes |  |  |  | Hospital |  |
-| `state` | text | yes | dFacility.09 | NEMSIS |  | State repository | State whose facility list holds this code. |
+| `state` | choice | yes | dFacility.09 | NEMSIS | `ansi.state` | State repository | State whose facility list holds this code. |
 | `code` | text | yes | dFacility.03 | NEMSIS |  | Facility Location Code |  |
+
+### Blood supplier (`transfuser.blood_supplier`)
+
+| Column | Type | Required | Element | Source | Choice set | Label | Notes |
+|---|---|---|---|---|---|---|---|
+| `name` | text | yes |  | Local |  | Supplier name |  |
+| `supplier_type` | choice | yes |  | Local | `local.supplier_type` | Supplier type |  |
+| `isbt_fin` | text |  |  | ISBT 128 |  | ISBT 128 facility identification number (FIN) | Five characters assigned by ICCBBA. The first five characters of a unit's donation identification number. |
+| `fda_fei_number` | text |  |  | FDA |  | FDA establishment identifier (FEI) | From the FDA blood establishment registration database. |
+| `aabb_accredited` | ynu |  |  | Local | `local.yes_no_unknown` | AABB accredited |  |
+| `facility_id` | uuid → facility |  |  | Local |  | Hospital (when the supplier is a listed hospital) |  |
+| `address_city` | text |  |  | Local |  | City |  |
+| `state` | choice |  |  | Local | `ansi.state` | State |  |
+| `phone` | text |  |  | Local |  | Phone |  |
+| `contact_name` | text |  |  | Local |  | Contact name |  |
+| `contact_email` | text |  |  | Local |  | Contact email |  |
+| `status` | choice | yes |  | Local | `local.supplier_status` | Status | An Agency Admin requests a supplier; an Admin approves it or merges it into an existing one. |
+| `requested_by_agency_id` | uuid → agency |  |  | Local |  | Requested by agency |  |
+| `request_note` | text |  |  | Local |  | Note for the Admin |  |
+| `active` | bool | yes |  | Local |  | Active |  |
 
 ## Access
 
@@ -129,8 +160,8 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `back_in_service_at` | timestamptz |  | eTimes.13 | NEMSIS |  | Unit Back in Service Date/Time |  |
 | `incident_location_type` | choice |  | eScene.09 | NEMSIS | `list.IncidentLocationType` | Incident Location Type | SEMSTAR core 7. |
 | `incident_city` | text |  | eScene.17 | NEMSIS |  | Incident City | Scene city. Not an identifier. |
-| `incident_county` | text |  | eScene.21 | NEMSIS |  | Incident county |  |
-| `incident_state` | text |  | eScene.18 | NEMSIS |  | Incident State |  |
+| `incident_county` | text |  | eScene.21 | NEMSIS |  | Incident County |  |
+| `incident_state` | choice |  | eScene.18 | NEMSIS | `ansi.state` | Incident State |  |
 | `incident_zip` | text |  | eScene.19 | NEMSIS |  | Incident ZIP Code | Scene ZIP code. Not an identifier. Used for the heat map. |
 | `age` | int |  | ePatient.15 | NEMSIS |  | Age |  |
 | `age_units` | choice |  | ePatient.16 | NEMSIS | `ePatient.16` | Age Units |  |
@@ -209,7 +240,7 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `unit_number` | text |  |  | NASEMSO |  | Blood product unit number | *temporary.* Temporary local field. NASEMSO names it custom element eMedications.905. |
 | `donor_abo` | choice |  |  | NASEMSO | `local.abo` | Donor blood type (ABO) | *temporary.* Temporary local field. NASEMSO names it custom element eMedications.906. |
 | `donor_rh` | choice |  |  | NASEMSO | `local.rh` | Donor Rh factor | *temporary.* Temporary local field. NASEMSO names it custom element eMedications.907. |
-| `blood_facility_id` | text |  |  | NASEMSO |  | Blood facility ID number | *temporary.* Temporary local field. NASEMSO names it custom element eMedications.909. |
+| `supplier_id` | uuid → blood_supplier |  |  | NASEMSO |  | Blood supplier | *temporary.* Temporary local field. NASEMSO names it custom element eMedications.909. Filled in from the unit number when its first five characters match a supplier's ISBT 128 facility number. |
 | `complication` | choice |  | eMedications.08 | NEMSIS | `eMedications.08` | Complication or suspected reaction |  |
 
 ### Cardiac arrest (`transfuser.cardiac_arrest`)
@@ -262,7 +293,7 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `alive_72h` | ynu |  |  | SEMSTAR | `local.yes_no_unknown` | Alive at 72 hours after arrival | SEMSTAR core 70. Manual entry. |
 | `alive_30d` | ynu |  |  | SEMSTAR | `local.yes_no_unknown` | Alive at 30 days after arrival | SEMSTAR core 71. Manual entry. |
 | `neuro_outcome` | text |  |  | SEMSTAR |  | Neurological outcome | SEMSTAR core 72. Manual entry. |
-| `death_at` | timestamptz |  |  | SEMSTAR |  | Date and time of death | SEMSTAR core 80. Manual entry. |
+| `death_at` | timestamptz |  |  | SEMSTAR |  | Date and time of death | SEMSTAR core 80 and expanded 60. Manual entry. Days until death are derived from it. |
 | `death_from_hemorrhage` | ynu |  |  | SEMSTAR | `local.yes_no_unknown` | Death attributed to hemorrhage | SEMSTAR core 81. Manual entry. |
 | `transfusion_reaction_24h` | ynu |  |  | SEMSTAR | `local.yes_no_unknown` | Transfusion reaction in first 24 hours | SEMSTAR core 86. Manual entry. |
 | `notes` | text |  |  | Local |  | Notes (no identifiers) |  |
@@ -302,36 +333,38 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 
 | Column | Type | Required | Element | Source | Choice set | Label | Notes |
 |---|---|---|---|---|---|---|---|
-| `agency_id` | uuid → agency | yes | dAgency.01 | NEMSIS |  | EMS agency |  |
-| `stat_year` | int | yes | dAgency.15 | NEMSIS |  | Statistical Calendar Year |  |
+| `agency_id` | uuid → agency | yes |  | Local |  | EMS agency |  |
+| `stat_year` | int | yes | based on dAgency.15 | Local |  | Statistical calendar year |  |
 | `status` | choice | yes |  | Local | `local.form_status` | Status |  |
 | `submitted_at` | timestamptz |  |  | Local |  | Submitted at |  |
 | `submitted_by` | uuid |  |  | Local |  | Submitted by |  |
-| `service_area_sq_miles` | numeric |  | dAgency.16 | NEMSIS |  | Total Primary Service Area Size |  |
-| `service_area_population` | int |  | dAgency.17 | NEMSIS |  | Total Service Area Population |  |
-| `call_center_volume` | int |  | dAgency.18 | NEMSIS |  | 911 EMS Call Center Volume per Year |  |
-| `dispatch_volume` | int |  | dAgency.19 | NEMSIS |  | EMS Dispatch Volume per Year |  |
-| `transport_volume` | int |  | dAgency.20 | NEMSIS |  | EMS Patient Transport Volume per Year | NASEMSO utilization is per 1000 EMS transports. |
-| `patient_contact_volume` | int |  | dAgency.21 | NEMSIS |  | EMS Patient Contact Volume per Year |  |
-| `units_carrying_blood` | int |  |  | NASEMSO |  | Response units carrying blood products | NASEMSO metric: Agency Utilization Tracking. |
-| `providers_trained_phbt` | int |  |  | Local |  | Providers trained to transfuse |  |
+| `service_area_size` | numeric |  | based on dAgency.16 | Local |  | Total primary service area size (square miles) |  |
+| `service_area_population` | int |  | based on dAgency.17 | Local |  | Total service area population |  |
+| `scene_responses` | int |  | based on dAgency.18 | Local |  | EMS scene responses per year |  |
+| `total_responses` | int |  | based on dAgency.19 | Local |  | Total EMS responses per year |  |
+| `transport_volume` | int |  | based on dAgency.20 | Local |  | EMS patient transport volume per year |  |
+| `patient_contact_volume` | int |  | based on dAgency.21 | Local |  | EMS patient contact volume per year |  |
+| `billable_calls` | int |  | based on dAgency.22 | Local |  | EMS billable calls per year |  |
 | `notes` | text |  |  | Local |  | Notes |  |
 
 ### Monthly PHBT program report (`transfuser.agency_monthly_report`)
 
 | Column | Type | Required | Element | Source | Choice set | Label | Notes |
 |---|---|---|---|---|---|---|---|
-| `agency_id` | uuid → agency | yes | dAgency.01 | NEMSIS |  | EMS agency |  |
+| `agency_id` | uuid → agency | yes |  | Local |  | EMS agency |  |
 | `report_year` | int | yes |  | Local |  | Year |  |
 | `report_month` | int | yes |  | Local |  | Month (1-12) |  |
 | `status` | choice | yes |  | Local | `local.form_status` | Status |  |
 | `submitted_at` | timestamptz |  |  | Local |  | Submitted at |  |
 | `submitted_by` | uuid |  |  | Local |  | Submitted by |  |
-| `ems_transports` | int |  | dAgency.20 | NEMSIS |  | EMS patient transports this month | NASEMSO metric: Agency Utilization Tracking (use per 1000 EMS transports). |
-| `patients_meeting_criteria` | int |  |  | NASEMSO |  | Patients meeting blood inclusion criteria | NASEMSO metric: Appropriate Patient(s) for Administration. |
-| `patients_transfused` | int |  | eMedications.03 | NASEMSO |  | Patients transfused | NASEMSO metric: Appropriate Patient(s) for Administration. |
-| `suspected_reactions` | int |  | eMedications.08 | NASEMSO |  | Suspected transfusion reactions reported | NASEMSO metric: Adverse Reaction Reporting. |
-| `cold_chain_excursions` | int |  |  | AABB |  | Cold chain excursions | AABB measure named in the NASEMSO guidance: cold-chain integrity. |
+| `program_status` | choice |  |  | Local | `local.program_status` | PHBT program status |  |
+| `service_area_size` | numeric |  | based on dAgency.16 | Local |  | Total primary service area size (square miles) |  |
+| `service_area_population` | int |  | based on dAgency.17 | Local |  | Total service area population |  |
+| `scene_responses` | int |  | based on dAgency.18 | Local |  | EMS scene responses this month |  |
+| `total_responses` | int |  | based on dAgency.19 | Local |  | Total EMS responses this month |  |
+| `transport_volume` | int |  | based on dAgency.20 | Local |  | EMS patient transport volume this month |  |
+| `patient_contact_volume` | int |  | based on dAgency.21 | Local |  | EMS patient contact volume this month |  |
+| `billable_calls` | int |  | based on dAgency.22 | Local |  | EMS billable calls this month |  |
 | `notes` | text |  |  | Local |  | Notes |  |
 
 ### Monthly blood inventory (`transfuser.agency_monthly_inventory`)
@@ -339,24 +372,13 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | Column | Type | Required | Element | Source | Choice set | Label | Notes |
 |---|---|---|---|---|---|---|---|
 | `monthly_id` | uuid → agency_monthly_report | yes |  |  |  | Monthly report |  |
-| `product_code` | choice | yes | eMedications.03 | NASEMSO | `nasemso.blood_product` | Blood product |  |
-| `product_subtype` | choice |  |  | SEMSTAR | `local.product_subtype` | Product subtype |  |
-| `units_start` | int |  |  | Local |  | Units on hand at start of month |  |
-| `units_received` | int |  |  | Local |  | Units received |  |
-| `units_transfused` | int |  | eMedications.03 | NASEMSO |  | Units transfused |  |
-| `units_returned` | int |  |  | AABB |  | Units returned or rotated to the supplier | AABB measure: traceability and final disposition. |
-| `units_wasted` | int |  |  | AABB |  | Units wasted | AABB measure: waste rate. |
-| `units_expired` | int |  |  | AABB |  | Units expired | AABB measure: waste rate. |
-
-### Monthly blood supplier (`transfuser.agency_monthly_supplier`)
-
-| Column | Type | Required | Element | Source | Choice set | Label | Notes |
-|---|---|---|---|---|---|---|---|
-| `monthly_id` | uuid → agency_monthly_report | yes |  |  |  | Monthly report |  |
-| `supplier_name` | text | yes |  | Local |  | Supplier (blood bank or hospital) | NASEMSO names the unit-level field custom element eMedications.909. |
-| `product_code` | choice |  | eMedications.03 | NASEMSO | `nasemso.blood_product` | Blood product |  |
-| `units_supplied` | int |  |  | Local |  | Units supplied |  |
-| `notes` | text |  |  | Local |  | Notes |  |
+| `product_category` | choice | yes |  | Local | `local.inventory_product` | Blood product |  |
+| `supplier_id` | uuid → blood_supplier |  |  | Local |  | Blood supplier | Leave empty when a product is not tracked by supplier. |
+| `units_on_hand` | int |  |  | Local |  | On hand at the end of the month |  |
+| `units_received` | int |  |  | Local |  | Received |  |
+| `units_returned` | int |  |  | Local |  | Returned |  |
+| `units_expired` | int |  |  | Local |  | Expired |  |
+| `units_wasted` | int |  |  | Local |  | Wasted |  |
 
 ## PHI
 

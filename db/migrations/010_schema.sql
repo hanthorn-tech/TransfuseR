@@ -22,6 +22,13 @@ create table transfuser.agency (
   levels_of_service text[],
   organization_status text,
   organizational_type text,
+  tax_status text,
+  other_service_types text[],
+  service_area_states text[],
+  npi text,
+  fire_department_id text,
+  time_zone text not null,
+  daylight_savings text,
   address_street text,
   address_city text,
   address_zip text,
@@ -30,6 +37,8 @@ create table transfuser.agency (
   contact_email text,
   contact_phone text,
   medical_director_name text,
+  medical_director_email text,
+  medical_director_phone text,
   is_phbt_program boolean not null default false,
   phbt_start_date date,
   active boolean not null default true,
@@ -51,6 +60,8 @@ create table transfuser.facility (
   address_city text,
   address_zip text,
   phone text,
+  time_zone text not null,
+  daylight_savings text,
   contact_name text,
   contact_email text,
   active boolean not null default true,
@@ -74,6 +85,31 @@ create table transfuser.facility_location_code (
   updated_by uuid
 );
 comment on table transfuser.facility_location_code is 'Hospital state location code';
+
+create table transfuser.blood_supplier (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  supplier_type text not null,
+  isbt_fin text,
+  fda_fei_number text,
+  aabb_accredited text,
+  facility_id uuid,
+  address_city text,
+  state text,
+  phone text,
+  contact_name text,
+  contact_email text,
+  status text not null default 'approved',
+  requested_by_agency_id uuid,
+  request_note text,
+  active boolean not null default true,
+  is_dummy boolean not null default false,
+  created_at timestamptz not null default now(),
+  created_by uuid,
+  updated_at timestamptz not null default now(),
+  updated_by uuid
+);
+comment on table transfuser.blood_supplier is 'Blood supplier';
 
 create table transfuser.app_user (
   id uuid primary key default gen_random_uuid(),
@@ -236,7 +272,7 @@ create table transfuser.transfusion (
   unit_number text,
   donor_abo text,
   donor_rh text,
-  blood_facility_id text,
+  supplier_id uuid,
   complication text,
   is_dummy boolean not null default false,
   created_at timestamptz not null default now(),
@@ -360,14 +396,13 @@ create table transfuser.agency_annual_statistic (
   status text not null default 'draft',
   submitted_at timestamptz,
   submitted_by uuid,
-  service_area_sq_miles numeric,
+  service_area_size numeric,
   service_area_population integer,
-  call_center_volume integer,
-  dispatch_volume integer,
+  scene_responses integer,
+  total_responses integer,
   transport_volume integer,
   patient_contact_volume integer,
-  units_carrying_blood integer,
-  providers_trained_phbt integer,
+  billable_calls integer,
   notes text,
   is_dummy boolean not null default false,
   created_at timestamptz not null default now(),
@@ -385,11 +420,14 @@ create table transfuser.agency_monthly_report (
   status text not null default 'draft',
   submitted_at timestamptz,
   submitted_by uuid,
-  ems_transports integer,
-  patients_meeting_criteria integer,
-  patients_transfused integer,
-  suspected_reactions integer,
-  cold_chain_excursions integer,
+  program_status text,
+  service_area_size numeric,
+  service_area_population integer,
+  scene_responses integer,
+  total_responses integer,
+  transport_volume integer,
+  patient_contact_volume integer,
+  billable_calls integer,
   notes text,
   is_dummy boolean not null default false,
   created_at timestamptz not null default now(),
@@ -402,14 +440,13 @@ comment on table transfuser.agency_monthly_report is 'Monthly PHBT program repor
 create table transfuser.agency_monthly_inventory (
   id uuid primary key default gen_random_uuid(),
   monthly_id uuid not null,
-  product_code text not null,
-  product_subtype text,
-  units_start integer,
+  product_category text not null,
+  supplier_id uuid,
+  units_on_hand integer,
   units_received integer,
-  units_transfused integer,
   units_returned integer,
-  units_wasted integer,
   units_expired integer,
+  units_wasted integer,
   is_dummy boolean not null default false,
   created_at timestamptz not null default now(),
   created_by uuid,
@@ -417,21 +454,6 @@ create table transfuser.agency_monthly_inventory (
   updated_by uuid
 );
 comment on table transfuser.agency_monthly_inventory is 'Monthly blood inventory';
-
-create table transfuser.agency_monthly_supplier (
-  id uuid primary key default gen_random_uuid(),
-  monthly_id uuid not null,
-  supplier_name text not null,
-  product_code text,
-  units_supplied integer,
-  notes text,
-  is_dummy boolean not null default false,
-  created_at timestamptz not null default now(),
-  created_by uuid,
-  updated_at timestamptz not null default now(),
-  updated_by uuid
-);
-comment on table transfuser.agency_monthly_supplier is 'Monthly blood supplier';
 
 create table transfuser_phi.response_identifier (
   id uuid primary key default gen_random_uuid(),
@@ -494,14 +516,21 @@ comment on table transfuser.report_token is 'Report session token';
 alter table transfuser.choice_option add constraint choice_option_set_code_code_key unique (set_code, code);
 alter table transfuser.agency add constraint agency_state_state_agency_id_key unique (state, state_agency_id);
 create trigger stamp before insert or update on transfuser.agency for each row execute function transfuser.stamp();
-create trigger check_choices before insert or update on transfuser.agency for each row execute function transfuser.check_choices('primary_service_type', 'dAgency.09', 'levels_of_service', 'dAgency.11', 'organization_status', 'dAgency.12', 'organizational_type', 'dAgency.13');
+create trigger check_choices before insert or update on transfuser.agency for each row execute function transfuser.check_choices('state', 'ansi.state', 'primary_service_type', 'dAgency.09', 'levels_of_service', 'dAgency.11', 'organization_status', 'dAgency.12', 'organizational_type', 'dAgency.13', 'tax_status', 'dAgency.14', 'other_service_types', 'dAgency.10', 'service_area_states', 'ansi.state', 'time_zone', 'dAgency.23', 'daylight_savings', 'dAgency.24');
 create trigger stamp before insert or update on transfuser.facility for each row execute function transfuser.stamp();
-create trigger check_choices before insert or update on transfuser.facility for each row execute function transfuser.check_choices('facility_type', 'dFacility.01', 'designations', 'dFacility.04');
+create trigger check_choices before insert or update on transfuser.facility for each row execute function transfuser.check_choices('state', 'ansi.state', 'facility_type', 'dFacility.01', 'designations', 'dFacility.04', 'time_zone', 'dAgency.23', 'daylight_savings', 'dAgency.24');
 alter table transfuser.facility_location_code add constraint facility_location_code_facility_id_fkey foreign key (facility_id) references transfuser.facility(id) on delete cascade;
 create index facility_location_code_facility_id_idx on transfuser.facility_location_code (facility_id);
 alter table transfuser.facility_location_code add constraint facility_location_code_state_code_key unique (state, code);
 create trigger stamp before insert or update on transfuser.facility_location_code for each row execute function transfuser.stamp();
 create trigger inherit_dummy before insert on transfuser.facility_location_code for each row execute function transfuser.inherit_dummy('transfuser.facility', 'facility_id');
+create trigger check_choices before insert or update on transfuser.facility_location_code for each row execute function transfuser.check_choices('state', 'ansi.state');
+alter table transfuser.blood_supplier add constraint blood_supplier_facility_id_fkey foreign key (facility_id) references transfuser.facility(id) on delete set null;
+create index blood_supplier_facility_id_idx on transfuser.blood_supplier (facility_id);
+alter table transfuser.blood_supplier add constraint blood_supplier_requested_by_agency_id_fkey foreign key (requested_by_agency_id) references transfuser.agency(id) on delete set null;
+create index blood_supplier_requested_by_agency_id_idx on transfuser.blood_supplier (requested_by_agency_id);
+create trigger stamp before insert or update on transfuser.blood_supplier for each row execute function transfuser.stamp();
+create trigger check_choices before insert or update on transfuser.blood_supplier for each row execute function transfuser.check_choices('supplier_type', 'local.supplier_type', 'aabb_accredited', 'local.yes_no_unknown', 'state', 'ansi.state', 'status', 'local.supplier_status');
 alter table transfuser.app_user add constraint app_user_oidc_subject_key unique (oidc_subject);
 alter table transfuser.app_user add constraint app_user_username_key unique (username);
 create trigger stamp before insert or update on transfuser.app_user for each row execute function transfuser.stamp();
@@ -525,7 +554,7 @@ alter table transfuser.ems_response add constraint ems_response_destination_faci
 create index ems_response_destination_facility_id_idx on transfuser.ems_response (destination_facility_id);
 create trigger stamp before insert or update on transfuser.ems_response for each row execute function transfuser.stamp();
 create trigger inherit_dummy before insert on transfuser.ems_response for each row execute function transfuser.inherit_dummy('transfuser.agency', 'agency_id');
-create trigger check_choices before insert or update on transfuser.ems_response for each row execute function transfuser.check_choices('service_requested', 'eResponse.05', 'transport_disposition', 'eDisposition.30', 'incident_location_type', 'list.IncidentLocationType', 'age_units', 'ePatient.16', 'sex', 'ePatient.25', 'race', 'ePatient.14', 'primary_symptom', 'list.Symptom', 'primary_impression', 'list.Impression', 'secondary_impression', 'list.Impression', 'cause_of_injury', 'list.CauseOfInjury', 'bleeding_cause', 'local.bleeding_cause', 'medical_history', 'list.MedicalSurgicalHistory', 'alcohol_drug_indicators', 'eHistory.17', 'anticoagulant_use', 'local.yes_no_unknown', 'antiplatelet_use', 'local.yes_no_unknown', 'airway_self_protected', 'local.yes_no_unknown');
+create trigger check_choices before insert or update on transfuser.ems_response for each row execute function transfuser.check_choices('service_requested', 'eResponse.05', 'transport_disposition', 'eDisposition.30', 'incident_location_type', 'list.IncidentLocationType', 'incident_state', 'ansi.state', 'age_units', 'ePatient.16', 'sex', 'ePatient.25', 'race', 'ePatient.14', 'primary_symptom', 'list.Symptom', 'primary_impression', 'list.Impression', 'secondary_impression', 'list.Impression', 'cause_of_injury', 'list.CauseOfInjury', 'bleeding_cause', 'local.bleeding_cause', 'medical_history', 'list.MedicalSurgicalHistory', 'alcohol_drug_indicators', 'eHistory.17', 'anticoagulant_use', 'local.yes_no_unknown', 'antiplatelet_use', 'local.yes_no_unknown', 'airway_self_protected', 'local.yes_no_unknown');
 alter table transfuser.vital_sign add constraint vital_sign_response_id_fkey foreign key (response_id) references transfuser.ems_response(id) on delete cascade;
 create index vital_sign_response_id_idx on transfuser.vital_sign (response_id);
 create trigger stamp before insert or update on transfuser.vital_sign for each row execute function transfuser.stamp();
@@ -543,6 +572,8 @@ create trigger inherit_dummy before insert on transfuser.medication_administered
 create trigger check_choices before insert or update on transfuser.medication_administered for each row execute function transfuser.check_choices('medication_code', 'list.Medication', 'route', 'eMedications.04', 'dose_units', 'eMedications.06', 'response', 'eMedications.07', 'complication', 'eMedications.08');
 alter table transfuser.transfusion add constraint transfusion_response_id_fkey foreign key (response_id) references transfuser.ems_response(id) on delete cascade;
 create index transfusion_response_id_idx on transfuser.transfusion (response_id);
+alter table transfuser.transfusion add constraint transfusion_supplier_id_fkey foreign key (supplier_id) references transfuser.blood_supplier(id) on delete set null;
+create index transfusion_supplier_id_idx on transfuser.transfusion (supplier_id);
 create trigger stamp before insert or update on transfuser.transfusion for each row execute function transfuser.stamp();
 create trigger inherit_dummy before insert on transfuser.transfusion for each row execute function transfuser.inherit_dummy('transfuser.ems_response', 'response_id');
 create trigger check_choices before insert or update on transfuser.transfusion for each row execute function transfuser.check_choices('product_code', 'nasemso.blood_product', 'product_subtype', 'local.product_subtype', 'route', 'eMedications.04', 'volume_units', 'eMedications.06', 'donor_abo', 'local.abo', 'donor_rh', 'local.rh', 'complication', 'eMedications.08');
@@ -586,17 +617,14 @@ create index agency_monthly_report_agency_id_idx on transfuser.agency_monthly_re
 alter table transfuser.agency_monthly_report add constraint agency_monthly_report_agency_id_report_year_report_month_key unique (agency_id, report_year, report_month);
 create trigger stamp before insert or update on transfuser.agency_monthly_report for each row execute function transfuser.stamp();
 create trigger inherit_dummy before insert on transfuser.agency_monthly_report for each row execute function transfuser.inherit_dummy('transfuser.agency', 'agency_id');
-create trigger check_choices before insert or update on transfuser.agency_monthly_report for each row execute function transfuser.check_choices('status', 'local.form_status');
+create trigger check_choices before insert or update on transfuser.agency_monthly_report for each row execute function transfuser.check_choices('status', 'local.form_status', 'program_status', 'local.program_status');
 alter table transfuser.agency_monthly_inventory add constraint agency_monthly_inventory_monthly_id_fkey foreign key (monthly_id) references transfuser.agency_monthly_report(id) on delete cascade;
 create index agency_monthly_inventory_monthly_id_idx on transfuser.agency_monthly_inventory (monthly_id);
+alter table transfuser.agency_monthly_inventory add constraint agency_monthly_inventory_supplier_id_fkey foreign key (supplier_id) references transfuser.blood_supplier(id) on delete set null;
+create index agency_monthly_inventory_supplier_id_idx on transfuser.agency_monthly_inventory (supplier_id);
 create trigger stamp before insert or update on transfuser.agency_monthly_inventory for each row execute function transfuser.stamp();
 create trigger inherit_dummy before insert on transfuser.agency_monthly_inventory for each row execute function transfuser.inherit_dummy('transfuser.agency_monthly_report', 'monthly_id');
-create trigger check_choices before insert or update on transfuser.agency_monthly_inventory for each row execute function transfuser.check_choices('product_code', 'nasemso.blood_product', 'product_subtype', 'local.product_subtype');
-alter table transfuser.agency_monthly_supplier add constraint agency_monthly_supplier_monthly_id_fkey foreign key (monthly_id) references transfuser.agency_monthly_report(id) on delete cascade;
-create index agency_monthly_supplier_monthly_id_idx on transfuser.agency_monthly_supplier (monthly_id);
-create trigger stamp before insert or update on transfuser.agency_monthly_supplier for each row execute function transfuser.stamp();
-create trigger inherit_dummy before insert on transfuser.agency_monthly_supplier for each row execute function transfuser.inherit_dummy('transfuser.agency_monthly_report', 'monthly_id');
-create trigger check_choices before insert or update on transfuser.agency_monthly_supplier for each row execute function transfuser.check_choices('product_code', 'nasemso.blood_product');
+create trigger check_choices before insert or update on transfuser.agency_monthly_inventory for each row execute function transfuser.check_choices('product_category', 'local.inventory_product');
 alter table transfuser_phi.response_identifier add constraint response_identifier_response_id_fkey foreign key (response_id) references transfuser.ems_response(id) on delete cascade;
 create index response_identifier_response_id_idx on transfuser_phi.response_identifier (response_id);
 alter table transfuser_phi.response_identifier add constraint response_identifier_response_id_key unique (response_id);

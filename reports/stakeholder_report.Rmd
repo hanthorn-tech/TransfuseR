@@ -1,0 +1,152 @@
+---
+title: "`r params$rep$period$title`: `r tex(params$rep$scope_label)`"
+subtitle: "Prehospital blood program · `r params$rep$audience_label` report · `r params$rep$period$label`"
+output:
+  pdf_document:
+    toc: false
+    number_sections: false
+    latex_engine: pdflatex
+    fig_caption: false
+geometry: margin=0.85in
+fontsize: 10pt
+header-includes:
+  - \usepackage{booktabs}
+  - \usepackage{fancyhdr}
+  - \usepackage{lastpage}
+  - \usepackage{float}
+  - \usepackage[scaled]{helvet}
+  - \renewcommand{\familydefault}{\sfdefault}
+  - \pagestyle{fancy}
+  - \fancyhf{}
+  - \renewcommand{\headrulewidth}{0.3pt}
+  - \fancyhead[L]{\small TransfuseR}
+  - \fancyhead[R]{\small `r tex(params$rep$scope_label)` · `r params$rep$period$label`}
+  - \fancyfoot[L]{\small No patient identifiers. Generated `r params$generated`.}
+  - \fancyfoot[R]{\small Page \thepage\ of \pageref{LastPage}}
+params:
+  rep: NULL
+  user: ""
+  generated: ""
+  build: ""
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 6.6, fig.height = 2.9, fig.align = "center", fig.pos = "H", dpi = 200)
+options(transfuser.dark = FALSE, knitr.kable.NA = "")
+rep <- params$rep
+x <- rep$cases; d <- rep$data; e <- d$encounters; r <- prepare_responses(d)
+has_ems <- nrow(x) > 0
+tab <- function(df, ..., small = FALSE) {
+  if (is.null(df) || !nrow(df)) return(cat("\n*No records in this period.*\n"))
+  if (small) cat("\n\\footnotesize\n")
+  print(knitr::kable(df, format = "latex", booktabs = TRUE, linesep = "", row.names = FALSE, ...))
+  if (small) cat("\n\\normalsize\n")
+}
+fig <- function(plot) if (!is.null(plot)) print(plot + ggplot2::theme(text = ggplot2::element_text(size = 9), plot.title = ggplot2::element_text(size = 10)))
+stat <- function(v, digits = 0) { v <- v[!is.na(v)]; if (!length(v)) return(c("", "", "0")); q <- stats::quantile(v, c(.25, .5, .75), names = FALSE)
+  c(format(round(q[2], digits), nsmall = digits), paste0(format(round(q[1], digits), nsmall = digits), " to ", format(round(q[3], digits), nsmall = digits)), length(v)) }
+counts <- function(v, name) { v <- v[!is.na(v) & v != ""]; if (!length(v)) return(NULL); t <- sort(table(v), decreasing = TRUE)
+  stats::setNames(data.frame(names(t), as.integer(t), sprintf("%.0f%%", 100 * as.integer(t) / length(v)), stringsAsFactors = FALSE), c(name, "Patients", "Share")) }
+```
+
+| | |
+|:--|:--|
+| **Prepared for** | `r tex(rep$scope_label)` (`r rep$audience_label` report) |
+| **Period** | `r format(rep$period$from, "%d %B %Y")` to `r format(rep$period$to, "%d %B %Y")` |
+| **Prepared by** | `r tex(params$user)`, `r params$generated` |
+
+`r switch(rep$audience,
+  agency = "This report covers patients who received blood before hospital arrival and have a patient care report (PCR) from this agency in the period, whether or not this agency transported them.",
+  hospital = "This report covers patients who received blood before hospital arrival and arrived at this hospital in the period.",
+  supplier = "This report covers blood product units from this supplier: units given to patients in the period, and the inventory that agencies reported against this supplier.",
+  state = "This report covers patients who received blood before hospital arrival and have a patient care report (PCR) from an agency of this state in the period.",
+  system = "This report covers every patient who received blood before hospital arrival in the period, across all agencies.")`
+PCRs from more than one unit or agency for the same patient are combined, so each patient is counted once. Dates and times are local time on a 24-hour clock.
+
+# Summary
+
+```{r results='asis'}
+tab(report_headlines(rep), align = "lr")
+```
+
+`r if (!has_ems) "No transfused patients are recorded for this scope and period."`
+
+```{r results='asis', eval = has_ems && rep$period$type != "month"}
+cat("\n# Activity by month\n\n")
+fig(plot_monthly(transform(r, incident_date = if ("incident_date" %in% names(r)) incident_date else as.Date(unit_notified_at))))
+```
+
+```{r results='asis', eval = has_ems}
+cat("\n# Blood products\n\n")
+units <- d$transfusions
+p <- counts(units$product, "Product"); names(p)[2] <- "Units"
+tab(p, align = "lrr")
+if (rep$audience %in% c("state", "system", "supplier")) { cat("\n\n**Units by agency that gave them**\n\n"); a <- counts(d$agencies$name[match(units$agency_id, d$agencies$id)], "Agency"); if (!is.null(a)) names(a)[2] <- "Units"; tab(a, align = "lrr") }
+```
+
+```{r results='asis', eval = has_ems && rep$audience != "supplier"}
+cat("\n# Timeliness\n\n")
+t <- rbind(c("Scene arrival to first blood product (minutes)", stat(x$TimeToBlood)), c("911 call to first blood product (minutes)", stat(x$TimePSAPToBlood)),
+           c("On-scene time (minutes)", stat(r$scene_min[r$units > 0])))
+tab(stats::setNames(as.data.frame(t, stringsAsFactors = FALSE), c("Interval", "Median", "Middle half (IQR)", "Patients")), align = "lrrr")
+fig(plot_time_of_day(x))
+```
+
+```{r results='asis', eval = has_ems && rep$audience != "supplier"}
+cat("\n# Clinical profile\n\n")
+tab(counts(x$Cohort, "SEMSTAR clinical cohort (vital signs just before blood)"), align = "lrr")
+cat("\n")
+tab(counts(x$BleedingCause, "Cause of bleeding"), align = "lrr")
+cat("\n\n**Vital signs before and after the first blood product**\n\n")
+v <- rbind(c("Systolic blood pressure (mmHg)", stat(x$SBP)[1:2], stat(x$SBP_Post)[1:2]), c("Heart rate (bpm)", stat(x$HR)[1:2], stat(x$HR_Post)[1:2]),
+           c("Shock Index (heart rate / systolic pressure)", stat(x$ShockIndex, 2)[1:2], stat(x$ShockIndex_Post, 2)[1:2]))
+tab(stats::setNames(as.data.frame(v, stringsAsFactors = FALSE), c("Measure", "Before: median", "Before: IQR", "After: median", "After: IQR")), align = "lrrrr")
+cat("\n\n**Co-therapies**\n\n")
+tab(data.frame(Therapy = c("Tranexamic acid (TXA)", "Calcium"), Patients = c(sum(x$TXA_Given), sum(x$Calcium_Given)),
+               Share = sprintf("%.0f%%", 100 * c(mean(x$TXA_Given), mean(x$Calcium_Given)))), align = "lrr")
+```
+
+```{r results='asis', eval = rep$audience %in% c("state", "system") && has_ems}
+cat("\n# Agencies\n\n")
+tab(agency_comparison(x, rep$monthly), align = "lrrrrrrr", small = TRUE)
+cat("\n\\small Units per 1,000 transports uses the transport volumes on the monthly program reports of the period.\\normalsize\n")
+```
+
+```{r results='asis', eval = rep$audience != "hospital"}
+cat("\n# Blood inventory\n\n")
+if (nrow(rep$monthly) == 0 && nrow(rep$inventory) == 0) cat("*No monthly program reports are recorded for this period.*\n") else {
+  tab(rep$inventory, align = "lrrrrrrr", small = TRUE)
+  cat(sprintf("\n\\small From %d monthly program report(s). Units transfused are counted from the PCRs, not entered on the monthly report. On hand is the count at the end of the last month reported. Lost is expired plus wasted units as a share of units received.\\normalsize\n", nrow(rep$monthly)))
+  if (rep$audience == "supplier" && nrow(rep$inventory_rows)) {
+    by <- stats::aggregate(cbind(units_received, units_returned, units_expired, units_wasted) ~ agency_name, data = transform(rep$inventory_rows,
+      units_received = ifelse(is.na(units_received), 0, units_received), units_returned = ifelse(is.na(units_returned), 0, units_returned),
+      units_expired = ifelse(is.na(units_expired), 0, units_expired), units_wasted = ifelse(is.na(units_wasted), 0, units_wasted)), FUN = sum)
+    cat("\n\n**By agency supplied**\n\n"); tab(stats::setNames(by, c("Agency", "Received", "Returned", "Expired", "Wasted")), align = "lrrrr")
+  }
+}
+```
+
+```{r results='asis', eval = nrow(e) > 0}
+cat("\n# Hospital outcomes\n\n")
+alive <- function(col) { v <- e[[col]]; known <- sum(v %in% c("yes", "no")); c(sum(v == "yes", na.rm = TRUE), known, if (known) sprintf("%.0f%%", 100 * sum(v == "yes", na.rm = TRUE) / known) else "") }
+s <- rbind(c("At hospital arrival", alive("alive_at_arrival")), c("6 hours", alive("alive_6h")), c("12 hours", alive("alive_12h")), c("24 hours", alive("alive_24h")),
+           c("72 hours", alive("alive_72h")), c("30 days", alive("alive_30d")))
+tab(stats::setNames(as.data.frame(s, stringsAsFactors = FALSE), c("Alive at", "Alive", "Status known", "Share")), align = "lrrr")
+cat("\n")
+tab(counts(e$ed_disposition, "ED disposition"), align = "lrr")
+rx <- d$reactions
+cat(sprintf("\n\nTransfusion reaction in the first 24 hours: %s. Hospital length of stay: %s.\n", count_yes(e$transfusion_reaction_24h),
+            fmt_median(interval_days(e$ed_arrival_at, e$hospital_discharge_at), "days", 1)))
+if (nrow(rx)) { cat("\n"); names_rx <- counts(rx$reaction, "Reaction type"); tab(names_rx, align = "lrr") }
+```
+
+`r if (nrow(e) == 0 && rep$audience != "supplier") "\n# Hospital outcomes\n\nNo hospital follow-up records are available to this report for the period.\n"`
+
+# About this report
+
+- **Source.** TransfuseR records: patient care reports entered by EMS agencies, hospital follow-up records, and monthly program reports. The report holds the records its preparer may see.
+- **Standards.** Metrics follow the SEMSTAR framework. Data elements follow NEMSIS 3.5.1, with NTDS and ITDX elements for hospital follow-up.
+- **Clinical cohorts.** Cohort 1, hemorrhagic circulatory collapse: systolic pressure under 70, or under 90 with heart rate over 108, or cardiac arrest. Cohort 2, at risk: Shock Index of 1.0 or more. Cohort 3, low risk: Shock Index under 1.0.
+- **Whole Blood Equivalent Units.** One unit of whole blood, or one unit of packed red cells plus one unit of plasma.
+- **Counts.** Counts are shown as they are; small numbers are not suppressed.
+- **Version.** TransfuseR `r params$build`.

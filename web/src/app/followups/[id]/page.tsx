@@ -20,7 +20,7 @@ export default async function FollowupPage({ params }: { params: Promise<{ id: s
       <h1>Hospital follow-up{record.doc.is_dummy ? <span className="tag dummy">DUMMY</span> : null}</h1>
       <div className="card">
         <strong>{hospital?.name ?? 'Hospital'}.</strong>{' '}
-        {s ? <>Patient brought by {s.agency_name ?? 'EMS'}: first unit notified <LocalTime iso={s.unit_notified_at} /> · {s.transfusion_count} unit(s) given before arrival
+        {s ? <>Patient brought by {s.agency_name ?? 'EMS'}: first unit notified <LocalTime iso={s.unit_notified_at} zone={hospital?.zone} showZone /> · {s.transfusion_count} unit(s) given before arrival
           {s.pcr_count > 1 ? <> · {s.pcr_count} linked PCRs ({s.agencies})</> : null}.</> : 'Linked EMS patient.'}
         {record.pcrs.length > 0 && (
           <div className="small" style={{ marginTop: 6 }}>

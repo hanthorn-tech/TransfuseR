@@ -55,6 +55,7 @@ reviewed and redirected by the author. Commits made with AI assistance name the 
 | | RPostgres | 1.4 | MIT |
 | | testthat (tests) | 3.2 | MIT |
 | | Rocker `shiny-verse` container image | 4.4.2 | GPL-2 or later |
+| | TinyTeX (TeX Live 2026), for the PDF reports | 2026 | GPL-2 (TinyTeX); TeX Live components under their own free software licenses |
 | Tooling | Docker Engine and Docker Compose | | Apache-2.0 |
 | | Playwright (browser tests) | 1.65 | Apache-2.0 |
 
@@ -70,3 +71,6 @@ Versions are those in use at the build named in `VERSION`.
 - **NTDS** 2027 Admissions Data Dictionary and **ITDX** 2026 Data Dictionary. Hospital follow-up elements.
 - **US Census Bureau** 2024 Gazetteer, ZIP Code Tabulation Areas. ZIP code centroids for the heat map.
 - **OpenStreetMap.** Map tiles shown behind the heat map.
+- **ISBT 128** (ICCBBA) facility identification numbers and the **FDA** blood establishment registration. How blood
+  suppliers are identified in the supplier directory.
+- **ANSI state codes** (INCITS 38). State values, as used by NEMSIS.

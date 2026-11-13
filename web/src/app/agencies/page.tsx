@@ -20,7 +20,7 @@ export default async function OrgListPage() {
           {rows.map(r => (
             <tr key={r.id}>
               <td><Link href={`/agencies/${r.id}`}>{r.name}</Link><Dummy on={r.is_dummy} /></td>
-              <td>{r.state}</td>
+              <td>{r.state_abbr}</td>
               <td>{r.state_agency_id}</td><td>{r.is_phbt_program ? "Yes" : "No"}</td>
               <td>{r.active ? 'Active' : <span className="tag off">Inactive</span>}</td>
               <td>{r.canEdit ? <Link href={`/agencies/${r.id}`}>Edit</Link> : <Link href={`/agencies/${r.id}`}>View</Link>}</td>

@@ -33,7 +33,7 @@ export default async function ResponsePage({ params }: { params: Promise<{ id: s
         </div>
       )}
       <DocForm rootTable="ems_response" childTables={RESPONSE_CHILDREN} initial={record?.doc ?? {}} lists={lists}
-        refs={canWrite ? { agencies: writableRefs(user, refs).agencies, facilities: refs.facilities } : refs}
+        refs={canWrite ? { ...refs, agencies: writableRefs(user, refs).agencies } : refs}
         readOnly={!canWrite} saveUrl={isNew ? '/api/responses' : `/api/responses/${id}`} method={isNew ? 'POST' : 'PUT'}
         listPath="/responses" deleteUrl={!isNew && canWrite ? `/api/responses/${id}` : undefined} transfusionRule
         identifiers={canWrite ? { title: 'Record identifiers', fields: RESPONSE_IDENTIFIERS, values: record?.identifiers ?? {} } : null} />

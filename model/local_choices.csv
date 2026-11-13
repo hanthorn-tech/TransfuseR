@@ -1,4 +1,4 @@
-set_code,code,label,sort_order,active,source
+set_code,code,label,sort_order,active,source,source_label
 local.yes_no_unknown,yes,Yes,1,1,Local
 local.yes_no_unknown,no,No,2,1,Local
 local.yes_no_unknown,unknown,Unknown,3,1,Local
@@ -123,3 +123,74 @@ ntds.angiography,1,None,1,1,NTDS 2027
 ntds.angiography,2,Angiogram only,2,1,NTDS 2027
 ntds.angiography,3,Angiogram with embolization,3,1,NTDS 2027
 ntds.angiography,4,Angiogram with stenting,4,1,NTDS 2027
+ansi.state,01,Alabama,1,1,ANSI state code (NEMSIS ANSIStateCode),AL
+ansi.state,02,Alaska,2,1,ANSI state code (NEMSIS ANSIStateCode),AK
+ansi.state,04,Arizona,3,1,ANSI state code (NEMSIS ANSIStateCode),AZ
+ansi.state,05,Arkansas,4,1,ANSI state code (NEMSIS ANSIStateCode),AR
+ansi.state,06,California,5,1,ANSI state code (NEMSIS ANSIStateCode),CA
+ansi.state,08,Colorado,6,1,ANSI state code (NEMSIS ANSIStateCode),CO
+ansi.state,09,Connecticut,7,1,ANSI state code (NEMSIS ANSIStateCode),CT
+ansi.state,10,Delaware,8,1,ANSI state code (NEMSIS ANSIStateCode),DE
+ansi.state,11,District of Columbia,9,1,ANSI state code (NEMSIS ANSIStateCode),DC
+ansi.state,12,Florida,10,1,ANSI state code (NEMSIS ANSIStateCode),FL
+ansi.state,13,Georgia,11,1,ANSI state code (NEMSIS ANSIStateCode),GA
+ansi.state,15,Hawaii,12,1,ANSI state code (NEMSIS ANSIStateCode),HI
+ansi.state,16,Idaho,13,1,ANSI state code (NEMSIS ANSIStateCode),ID
+ansi.state,17,Illinois,14,1,ANSI state code (NEMSIS ANSIStateCode),IL
+ansi.state,18,Indiana,15,1,ANSI state code (NEMSIS ANSIStateCode),IN
+ansi.state,19,Iowa,16,1,ANSI state code (NEMSIS ANSIStateCode),IA
+ansi.state,20,Kansas,17,1,ANSI state code (NEMSIS ANSIStateCode),KS
+ansi.state,21,Kentucky,18,1,ANSI state code (NEMSIS ANSIStateCode),KY
+ansi.state,22,Louisiana,19,1,ANSI state code (NEMSIS ANSIStateCode),LA
+ansi.state,23,Maine,20,1,ANSI state code (NEMSIS ANSIStateCode),ME
+ansi.state,24,Maryland,21,1,ANSI state code (NEMSIS ANSIStateCode),MD
+ansi.state,25,Massachusetts,22,1,ANSI state code (NEMSIS ANSIStateCode),MA
+ansi.state,26,Michigan,23,1,ANSI state code (NEMSIS ANSIStateCode),MI
+ansi.state,27,Minnesota,24,1,ANSI state code (NEMSIS ANSIStateCode),MN
+ansi.state,28,Mississippi,25,1,ANSI state code (NEMSIS ANSIStateCode),MS
+ansi.state,29,Missouri,26,1,ANSI state code (NEMSIS ANSIStateCode),MO
+ansi.state,30,Montana,27,1,ANSI state code (NEMSIS ANSIStateCode),MT
+ansi.state,31,Nebraska,28,1,ANSI state code (NEMSIS ANSIStateCode),NE
+ansi.state,32,Nevada,29,1,ANSI state code (NEMSIS ANSIStateCode),NV
+ansi.state,33,New Hampshire,30,1,ANSI state code (NEMSIS ANSIStateCode),NH
+ansi.state,34,New Jersey,31,1,ANSI state code (NEMSIS ANSIStateCode),NJ
+ansi.state,35,New Mexico,32,1,ANSI state code (NEMSIS ANSIStateCode),NM
+ansi.state,36,New York,33,1,ANSI state code (NEMSIS ANSIStateCode),NY
+ansi.state,37,North Carolina,34,1,ANSI state code (NEMSIS ANSIStateCode),NC
+ansi.state,38,North Dakota,35,1,ANSI state code (NEMSIS ANSIStateCode),ND
+ansi.state,39,Ohio,36,1,ANSI state code (NEMSIS ANSIStateCode),OH
+ansi.state,40,Oklahoma,37,1,ANSI state code (NEMSIS ANSIStateCode),OK
+ansi.state,41,Oregon,38,1,ANSI state code (NEMSIS ANSIStateCode),OR
+ansi.state,42,Pennsylvania,39,1,ANSI state code (NEMSIS ANSIStateCode),PA
+ansi.state,44,Rhode Island,40,1,ANSI state code (NEMSIS ANSIStateCode),RI
+ansi.state,45,South Carolina,41,1,ANSI state code (NEMSIS ANSIStateCode),SC
+ansi.state,46,South Dakota,42,1,ANSI state code (NEMSIS ANSIStateCode),SD
+ansi.state,47,Tennessee,43,1,ANSI state code (NEMSIS ANSIStateCode),TN
+ansi.state,48,Texas,44,1,ANSI state code (NEMSIS ANSIStateCode),TX
+ansi.state,49,Utah,45,1,ANSI state code (NEMSIS ANSIStateCode),UT
+ansi.state,50,Vermont,46,1,ANSI state code (NEMSIS ANSIStateCode),VT
+ansi.state,51,Virginia,47,1,ANSI state code (NEMSIS ANSIStateCode),VA
+ansi.state,53,Washington,48,1,ANSI state code (NEMSIS ANSIStateCode),WA
+ansi.state,54,West Virginia,49,1,ANSI state code (NEMSIS ANSIStateCode),WV
+ansi.state,55,Wisconsin,50,1,ANSI state code (NEMSIS ANSIStateCode),WI
+ansi.state,56,Wyoming,51,1,ANSI state code (NEMSIS ANSIStateCode),WY
+ansi.state,60,American Samoa,52,1,ANSI state code (NEMSIS ANSIStateCode),AS
+ansi.state,66,Guam,53,1,ANSI state code (NEMSIS ANSIStateCode),GU
+ansi.state,69,Northern Mariana Islands,54,1,ANSI state code (NEMSIS ANSIStateCode),MP
+ansi.state,72,Puerto Rico,55,1,ANSI state code (NEMSIS ANSIStateCode),PR
+ansi.state,78,U.S. Virgin Islands,56,1,ANSI state code (NEMSIS ANSIStateCode),VI
+local.supplier_type,hospital_blood_bank,Hospital blood bank,1,1,FDA establishment type
+local.supplier_type,hospital_transfusion_service,Hospital transfusion service,2,1,Local
+local.supplier_type,community_blood_center,Community or regional blood center (non-hospital),3,1,FDA establishment type
+local.supplier_type,government_blood_program,Military or government blood program,4,1,Local
+local.supplier_type,ems_agency,Another EMS agency,5,1,Local
+local.supplier_type,other,Other,6,1,Local
+local.supplier_status,approved,Approved,1,1,Local
+local.supplier_status,requested,Requested (waiting for an Admin),2,1,Local
+local.inventory_product,whole_blood,Whole blood,1,1,Local
+local.inventory_product,prbc,Packed red cells,2,1,Local
+local.inventory_product,plasma,Plasma (liquid or fresh frozen),3,1,Local
+local.inventory_product,dried_plasma,Freeze-dried plasma,4,1,Local
+local.inventory_product,other,Other blood products,5,1,Local
+local.program_status,active,Active,1,1,Local
+local.program_status,suspended,Suspended,2,1,Local

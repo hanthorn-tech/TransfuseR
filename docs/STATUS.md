@@ -37,10 +37,11 @@ Updated after every step of section 8 of the build brief.
 | Check | Result | How |
 |---|---|---|
 | Schema builds from scratch on an empty PostgreSQL 16 database | Pass | `db/reset.sh`, and a clean checkout |
-| Each of the 13 roles tested with a Keycloak test user; Read Only sees no PHI; Data Entry limited to its scope | Pass | `make test-api` (326 checks) and `make test-ui` |
+| Each of the 13 roles tested with a Keycloak test user; Read Only sees no PHI; Data Entry limited to its scope | Pass | `make test-api` (354 checks) and `make test-ui` |
 | A mixed-grant user sees exactly the records of each grant | Pass | `make test-api` |
 | A response with two transfusions makes two rows and passes the NASEMSO rule | Pass | `make test-api`, `make test-ui` |
-| R interval functions give the expected values for fixed timestamps | Pass | `make test-r` (107 checks) |
+| R interval functions give the expected values for fixed timestamps | Pass | `make test-r` (120 checks) |
+| Stakeholder PDF reports for every audience and period; local time and 24-hour clock; suppliers; calculated program values | Pass | `make test-report` (20 checks), `make test-api`, `make test-ui` |
 | Linked PCRs: link, unlink, master record, cross-agency read without identifiers, one patient in reports | Pass | `make test-api`, `make test-r`, `make test-ui` |
 | Shiny dashboard and R Markdown report run and show the core metrics | Pass | `make test-report`, `make test-ui` |
 | Dashboard: KPIs, launcher cards, interactive charts, heat map, registry and CSV export, no identifiers | Pass | `make test-ui` |
@@ -69,6 +70,9 @@ All six steps were run from a clean clone on empty volumes, and again on the dev
 
 - Per-region ISS and AIS scores (SEMSTAR mapping is waiting for SME review).
 - Program forms for hospitals (the brief names EMS agencies only).
+- Report roll-ups by region and federal region (planned; need a region for each agency).
+- Small-number suppression in reports (planned for a later version, once real counts show what is small).
+- Automated or scheduled sending of reports.
 - Import, export, mobile layout: out of scope for v0.0.1.
 
 ## Next
@@ -97,14 +101,25 @@ Choices made without the owner, most conservative option taken. Change any of th
   short summary of the patient's EMS care (date, agencies, destination, number of units). "All" and Admin roles see both sides.
 - **Follow-up linkage** needs the PCR number and the incident number of one of the patient's PCRs to match, and one
   of the PCRs must have the user's hospital as its destination (or none has a destination).
-- **Program forms** use NEMSIS dAgency.15 to .21 for the annual statistics and the NASEMSO benchmark metrics for the
-  monthly report. The field list should be reviewed by the owner.
 - **Per-region ISS and AIS scores** are not built. The SEMSTAR mapping for them is waiting for SME review. Total ISS is recorded.
 - **Users are matched by username at first login** when an Admin added them before they signed in.
 - **Development sign-in.** The Keycloak realm allows the password grant so the API tests can sign in as each
   dummy user. Turn it off for any realm that holds real accounts.
 - **The web application container uses host networking**, so it reaches the OIDC issuer at the same URL as the browser.
 - **An agency or hospital with records cannot be removed**, only deactivated, so records are not lost by accident.
+- **Program forms, suppliers, local time and reports (build 20261113.4).** Decided by the owner: PDF reports with a
+  scope and period screen, four audiences, local time on a 24-hour clock, the Dataverse field list for the annual
+  form, calculated values not entered, and a supplier directory with Admin approval. Choices made in building it:
+  - **"On hand" is the count at the end of the month.** The owner was asked and did not say; change the label and the
+    report note if it should be the start.
+  - The monthly form carries every annual field, including service area size and population; the annual calculation
+    sums the counts and takes size and population from the latest month.
+  - A PCR is counted in the month of its unit notified time, in the agency's local time.
+  - "Complications documented" on the monthly form counts blood product rows with a complication other than "None"
+    (eMedications.08). Hospital-recorded reactions are in the hospital follow-up, not on this form.
+  - A supplier request can be used by the requesting agency before it is approved.
+  - A state report covers the agencies whose own state is that state.
+  - Supplier types follow the FDA establishment types, plus transfusion service, government program and EMS agency.
 - **Dashboard (build 20261113.3).** Decided by the owner: built on the owner's first dashboard, with interactive charts,
   and scene city and ZIP code are not identifiers. Choices made in building it:
   - Sex (ePatient.25) is shown where the first dashboard showed gender (ePatient.13, which NEMSIS has deprecated).
@@ -113,6 +128,5 @@ Choices made without the owner, most conservative option taken. Change any of th
   - The map uses OpenStreetMap tiles in both colour modes; the free dark map style now needs an API key.
   - The dummy incidents are placed at real Georgia ZIP codes so the map has something to show.
 - **Dark mode is the default**, to match the owner's other sites; light mode is one click away.
-- **Dashboard times are in UTC.** The web forms use the browser's time zone.
 - **The heat map needs internet access in the browser** for the map tiles.
 - **The demo data in `references/demo/` was not used.** All dummy data is generated by `db/dummy/dummy_data.sql`.

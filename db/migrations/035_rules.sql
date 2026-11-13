@@ -65,7 +65,6 @@ end $$;
 create trigger log_submitted_edit after update or delete on transfuser.agency_annual_statistic for each row execute function transfuser.log_submitted_edit('self');
 create trigger log_submitted_edit after update or delete on transfuser.agency_monthly_report for each row execute function transfuser.log_submitted_edit('self');
 create trigger log_submitted_edit after insert or update or delete on transfuser.agency_monthly_inventory for each row execute function transfuser.log_submitted_edit('child');
-create trigger log_submitted_edit after insert or update or delete on transfuser.agency_monthly_supplier for each row execute function transfuser.log_submitted_edit('child');
 
 -- The log of changes made after submission, for anyone who can read the form.
 create function transfuser.form_edit_log(p_form uuid)
@@ -82,6 +81,106 @@ language sql stable security definer set search_path = pg_temp as $$
   order by l.at desc
   limit 50
 $$;
+
+-- ------------------------------------------------------- calculated values
+-- Program forms ask only for what the PCRs cannot tell us. Units and patients transfused come from the PCRs.
+-- A PCR belongs to the month of its unit notified time (eTimes.03) in the agency's local time.
+create function transfuser.product_category(p_code text, p_subtype text) returns text language sql immutable as $$
+  select case p_code when '33389009' then 'whole_blood' when '71493000' then 'prbc'
+    when '116861002' then case when p_subtype = 'dried_plasma' then 'dried_plasma' else 'plasma' end else 'other' end
+$$;
+
+create function transfuser.monthly_calculated(p_agency uuid, p_year integer, p_month integer) returns jsonb
+language sql stable as $$
+  with zone as (select transfuser.agency_zone(p_agency) as z),
+  pcr as (
+    select r.id, r.case_id from transfuser.ems_response r, zone
+    where r.agency_id = p_agency
+      and extract(year from r.unit_notified_at at time zone zone.z) = p_year
+      and extract(month from r.unit_notified_at at time zone zone.z) = p_month),
+  unit as (
+    select t.response_id, pcr.case_id, t.supplier_id, t.complication, transfuser.product_category(t.product_code, t.product_subtype) as category
+    from transfuser.transfusion t join pcr on pcr.id = t.response_id)
+  select jsonb_build_object(
+    'pcrs', (select count(*) from pcr),
+    'patients_transfused', (select count(distinct case_id) from unit),
+    'units_transfused', (select count(*) from unit),
+    'complications_documented', (select count(*) from unit u
+       where u.complication is not null and not exists (select 1 from transfuser.choice_option o
+         where o.set_code = 'eMedications.08' and o.code = u.complication and o.label = 'None')),
+    'by_product', (select coalesce(jsonb_object_agg(category, n), '{}'::jsonb) from (select category, count(*) as n from unit group by category) x),
+    'by_product_supplier', (select coalesce(jsonb_agg(jsonb_build_object('product_category', category, 'supplier_id', supplier_id, 'units', n)), '[]'::jsonb)
+       from (select category, supplier_id, count(*) as n from unit group by category, supplier_id) x))
+$$;
+
+-- Annual statistics from the twelve monthly reports of a year. Counts are summed; the service area size and
+-- population come from the latest month that has them. "complete" is true only when all twelve months are submitted.
+create function transfuser.annual_from_monthly(p_agency uuid, p_year integer) returns jsonb
+language sql stable as $$
+  with m as (select * from transfuser.agency_monthly_report where agency_id = p_agency and report_year = p_year and status = 'submitted')
+  select jsonb_build_object(
+    'months_submitted', (select count(*) from m),
+    'complete', (select count(*) = 12 from m),
+    'values', jsonb_build_object(
+      'scene_responses', (select sum(scene_responses) from m), 'total_responses', (select sum(total_responses) from m),
+      'transport_volume', (select sum(transport_volume) from m), 'patient_contact_volume', (select sum(patient_contact_volume) from m),
+      'billable_calls', (select sum(billable_calls) from m),
+      'service_area_size', (select service_area_size from m where service_area_size is not null order by report_month desc limit 1),
+      'service_area_population', (select service_area_population from m where service_area_population is not null order by report_month desc limit 1)))
+$$;
+
+-- -------------------------------------------------------------- suppliers
+-- A request from an Agency Admin is always "requested". Only an Admin makes an approved supplier.
+create function transfuser.supplier_request() returns trigger language plpgsql as $$
+begin
+  new.isbt_fin := nullif(upper(trim(new.isbt_fin)), '');
+  if current_user = 'transfuser_app' and not transfuser.is_admin() then new.status := 'requested'; end if;
+  if new.status = 'requested' and new.requested_by_agency_id is null then
+    raise exception 'A supplier request needs the agency that asks for it' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+create trigger supplier_request before insert on transfuser.blood_supplier for each row execute function transfuser.supplier_request();
+
+-- The request turned out to be a supplier that is already listed: point everything at the existing one and drop the request.
+create function transfuser.merge_supplier(p_request uuid, p_into uuid) returns void
+language plpgsql security definer set search_path = pg_temp as $$
+begin
+  if not transfuser.is_admin() then raise exception 'Only an Admin can merge suppliers' using errcode = '42501'; end if;
+  if p_request = p_into or not exists (select 1 from transfuser.blood_supplier where id = p_into and status = 'approved') then
+    raise exception 'Choose an approved supplier to merge into' using errcode = '23514';
+  end if;
+  update transfuser.transfusion set supplier_id = p_into where supplier_id = p_request;
+  -- inventory rows: add to an existing row for the same product, otherwise move the row
+  update transfuser.agency_monthly_inventory k set
+      units_received = coalesce(k.units_received, 0) + coalesce(d.units_received, 0), units_returned = coalesce(k.units_returned, 0) + coalesce(d.units_returned, 0),
+      units_expired = coalesce(k.units_expired, 0) + coalesce(d.units_expired, 0), units_wasted = coalesce(k.units_wasted, 0) + coalesce(d.units_wasted, 0),
+      units_on_hand = coalesce(k.units_on_hand, 0) + coalesce(d.units_on_hand, 0)
+    from transfuser.agency_monthly_inventory d
+    where d.supplier_id = p_request and k.supplier_id = p_into and k.monthly_id = d.monthly_id and k.product_category = d.product_category;
+  delete from transfuser.agency_monthly_inventory d where d.supplier_id = p_request
+    and exists (select 1 from transfuser.agency_monthly_inventory k where k.supplier_id = p_into and k.monthly_id = d.monthly_id and k.product_category = d.product_category);
+  update transfuser.agency_monthly_inventory set supplier_id = p_into where supplier_id = p_request;
+  perform transfuser.audit('blood_supplier', p_into, 'merge', jsonb_build_object('merged', p_request));
+  delete from transfuser.blood_supplier where id = p_request;
+end $$;
+revoke execute on function transfuser.merge_supplier(uuid, uuid) from public;
+grant execute on function transfuser.merge_supplier(uuid, uuid) to transfuser_app;
+
+-- The first five characters of an ISBT 128 unit number are the facility identification number of the facility
+-- that collected the unit. When they match a supplier, the supplier is filled in.
+create function transfuser.supplier_from_unit_number() returns trigger language plpgsql security definer set search_path = pg_temp as $$
+declare
+  v_unit text := upper(regexp_replace(coalesce(new.unit_number, ''), '^[=\s]+', ''));
+begin
+  if new.supplier_id is null and length(v_unit) >= 5 then
+    select id into new.supplier_id from transfuser.blood_supplier
+      where status = 'approved' and active and isbt_fin = left(v_unit, 5) order by created_at limit 1;
+  end if;
+  return new;
+end $$;
+create trigger supplier_from_unit_number before insert or update of unit_number, supplier_id on transfuser.transfusion
+  for each row execute function transfuser.supplier_from_unit_number();
 
 -- ------------------------------------------------- NASEMSO transfusion rule
 -- A response with the procedure 116859006 (Transfusion of blood product) must have at least one transfusion row,

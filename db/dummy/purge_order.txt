@@ -9,7 +9,6 @@ transfuser.hospital_lab
 transfuser.hospital_procedure
 transfuser.transfusion_reaction
 transfuser.agency_monthly_inventory
-transfuser.agency_monthly_supplier
 transfuser_phi.response_identifier
 transfuser_phi.encounter_identifier
 transfuser.facility_location_code
@@ -20,5 +19,6 @@ transfuser.agency_annual_statistic
 transfuser.agency_monthly_report
 transfuser.agency
 transfuser.facility
+transfuser.blood_supplier
 transfuser.app_user
 transfuser.patient_case

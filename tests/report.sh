@@ -40,6 +40,36 @@ render dummy-hosp-read
 check "Hospital Read Only (Xray) report has no EMS patients" "[ \"\$(count dummy-hosp-read 'records the named user can see: [0-9]* patients')\" = \"0\" ]"
 check "Hospital Read Only report covers Xray's $xray follow-ups" "text dummy-hosp-read | grep -q 'and $xray hospital follow-up records'"
 
+# Stakeholder reports (PDF): one for each audience, for a month, a quarter and a year.
+stakeholder() { # username audience scope period year n -> reports/out/<audience>-<period>.pdf
+  local token="test$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+  sql "insert into transfuser.report_token (token, user_id, expires_at) select '$token', id, now() + interval '10 minutes' from transfuser.app_user where username = '$1'" >/dev/null
+  $DOCKER compose exec -T shiny Rscript /srv/transfuser/reports/render.R "$token" "/tmp/$2-$4.pdf" "$2" "$3" "$4" "$5" ${6:-} >/dev/null 2>&1 || true
+  $DOCKER compose exec -T shiny cat "/tmp/$2-$4.pdf" > "reports/out/$2-$4.pdf" 2>/dev/null || true
+  sql "delete from transfuser.report_token where token = '$token'" >/dev/null
+}
+is_pdf() { [ "$(head -c 5 "reports/out/$1.pdf" 2>/dev/null)" = "%PDF-" ]; }
+# Text checks need pdftotext (poppler). Without it, only the file type is checked.
+pdf_has() { if command -v pdftotext >/dev/null; then [ -n "$(pdftotext -layout "reports/out/$1.pdf" - 2>/dev/null | grep -m1 -- "$2" || true)" ]; else is_pdf "$1"; fi; }
+year=$(date +%Y); last=$((year - 1))
+stakeholder dummy-admin agency "DUMMY Alpha County EMS" year "$year"
+check "Agency annual report is a PDF" "is_pdf agency-year"
+check "Agency report names the agency, the period and its inventory" "pdf_has agency-year 'Annual report: DUMMY Alpha County EMS' && pdf_has agency-year 'Blood inventory' && pdf_has agency-year 'Whole blood'"
+check "Agency report has no identifiers" "! pdf_has agency-year 'DUMMY-PCR' && ! pdf_has agency-year 'DUMMY-MRN'"
+stakeholder dummy-admin system all quarter "$year" 3
+check "System quarterly report compares the agencies" "pdf_has system-quarter 'Quarterly report: All agencies' && pdf_has system-quarter 'Units per 1,000 transports'"
+stakeholder dummy-admin supplier "DUMMY Regional Blood Center" month "$last" 6
+check "Supplier monthly report shows what was received, returned, expired and wasted" "pdf_has supplier-month 'Monthly report: DUMMY Regional Blood Center' && pdf_has supplier-month 'By agency supplied'"
+stakeholder dummy-admin hospital "DUMMY Xray Regional Medical Center" year "$year"
+check "Hospital annual report shows outcomes" "pdf_has hospital-year 'Hospital outcomes' && pdf_has hospital-year 'Alive at'"
+stakeholder dummy-admin state GA year "$year"
+check "State report covers the agencies of the state" "pdf_has state-year 'Annual report: State of GA'"
+stakeholder dummy-ems-read agency "DUMMY Bravo Fire Rescue" year "$year"
+check "A user cannot report on an agency outside their grants" "! is_pdf agency-year || ! pdf_has agency-year 'DUMMY Bravo Fire Rescue'"
+stakeholder dummy-hosp-read hospital "DUMMY Xray Regional Medical Center" year "$year"
+check "Hospital Read Only gets the hospital report" "pdf_has hospital-year 'Annual report: DUMMY Xray Regional Medical Center'"
+check "No report shows AM or PM times" "! pdf_has agency-year ' [AP]M ' && ! pdf_has hospital-year ' [AP]M '"
+
 bad=$($DOCKER compose exec -T shiny Rscript /srv/transfuser/reports/render.R not-a-token /tmp/x.html 2>&1 || true)
 check "An invalid token gives no report" "echo \"\$bad\" | grep -q 'not valid'"
 echo "reports are in reports/out/"

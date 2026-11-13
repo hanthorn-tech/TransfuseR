@@ -13,6 +13,9 @@ for (f in list.files(file.path("..", "r", "R"), full.names = TRUE)) source(f)
 web_url <- Sys.getenv("TRANSFUSER_WEB_URL", "")
 build <- Sys.getenv("TRANSFUSER_BUILD", "development")
 report_rmd <- normalizePath(file.path("..", "reports", "semstar_core_report.Rmd"), mustWork = FALSE)
+stakeholder_rmd <- normalizePath(file.path("..", "reports", "stakeholder_report.Rmd"), mustWork = FALSE)
+# Every SEMSTAR core and expanded metric with its data elements and where it is stored (generated from the model).
+semstar_map <- utils::read.csv(file.path("..", "r", "data", "semstar_mapping.csv"), check.names = FALSE, stringsAsFactors = FALSE)
 
 AGENCY_COLOURS <- c("#2aa198", "#268bd2", "#b58900", "#6c71c4", "#cb4b16", "#859900", "#d33682", "#93a1a1")
 COHORT_COLOURS <- stats::setNames(c("#d9534f", "#f0ad4e", "#22b14c", "#8a8f93"), unname(COHORTS))
@@ -118,6 +121,7 @@ ui <- function(request) {
   dark <- !identical(parseQueryString(request$QUERY_STRING)$theme, "light")
   page_navbar(
     title = "Prehospital Blood Program Performance (SEMSTAR)",
+    id = "tabs",
     window_title = "TransfuseR dashboard",
     theme = theme_for(dark),
     header = tagList(tags$head(tags$style(HTML(css_for(dark))), tags$script(HTML(launcher_js))), uiOutput("gate")),
@@ -180,6 +184,10 @@ ui <- function(request) {
         launcher("Sex Split", "Proportion of patients receiving prehospital blood by sex (ePatient.25).", "venus-mars", chart("plot_gender_pie", "500px")),
         launcher("Race & Ethnicity Distribution", "Demographic profile by the NEMSIS race categories (ePatient.14).", "id-card", chart("plot_race_bar", "500px"))),
       layout_columns(col_widths = c(6, 6),
+        launcher("Time of Day", "Hour of the 911 call, in the local time of the transporting agency (24-hour clock).", "clock",
+          chart("plot_time_of_day", "500px"), "Local time of the transporting agency. Linked PCRs written in another time zone are converted to it."),
+        launcher("Day of Week", "Patients transfused by day of the week (local date).", "calendar-days", chart("plot_weekday", "500px"))),
+      layout_columns(col_widths = c(6, 6),
         launcher("External Cause of Injury (Trauma Subtypes)", "Trauma mechanisms including MVC/MCC, assault, falls and contact force.", "car-burst",
           chart("plot_injury_cause")),
         launcher("Primary Clinical Impression", "Primary provider impressions documented on the encounter (eSituation.11).", "stethoscope",
@@ -205,10 +213,23 @@ ui <- function(request) {
         launcher("ED Disposition", "Where patients went from the emergency department (SEMSTAR core 73-79).", "bed-pulse", chart("plot_dispo", "500px"))),
       card(card_header("Transfusion reactions in the first 24 hours"), tableOutput("reactions"))),
 
-    nav_panel("SEMSTAR Core Metrics",
-      card(card_header(div(class = "d-flex justify-content-between align-items-center w-100", span("SEMSTAR core metrics for the current filters"),
-                           downloadButton("report", "Download report", class = "btn-sm"))),
-           tableOutput("metrics"))),
+    nav_panel("SEMSTAR Metrics",
+      navset_card_tab(
+        nav_panel("Core metrics", div(class = "d-flex justify-content-end mb-2", downloadButton("report", "Download core metrics report", class = "btn-sm")),
+                  tableOutput("metrics")),
+        nav_panel("Expanded metrics", p(class = "text-muted small", "Expanded metrics this build has no field for are listed as \"Not collected\"."),
+                  tableOutput("metrics_expanded")))),
+
+    nav_panel("Stakeholder Reports",
+      card(fill = FALSE, card_header("Monthly, quarterly and annual reports (PDF)"), card_body(fillable = FALSE,
+        p(class = "text-muted", "Choose who the report is for, its scope and its period. The report holds the records you can see, and no patient identifiers."),
+        layout_columns(col_widths = c(3, 4, 2, 3), fill = FALSE,
+          selectInput("rep_audience", "Report for", choices = stats::setNames(names(REPORT_AUDIENCES), unname(REPORT_AUDIENCES)), selectize = FALSE),
+          uiOutput("rep_scope_ui"),
+          selectInput("rep_period", "Period", choices = c("Month" = "month", "Quarter" = "quarter", "Year" = "year"), selected = "quarter", selectize = FALSE),
+          uiOutput("rep_when_ui")),
+        uiOutput("rep_preview"),
+        div(downloadButton("rep_download", "Generate PDF report", class = "btn-primary"))))),
 
     nav_panel("SEMSTAR Framework Info",
       layout_columns(col_widths = c(8, 4),
@@ -235,9 +256,12 @@ ui <- function(request) {
               tags$li("One row is one patient. PCRs from several units or agencies that are linked to the same patient are combined; the transporting agency owns the patient."),
               tags$li("Vital signs before blood are the last set at or before the first blood product; vital signs after blood are the last set after it."),
               tags$li("You see the records your grants allow. Identifiers are never shown here.")))),
-        card(card_header(strong("NEMSIS-to-SEMSTAR Variable Mapping")),
-          div(style = "padding:5px;font-size:.85em", tableOutput("table_nemsis_mapping"),
-            p(class = "text-muted small mt-2", "NEMSIS = National EMS Information System. The full mapping is in the data dictionary of the project."))))),
+        card(card_header(strong("How to read the mapping")),
+          div(style = "padding:10px;font-size:.9em;line-height:1.55",
+            p("The table below lists all 86 core and 82 expanded SEMSTAR metrics with the data elements they map to (NEMSIS, NTDS, ITDX or manual entry) and the field that stores each one in TransfuseR."),
+            p(strong("Not collected"), " marks a metric this build has no field for."),
+            p("Search the table for an element number such as eVitals.10, a metric name, or a field.")))),
+      card(card_header(strong("NEMSIS-to-SEMSTAR Variable Mapping (all core and expanded metrics)")), card_body(fillable = FALSE, DTOutput("table_nemsis_mapping")))),
 
     nav_spacer(),
     nav_item(uiOutput("who", inline = TRUE))
@@ -258,6 +282,7 @@ server <- function(input, output, session) {
     dark(!identical(query$theme, "light"))
     name <- tf_login(con, query$token)
     if (!is.null(name)) { user(name); raw(tf_load(con, name)) }
+    if (identical(query$tab, "reports")) nav_select("tabs", "Stakeholder Reports")
     checked(TRUE)
   }, once = TRUE)
   observeEvent(input$refresh, raw(tf_load(con, user())))
@@ -289,7 +314,8 @@ server <- function(input, output, session) {
       hr(),
       div(class = "tf-note", strong("Reporting scope: "), "prehospital transfusions in the records you can see. Linked PCRs count as one patient.", br(),
           strong("Hospital outcomes: "), sprintf("%d follow-up record(s) you can see.", nrow(raw()$encounters)), br(),
-          strong("Loaded: "), format(Sys.time(), "%B %d, %Y %H:%M UTC", tz = "UTC")))
+          strong("Times: "), "local time of each patient's transporting agency, 24-hour clock.", br(),
+          strong("Loaded: "), report_now()))
   })
   outputOptions(output, "filters", suspendWhenHidden = FALSE)
 
@@ -434,8 +460,8 @@ server <- function(input, output, session) {
     long <- long[!is.na(long$Value), ]
     validate(need(nrow(long) > 0, "No vital signs for this selection."))
     long$Timing <- factor(long$Timing, levels = c("Pre-Transfusion", "Post-Transfusion"))
-    styled(plot_ly(long, x = ~Metric, y = ~Value, color = ~Timing, colors = c(RED, TEAL), type = "box"), boxmode = "group") %>%
-      layout(yaxis = list(title = "Value (mmHg / bpm)"), xaxis = list(title = ""))
+    suppressWarnings(styled(plot_ly(long, x = ~Metric, y = ~Value, color = ~Timing, colors = c(RED, TEAL), type = "box")) %>%
+      layout(boxmode = "group", yaxis = list(title = "Value (mmHg / bpm)"), xaxis = list(title = "")))
   })
   plot_out("plot_si_whisker", function(df) {
     long <- rbind(data.frame(Timing = "Pre-Transfusion", Value = df$ShockIndex), data.frame(Timing = "Post-Transfusion", Value = df$ShockIndex_Post))
@@ -477,6 +503,21 @@ server <- function(input, output, session) {
     gg(function() ggplot(counts, aes(Count, Value, fill = Agency)) + geom_col(alpha = 0.85, position = "stack") + scale_fill_manual(values = agency_colours(df)) +
          tf_theme() + labs(x = "Patients", y = NULL, fill = "Agency"), margin = list(l = margin_left, r = 30, t = 30, b = 50))
   }
+  plot_out("plot_time_of_day", function(df) {
+    x <- df[!is.na(df$LocalHour), ]
+    validate(need(nrow(x) > 0, "No call times for this selection."))
+    counts <- as.data.frame(table(Hour = factor(x$LocalHour, levels = 0:23), Agency = x$Agency), responseName = "Patients")
+    counts$Label <- sprintf("%02d:00", as.integer(as.character(counts$Hour)))
+    gg(function() ggplot(counts, aes(Label, Patients, fill = Agency, text = paste0(Label, " to ", sub(":00", ":59", Label), "<br>", Agency, ": ", Patients))) +
+         geom_col(alpha = 0.9) + scale_fill_manual(values = agency_colours(df)) + tf_theme() +
+         labs(x = "Hour of the 911 call (local time, 24-hour clock)", y = "Patients", fill = "Agency") + theme(axis.text.x = element_text(angle = 90, vjust = 0.5)), tooltip = "text")
+  })
+  plot_out("plot_weekday", function(df) {
+    days <- c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    counts <- as.data.frame(table(Day = factor(df$Weekday, levels = days), Agency = df$Agency), responseName = "Patients")
+    gg(function() ggplot(counts, aes(Day, Patients, fill = Agency)) + geom_col(alpha = 0.9) + scale_fill_manual(values = agency_colours(df)) + tf_theme() +
+         labs(x = NULL, y = "Patients", fill = "Agency"))
+  })
   plot_out("plot_race_bar", function(df) bar_by_agency(df, "Race", 160))
   plot_out("plot_injury_cause", function(df) bar_by_agency(df, "InjuryCause", 200))
   plot_out("plot_primary_symptom", function(df) bar_by_agency(df, "PrimarySymptom", 240))
@@ -523,7 +564,7 @@ server <- function(input, output, session) {
       out <- c(if (p > 0) paste0("PRBC (", p, ")"), if (pl > 0) paste0("Plasma (", pl, ")"), if (plt > 0) paste0("Plt (", plt, ")"), if (w > 0) paste0("Whole Blood (", w, ")"))
       if (length(out)) paste(out, collapse = ", ") else "Other"
     }, df$PRBC_Count, df$Plasma_Count, df$Platelet_Count, df$WB_Count)
-    data.frame(`Patient` = df$PatientID, `Incident Date` = df$IncidentDate, `EMS Agency` = df$Agency, PCRs = df$PCRs, Etiology = df$Etiology, Age = df$Age, Sex = df$Gender,
+    data.frame(`Patient` = df$PatientID, `911 Call (local time)` = df$PSAPTime, `First Blood (local time)` = df$FirstBloodTime, `EMS Agency` = df$Agency, PCRs = df$PCRs, Etiology = df$Etiology, Age = df$Age, Sex = df$Gender,
       Race = df$Race, `Scene ZIP` = df$SceneZIP, `Vitals (BP/HR/SpO2)` = paste0("BP: ", df$SBP, "/", df$DBP, " | HR: ", df$HR, " | SpO2: ", df$SpO2, "%"),
       `Shock Index` = df$ShockIndex, `SEMSTAR Cohort` = df$Cohort, `Transfused Blood` = if (nrow(df)) as.character(unlist(products)) else character(0),
       `PSAP to Blood` = mins(df$TimePSAPToBlood), `Scene to Blood` = mins(df$TimeToBlood), `TXA Given?` = yes(df$TXA_Given),
@@ -567,13 +608,57 @@ server <- function(input, output, session) {
                       from = as.character(input$filter_date[1]), to = as.character(input$filter_date[2])))
     })
 
-  output$table_nemsis_mapping <- renderTable(data.frame(
-    `SEMSTAR Element` = c("EMS agency", "Patient age", "Patient sex", "Patient race", "PSAP call time", "Scene arrival time", "Pre-transfusion SBP",
-      "Pre-transfusion heart rate", "Pre-transfusion responsiveness", "Transfused product type", "Product administration time", "Product volume",
-      "Concomitant TXA", "Concomitant calcium", "Cardiac arrest status", "Cause of injury", "Primary impression", "Scene ZIP code", "Transporting unit"),
-    `NEMSIS Data Field` = c("eResponse.01 / .02", "ePatient.15", "ePatient.25", "ePatient.14", "eTimes.01", "eTimes.06", "eVitals.06", "eVitals.10", "eVitals.26",
-      "eMedications.03 (SNOMED CT)", "eMedications.01", "eMedications.05 / .06", "eMedications.03", "eMedications.03", "eArrest.01", "eInjury.01",
-      "eSituation.11", "eScene.19", "eDisposition.30"), check.names = FALSE))
+  output$metrics_expanded <- renderTable(expanded_metrics(dat()), striped = TRUE, width = "100%")
+  outputOptions(output, "metrics_expanded", suspendWhenHidden = FALSE)
+  output$table_nemsis_mapping <- renderDT(datatable(semstar_map, rownames = FALSE, style = "bootstrap5", class = "table-striped table-hover", filter = "top",
+    options = list(pageLength = 25, scrollX = TRUE, order = list())))
+  outputOptions(output, "table_nemsis_mapping", suspendWhenHidden = FALSE)
+
+  # ------------------------------------------------- stakeholder reports
+  output$rep_scope_ui <- renderUI({
+    req(raw(), input$rep_audience)
+    choices <- report_scopes(raw(), input$rep_audience)
+    if (!length(choices)) return(div(class = "tf-note", "Nothing in your records for this kind of report."))
+    selectInput("rep_scope", "Scope", choices = choices, selectize = FALSE)
+  })
+  output$rep_when_ui <- renderUI({
+    req(raw(), input$rep_period)
+    d <- raw()
+    years <- sort(unique(c(as.integer(format(d$responses$incident_date, "%Y")), as.integer(format(d$encounters$arrival_date, "%Y")), d$monthly$report_year,
+                           as.integer(format(Sys.Date(), "%Y")))), decreasing = TRUE)
+    years <- years[!is.na(years)]
+    year <- selectInput("rep_year", "Year", choices = years, selectize = FALSE)
+    if (input$rep_period == "month") {
+      last <- as.integer(format(seq(Sys.Date(), by = "-1 month", length.out = 2)[2], "%m"))
+      layout_columns(col_widths = c(6, 6), fill = FALSE, year, selectInput("rep_n", "Month", choices = stats::setNames(1:12, month.name), selected = last, selectize = FALSE))
+    } else if (input$rep_period == "quarter") {
+      layout_columns(col_widths = c(6, 6), fill = FALSE, year, selectInput("rep_n", "Quarter", choices = stats::setNames(1:4, paste("Quarter", 1:4)),
+                                                                           selected = max(1, (as.integer(format(Sys.Date(), "%m")) - 1) %/% 3), selectize = FALSE))
+    } else year
+  })
+  stakeholder <- reactive({
+    req(raw(), input$rep_audience, input$rep_scope, input$rep_period, input$rep_year)
+    if (input$rep_period != "year") req(input$rep_n)
+    validate(need(input$rep_scope %in% report_scopes(raw(), input$rep_audience), "Choose a scope."))
+    stakeholder_data(raw(), input$rep_audience, input$rep_scope, report_period(input$rep_period, input$rep_year, if (input$rep_period == "year") 1 else input$rep_n))
+  })
+  output$rep_preview <- renderUI({
+    rep <- stakeholder()
+    h <- report_headlines(rep)
+    value <- function(name) h$Value[h$Measure == name]
+    div(class = "tf-note mb-3", style = "font-size:.95em",
+      strong(paste0(rep$period$title, ": ", rep$scope_label)), " · ", rep$period$label, " (", format(rep$period$from, "%Y-%m-%d"), " to ", format(rep$period$to, "%Y-%m-%d"), ")", br(),
+      sprintf("%s patients transfused · %s units · %s hospital follow-up records · %d monthly program reports in the period.",
+              value("Patients transfused before hospital arrival"), value("Blood product units given"), value("Hospital follow-up records"), nrow(rep$monthly)))
+  })
+  output$rep_download <- downloadHandler(
+    filename = function() {
+      rep <- stakeholder()
+      clean <- function(x) gsub("[^A-Za-z0-9]+", "-", x)
+      paste0("TransfuseR_", clean(rep$audience_label), "_", clean(rep$scope_label), "_", clean(rep$period$label), ".pdf")
+    },
+    content = function(file) render_stakeholder_report(stakeholder(), file, user(), stakeholder_rmd),
+    contentType = "application/pdf")
 }
 
 shinyApp(ui, server)

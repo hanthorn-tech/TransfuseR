@@ -4,17 +4,19 @@
 import { withUser, type Db } from './db';
 import { badRequest, forbidden, notFound, ApiError } from './errors';
 import {
-  AGENCY_DOC, ANNUAL_DOC, FACILITY_DOC, FOLLOWUP_DOC, MONTHLY_DOC, RESPONSE_DOC, deleteDoc, loadDoc, saveDoc, type DocSpec, type Row,
+  AGENCY_DOC, ANNUAL_DOC, FACILITY_DOC, FOLLOWUP_DOC, MONTHLY_DOC, RESPONSE_DOC, SUPPLIER_DOC, deleteDoc, loadDoc, saveDoc, type DocSpec, type Row,
 } from './docs';
 import {
   AGENCY_ROLES, FACILITY_ROLES, ROLE_LABELS, canEditAgency, canEditFacility, canReadAgency, canWriteAgency, canWriteFacility,
   isAdmin, type CurrentUser,
 } from './perms';
 
-export type Option = { code: string; label: string; category: string | null; active: boolean };
+export type Option = { code: string; label: string; category: string | null; active: boolean; short?: string | null };
 export type Lists = Record<string, Option[]>;
-export type Ref = { id: string; name: string; state: string; active: boolean };
-export type Refs = { agencies: Ref[]; facilities: Ref[] };
+/** An agency, hospital or supplier in a picker. `state` is the postal abbreviation; `zone` is the IANA time zone of an agency or hospital. */
+export type Ref = { id: string; name: string; state: string | null; active: boolean; zone?: string; pending?: boolean };
+export type Refs = { agencies: Ref[]; facilities: Ref[]; suppliers?: Ref[] };
+const STATE_ABBR = (column: string) => `(select o.source_label from transfuser.choice_option o where o.set_code = 'ansi.state' and o.code = ${column})`;
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const label = (set: string, column: string) =>
@@ -25,15 +27,19 @@ export async function getLists(sets: string[]): Promise<Lists> {
   const out: Lists = Object.fromEntries(sets.map(s => [s, []]));
   if (!sets.length) return out;
   const rows = await withUser(null, db => db.query(
-    'select set_code, code, label, category, active from transfuser.choice_option where set_code = any ($1) order by set_code, sort_order, label', [sets]));
-  for (const r of rows.rows) out[r.set_code].push({ code: r.code, label: r.label, category: r.category, active: r.active });
+    'select set_code, code, label, source_label, category, active from transfuser.choice_option where set_code = any ($1) order by set_code, sort_order, label', [sets]));
+  for (const r of rows.rows) out[r.set_code].push({ code: r.code, label: r.label, category: r.category, active: r.active, short: r.set_code === 'ansi.state' ? r.source_label : null });
   return out;
 }
 
 export async function getRefs(user: CurrentUser): Promise<Refs> {
   return withUser(user.id, async db => ({
-    agencies: (await db.query('select id, name, state, active from transfuser.agency order by name')).rows,
-    facilities: (await db.query('select id, name, state, active from transfuser.facility order by name')).rows,
+    agencies: (await db.query(`select a.id, a.name, ${STATE_ABBR('a.state')} as state, a.active, transfuser.zone_name(a.time_zone, a.daylight_savings) as zone
+                               from transfuser.agency a order by a.name`)).rows,
+    facilities: (await db.query(`select f.id, f.name, ${STATE_ABBR('f.state')} as state, f.active, transfuser.zone_name(f.time_zone, f.daylight_savings) as zone
+                                 from transfuser.facility f order by f.name`)).rows,
+    suppliers: (await db.query(`select s.id, s.name, ${STATE_ABBR('s.state')} as state, s.active, s.status = 'requested' as pending
+                                from transfuser.blood_supplier s order by s.name`)).rows,
   }));
 }
 
@@ -54,7 +60,7 @@ export async function listResponses(user: CurrentUser) {
   return withUser(user.id, async db => {
     const rows = (await db.query(`
       select r.id, r.case_id, r.agency_id, r.destination_facility_id, r.unit_notified_at, r.unit_call_sign, r.age, r.is_dummy,
-             transfuser.agency_name(r.agency_id) as agency_name, f.name as destination_name,
+             transfuser.agency_name(r.agency_id) as agency_name, f.name as destination_name, transfuser.agency_zone(r.agency_id) as zone,
              ${label('local.bleeding_cause', 'r.bleeding_cause')} as bleeding_cause,
              ${label('list.Impression', 'r.primary_impression')} as primary_impression,
              (select count(*)::int from transfuser.transfusion t where t.response_id = r.id) as units,
@@ -81,7 +87,8 @@ async function casePcrs(db: Db, user: CurrentUser, caseId: string) {
     select r.id, r.agency_id, transfuser.agency_name(r.agency_id) as agency_name, r.unit_call_sign, r.unit_notified_at,
            ${label('eDisposition.30', 'r.transport_disposition')} as transport_disposition,
            (select count(*)::int from transfuser.transfusion t where t.response_id = r.id) as units,
-           c.master_response_id = r.id as is_master, c.master_locked
+           c.master_response_id = r.id as is_master, c.master_locked, transfuser.agency_zone(r.agency_id) as zone,
+           transfuser.agency_zone((select m.agency_id from transfuser.ems_response m where m.id = c.master_response_id)) as master_zone
     from transfuser.ems_response r join transfuser.patient_case c on c.id = r.case_id
     where r.case_id = $1 order by r.unit_notified_at, r.id`, [caseId])).rows;
   return rows.map(r => ({ ...r, canWrite: canWriteAgency(user, r.agency_id) }));
@@ -186,7 +193,8 @@ async function caseSummary(db: Db, caseId: string): Promise<Row | null> {
 export async function listFollowups(user: CurrentUser) {
   return withUser(user.id, async db => {
     const rows = (await db.query(`
-      select e.id, e.case_id, e.facility_id, e.ed_arrival_at, e.is_dummy, f.name as facility_name, s.unit_notified_at, s.agency_name,
+      select e.id, e.case_id, e.facility_id, e.ed_arrival_at, e.is_dummy, f.name as facility_name, transfuser.zone_name(f.time_zone, f.daylight_savings) as zone,
+             s.unit_notified_at, s.agency_name,
              s.transfusion_count, s.pcr_count,
              ${label('ntds.ed_discharge_disposition', 'e.ed_disposition')} as ed_disposition,
              ${label('local.yes_no_unknown', 'e.alive_30d')} as alive_30d
@@ -292,8 +300,19 @@ export async function getProgram(user: CurrentUser, kind: ProgramKind, id: strin
     const doc = await loadDoc(db, PROGRAM[kind].spec, id);
     if (!doc) throw notFound();
     const log = (await db.query('select * from transfuser.form_edit_log($1)', [id])).rows;
-    return { doc, canWrite: canWriteAgency(user, doc.agency_id as string), log };
+    // Counted from the PCRs, so nobody has to enter them: units and patients transfused in this agency and month.
+    const calculated = kind === 'monthly'
+      ? (await db.query('select transfuser.monthly_calculated($1, $2, $3) as c', [doc.agency_id, doc.report_year, doc.report_month])).rows[0].c
+      : null;
+    return { doc, canWrite: canWriteAgency(user, doc.agency_id as string), log, calculated };
   });
+}
+
+/** The annual statistics of an agency worked out from its twelve monthly reports. */
+export async function annualFromMonthly(user: CurrentUser, agencyId: string, year: number) {
+  if (!canReadAgency(user, agencyId)) throw forbidden();
+  if (!Number.isInteger(year)) throw badRequest('Enter the year first.');
+  return withUser(user.id, async db => (await db.query('select transfuser.annual_from_monthly($1, $2) as c', [agencyId, year])).rows[0].c);
 }
 
 export async function saveProgram(user: CurrentUser, kind: ProgramKind, id: string | null, input: Row): Promise<string> {
@@ -330,9 +349,9 @@ const ORG: Record<OrgKind, { spec: DocSpec; identity: string[]; canEdit: (u: Cur
 
 export async function listOrgs(user: CurrentUser, kind: OrgKind) {
   return withUser(user.id, async db => {
-    const rows = (await db.query(`select * from transfuser.${kind} order by name`)).rows;
+    const rows = (await db.query(`select t.*, ${STATE_ABBR('t.state')} as state_abbr from transfuser.${kind} t order by t.name`)).rows;
     if (kind === 'facility') {
-      const codes = (await db.query('select facility_id, state, code from transfuser.facility_location_code order by state, code')).rows;
+      const codes = (await db.query(`select c.facility_id, ${STATE_ABBR('c.state')} as state, c.code from transfuser.facility_location_code c order by 2, 3`)).rows;
       for (const r of rows) r.location_codes = codes.filter(c => c.facility_id === r.id).map(c => `${c.state}: ${c.code}`).join(', ');
     }
     return rows.map(r => ({ ...r, canEdit: ORG[kind].canEdit(user, r.id) }));
@@ -352,8 +371,6 @@ export async function saveOrg(user: CurrentUser, kind: OrgKind, id: string | nul
   const admin = isAdmin(user);
   if (!id && !admin) throw forbidden('Only an Admin can add agencies and hospitals.');
   if (id && !ORG[kind].canEdit(user, id)) throw forbidden();
-  for (const k of ['state']) if (typeof input[k] === 'string') input[k] = (input[k] as string).toUpperCase();
-  if (Array.isArray(input.location_codes)) for (const c of input.location_codes as Row[]) if (typeof c.state === 'string') c.state = c.state.toUpperCase();
   return withUser(user.id, db => saveDoc(db, ORG[kind].spec, id, input,
     admin ? {} : { skip: ORG[kind].identity, skipChildren: ['location_codes'] }));
 }
@@ -367,6 +384,64 @@ export async function deleteOrg(user: CurrentUser, kind: OrgKind, id: string) {
       if (n > 0) throw new ApiError(409, 'This record has data linked to it. Deactivate it instead of removing it.');
     }
     await deleteDoc(db, ORG[kind].spec, id);
+  });
+}
+
+// ---------------------------------------------------------------- suppliers
+// A shared directory of blood suppliers, so every agency names a supplier the same way. An Admin adds suppliers.
+// An Agency Admin can request one; an Admin then approves it, or merges it into a supplier that is already listed.
+
+export async function listSuppliers(user: CurrentUser) {
+  return withUser(user.id, async db => (await db.query(`
+    select s.*, ${STATE_ABBR('s.state')} as state_abbr, ${label('local.supplier_type', 's.supplier_type')} as supplier_type_label,
+           transfuser.agency_name(s.requested_by_agency_id) as requested_by_agency, f.name as facility_name,
+           (select count(*)::int from transfuser.transfusion t where t.supplier_id = s.id) as units_transfused
+    from transfuser.blood_supplier s left join transfuser.facility f on f.id = s.facility_id
+    order by s.status desc, s.name`)).rows);
+}
+
+export async function getSupplier(user: CurrentUser, id: string) {
+  return withUser(user.id, async db => {
+    const doc = await loadDoc(db, SUPPLIER_DOC, id);
+    if (!doc) throw notFound();
+    return { doc, admin: isAdmin(user) };
+  });
+}
+
+export async function saveSupplier(user: CurrentUser, id: string | null, input: Row): Promise<string> {
+  const admin = isAdmin(user);
+  if (id && !admin) throw forbidden('Only an Admin can change a supplier.');
+  let fixed: Row = {};
+  if (!id) {
+    const agency = str(input.requested_by_agency_id);
+    if (!admin && !canEditAgency(user, agency)) throw forbidden('Only an Admin adds suppliers. An Agency Admin can request one for their agency.');
+    fixed = admin ? { status: 'approved' } : { status: 'requested', requested_by_agency_id: agency };
+  }
+  return withUser(user.id, db => saveDoc(db, SUPPLIER_DOC, id, input, { fixed }));
+}
+
+export async function approveSupplier(user: CurrentUser, id: string) {
+  if (!isAdmin(user)) throw forbidden('Only an Admin can approve a supplier.');
+  return withUser(user.id, async db => {
+    const res = await db.query("update transfuser.blood_supplier set status = 'approved' where id = $1", [id]);
+    if (!res.rowCount) throw notFound();
+  });
+}
+
+/** The requested supplier is already listed: move everything recorded against the request to the existing supplier. */
+export async function mergeSupplier(user: CurrentUser, id: string, intoId: string) {
+  if (!isAdmin(user)) throw forbidden('Only an Admin can merge suppliers.');
+  if (!intoId) throw badRequest('Choose the existing supplier.');
+  return withUser(user.id, async db => { await db.query('select transfuser.merge_supplier($1, $2)', [id, intoId]); });
+}
+
+export async function deleteSupplier(user: CurrentUser, id: string) {
+  if (!isAdmin(user)) throw forbidden('Only an Admin can remove a supplier.');
+  return withUser(user.id, async db => {
+    const used = (await db.query(`select (select count(*) from transfuser.transfusion where supplier_id = $1) +
+      (select count(*) from transfuser.agency_monthly_inventory where supplier_id = $1) as n`, [id])).rows[0].n;
+    if (Number(used) > 0) throw new ApiError(409, 'This supplier is used in records. Deactivate it, or merge it into another supplier.');
+    await deleteDoc(db, SUPPLIER_DOC, id);
   });
 }
 

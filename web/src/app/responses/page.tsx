@@ -27,7 +27,7 @@ export default async function ResponsesPage() {
         <tbody>
           {rows.map(r => (
             <tr key={r.id}>
-              <td><Link href={`/responses/${r.id}`}><LocalTime iso={r.unit_notified_at} /></Link><Dummy on={r.is_dummy} /></td>
+              <td><Link href={`/responses/${r.id}`}><LocalTime iso={r.unit_notified_at} zone={r.zone} /></Link><Dummy on={r.is_dummy} /></td>
               <td>{r.agency_name}{!r.own && <span className="tag" title="A PCR of another agency, linked to one of your patients. Read only.">Linked</span>}</td>
               <td>{r.unit_call_sign ?? '—'}</td><td>{r.destination_name ?? '—'}</td><td>{r.bleeding_cause ?? '—'}</td><td>{r.units}</td>
               <td>{r.linked_pcrs > 1 ? <>{r.linked_pcrs} linked{r.is_master && <span className="tag master">Master record</span>}</> : <span className="muted">1</span>}</td>
@@ -37,7 +37,7 @@ export default async function ResponsesPage() {
           {rows.length === 0 && <tr><td colSpan={9} className="muted">No EMS responses yet.</td></tr>}
         </tbody>
       </table>
-      <p className="muted small">{rows.length} PCR{rows.length === 1 ? '' : 's'} for {new Set(rows.map(r => r.case_id)).size} patient{rows.length === 1 ? '' : 's'}. {showPhi ? 'Identifier columns are shown because you hold a Data Entry or Admin grant; each view is logged.' : 'Identifiers are not shown to Read Only accounts.'}</p>
+      <p className="muted small">Times are each agency's local time, 24-hour clock. {rows.length} PCR{rows.length === 1 ? '' : 's'} for {new Set(rows.map(r => r.case_id)).size} patient{rows.length === 1 ? '' : 's'}. {showPhi ? 'Identifier columns are shown because you hold a Data Entry or Admin grant; each view is logged.' : 'Identifiers are not shown to Read Only accounts.'}</p>
     </>
   );
 }

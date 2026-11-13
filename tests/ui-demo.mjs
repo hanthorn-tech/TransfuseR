@@ -26,6 +26,12 @@ async function signIn(username) {
   return { context, page };
 }
 const field = (page, label) => page.locator(`[aria-label="${label}"]`);
+// A date and a 24-hour time, typed the way a medic would: 2026-11-12 and 1030.
+const setTime = async (page, label, date, time, nth = 0) => {
+  await page.locator(`[aria-label="${label} date"]`).nth(nth).fill(date);
+  await field(page, label).nth(nth).fill(time);
+  await field(page, label).nth(nth).blur();
+};
 const stamp = Date.now().toString().slice(-6);
 const PCR = `DUMMY-PCR-UI-${stamp}`;
 
@@ -60,13 +66,14 @@ const PCR = `DUMMY-PCR-UI-${stamp}`;
   const agencies = await field(page, 'EMS agency').locator('option').allInnerTexts();
   check('EMS Data Entry can pick only its own agency', agencies.filter(a => a !== 'Select…').length === 1 && agencies.some(a => a.startsWith('DUMMY Alpha')));
   await field(page, 'EMS agency').selectOption({ index: 1 });
-  await field(page, 'Unit Notified by Dispatch Date/Time').fill('2026-11-12T10:30');
-  await field(page, 'Arrived at Destination Date/Time').fill('2026-11-12T11:15').catch(() => {});
+  await setTime(page, 'Unit Notified by Dispatch Date/Time', '2026-11-12', '2230');
+  check('Times are typed on a 24-hour clock: 2230 becomes 22:30', await field(page, 'Unit Notified by Dispatch Date/Time').inputValue() === '22:30');
+  check('The form says which local time zone it uses', /Times are local time on a 24-hour clock in/.test(await page.locator('form.doc').innerText()));
   await page.locator('fieldset.phi label.field', { hasText: 'Patient Care Report Number' }).locator('input').fill(PCR);
   await page.locator('fieldset.phi label.field', { hasText: 'Incident Number' }).locator('input').fill(`DUMMY-INC-UI-${stamp}`);
   for (let i = 0; i < 2; i++) {
     await page.getByRole('button', { name: 'Add transfusion' }).click();
-    await field(page, 'Transfusion started').nth(i).fill(`2026-11-12T10:5${i}`);
+    await setTime(page, 'Transfusion started', '2026-11-12', `225${i}`, i);
     await field(page, 'Blood product').nth(i).selectOption(i === 0 ? '33389009' : '116861002');
   }
   await page.screenshot({ path: `${OUT}/2-new-response.png`, fullPage: true });
@@ -77,8 +84,12 @@ const PCR = `DUMMY-PCR-UI-${stamp}`;
   const procedures = await field(page, 'Procedure').evaluateAll(els => els.map(e => e.value));
   check('The transfusion procedure (116859006) was added with it', procedures.includes('116859006'));
   check('The entered PCR number is shown to the Data Entry user', await page.locator('fieldset.phi input').first().inputValue() === PCR);
+  check('The saved time comes back as 22:30 local time', await field(page, 'Unit Notified by Dispatch Date/Time').inputValue() === '22:30'
+    && await page.locator('[aria-label="Unit Notified by Dispatch Date/Time date"]').inputValue() === '2026-11-12');
   await page.goto(`${WEB}/responses`);
-  check('The new response appears in the registry', (await page.locator('main').innerText()).includes(PCR));
+  const registryText = await page.locator('main').innerText();
+  check('The new response appears in the registry', registryText.includes(PCR));
+  check('The registry shows 24-hour local times, no AM or PM', registryText.includes('2026-11-12 22:30') && !/\d\s?[AP]M\b/.test(registryText));
   await page.screenshot({ path: `${OUT}/3-registry-data-entry.png`, fullPage: true });
 
   // 2b. Link PCRs: find another agency's PCR by its number, link it, see the master record, unlink it again.
@@ -111,6 +122,47 @@ const PCR = `DUMMY-PCR-UI-${stamp}`;
   await page.reload();
   check('The chosen mode is remembered', await page.evaluate(() => document.documentElement.dataset.theme === 'light'));
   await page.screenshot({ path: `${OUT}/3d-registry-light.png` });
+  await context.close();
+}
+
+// 2d. Agency Admin: the state is a list, the agency has a time zone, and a supplier can be requested.
+{
+  const { context, page } = await signIn('dummy-agency-admin');
+  await page.goto(`${WEB}/agencies`);
+  await page.getByRole('link', { name: 'DUMMY Alpha County EMS' }).click();
+  await field(page, 'EMS Agency State').waitFor();
+  check('The agency state is a list of states, not free text', await field(page, 'EMS Agency State').evaluate(el => el.tagName === 'SELECT' && el.options.length > 50 && el.selectedOptions[0].textContent.includes('Georgia')));
+  check('The agency form has the medical director email and phone, and the time zone',
+    await field(page, 'Medical director email').count() === 1 && await field(page, 'Medical director phone').count() === 1 && await field(page, 'EMS Agency Time Zone').count() === 1);
+  await page.goto(`${WEB}/suppliers`);
+  check('The supplier list shows type, ISBT 128 facility number and FDA identifier', /Community or regional blood center/.test(await page.locator('main').innerText()) && /D0001/.test(await page.locator('main').innerText()));
+  await page.getByRole('link', { name: 'Request a supplier' }).click();
+  await field(page, 'Supplier name').fill(`DUMMY UI Blood Bank ${stamp}`);
+  await field(page, 'Supplier type').selectOption('hospital_blood_bank');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.waitForURL(/\/suppliers\/[0-9a-f-]{36}/);
+  await page.goto(`${WEB}/suppliers`);
+  check('An Agency Admin\'s supplier request waits for an Admin', (await page.locator('main').innerText()).includes(`DUMMY UI Blood Bank ${stamp}`) && /Requests waiting for an Admin/.test(await page.locator('main').innerText()));
+  await page.goto(`${WEB}/program`);
+  await page.locator('table.list').nth(1).locator('tbody tr a').first().click();
+  await page.getByText('Counted from the PCRs for this month').waitFor();
+  check('The monthly form shows units and patients counted from the PCRs and does not ask for them',
+    /patients transfused/.test(await page.locator('main').innerText()) && await field(page, 'Patients transfused').count() === 0 && await field(page, 'On hand at the end of the month').count() >= 1);
+  await context.close();
+}
+{
+  const { context, page } = await signIn('dummy-admin');
+  await page.goto(`${WEB}/suppliers`);
+  const row = page.locator('tr', { hasText: `DUMMY UI Blood Bank ${stamp}` });
+  await row.getByRole('button', { name: 'Approve' }).click();
+  await page.locator('table.list').last().locator('tr', { hasText: `DUMMY UI Blood Bank ${stamp}` }).waitFor();
+  check('The Admin approves the supplier request', true);
+  await page.goto(`${WEB}/program/annual/new`);
+  await field(page, 'EMS agency').selectOption({ label: 'DUMMY Alpha County EMS (GA)' });
+  await field(page, 'Statistical calendar year').fill(String(new Date().getFullYear() - 1));
+  await page.getByRole('button', { name: 'Calculate from the monthly reports' }).click();
+  await page.getByText('Filled in from the twelve monthly reports').waitFor();
+  check('The annual form is filled in from the twelve monthly reports', Number(await field(page, 'EMS patient transport volume per year').inputValue()) > 1000);
   await context.close();
 }
 
@@ -206,8 +258,33 @@ const PCR = `DUMMY-PCR-UI-${stamp}`;
   await dash.waitForFunction(n => Number(document.querySelector('#kpi_total_patients')?.textContent) < n, patients, { timeout: 30000 });
   check('The agency filter narrows every figure', Number(await dash.locator('#kpi_total_patients').innerText()) < patients);
 
-  await tab('SEMSTAR Core Metrics');
+  await tab('Demographics & Injury Profile');
+  full = await open('Time of Day');
+  await full.locator('.js-plotly-plot .barlayer .point').first().waitFor({ timeout: 30000 });
+  check('The time-of-day chart uses a 24-hour local clock', /23:00/.test(await full.innerText()) && !/\b[AP]M\b/.test(await full.innerText()));
+  await close();
+
+  await tab('SEMSTAR Framework Info');
+  await dash.locator('#table_nemsis_mapping table.dataTable tbody tr').first().waitFor({ timeout: 30000 });
+  check('The variable mapping lists all 168 SEMSTAR core and expanded metrics', /of 168 entries/.test(await dash.locator('#table_nemsis_mapping').innerText()));
+
+  await tab('Stakeholder Reports');
+  await dash.locator('#rep_scope').waitFor({ timeout: 30000 });
+  await dash.locator('#rep_audience').selectOption('system');
+  await dash.locator('#rep_period').selectOption('year');
+  await dash.locator('#rep_preview').getByText('Annual report: All agencies').waitFor({ timeout: 30000 });
+  const [pdf] = await Promise.all([dash.waitForEvent('download', { timeout: 180000 }), dash.locator('#rep_download').click()]);
+  await pdf.saveAs(`${OUT}/stakeholder-report.pdf`);
+  check('A stakeholder report downloads as a PDF with the chosen scope and period',
+    fs.readFileSync(`${OUT}/stakeholder-report.pdf`).subarray(0, 5).toString() === '%PDF-' && /Annual-report|All-agencies/.test(pdf.suggestedFilename()));
+  await dash.screenshot({ path: `${OUT}/5f-dashboard-reports.png` });
+
+  await tab('SEMSTAR Metrics');
   await dash.getByText('Patients transfused before hospital arrival').waitFor({ timeout: 30000 });
+  await dash.locator('a.nav-link', { hasText: 'Expanded metrics' }).click();
+  await dash.getByText('Blood given by intraosseous route').waitFor({ timeout: 30000 });
+  check('The SEMSTAR expanded metrics are on the dashboard', /Anticoagulation/.test(await dash.locator('#metrics_expanded').innerText()) && /Not collected/.test(await dash.locator('#metrics_expanded').innerText()));
+  await dash.locator('a.nav-link', { hasText: 'Core metrics' }).click();
   const [download] = await Promise.all([dash.waitForEvent('download', { timeout: 120000 }), dash.locator('#report').click()]);
   await download.saveAs(`${OUT}/semstar-core-report.html`);
   const report = fs.readFileSync(`${OUT}/semstar-core-report.html`, 'utf8');

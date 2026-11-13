@@ -8,32 +8,31 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 
 | Element | Name | NEMSIS usage | Stored in | Notes |
 |---|---|---|---|---|
-| dAgency.01 | EMS agency | Mandatory | `transfuser.agency_annual_statistic.agency_id` |  |
-| dAgency.01 | EMS agency | Mandatory | `transfuser.agency_monthly_report.agency_id` |  |
 | dAgency.01 | EMS Agency Unique State ID | Mandatory | `transfuser.agency.state_agency_id` | Part of the agency key. |
 | dAgency.02 | EMS Agency Number | Mandatory | `transfuser.agency.agency_number` |  |
 | dAgency.03 | EMS Agency Name | Recommended | `transfuser.agency.name` |  |
-| dAgency.04 | EMS Agency State | Mandatory | `transfuser.agency.state` | Two-letter state. Part of the agency key. |
+| dAgency.04 | EMS Agency State | Mandatory | `transfuser.agency.state` | ANSI state code. Part of the agency key. |
+| dAgency.05 | EMS Agency Service Area States | Mandatory | `transfuser.agency.service_area_states` |  |
 | dAgency.09 | Primary Type of Service | Mandatory | `transfuser.agency.primary_service_type` |  |
+| dAgency.10 | Other Types of Service | Recommended | `transfuser.agency.other_service_types` |  |
 | dAgency.11 | Level of Service | Mandatory | `transfuser.agency.levels_of_service` |  |
 | dAgency.12 | Organization Status | Mandatory | `transfuser.agency.organization_status` |  |
 | dAgency.13 | Organizational Type | Mandatory | `transfuser.agency.organizational_type` |  |
-| dAgency.15 | Statistical Calendar Year | Recommended | `transfuser.agency_annual_statistic.stat_year` |  |
-| dAgency.16 | Total Primary Service Area Size | Recommended | `transfuser.agency_annual_statistic.service_area_sq_miles` |  |
-| dAgency.17 | Total Service Area Population | Recommended | `transfuser.agency_annual_statistic.service_area_population` |  |
-| dAgency.18 | 911 EMS Call Center Volume per Year | Recommended | `transfuser.agency_annual_statistic.call_center_volume` |  |
-| dAgency.19 | EMS Dispatch Volume per Year | Recommended | `transfuser.agency_annual_statistic.dispatch_volume` |  |
-| dAgency.20 | EMS Patient Transport Volume per Year | Recommended | `transfuser.agency_annual_statistic.transport_volume` | NASEMSO utilization is per 1000 EMS transports. |
-| dAgency.20 | EMS patient transports this month | Recommended | `transfuser.agency_monthly_report.ems_transports` | NASEMSO metric: Agency Utilization Tracking (use per 1000 EMS transports). |
-| dAgency.21 | EMS Patient Contact Volume per Year | Recommended | `transfuser.agency_annual_statistic.patient_contact_volume` |  |
-| dContact.02 | Program contact name | Recommended | `transfuser.agency.contact_name` |  |
+| dAgency.14 | EMS Agency Organizational Tax Status | Mandatory | `transfuser.agency.tax_status` |  |
+| dAgency.23 | EMS Agency Time Zone | Optional | `transfuser.agency.time_zone` | Times on this agency's PCRs are entered and shown in this time zone. |
+| dAgency.24 | EMS Agency Daylight Savings Time Use | Optional | `transfuser.agency.daylight_savings` | Taken as Yes when left empty. |
+| dAgency.25 | National Provider Identifier | Required | `transfuser.agency.npi` |  |
+| dAgency.26 | Fire Department ID Number | Required | `transfuser.agency.fire_department_id` |  |
+| dContact.02 | Program contact name | Recommended | `transfuser.agency.contact_name` | The person who handles this registry for the agency. |
 | dContact.02 | Medical director name | Recommended | `transfuser.agency.medical_director_name` |  |
 | dContact.05 | Street address | Recommended | `transfuser.agency.address_street` |  |
 | dContact.06 | City | Recommended | `transfuser.agency.address_city` |  |
 | dContact.08 | ZIP code | Recommended | `transfuser.agency.address_zip` |  |
 | dContact.10 | Program contact phone | Recommended | `transfuser.agency.contact_phone` |  |
+| dContact.10 | Medical director phone | Recommended | `transfuser.agency.medical_director_phone` |  |
 | dContact.10 | Agency phone | Recommended | `transfuser.agency.phone` |  |
 | dContact.11 | Program contact email | Recommended | `transfuser.agency.contact_email` |  |
+| dContact.11 | Medical director email | Recommended | `transfuser.agency.medical_director_email` |  |
 | dFacility.01 | Type of Facility | Optional | `transfuser.facility.facility_type` |  |
 | dFacility.02 | Facility Name | Optional | `transfuser.facility.name` |  |
 | dFacility.03 | Facility Location Code | Optional | `transfuser.facility_location_code.code` |  |
@@ -41,7 +40,7 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | dFacility.07 | Facility Street Address | Optional | `transfuser.facility.address_street` |  |
 | dFacility.08 | Facility City | Optional | `transfuser.facility.address_city` |  |
 | dFacility.09 | State repository | Optional | `transfuser.facility_location_code.state` | State whose facility list holds this code. |
-| dFacility.09 | Facility State | Optional | `transfuser.facility.state` | Two-letter state. |
+| dFacility.09 | Facility State | Optional | `transfuser.facility.state` | ANSI state code. |
 | dFacility.10 | Facility ZIP Code | Optional | `transfuser.facility.address_zip` |  |
 | dFacility.15 | Facility Phone Number | Optional | `transfuser.facility.phone` |  |
 | eArrest.01 | Cardiac Arrest | Required | `transfuser.cardiac_arrest.cardiac_arrest` |  |
@@ -62,10 +61,6 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | eInjury.01 | Cause of Injury | Required | `transfuser.ems_response.cause_of_injury` |  |
 | eMedications.01 | Date/Time Medication Administered | Required | `transfuser.medication_administered.administered_at` |  |
 | eMedications.01 | Transfusion started | Required | `transfuser.transfusion.started_at` | SEMSTAR core 5. |
-| eMedications.03 | Blood product | Required | `transfuser.agency_monthly_inventory.product_code` |  |
-| eMedications.03 | Units transfused | Required | `transfuser.agency_monthly_inventory.units_transfused` |  |
-| eMedications.03 | Patients transfused | Required | `transfuser.agency_monthly_report.patients_transfused` | NASEMSO metric: Appropriate Patient(s) for Administration. |
-| eMedications.03 | Blood product | Required | `transfuser.agency_monthly_supplier.product_code` |  |
 | eMedications.03 | Medication Administered | Required | `transfuser.medication_administered.medication_code` | Blood products are recorded as transfusion rows. |
 | eMedications.03 | Blood product | Required | `transfuser.transfusion.product_code` | SNOMED CT codes from the NASEMSO guidance. |
 | eMedications.04 | Medication Administered Route | Required | `transfuser.medication_administered.route` |  |
@@ -75,7 +70,6 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | eMedications.06 | Medication Dosage Units | Required | `transfuser.medication_administered.dose_units` |  |
 | eMedications.06 | Units of volume | Required | `transfuser.transfusion.volume_units` |  |
 | eMedications.07 | Response to Medication | Required | `transfuser.medication_administered.response` |  |
-| eMedications.08 | Suspected transfusion reactions reported | Required | `transfuser.agency_monthly_report.suspected_reactions` | NASEMSO metric: Adverse Reaction Reporting. |
 | eMedications.08 | Medication Complication | Required | `transfuser.medication_administered.complication` |  |
 | eMedications.08 | Complication or suspected reaction | Required | `transfuser.transfusion.complication` |  |
 | ePatient.14 | Race | Required | `transfuser.ems_response.race` |  |
@@ -99,7 +93,7 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | eScene.17 | Incident City | Recommended | `transfuser.ems_response.incident_city` | Scene city. Not an identifier. |
 | eScene.18 | Incident State | Required | `transfuser.ems_response.incident_state` |  |
 | eScene.19 | Incident ZIP Code | Required | `transfuser.ems_response.incident_zip` | Scene ZIP code. Not an identifier. Used for the heat map. |
-| eScene.21 | Incident county |  | `transfuser.ems_response.incident_county` |  |
+| eScene.21 | Incident County | Required | `transfuser.ems_response.incident_county` |  |
 | eSituation.09 | Primary Symptom | Required | `transfuser.ems_response.primary_symptom` |  |
 | eSituation.11 | Provider's Primary Impression | Required | `transfuser.ems_response.primary_impression` |  |
 | eSituation.12 | Provider's Secondary Impressions | Required | `transfuser.ems_response.secondary_impression` |  |
@@ -153,6 +147,8 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 
 | Source | Label | Stored in | Notes |
 |---|---|---|---|
+| ISBT 128 | ISBT 128 facility identification number (FIN) | `transfuser.blood_supplier.isbt_fin` | Five characters assigned by ICCBBA. The first five characters of a unit's donation identification number. |
+| FDA | FDA establishment identifier (FEI) | `transfuser.blood_supplier.fda_fei_number` | From the FDA blood establishment registration database. |
 | SEMSTAR | Cause of bleeding (SEMSTAR category) | `transfuser.ems_response.bleeding_cause` | SEMSTAR core 9-20 and expanded 8. Entered by the user; the coded detail stays in eSituation.11/.12 and eInjury.01. |
 | SEMSTAR | Patient protecting own airway | `transfuser.ems_response.airway_self_protected` | SEMSTAR core 30. Manual entry. |
 | SEMSTAR | Transfusion completed | `transfuser.transfusion.stopped_at` | *temporary.* SEMSTAR core 6. Manual entry. NASEMSO names it custom element eMedications.908. |
@@ -160,7 +156,7 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | NASEMSO | Blood product unit number | `transfuser.transfusion.unit_number` | *temporary.* Temporary local field. NASEMSO names it custom element eMedications.905. |
 | NASEMSO | Donor blood type (ABO) | `transfuser.transfusion.donor_abo` | *temporary.* Temporary local field. NASEMSO names it custom element eMedications.906. |
 | NASEMSO | Donor Rh factor | `transfuser.transfusion.donor_rh` | *temporary.* Temporary local field. NASEMSO names it custom element eMedications.907. |
-| NASEMSO | Blood facility ID number | `transfuser.transfusion.blood_facility_id` | *temporary.* Temporary local field. NASEMSO names it custom element eMedications.909. |
+| NASEMSO | Blood supplier | `transfuser.transfusion.supplier_id` | *temporary.* Temporary local field. NASEMSO names it custom element eMedications.909. Filled in from the unit number when its first five characters match a supplier's ISBT 128 facility number. |
 | SEMSTAR | PEA complex width | `transfuser.cardiac_arrest.pea_qrs` | SEMSTAR expanded 11-12. Manual review of the monitor file. |
 | SEMSTAR | Patient blood type (ABO) | `transfuser.hospital_encounter.blood_type` | SEMSTAR expanded 42. Manual entry. |
 | SEMSTAR | Patient Rh status | `transfuser.hospital_encounter.rh_status` | SEMSTAR expanded 43. Manual entry. |
@@ -174,7 +170,7 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | SEMSTAR | Alive at 72 hours after arrival | `transfuser.hospital_encounter.alive_72h` | SEMSTAR core 70. Manual entry. |
 | SEMSTAR | Alive at 30 days after arrival | `transfuser.hospital_encounter.alive_30d` | SEMSTAR core 71. Manual entry. |
 | SEMSTAR | Neurological outcome | `transfuser.hospital_encounter.neuro_outcome` | SEMSTAR core 72. Manual entry. |
-| SEMSTAR | Date and time of death | `transfuser.hospital_encounter.death_at` | SEMSTAR core 80. Manual entry. |
+| SEMSTAR | Date and time of death | `transfuser.hospital_encounter.death_at` | SEMSTAR core 80 and expanded 60. Manual entry. Days until death are derived from it. |
 | SEMSTAR | Death attributed to hemorrhage | `transfuser.hospital_encounter.death_from_hemorrhage` | SEMSTAR core 81. Manual entry. |
 | SEMSTAR | Transfusion reaction in first 24 hours | `transfuser.hospital_encounter.transfusion_reaction_24h` | SEMSTAR core 86. Manual entry. |
 | SEMSTAR | Lab | `transfuser.hospital_lab.lab_type` | SEMSTAR core 64 and expanded 36-41. Manual entry. |
@@ -184,10 +180,18 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | SEMSTAR | Result text | `transfuser.hospital_lab.result_text` | For results that are not one number (for example TEG). |
 | SEMSTAR | Reaction type | `transfuser.transfusion_reaction.reaction_type` | SEMSTAR expanded 70-82. Manual entry. |
 | SEMSTAR | Recognized at | `transfuser.transfusion_reaction.recognized_at` |  |
-| NASEMSO | Response units carrying blood products | `transfuser.agency_annual_statistic.units_carrying_blood` | NASEMSO metric: Agency Utilization Tracking. |
-| NASEMSO | Patients meeting blood inclusion criteria | `transfuser.agency_monthly_report.patients_meeting_criteria` | NASEMSO metric: Appropriate Patient(s) for Administration. |
-| AABB | Cold chain excursions | `transfuser.agency_monthly_report.cold_chain_excursions` | AABB measure named in the NASEMSO guidance: cold-chain integrity. |
-| SEMSTAR | Product subtype | `transfuser.agency_monthly_inventory.product_subtype` |  |
-| AABB | Units returned or rotated to the supplier | `transfuser.agency_monthly_inventory.units_returned` | AABB measure: traceability and final disposition. |
-| AABB | Units wasted | `transfuser.agency_monthly_inventory.units_wasted` | AABB measure: waste rate. |
-| AABB | Units expired | `transfuser.agency_monthly_inventory.units_expired` | AABB measure: waste rate. |
+| Local | Statistical calendar year | `transfuser.agency_annual_statistic.stat_year` | Based on dAgency.15, not the element itself.  |
+| Local | Total primary service area size (square miles) | `transfuser.agency_annual_statistic.service_area_size` | Based on dAgency.16, not the element itself.  |
+| Local | Total service area population | `transfuser.agency_annual_statistic.service_area_population` | Based on dAgency.17, not the element itself.  |
+| Local | EMS scene responses per year | `transfuser.agency_annual_statistic.scene_responses` | Based on dAgency.18, not the element itself.  |
+| Local | Total EMS responses per year | `transfuser.agency_annual_statistic.total_responses` | Based on dAgency.19, not the element itself.  |
+| Local | EMS patient transport volume per year | `transfuser.agency_annual_statistic.transport_volume` | Based on dAgency.20, not the element itself.  |
+| Local | EMS patient contact volume per year | `transfuser.agency_annual_statistic.patient_contact_volume` | Based on dAgency.21, not the element itself.  |
+| Local | EMS billable calls per year | `transfuser.agency_annual_statistic.billable_calls` | Based on dAgency.22, not the element itself.  |
+| Local | Total primary service area size (square miles) | `transfuser.agency_monthly_report.service_area_size` | Based on dAgency.16, not the element itself.  |
+| Local | Total service area population | `transfuser.agency_monthly_report.service_area_population` | Based on dAgency.17, not the element itself.  |
+| Local | EMS scene responses this month | `transfuser.agency_monthly_report.scene_responses` | Based on dAgency.18, not the element itself.  |
+| Local | Total EMS responses this month | `transfuser.agency_monthly_report.total_responses` | Based on dAgency.19, not the element itself.  |
+| Local | EMS patient transport volume this month | `transfuser.agency_monthly_report.transport_volume` | Based on dAgency.20, not the element itself.  |
+| Local | EMS patient contact volume this month | `transfuser.agency_monthly_report.patient_contact_volume` | Based on dAgency.21, not the element itself.  |
+| Local | EMS billable calls this month | `transfuser.agency_monthly_report.billable_calls` | Based on dAgency.22, not the element itself.  |

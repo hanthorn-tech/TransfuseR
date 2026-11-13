@@ -3,6 +3,7 @@ choice_option,transfuser,Choice option,Reference,public_read,,set_code+code,0
 agency,transfuser,EMS agency,Organization,agency_self,,state+state_agency_id,1
 facility,transfuser,Hospital,Organization,facility_self,,,1
 facility_location_code,transfuser,Hospital state location code,Organization,facility_child,facility_id,state+code,1
+blood_supplier,transfuser,Blood supplier,Organization,supplier,,,1
 app_user,transfuser,User,Access,user_self,,oidc_subject;username,1
 user_grant,transfuser,Grant,Access,grant_self,user_id,,1
 patient_case,transfuser,Patient case (one patient with one or more linked PCRs),EMS,case_self,,,1
@@ -19,7 +20,6 @@ transfusion_reaction,transfuser,Transfusion reaction,Hospital,encounter,encounte
 agency_annual_statistic,transfuser,Annual agency statistics,Program,agency,agency_id,agency_id+stat_year,1
 agency_monthly_report,transfuser,Monthly PHBT program report,Program,agency,agency_id,agency_id+report_year+report_month,1
 agency_monthly_inventory,transfuser,Monthly blood inventory,Program,monthly,monthly_id,,1
-agency_monthly_supplier,transfuser,Monthly blood supplier,Program,monthly,monthly_id,,1
 response_identifier,transfuser_phi,EMS response identifiers (PHI),PHI,none,response_id,response_id,1
 encounter_identifier,transfuser_phi,Hospital encounter identifiers (PHI),PHI,none,encounter_id,encounter_id,1
 phi_access_log,transfuser_phi,PHI access log,Audit,none,,,0

@@ -67,6 +67,8 @@ services:
       PGPASSWORD: ${REPORT_DB_PASSWORD}
       TRANSFUSER_WEB_URL: http://${PUBLIC_HOST}:${WEB_PORT}
       TRANSFUSER_BUILD: ${TRANSFUSER_BUILD:-development}
+      # Time zone for the "generated at" stamp on reports. Record times use each agency's or hospital's own time zone.
+      TRANSFUSER_TIME_ZONE: ${TRANSFUSER_TIME_ZONE:-America/New_York}
     ports:
       - "${SHINY_PORT}:3838"
     volumes:

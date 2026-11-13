@@ -3,17 +3,17 @@ dAgency.01,EMS Agency Unique State ID,Mandatory
 dAgency.02,EMS Agency Number,Mandatory
 dAgency.03,EMS Agency Name,Recommended
 dAgency.04,EMS Agency State,Mandatory
+dAgency.05,EMS Agency Service Area States,Mandatory
 dAgency.09,Primary Type of Service,Mandatory
+dAgency.10,Other Types of Service,Recommended
 dAgency.11,Level of Service,Mandatory
 dAgency.12,Organization Status,Mandatory
 dAgency.13,Organizational Type,Mandatory
-dAgency.15,Statistical Calendar Year,Recommended
-dAgency.16,Total Primary Service Area Size,Recommended
-dAgency.17,Total Service Area Population,Recommended
-dAgency.18,911 EMS Call Center Volume per Year,Recommended
-dAgency.19,EMS Dispatch Volume per Year,Recommended
-dAgency.20,EMS Patient Transport Volume per Year,Recommended
-dAgency.21,EMS Patient Contact Volume per Year,Recommended
+dAgency.14,EMS Agency Organizational Tax Status,Mandatory
+dAgency.23,EMS Agency Time Zone,Optional
+dAgency.24,EMS Agency Daylight Savings Time Use,Optional
+dAgency.25,National Provider Identifier,Required
+dAgency.26,Fire Department ID Number,Required
 dContact.02,Agency Contact Last Name,Recommended
 dContact.05,Agency Contact Address,Recommended
 dContact.06,Agency Contact City,Recommended
@@ -72,6 +72,7 @@ eScene.09,Incident Location Type,Required
 eScene.17,Incident City,Recommended
 eScene.18,Incident State,Required
 eScene.19,Incident ZIP Code,Required
+eScene.21,Incident County,Required
 eSituation.09,Primary Symptom,Required
 eSituation.11,Provider's Primary Impression,Required
 eSituation.12,Provider's Secondary Impressions,Required

@@ -127,6 +127,22 @@ function buildReference() {
   }
   writeCsv('model/nemsis_choices.csv', ['set_code', 'code', 'label', 'source_label', 'category', 'sort_order', 'active'], choices);
   console.log('wrote model/nemsis_choices.csv', choices.length);
+  // SEMSTAR core and expanded metrics with their validated data element mappings.
+  const metrics = [];
+  const clean = t => t.replace(/~~[^~]*~~\s*→?\s*/g, '').replace(/\*\(truncated\)\*/g, '').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
+  for (const [set, file] of [['Core', 'core-metrics-data-elements.md'], ['Expanded', 'expanded-metrics-data-elements.md']]) {
+    const md = p('references', 'SEMSTAR', file);
+    if (!fs.existsSync(md)) { console.warn('SEMSTAR table not found:', file); continue; }
+    for (const line of fs.readFileSync(md, 'utf8').split('\n')) {
+      const cells = line.split('|').map(c => c.trim());
+      if (!/^\d+$/.test(cells[1] || '')) continue;
+      metrics.push({ set, number: cells[1], metric: clean(cells[2]), source: clean(cells[3]), data_element: clean(cells[5]) === '—' ? '' : clean(cells[5]), status: clean(cells[6]) });
+    }
+  }
+  if (metrics.length) {
+    writeCsv('model/semstar_metrics.csv', ['set', 'number', 'metric', 'source', 'data_element', 'status'], metrics);
+    console.log('wrote model/semstar_metrics.csv', metrics.length);
+  }
 }
 
 // --------------------------------------------------------------- schema build
@@ -155,7 +171,9 @@ function loadModel() {
     if (c.type === 'ynu') c.choice_set = 'local.yes_no_unknown';
     if ((c.type === 'choice' || c.type === 'choices') && !c.choice_set) errors.push(`column ${c.table}.${c.column}: choice without a set`);
     if (c.choice_set && !sets.has(c.choice_set)) errors.push(`column ${c.table}.${c.column}: choice set ${c.choice_set} has no values`);
-    const el = elements[c.element];
+    c.basedOn = c.element.startsWith('~');
+    if (c.basedOn) c.element = c.element.slice(1);
+    const el = c.basedOn ? null : elements[c.element];
     c.label = c.label || (el && el.name) || humanize(c.column);
     c.usage = (el && el.usage) || '';
   }
@@ -228,6 +246,10 @@ function buildSchema() {
       case 'agency_self': readWrite('transfuser.can_read_agency(id)', 'transfuser.can_edit_agency(id)', A, A); break;
       case 'facility_self': readWrite('transfuser.has_any_grant()', 'transfuser.can_edit_facility(id)', A, A); break;
       case 'facility_child': readWrite('transfuser.has_any_grant()', A); break;
+      // Suppliers: a shared directory. An Agency Admin can request one; only an Admin approves, edits or removes.
+      case 'supplier':
+        readWrite(`transfuser.has_any_grant() and (status = 'approved' or ${A} or transfuser.can_read_agency(requested_by_agency_id))`, A,
+          `${A} or (status = 'requested' and transfuser.can_edit_agency(requested_by_agency_id))`, A); break;
       case 'user_self': readWrite(`id = transfuser.current_user_id() or ${A}`, A); break;
       case 'grant_self': readWrite(`user_id = transfuser.current_user_id() or ${A}`, A); break;
       case 'admin': readWrite(A, A); break;
@@ -271,7 +293,7 @@ delete from transfuser.choice_option o where not exists (select 1 from choice_lo
   for (const t of tables) {
     webModel.tables[t.table] = { schema: t.schema, label: t.label, group: t.group, scope: t.scope, parent: t.parent || null,
       columns: t.columns.map(c => ({ name: c.column, type: c.type, required: c.required === '1', ref: c.ref || null,
-        choiceSet: c.choice_set || null, element: c.element || null, source: c.source || null, section: c.section || null,
+        choiceSet: c.choice_set || null, element: c.element ? (c.basedOn ? `based on ${c.element}` : c.element) : null, source: c.source || null, section: c.section || null,
         label: c.label, ui: c.ui === '1', temp: c.temp === '1', notes: c.notes || null })) };
   }
   write('web/src/generated/model.json', JSON.stringify(webModel, null, 1) + '\n');
@@ -285,14 +307,14 @@ delete from transfuser.choice_option o where not exists (select 1 from choice_lo
     for (const t of tables.filter(x => x.group === group)) {
       dd += `\n### ${t.label} (\`${q(t)}\`)\n\n| Column | Type | Required | Element | Source | Choice set | Label | Notes |\n|---|---|---|---|---|---|---|---|\n`;
       for (const c of t.columns) {
-        dd += `| \`${c.column}\` | ${c.type}${c.ref ? ' → ' + c.ref : ''} | ${c.required === '1' ? 'yes' : ''} | ${c.element} | ${c.source} | ${c.choice_set ? '`' + c.choice_set + '`' : ''} | ${c.label} | ${c.temp === '1' ? '*temporary.* ' : ''}${c.notes} |\n`;
+        dd += `| \`${c.column}\` | ${c.type}${c.ref ? ' → ' + c.ref : ''} | ${c.required === '1' ? 'yes' : ''} | ${c.basedOn ? 'based on ' : ''}${c.element} | ${c.source} | ${c.choice_set ? '`' + c.choice_set + '`' : ''} | ${c.label} | ${c.temp === '1' ? '*temporary.* ' : ''}${c.notes} |\n`;
       }
     }
   }
   write('docs/data-dictionary.md', dd);
 
   // ---- NEMSIS and registry element mapping
-  const mapped = tables.flatMap(t => t.columns.filter(c => c.element).map(c => ({ ...c, where: `${q(t)}.${c.column}` })));
+  const mapped = tables.flatMap(t => t.columns.filter(c => c.element && !c.basedOn).map(c => ({ ...c, where: `${q(t)}.${c.column}` })));
   let map = '# Element mapping\n\nGenerated by `db/tools/build.mjs` from `model/columns.csv`. Do not edit by hand.\n\n' +
     'Each row links a source element to the column that stores it. SEMSTAR metric numbers are in the notes of `docs/data-dictionary.md`.\n';
   for (const [title, test] of [['NEMSIS 3.5.1 elements', c => NEMSIS_ELEMENT.test(c.element)], ['Registry elements (NTDS, ITDX)', c => !NEMSIS_ELEMENT.test(c.element)]]) {
@@ -301,10 +323,46 @@ delete from transfuser.choice_option o where not exists (select 1 from choice_lo
       map += `| ${c.element} | ${c.label} | ${c.usage} | \`${c.where}\` | ${c.notes} |\n`;
     }
   }
-  const manual = tables.flatMap(t => t.columns.filter(c => !c.element && ['SEMSTAR', 'NASEMSO', 'AABB'].includes(c.source)).map(c => ({ ...c, where: `${q(t)}.${c.column}` })));
+  const manual = tables.flatMap(t => t.columns.filter(c => (!c.element || c.basedOn) && ['SEMSTAR', 'NASEMSO', 'AABB', 'ISBT 128', 'FDA'].includes(c.source) || c.basedOn).map(c => ({ ...c, notes: (c.basedOn ? `Based on ${c.element}, not the element itself. ` : '') + c.notes })).map(c => ({ ...c, where: `${q(t)}.${c.column}` })));
   map += '\n## Manual entry and local fields (no standard element yet)\n\n| Source | Label | Stored in | Notes |\n|---|---|---|---|\n' +
     manual.map(c => `| ${c.source} | ${c.label} | \`${c.where}\` | ${c.temp === '1' ? '*temporary.* ' : ''}${c.notes} |`).join('\n') + '\n';
   write('docs/element-mapping.md', map);
+
+  // ---- SEMSTAR metric mapping: every core and expanded metric, its data elements, and where TransfuseR stores it
+  if (fs.existsSync(p('model/semstar_metrics.csv'))) {
+    const all = tables.flatMap(t => t.columns.map(c => ({ ...c, where: `${t.table}.${c.column}` })));
+    const byMetric = {};                                   // "Core 12" -> columns whose notes name that metric
+    for (const c of all) {
+      for (const seg of c.notes.match(/SEMSTAR[^.]*/g) || []) {
+        let set = 'Core';
+        for (const m of seg.matchAll(/(core|expanded)|(\d+)(?:-(\d+))?/gi)) {
+          if (m[1]) { set = m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(); continue; }
+          for (let n = Number(m[2]); n <= Number(m[3] || m[2]); n++) (byMetric[`${set} ${n}`] ||= []).push(c.where);
+        }
+      }
+    }
+    const rows = readCsv('model/semstar_metrics.csv').map(m => {
+      const found = new Set(byMetric[`${m.set} ${m.number}`] || []);
+      if (!found.size) {
+        for (const id of m.data_element.match(/\b[ed][A-Z][A-Za-z]+\.(?:\d+|\*)/g) || []) {
+          for (const c of all) if (!c.basedOn && (id.endsWith('*') ? c.element.startsWith(id.slice(0, -1)) : c.element === id)) found.add(c.where);
+        }
+        for (const c of all) if (c.element && !c.basedOn && !NEMSIS_ELEMENT.test(c.element) && m.data_element.includes(c.element)) found.add(c.where);
+      }
+      const list = [...found];
+      return { Set: m.set, Number: m.number, Metric: m.metric, Source: m.source, 'Data element': m.data_element || 'Manual entry',
+        'Stored in TransfuseR': list.length ? list.slice(0, 6).join(', ') + (list.length > 6 ? ', …' : '') : 'Not collected' };
+    });
+    writeCsv('r/data/semstar_mapping.csv', ['Set', 'Number', 'Metric', 'Source', 'Data element', 'Stored in TransfuseR'], rows);
+    let doc = '# SEMSTAR metric mapping\n\nGenerated by `db/tools/build.mjs`. Do not edit by hand.\n\nEvery SEMSTAR core and expanded metric, its validated data elements, and the column that stores it. ' +
+      '"Not collected" marks a metric this build has no field for.\n';
+    for (const set of ['Core', 'Expanded']) {
+      doc += `\n## ${set} metrics\n\n| # | Metric | Source | Data element | Stored in |\n|---|---|---|---|---|\n` +
+        rows.filter(r => r.Set === set).map(r => `| ${r.Number} | ${r.Metric} | ${r.Source} | ${r['Data element']} | ${r['Stored in TransfuseR'] === 'Not collected' ? '*Not collected*' : '`' + r['Stored in TransfuseR'].replace(/, /g, '`, `') + '`'} |`).join('\n') + '\n';
+    }
+    write('docs/semstar-mapping.md', doc);
+    console.log(`SEMSTAR mapping: ${rows.length} metrics, ${rows.filter(r => r['Stored in TransfuseR'] === 'Not collected').length} not collected`);
+  }
 
   // ---- purge order: children before parents
   const depth = t => { let d = 0, cur = t; while (cur.parent) { cur = byName[cur.columns.find(c => c.column === cur.parent).ref]; d++; } return d; };

@@ -84,6 +84,8 @@ case_table <- function(d, r = prepare_responses(d), centroids = zip_centroids())
   sbp <- vital(FALSE, "sbp"); dbp <- vital(FALSE, "dbp"); hr <- vital(FALSE, "heart_rate")
   sbp_post <- vital(TRUE, "sbp"); dbp_post <- vital(TRUE, "dbp"); hr_post <- vital(TRUE, "heart_rate")
   psap <- col("psap_call_at"); psap[is.na(psap)] <- r$unit_notified_at[is.na(psap)]     # fall back to the unit notified time
+  zone <- as.character(col("zone", "America/New_York"))                                  # the master record's time zone
+  incident_date <- if ("incident_date" %in% names(r)) r$incident_date else local_date(r$unit_notified_at, zone)
   impression_code <- as.character(col("impression_code")); injury_group <- decode_injury_cause(col("injury_code"))
   arrest <- r$id %in% arr$response_id[grepl("^Yes", arr$cardiac_arrest)] | (!is.na(impression_code) & impression_code == "I46.9")
   prbc <- count_of(BLOOD[["prbc"]]); plasma <- count_of(BLOOD[["plasma"]]); plt <- count_of(BLOOD[["platelets"]]); wb <- count_of(BLOOD[["whole_blood"]])
@@ -96,7 +98,10 @@ case_table <- function(d, r = prepare_responses(d), centroids = zip_centroids())
     PatientID = if (n) paste0("P-", toupper(substr(gsub("-", "", r$id), 1, 8))) else character(0),
     Agency = as.character(r$agency_name), Agencies = text_or(col("agencies"), ""), PCRs = as.integer(col("pcr_count", 1L)),
     Age = as.numeric(r$age), Gender = text_or(col("sex"), "Unknown"), Race = text_or(col("race"), "Unknown/Not Recorded"),
-    IncidentDate = as.Date(r$unit_notified_at), PSAPTime = psap, SceneArrivalTime = r$arrived_scene_at, FirstBloodTime = r$first_transfusion_at,
+    # Local time of the master record's agency, 24-hour clock. LocalHour is the hour of the 911 call, for time-of-day analysis.
+    IncidentDate = incident_date, PSAPTime = local_time(psap, zone), SceneArrivalTime = local_time(r$arrived_scene_at, zone),
+    FirstBloodTime = local_time(r$first_transfusion_at, zone), LocalHour = local_hour(psap, zone),
+    Weekday = if (n) format(incident_date, "%A") else character(0), TimeZone = zone,
     TimeToBlood = capped(interval_minutes(r$arrived_scene_at, r$first_transfusion_at), 180),
     TimePSAPToBlood = capped(interval_minutes(psap, r$first_transfusion_at), 300),
     PRBC_Count = prbc, Plasma_Count = plasma, Platelet_Count = plt, WB_Count = wb, Units = as.numeric(r$units),

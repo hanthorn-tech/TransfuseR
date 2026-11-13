@@ -20,23 +20,38 @@ insert into dummy_place values
 create function pg_temp.between(lo int, hi int) returns int language sql volatile as $$ select lo + floor(random() * (hi - lo + 1))::int $$;
 
 -- Agencies and hospitals
-insert into transfuser.agency (state, state_agency_id, agency_number, name, primary_service_type, levels_of_service, address_city, address_zip,
-  contact_name, contact_email, medical_director_name, is_phbt_program, phbt_start_date, is_dummy) values
-  ('GA', 'DUMMY-001', 'D001', 'DUMMY Alpha County EMS', pg_temp.pick('dAgency.09', '911 Response%'), array[pg_temp.pick('dAgency.11', '%Paramedic%')], 'Dummyville', '00000',
-   'DUMMY Contact Alpha', 'alpha@example.invalid', 'DUMMY Director Alpha', true, date '2025-01-01', true),
-  ('GA', 'DUMMY-002', 'D002', 'DUMMY Bravo Fire Rescue', pg_temp.pick('dAgency.09', '911 Response%'), array[pg_temp.pick('dAgency.11', '%Paramedic%')], 'Dummy Springs', '00000',
-   'DUMMY Contact Bravo', 'bravo@example.invalid', 'DUMMY Director Bravo', true, date '2025-07-01', true),
-  ('AL', 'DUMMY-003', 'D003', 'DUMMY Charlie Air Medical', pg_temp.pick('dAgency.09', '%Air%'), array[pg_temp.pick('dAgency.11', '%Paramedic%')], 'Dummy Falls', '00000',
-   'DUMMY Contact Charlie', 'charlie@example.invalid', 'DUMMY Director Charlie', false, null, true);
+insert into transfuser.agency (state, state_agency_id, agency_number, name, primary_service_type, levels_of_service, organization_status, organizational_type,
+  service_area_states, time_zone, daylight_savings, address_city, address_zip, contact_name, contact_email, contact_phone,
+  medical_director_name, medical_director_email, medical_director_phone, is_phbt_program, phbt_start_date, is_dummy) values
+  ('13', 'DUMMY-001', 'D001', 'DUMMY Alpha County EMS', pg_temp.pick('dAgency.09', '911 Response%'), array[pg_temp.pick('dAgency.11', '%Paramedic%')],
+   pg_temp.pick('dAgency.12', 'Non-Volunteer'), pg_temp.pick('dAgency.13', 'Government%'), array['13'], '1027005', '9923003', 'Dummyville', '00000',
+   'DUMMY Contact Alpha', 'alpha@example.invalid', '000-000-0101', 'DUMMY Director Alpha', 'director.alpha@example.invalid', '000-000-0111', true, date '2025-01-01', true),
+  ('13', 'DUMMY-002', 'D002', 'DUMMY Bravo Fire Rescue', pg_temp.pick('dAgency.09', '911 Response%'), array[pg_temp.pick('dAgency.11', '%Paramedic%')],
+   pg_temp.pick('dAgency.12', 'Mixed'), pg_temp.pick('dAgency.13', 'Fire%'), array['13'], '1027005', '9923003', 'Dummy Springs', '00000',
+   'DUMMY Contact Bravo', 'bravo@example.invalid', '000-000-0102', 'DUMMY Director Bravo', 'director.bravo@example.invalid', '000-000-0112', true, date '2025-07-01', true),
+  -- Charlie is based in Alabama: Central time, one hour behind the Georgia agencies it flies for.
+  ('01', 'DUMMY-003', 'D003', 'DUMMY Charlie Air Medical', pg_temp.pick('dAgency.09', '%Air%'), array[pg_temp.pick('dAgency.11', '%Paramedic%')],
+   pg_temp.pick('dAgency.12', 'Non-Volunteer'), pg_temp.pick('dAgency.13', 'Private%'), array['01', '13'], '1027007', '9923003', 'Dummy Falls', '00000',
+   'DUMMY Contact Charlie', 'charlie@example.invalid', '000-000-0103', 'DUMMY Director Charlie', 'director.charlie@example.invalid', '000-000-0113', false, null, true);
 
-insert into transfuser.facility (name, state, facility_type, address_city, address_zip, contact_name, contact_email, is_dummy) values
-  ('DUMMY Xray Regional Medical Center', 'GA', pg_temp.pick('dFacility.01', 'Hospital'), 'Dummyville', '00000', 'DUMMY Registrar Xray', 'xray@example.invalid', true),
-  ('DUMMY Yankee Community Hospital', 'GA', pg_temp.pick('dFacility.01', 'Hospital'), 'Dummy Springs', '00000', 'DUMMY Registrar Yankee', 'yankee@example.invalid', true),
-  ('DUMMY Zulu Trauma Center', 'AL', pg_temp.pick('dFacility.01', 'Hospital'), 'Dummy Falls', '00000', 'DUMMY Registrar Zulu', 'zulu@example.invalid', true);
+insert into transfuser.facility (name, state, facility_type, time_zone, daylight_savings, address_city, address_zip, contact_name, contact_email, is_dummy) values
+  ('DUMMY Xray Regional Medical Center', '13', pg_temp.pick('dFacility.01', 'Hospital'), '1027005', '9923003', 'Dummyville', '00000', 'DUMMY Registrar Xray', 'xray@example.invalid', true),
+  ('DUMMY Yankee Community Hospital', '13', pg_temp.pick('dFacility.01', 'Hospital'), '1027005', '9923003', 'Dummy Springs', '00000', 'DUMMY Registrar Yankee', 'yankee@example.invalid', true),
+  ('DUMMY Zulu Trauma Center', '01', pg_temp.pick('dFacility.01', 'Hospital'), '1027007', '9923003', 'Dummy Falls', '00000', 'DUMMY Registrar Zulu', 'zulu@example.invalid', true);
 insert into transfuser.facility_location_code (facility_id, state, code)
   select id, state, 'DUMMY-' || upper(substr(split_part(name, ' ', 2), 1, 1)) || '01' from transfuser.facility where is_dummy;
 insert into transfuser.facility_location_code (facility_id, state, code)
-  select id, 'AL', 'DUMMY-X02' from transfuser.facility where name = 'DUMMY Xray Regional Medical Center';
+  select id, '01', 'DUMMY-X02' from transfuser.facility where name = 'DUMMY Xray Regional Medical Center';
+
+-- Blood suppliers. The DUMMY FINs are not real ISBT 128 facility numbers.
+insert into transfuser.blood_supplier (name, supplier_type, isbt_fin, fda_fei_number, aabb_accredited, facility_id, address_city, state, contact_name, contact_email, status, is_dummy)
+  select 'DUMMY Regional Blood Center', 'community_blood_center', 'D0001', '0000000001', 'yes', null, 'Dummyville', '13', 'DUMMY Donor Services', 'blood.center@example.invalid', 'approved', true
+  union all
+  select 'DUMMY Xray Hospital Blood Bank', 'hospital_blood_bank', 'D0002', '0000000002', 'yes', f.id, 'Dummyville', '13', 'DUMMY Blood Bank Supervisor', 'xray.bloodbank@example.invalid', 'approved', true
+    from transfuser.facility f where f.name = 'DUMMY Xray Regional Medical Center';
+insert into transfuser.blood_supplier (name, supplier_type, address_city, state, status, requested_by_agency_id, request_note, is_dummy)
+  select 'DUMMY Regional Blood Ctr (Macon branch)', 'community_blood_center', 'Dummy Springs', '13', 'requested', a.id, 'DUMMY request: may be the same as DUMMY Regional Blood Center.', true
+  from transfuser.agency a where a.state_agency_id = 'DUMMY-002';
 
 -- Users: one for each role, one with mixed grants, one with none. They sign in with the Keycloak users made by load.sh.
 insert into transfuser.app_user (username, display_name, email, is_dummy)
@@ -95,7 +110,7 @@ begin
       v_trauma := pg_temp.chance(0.72);
       v_shock := pg_temp.chance(0.6);
       v_units := case when pg_temp.chance(0.55) then 1 when pg_temp.chance(0.7) then 2 else 3 end;
-      select id into v_facility from transfuser.facility where is_dummy and state = 'GA' order by random() limit 1;
+      select id into v_facility from transfuser.facility where is_dummy and state = '13' order by random() limit 1;
       select * into v_place from dummy_place where agency = v_agency.state_agency_id order by random() limit 1;
 
       insert into transfuser.ems_response (agency_id, unit_call_sign, service_requested, destination_facility_id, transport_disposition, psap_call_at, unit_notified_at,
@@ -105,7 +120,7 @@ begin
       values (v_agency.id, 'DUMMY-M' || pg_temp.between(1, 9), pg_temp.pick('eResponse.05', '%911%'), v_facility, '4230001',
           v_notified - interval '2 minutes', v_notified, v_notified + interval '1 minute', v_scene, v_scene + interval '2 minutes',
           v_scene + pg_temp.between(8, 24) * interval '1 minute', v_dest, v_dest + interval '6 minutes', v_dest + interval '35 minutes',
-          pg_temp.pick('list.IncidentLocationType'), v_place.city, v_place.county, 'GA', v_place.zip, pg_temp.between(16, 88), pg_temp.pick('ePatient.16', 'Years'), pg_temp.pick('ePatient.25', '%ale'),
+          pg_temp.pick('list.IncidentLocationType'), v_place.city, v_place.county, '13', v_place.zip, pg_temp.between(16, 88), pg_temp.pick('ePatient.16', 'Years'), pg_temp.pick('ePatient.25', '%ale'),
           array[pg_temp.pick('ePatient.14')], pg_temp.between(52, 118), pg_temp.pick('list.Symptom'), pg_temp.pick('list.Impression'),
           case when v_trauma then pg_temp.pick('list.CauseOfInjury') end,
           case when v_trauma then (array['shooting', 'stabbing', 'mvc', 'mvc', 'fall', 'assault', 'pedestrian_struck', 'blast'])[pg_temp.between(1, 8)]
@@ -147,12 +162,12 @@ begin
         values (v_response, v_tx + interval '4 minutes', pg_temp.pick('list.Medication', '%calcium%'), pg_temp.pick('eMedications.04', 'Intravenous%'), 1, pg_temp.pick('eMedications.06', 'Grams%'));
       end if;
 
-      insert into transfuser.transfusion (response_id, started_at, stopped_at, product_code, product_subtype, route, volume, volume_units, unit_number, donor_abo, donor_rh, blood_facility_id)
+      insert into transfuser.transfusion (response_id, started_at, stopped_at, product_code, product_subtype, route, volume, volume_units, unit_number, donor_abo, donor_rh)
       select v_response, v_tx + (u - 1) * interval '11 minutes', v_tx + (u - 1) * interval '11 minutes' + pg_temp.between(6, 14) * interval '1 minute',
              p.code, case p.code when '33389009' then 'ltowb' when '116861002' then 'liquid_plasma' end,
              pg_temp.pick('eMedications.04', case when pg_temp.chance(0.85) then 'Intravenous%' else 'Intraosseous%' end),
              case p.code when '33389009' then 500 when '116861002' then 250 else 300 end, pg_temp.pick('eMedications.06', 'Milliliters%'),
-             'DUMMY-W' || lpad((v_n * 10 + u)::text, 6, '0'), 'O', (array['positive', 'positive', 'negative'])[pg_temp.between(1, 3)], 'DUMMY-BLOODBANK-1'
+             (array['D0001', 'D0001', 'D0002'])[pg_temp.between(1, 3) + 0 * u] || '26' || lpad((v_n * 10 + u)::text, 6, '0'), 'O', (array['positive', 'positive', 'negative'])[pg_temp.between(1, 3)]
       from generate_series(1, v_units) u
       cross join lateral (select (array['33389009', '33389009', '33389009', '71493000', '116861002'])[pg_temp.between(1, 5) + 0 * u] as code) p;
 
@@ -218,7 +233,7 @@ begin
         arrived_scene_at, arrived_patient_at, incident_location_type, incident_city, incident_county, incident_zip, incident_state, age, age_units, sex, bleeding_cause, notes)
     values (v_bravo, 'DUMMY-QRV' || v_n, v_main.service_requested, '4230005', v_main.unit_notified_at - interval '1 minute', v_main.unit_notified_at,
         v_main.arrived_scene_at - interval '6 minutes', v_main.arrived_scene_at - interval '5 minutes', v_main.incident_location_type,
-        v_main.incident_city, v_main.incident_county, v_main.incident_zip, 'GA',
+        v_main.incident_city, v_main.incident_county, v_main.incident_zip, '13',
         v_main.age, v_main.age_units, v_main.sex, v_main.bleeding_cause, 'DUMMY first-response unit, linked to the transporting PCR')
     returning id into v_new;
     insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number)
@@ -229,7 +244,7 @@ begin
       insert into transfuser.procedure_performed (response_id, performed_at, procedure_code) values (v_new, v_main.arrived_scene_at - interval '2 minutes', '116859006');
       insert into transfuser.transfusion (response_id, started_at, stopped_at, product_code, product_subtype, route, volume, volume_units, unit_number, donor_abo, donor_rh)
       values (v_new, v_main.arrived_scene_at - interval '2 minutes', v_main.arrived_scene_at + interval '8 minutes', '33389009', 'ltowb',
-              pg_temp.pick('eMedications.04', 'Intravenous%'), 500, pg_temp.pick('eMedications.06', 'Milliliters%'), 'DUMMY-WQ' || lpad(v_n::text, 5, '0'), 'O', 'positive');
+              pg_temp.pick('eMedications.04', 'Intravenous%'), 500, pg_temp.pick('eMedications.06', 'Milliliters%'), 'D000126' || lpad((900 + v_n)::text, 6, '0'), 'O', 'positive');
     end if;
     update transfuser.ems_response set case_id = v_main.case_id where id = v_new;
   end loop;
@@ -246,7 +261,7 @@ begin
     values (v_charlie, 'DUMMY-AIR' || v_n, v_main.service_requested, v_main.destination_facility_id, '4230001', v_main.arrived_scene_at + interval '4 minutes',
         v_main.arrived_scene_at + interval '8 minutes', v_main.left_scene_at + interval '2 minutes', v_main.left_scene_at + interval '3 minutes',
         v_main.left_scene_at + interval '12 minutes', v_main.arrived_destination_at, v_main.transfer_of_care_at,
-        v_main.incident_city, v_main.incident_county, v_main.incident_zip, 'GA', v_main.age, v_main.age_units, v_main.sex, v_main.weight_kg, v_main.primary_impression, v_main.cause_of_injury, v_main.bleeding_cause,
+        v_main.incident_city, v_main.incident_county, v_main.incident_zip, '13', v_main.age, v_main.age_units, v_main.sex, v_main.weight_kg, v_main.primary_impression, v_main.cause_of_injury, v_main.bleeding_cause,
         'DUMMY flight, linked to the ground PCR that gave the blood')
     returning id into v_new;
     insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number)
@@ -261,32 +276,29 @@ begin
   end loop;
 end $$;
 
--- Program forms: annual statistics for two years, monthly reports for the last 12 months
-insert into transfuser.agency_annual_statistic (agency_id, stat_year, status, service_area_sq_miles, service_area_population, call_center_volume,
-    dispatch_volume, transport_volume, patient_contact_volume, units_carrying_blood, providers_trained_phbt, notes)
-  select a.id, y, case when y < extract(year from now())::int then 'submitted' else 'draft' end, pg_temp.between(180, 900), pg_temp.between(40, 400) * 1000,
-         pg_temp.between(20, 60) * 1000, pg_temp.between(12, 40) * 1000, pg_temp.between(8, 26) * 1000, pg_temp.between(10, 30) * 1000,
-         case when a.is_phbt_program then pg_temp.between(1, 6) else 0 end, case when a.is_phbt_program then pg_temp.between(8, 60) else 0 end, 'DUMMY annual statistics'
-  from transfuser.agency a cross join generate_series(extract(year from now())::int - 1, extract(year from now())::int) y
-  where a.is_dummy;
-
-insert into transfuser.agency_monthly_report (agency_id, report_year, report_month, status, ems_transports, patients_meeting_criteria, patients_transfused,
-    suspected_reactions, cold_chain_excursions, notes)
+-- Program forms. Monthly reports for the last 12 months and for every month of last year; annual statistics for last year.
+insert into transfuser.agency_monthly_report (agency_id, report_year, report_month, status, program_status, service_area_size, service_area_population,
+    scene_responses, total_responses, transport_volume, patient_contact_volume, billable_calls, notes)
   select a.id, extract(year from m)::int, extract(month from m)::int, case when m < date_trunc('month', now()) then 'submitted' else 'draft' end,
-         pg_temp.between(700, 2200), t.n + pg_temp.between(0, 3), t.n, case when pg_temp.chance(0.1) then 1 else 0 end, case when pg_temp.chance(0.12) then 1 else 0 end,
+         case when a.is_phbt_program then 'active' end, 420, 96000, v.scene, v.scene + pg_temp.between(150, 400), round(v.scene * 0.68), round(v.scene * 0.82), round(v.scene * 0.6),
          'DUMMY monthly report'
   from transfuser.agency a
-  cross join generate_series(date_trunc('month', now()) - interval '11 months', date_trunc('month', now()), interval '1 month') m
-  cross join lateral (select count(*)::int as n from transfuser.ems_response r where r.agency_id = a.id and date_trunc('month', r.unit_notified_at) = m) t
-  where a.is_dummy and a.is_phbt_program;
+  cross join generate_series(least(date_trunc('year', now()) - interval '1 year', date_trunc('month', now()) - interval '11 months'), date_trunc('month', now()), interval '1 month') m
+  cross join lateral (select pg_temp.between(900, 1600) + 0 * extract(month from m)::int as scene) v
+  where a.is_dummy;
 
-insert into transfuser.agency_monthly_inventory (monthly_id, product_code, product_subtype, units_start, units_received, units_transfused, units_returned, units_wasted, units_expired)
-  select r.id, p.code, p.subtype, 4, pg_temp.between(4, 10), t.n, pg_temp.between(2, 6), case when pg_temp.chance(0.15) then 1 else 0 end, case when pg_temp.chance(0.2) then 1 else 0 end
+-- Inventory by product and supplier. Units transfused are not entered: they are counted from the PCRs.
+insert into transfuser.agency_monthly_inventory (monthly_id, product_category, supplier_id, units_on_hand, units_received, units_returned, units_expired, units_wasted)
+  select r.id, p.category, s.id, pg_temp.between(2, 6), pg_temp.between(4, 10), pg_temp.between(1, 5), case when pg_temp.chance(0.2) then 1 else 0 end, case when pg_temp.chance(0.15) then 1 else 0 end
   from transfuser.agency_monthly_report r
-  cross join (values ('33389009', 'ltowb'), ('116861002', 'liquid_plasma')) as p(code, subtype)
-  cross join lateral (select count(*)::int as n from transfuser.transfusion x join transfuser.ems_response e on e.id = x.response_id
-                      where e.agency_id = r.agency_id and x.product_code = p.code
-                        and extract(year from e.unit_notified_at) = r.report_year and extract(month from e.unit_notified_at) = r.report_month) t
+  join transfuser.agency a on a.id = r.agency_id and a.is_phbt_program
+  cross join (values ('whole_blood', 'DUMMY Regional Blood Center'), ('plasma', 'DUMMY Regional Blood Center'), ('prbc', 'DUMMY Xray Hospital Blood Bank')) as p(category, supplier)
+  join transfuser.blood_supplier s on s.name = p.supplier
   where r.is_dummy;
-insert into transfuser.agency_monthly_supplier (monthly_id, supplier_name, product_code, units_supplied, notes)
-  select r.id, 'DUMMY Regional Blood Center', '33389009', pg_temp.between(4, 10), 'DUMMY supplier' from transfuser.agency_monthly_report r where r.is_dummy;
+
+insert into transfuser.agency_annual_statistic (agency_id, stat_year, status, service_area_size, service_area_population, scene_responses, total_responses,
+    transport_volume, patient_contact_volume, billable_calls, notes)
+  select a.id, extract(year from now())::int - 1, 'submitted', 420, 96000, sum(m.scene_responses), sum(m.total_responses), sum(m.transport_volume),
+         sum(m.patient_contact_volume), sum(m.billable_calls), 'DUMMY annual statistics, calculated from the twelve monthly reports'
+  from transfuser.agency a join transfuser.agency_monthly_report m on m.agency_id = a.id and m.report_year = extract(year from now())::int - 1
+  where a.is_dummy group by a.id;

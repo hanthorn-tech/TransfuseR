@@ -7,10 +7,30 @@ alter table transfuser.user_grant add constraint user_grant_scope_check check (
   (role in ('admin', 'all_data_entry', 'all_ems_data_entry', 'all_hospital_data_entry', 'all_read_only',
             'all_ems_read_only', 'all_hospital_read_only') and agency_id is null and facility_id is null));
 create unique index user_grant_unique on transfuser.user_grant (user_id, role, agency_id, facility_id) nulls not distinct;
-alter table transfuser.agency add constraint agency_state_check check (state ~ '^[A-Z]{2}$');
-alter table transfuser.facility add constraint facility_state_check check (state ~ '^[A-Z]{2}$');
-alter table transfuser.facility_location_code add constraint facility_location_code_state_check check (state ~ '^[A-Z]{2}$');
 alter table transfuser.agency_monthly_report add constraint agency_monthly_report_month_check check (report_month between 1 and 12);
+create unique index agency_monthly_inventory_unique on transfuser.agency_monthly_inventory (monthly_id, product_category, supplier_id) nulls not distinct;
+alter table transfuser.blood_supplier add constraint blood_supplier_fin_check check (isbt_fin is null or isbt_fin ~ '^[A-Z0-9]{5}$');
+
+-- Local time. EMS works in local time on a 24-hour clock. Times are stored as instants and shown in the time zone
+-- of the agency or hospital they belong to. The NEMSIS time zone (dAgency.23) and daylight saving flag (dAgency.24)
+-- give the zone name the database uses for the conversion.
+create function transfuser.zone_name(p_time_zone text, p_daylight_savings text) returns text language sql immutable as $$
+  select case when coalesce(p_daylight_savings, '9923003') = '9923003' then   -- uses daylight saving time
+    case p_time_zone when '1027003' then 'America/Halifax' when '1027005' then 'America/New_York' when '1027007' then 'America/Chicago'
+      when '1027009' then 'America/Denver' when '1027011' then 'America/Los_Angeles' when '1027013' then 'America/Anchorage'
+      when '1027015' then 'Pacific/Honolulu' when '1027017' then 'Pacific/Pago_Pago' else 'America/New_York' end
+  else
+    case p_time_zone when '1027003' then 'America/Puerto_Rico' when '1027005' then 'Etc/GMT+5' when '1027007' then 'Etc/GMT+6'
+      when '1027009' then 'America/Phoenix' when '1027011' then 'Etc/GMT+8' when '1027013' then 'Etc/GMT+9'
+      when '1027015' then 'Pacific/Honolulu' when '1027017' then 'Pacific/Pago_Pago' else 'America/New_York' end
+  end
+$$;
+create function transfuser.agency_zone(p_agency uuid) returns text language sql stable security definer set search_path = pg_temp as $$
+  select coalesce((select transfuser.zone_name(time_zone, daylight_savings) from transfuser.agency where id = p_agency), 'America/New_York')
+$$;
+create function transfuser.facility_zone(p_facility uuid) returns text language sql stable security definer set search_path = pg_temp as $$
+  select coalesce((select transfuser.zone_name(time_zone, daylight_savings) from transfuser.facility where id = p_facility), 'America/New_York')
+$$;
 
 -- True when the current user holds one of p_all, or one of p_scoped for the given agency or hospital.
 create function transfuser.user_has(p_all text[], p_scoped text[], p_agency uuid, p_facility uuid) returns boolean

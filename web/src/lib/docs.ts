@@ -29,11 +29,9 @@ export const FOLLOWUP_DOC: DocSpec = {
 export const ANNUAL_DOC: DocSpec = { root: 'agency_annual_statistic', children: [] };
 export const MONTHLY_DOC: DocSpec = {
   root: 'agency_monthly_report',
-  children: [
-    { key: 'inventory', table: 'agency_monthly_inventory', fk: 'monthly_id' },
-    { key: 'suppliers', table: 'agency_monthly_supplier', fk: 'monthly_id' },
-  ],
+  children: [{ key: 'inventory', table: 'agency_monthly_inventory', fk: 'monthly_id' }],
 };
+export const SUPPLIER_DOC: DocSpec = { root: 'blood_supplier', children: [] };
 export const AGENCY_DOC: DocSpec = { root: 'agency', children: [] };
 export const FACILITY_DOC: DocSpec = {
   root: 'facility',
@@ -51,6 +49,8 @@ function values(name: string, input: Row, fixed: Row, skip: string[] = []): Row 
   const missing: string[] = [];
   for (const col of formColumns(name)) {
     if (col.name in fixed || skip.includes(col.name)) continue;
+    // A yes/no value that was not sent keeps its stored value, or the column's default on a new record.
+    if (col.type === 'bool' && input[col.name] === undefined) continue;
     const v = coerce(col, input[col.name]);
     if (col.required && (v === null || v === '')) missing.push(col.label);
     out[col.name] = v;

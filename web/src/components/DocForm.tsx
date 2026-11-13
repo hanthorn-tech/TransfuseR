@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { formColumns, table, type Column } from '@/lib/model';
+import { browserZone, fromZoned, tidyTime, toZoned, zoneAbbreviation } from '@/lib/time';
 import type { Lists, Refs } from '@/lib/services';
 
 type Row = Record<string, unknown>;
@@ -28,16 +29,34 @@ type Props = {
   statusButtons?: boolean;
   /** EMS response: keep the NASEMSO procedure and blood product rule. */
   transfusionRule?: boolean;
+  /** The time zone of the record, when it does not follow the selected agency or hospital. */
+  zone?: string;
+  /** Annual statistics: offer to fill the form from the twelve monthly reports. */
+  annualCalc?: boolean;
 };
 
 const TRANSFUSION_PROCEDURE = '116859006';
-const pad = (n: number) => String(n).padStart(2, '0');
-const toLocal = (iso: unknown) => {
-  if (!iso) return '';
-  const d = new Date(String(iso));
-  return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-const fromLocal = (v: string) => (v ? new Date(v).toISOString() : null);
+/** Date and 24-hour time in the record's time zone. The value is an instant (ISO text) once both parts are valid. */
+function DateTimeInput({ value, zone, disabled, label, onChange }: { value: unknown; zone: string; disabled: boolean; label: string; onChange: (v: string | null) => void }) {
+  const [local, setLocal] = useState(() => toZoned(value, zone));
+  const [bad, setBad] = useState(false);
+  useEffect(() => { setLocal(toZoned(value, zone)); setBad(false); }, [value, zone]);
+  function commit(date: string, time: string) {
+    const tidy = tidyTime(time);
+    setLocal({ date, time: tidy });
+    if (!date && !tidy) { setBad(false); if (value) onChange(null); return; }
+    const iso = fromZoned(date, tidy, zone);
+    setBad(!iso);
+    if (iso && iso !== value) onChange(iso);
+  }
+  return (
+    <span className={'datetime' + (bad ? ' bad' : '')}>
+      <input type="date" aria-label={`${label} date`} disabled={disabled} value={local.date} onChange={e => commit(e.target.value, local.time)} />
+      <input type="text" inputMode="numeric" className="time24" placeholder="HH:MM" maxLength={5} aria-label={label} title="24-hour clock, for example 14:30"
+        disabled={disabled} value={local.time} onChange={e => setLocal({ ...local, time: e.target.value })} onBlur={e => commit(local.date, e.target.value)} />
+    </span>
+  );
+}
 
 function FieldLabel({ col }: { col: Column }) {
   return (
@@ -49,17 +68,18 @@ function FieldLabel({ col }: { col: Column }) {
   );
 }
 
-function Field({ col, value, onChange, lists, refs, disabled }: {
-  col: Column; value: unknown; onChange: (v: unknown) => void; lists: Lists; refs: Refs; disabled: boolean;
+function Field({ col, value, onChange, lists, refs, disabled, zone }: {
+  col: Column; value: unknown; onChange: (v: unknown) => void; lists: Lists; refs: Refs; disabled: boolean; zone: string;
 }) {
   const common = { disabled, 'aria-label': col.label };
   let input;
-  if (col.ref === 'agency' || col.ref === 'facility') {
-    const options = (col.ref === 'agency' ? refs.agencies : refs.facilities).filter(o => o.active || o.id === value);
+  if (col.ref === 'agency' || col.ref === 'facility' || col.ref === 'blood_supplier') {
+    const all = col.ref === 'agency' ? refs.agencies : col.ref === 'facility' ? refs.facilities : refs.suppliers ?? [];
+    const options = all.filter(o => o.active || o.id === value);
     input = (
       <select {...common} value={String(value ?? '')} onChange={e => onChange(e.target.value || null)}>
         <option value="">Select…</option>
-        {options.map(o => <option key={o.id} value={o.id}>{o.name} ({o.state})</option>)}
+        {options.map(o => <option key={o.id} value={o.id}>{o.name}{o.state ? ` (${o.state})` : ''}{o.pending ? ' · waiting for approval' : ''}</option>)}
       </select>
     );
   } else if (col.type === 'choice' || col.type === 'ynu') {
@@ -70,7 +90,7 @@ function Field({ col, value, onChange, lists, refs, disabled }: {
         <option value="">Select…</option>
         {groups.length > 1
           ? groups.map(g => <optgroup key={g} label={g}>{options.filter(o => o.category === g).map(o => <option key={o.code} value={o.code}>{o.label}</option>)}</optgroup>)
-          : options.map(o => <option key={o.code} value={o.code}>{o.label}</option>)}
+          : options.map(o => <option key={o.code} value={o.code}>{o.label}{col.choiceSet === 'ansi.state' && o.short ? ` (${o.short})` : ''}</option>)}
       </select>
     );
   } else if (col.type === 'choices') {
@@ -99,7 +119,7 @@ function Field({ col, value, onChange, lists, refs, disabled }: {
       </label>
     );
   } else if (col.type === 'timestamptz') {
-    input = <input {...common} type="datetime-local" value={toLocal(value)} onChange={e => onChange(fromLocal(e.target.value))} />;
+    input = <DateTimeInput value={value} zone={zone} disabled={disabled} label={col.label} onChange={onChange} />;
   } else if (col.type === 'date') {
     input = <input {...common} type="date" value={String(value ?? '')} onChange={e => onChange(e.target.value || null)} />;
   } else if (col.type === 'int' || col.type === 'numeric') {
@@ -123,6 +143,30 @@ export default function DocForm(props: Props) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
+  // Times belong to the agency or hospital of the record and are entered in its local time.
+  const zoneOf = (d: Row) => props.zone ?? refs.agencies.find(a => a.id === d.agency_id)?.zone ?? refs.facilities.find(f => f.id === d.facility_id)?.zone ?? null;
+  const zone = zoneOf(doc) ?? (mounted ? browserZone() : 'UTC');
+  const hasTimes = useMemo(() => [rootTable, ...childTables.map(c => c.table)].some(t => formColumns(t).some(c => c.type === 'timestamptz')), [rootTable, childTables]);
+  /** Set a root value. When the agency changes to one in another time zone, the times keep their wall-clock reading. */
+  function setRoot(name: string, v: unknown) {
+    setDoc(d => {
+      const next: Row = { ...d, [name]: v };
+      const from = zoneOf(d), to = zoneOf(next);
+      if (!from || !to || from === to) return next;
+      const move = (table: string, row: Row): Row => {
+        const out: Row = { ...row };
+        for (const c of formColumns(table)) if (c.type === 'timestamptz' && out[c.name]) { const p = toZoned(out[c.name], from); out[c.name] = fromZoned(p.date, p.time, to); }
+        return out;
+      };
+      const moved = move(rootTable, next);
+      for (const def of childTables) {
+        const rows = moved[def.key];
+        if (Array.isArray(rows)) moved[def.key] = (rows as Row[]).map(r => move(def.table, r));
+        else if (rows && typeof rows === 'object') moved[def.key] = move(def.table, rows as Row);
+      }
+      return moved;
+    });
+  }
   const rootCols = useMemo(() => formColumns(rootTable).filter(c => !props.hidden?.includes(c.name)), [rootTable, props.hidden]);
   const sections = useMemo(() => [...new Set(rootCols.map(c => c.section ?? ''))], [rootCols]);
   if (!mounted) return <p className="muted">Loading form…</p>;
@@ -166,6 +210,7 @@ export default function DocForm(props: Props) {
 
   return (
     <form className="doc" onSubmit={e => { e.preventDefault(); if (!readOnly) save(props.statusButtons ? 'draft' : undefined); }}>
+      {hasTimes && <p className="muted small">Times are local time on a 24-hour clock{zoneOf(doc) ? <> in <strong>{zoneAbbreviation(zone)}</strong> ({zone.replace(/_/g, ' ')}), the time zone of this record&apos;s {props.zone || !doc.agency_id ? 'hospital' : 'agency'}</> : ''}.</p>}
       {props.identifiers && (
         <fieldset className="phi">
           <legend>{props.identifiers.title} <span className="tag phi-tag">Identifiers (PHI)</span></legend>
@@ -187,7 +232,7 @@ export default function DocForm(props: Props) {
           <div className="grid">
             {rootCols.filter(c => (c.section ?? '') === section).map(col => (
               <Field key={col.name} col={col} value={doc[col.name]} lists={lists} refs={refs}
-                disabled={readOnly || !!props.locked?.includes(col.name)} onChange={v => setDoc(d => ({ ...d, [col.name]: v }))} />
+                zone={zone} disabled={readOnly || !!props.locked?.includes(col.name)} onChange={v => setRoot(col.name, v)} />
             ))}
           </div>
         </fieldset>
@@ -204,7 +249,7 @@ export default function DocForm(props: Props) {
               <div className="child" key={(row.id as string) ?? `new-${i}`}>
                 <div className="grid">
                   {cols.map(col => (
-                    <Field key={col.name} col={col} value={row[col.name]} lists={lists} refs={refs} disabled={readOnly}
+                    <Field key={col.name} col={col} value={row[col.name]} lists={lists} refs={refs} disabled={readOnly} zone={zone}
                       onChange={v => setRows(def, rows.map((r, j) => (j === i ? { ...r, [col.name]: v } : r)))} />
                   ))}
                 </div>
@@ -221,6 +266,20 @@ export default function DocForm(props: Props) {
         );
       })}
 
+      {props.annualCalc && !readOnly && (
+        <div className="card">
+          <button type="button" className="secondary" disabled={busy || !doc.agency_id || !doc.stat_year} onClick={async () => {
+            setMessage(null);
+            const res = await fetch(`/api/program-calc?agency_id=${doc.agency_id}&year=${doc.stat_year}`);
+            const data = await res.json();
+            if (!res.ok) return setMessage({ kind: 'error', text: data.error ?? 'Could not calculate.' });
+            if (!data.complete) return setMessage({ kind: 'info', text: `${data.months_submitted} of 12 monthly reports are submitted for ${doc.stat_year}. The annual statistics can be calculated when all twelve are in.` });
+            setDoc(d => ({ ...d, ...data.values }));
+            setMessage({ kind: 'ok', text: 'Filled in from the twelve monthly reports. Check the values, then save.' });
+          }}>Calculate from the monthly reports</button>
+          <span className="muted small" style={{ marginLeft: 10 }}>Counts are added up; service area size and population come from the latest month. Needs all twelve monthly reports submitted.</span>
+        </div>
+      )}
       {message && <p className={`message ${message.kind}`} role="status">{message.text}</p>}
       {!readOnly && (
         <div className="actions">

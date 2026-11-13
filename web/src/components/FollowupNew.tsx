@@ -56,7 +56,7 @@ export default function FollowupNew({ lists, refs, childTables, identifierFields
       <div className="card">
         <strong>Patient found.</strong>{' '}
         {found.summary
-          ? <>First unit notified <LocalTime iso={found.summary.unit_notified_at} /> · {found.summary.agencies} · {found.summary.transfusion_count} unit(s) given before arrival
+          ? <>First unit notified <LocalTime iso={found.summary.unit_notified_at} zone={refs.facilities.find(f => f.id === facility)?.zone} showZone /> · {found.summary.agencies} · {found.summary.transfusion_count} unit(s) given before arrival
             {found.summary.pcr_count > 1 ? ` · ${found.summary.pcr_count} linked PCRs` : ''}.</>
           : 'Found.'}
       </div>

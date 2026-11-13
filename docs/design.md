@@ -89,16 +89,69 @@
   drawn in the background so a card opens at once; the map is drawn when its card opens.
 - The heat map places each scene ZIP code at its centroid from the US Census ZCTA gazetteer (`r/data/zcta_centroids.csv`),
   on OpenStreetMap tiles, which the browser loads from the internet.
-- `r/R/metrics.R` computes the SEMSTAR core metric table; the dashboard's Core Metrics tab and the R Markdown report use it.
+- `r/R/metrics.R` computes the SEMSTAR core and expanded metric tables for the dashboard's SEMSTAR Metrics tab.
+- The full mapping of all 168 SEMSTAR metrics to data elements and fields is generated from the model
+  (`docs/semstar-mapping.md`, shown on the dashboard).
 - The registry CSV export holds the per-patient table. It has no identifiers; the patient label is a short form of
   the internal case key.
 
+## Local time
+
+- EMS works in local time on a 24-hour clock. The application never shows UTC or AM/PM.
+- Times are stored as instants. Every agency has a time zone and a daylight saving flag (NEMSIS dAgency.23 and
+  dAgency.24); hospitals have the same two fields. `transfuser.zone_name()` turns them into the zone the database
+  converts with.
+- Entry: a date and a time typed as HH:MM (or 1430), read as local time of the record's agency or hospital. If the
+  agency on a new PCR changes to one in another zone, the typed times keep their clock reading.
+- Display: lists, forms, the dashboard and the reports show each record in its own local time. A patient with linked
+  PCRs is shown in the master record's local time, so a PCR written in another time zone is converted and the
+  patient has one timeline. Time-of-day analysis uses that local hour.
+- Reports stamp "generated at" in `TRANSFUSER_TIME_ZONE` (set in `.env`).
+
+## States
+
+- States are stored as ANSI state codes (two digits), as NEMSIS does (`ANSIStateCode`), and picked from a list that
+  shows the name and the postal abbreviation.
+
 ## Program forms
 
-- Annual statistics use NEMSIS dAgency.15 to dAgency.21. The monthly report uses the NASEMSO benchmark metrics
-  and the AABB measures named in the NASEMSO guidance. Each field shows its source.
-- Forms are draft or submitted. A change to a submitted form, or to its inventory and supplier rows, is written
-  to `transfuser.audit_log` and listed on the form.
+- The forms ask only for what the PCRs cannot tell. Units transfused, patients transfused and documented
+  complications are counted from the PCRs (`transfuser.monthly_calculated()`), by the unit notified time in the
+  agency's local time, and shown on the monthly form.
+- **Annual agency statistics:** service area size and population, scene responses, total responses, transports,
+  patient contacts and billable calls. The fields are based on NEMSIS dAgency.15 to dAgency.22 but are the owner's
+  own definitions, so the form shows "based on" beside them.
+- **Monthly program report:** PHBT program status, the same volume fields, and the inventory by product and,
+  optionally, supplier: on hand at the end of the month, received, returned, expired and wasted.
+- `transfuser.annual_from_monthly()` works out the annual statistics from the twelve monthly reports of a year, only
+  when all twelve are submitted: counts are summed, and service area size and population come from the latest month.
+- Forms are draft or submitted. A change to a submitted form, or to its inventory rows, is written to
+  `transfuser.audit_log` and listed on the form.
+
+## Blood suppliers
+
+- One shared directory (`blood_supplier`), so every agency names a supplier the same way. A supplier has a type
+  (hospital blood bank, hospital transfusion service, community or regional blood center, military or government
+  blood program, another EMS agency, other), its ISBT 128 facility identification number (FIN), its FDA
+  establishment identifier (FEI), AABB accreditation, location and contact.
+- The FIN is the five-character code ICCBBA assigns to a facility. It is the first five characters of every unit's
+  donation identification number, so a unit number identifies its supplier: a trigger fills in the supplier of a
+  transfusion from its unit number.
+- An Admin adds suppliers. An Agency Admin can request one for their agency; the request is usable by that agency at
+  once and visible only to it and to Admins. An Admin approves the request, or merges it into the supplier that is
+  already listed, which moves the units and inventory rows recorded against the request.
+
+## Stakeholder reports
+
+- `reports/stakeholder_report.Rmd` renders to PDF (LaTeX from TinyTeX in the dashboard image). `stakeholder_data()`
+  in `r/R/reports.R` gathers the data for one audience, scope and period.
+- Audiences: an EMS agency (its patients, whether or not it transported them, and its inventory), a hospital (patients
+  it received and their outcomes), a blood supplier (its units and the inventory reported against it), a state (its
+  agencies), or all agencies. Periods: calendar month, quarter or year, by the patient's local incident date.
+- The Stakeholder Reports screen of the dashboard sets the audience, scope and period and downloads the PDF. A report
+  holds only the records its preparer can see. Counts are not suppressed.
+- Planned roll-up levels beyond these: region and federal region, between state and national. They need a region
+  assigned to each agency and are not built.
 
 ## Dummy data
 

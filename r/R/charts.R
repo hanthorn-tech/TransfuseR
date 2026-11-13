@@ -42,7 +42,8 @@ plot_scene_time <- function(r) {
 plot_monthly <- function(r) {
   x <- r[r$units > 0, , drop = FALSE]
   if (!nrow(x)) return(NULL)
-  x$month <- as.Date(format(x$unit_notified_at, "%Y-%m-01"))
+  day <- if ("incident_date" %in% names(x)) x$incident_date else as.Date(x$unit_notified_at)      # local date of the patient
+  x$month <- as.Date(format(day, "%Y-%m-01"))
   agg <- stats::aggregate(units ~ month + agency_name, data = x, FUN = length)
   ggplot2::ggplot(agg, ggplot2::aes(month, units, fill = agency_name)) + ggplot2::geom_col() +
     ggplot2::scale_fill_manual(values = c(TF_TEAL, TF_BLUE, "#b58900", "#6c71c4", "#cb4b16", "#859900", "#d33682", "#93a1a1")) +
@@ -101,7 +102,7 @@ plot_survival <- function(d) {
 registry_table <- function(r) {
   if (!nrow(r)) return(data.frame())
   data.frame(
-    `First unit notified (UTC)` = format(r$unit_notified_at, "%Y-%m-%d %H:%M"), `Transporting agency` = r$agency_name,
+    `First unit notified (local time)` = local_time(r$unit_notified_at, if ("zone" %in% names(r)) r$zone else "America/New_York"), `Transporting agency` = r$agency_name,
     PCRs = if ("pcr_count" %in% names(r)) r$pcr_count else 1L, Age = r$age, Sex = r$sex,
     `Cause of bleeding` = r$bleeding_cause, Units = r$units, `Scene min` = round(r$scene_min), `Notified to blood min` = round(r$notified_to_transfusion_min),
     `Initial SI` = round(r$initial_si, 2), `Hand-off SI` = round(r$final_si, 2), check.names = FALSE, stringsAsFactors = FALSE)

@@ -24,7 +24,7 @@ export default async function FollowupsPage() {
         <tbody>
           {rows.map(r => (
             <tr key={r.id}>
-              <td><Link href={`/followups/${r.id}`}>{r.ed_arrival_at ? <LocalTime iso={r.ed_arrival_at} /> : 'Open'}</Link><Dummy on={r.is_dummy} /></td>
+              <td><Link href={`/followups/${r.id}`}>{r.ed_arrival_at ? <LocalTime iso={r.ed_arrival_at} zone={r.zone} /> : 'Open'}</Link><Dummy on={r.is_dummy} /></td>
               <td>{r.facility_name}</td><td>{r.agency_name ?? '—'}{r.pcr_count > 1 && <span className="tag">{r.pcr_count} PCRs</span>}</td><td>{r.transfusion_count ?? '—'}</td><td>{r.ed_disposition ?? '—'}</td><td>{r.alive_30d ?? '—'}</td>
               {showPhi && <td className="phi">{r.phi ? r.mrn ?? '—' : 'hidden'}</td>}
             </tr>

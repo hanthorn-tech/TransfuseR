@@ -6,7 +6,7 @@ choice_option,source_label,text,,,,,,,,Source label,0,,
 choice_option,category,text,,,,,,,,Category,0,,
 choice_option,sort_order,int,1,0,,,,,,Sort order,0,,
 choice_option,active,bool,1,true,,,,,,Active,0,,
-agency,state,text,1,,,,dAgency.04,NEMSIS,Identity,,1,,Two-letter state. Part of the agency key.
+agency,state,choice,1,,,ansi.state,dAgency.04,NEMSIS,Identity,,1,,ANSI state code. Part of the agency key.
 agency,state_agency_id,text,1,,,,dAgency.01,NEMSIS,Identity,,1,,Part of the agency key.
 agency,agency_number,text,,,,,dAgency.02,NEMSIS,Identity,,1,,
 agency,name,text,1,,,,dAgency.03,NEMSIS,Information,,1,,
@@ -14,31 +14,57 @@ agency,primary_service_type,choice,,,,dAgency.09,dAgency.09,NEMSIS,Information,,
 agency,levels_of_service,choices,,,,dAgency.11,dAgency.11,NEMSIS,Information,,1,,
 agency,organization_status,choice,,,,dAgency.12,dAgency.12,NEMSIS,Information,,1,,
 agency,organizational_type,choice,,,,dAgency.13,dAgency.13,NEMSIS,Information,,1,,
+agency,tax_status,choice,,,,dAgency.14,dAgency.14,NEMSIS,Information,,1,,
+agency,other_service_types,choices,,,,dAgency.10,dAgency.10,NEMSIS,Information,,1,,
+agency,service_area_states,choices,,,,ansi.state,dAgency.05,NEMSIS,Information,,1,,
+agency,npi,text,,,,,dAgency.25,NEMSIS,Information,,1,,
+agency,fire_department_id,text,,,,,dAgency.26,NEMSIS,Information,,1,,
+agency,time_zone,choice,1,,,dAgency.23,dAgency.23,NEMSIS,Information,,1,,Times on this agency's PCRs are entered and shown in this time zone.
+agency,daylight_savings,choice,,,,dAgency.24,dAgency.24,NEMSIS,Information,,1,,Taken as Yes when left empty.
 agency,address_street,text,,,,,dContact.05,NEMSIS,Information,Street address,1,,
 agency,address_city,text,,,,,dContact.06,NEMSIS,Information,City,1,,
 agency,address_zip,text,,,,,dContact.08,NEMSIS,Information,ZIP code,1,,
 agency,phone,text,,,,,dContact.10,NEMSIS,Information,Agency phone,1,,
-agency,contact_name,text,,,,,dContact.02,NEMSIS,Contacts,Program contact name,1,,
+agency,contact_name,text,,,,,dContact.02,NEMSIS,Contacts,Program contact name,1,,The person who handles this registry for the agency.
 agency,contact_email,text,,,,,dContact.11,NEMSIS,Contacts,Program contact email,1,,
 agency,contact_phone,text,,,,,dContact.10,NEMSIS,Contacts,Program contact phone,1,,
 agency,medical_director_name,text,,,,,dContact.02,NEMSIS,Contacts,Medical director name,1,,
+agency,medical_director_email,text,,,,,dContact.11,NEMSIS,Contacts,Medical director email,1,,
+agency,medical_director_phone,text,,,,,dContact.10,NEMSIS,Contacts,Medical director phone,1,,
 agency,is_phbt_program,bool,1,false,,,,Local,PHBT program,Agency has a prehospital blood program,1,,
 agency,phbt_start_date,date,,,,,,Local,PHBT program,PHBT program start date,1,,
 agency,active,bool,1,true,,,,Local,Identity,Active,1,,Only an Admin can change this.
 facility,name,text,1,,,,dFacility.02,NEMSIS,Identity,,1,,
-facility,state,text,1,,,,dFacility.09,NEMSIS,Identity,,1,,Two-letter state.
+facility,state,choice,1,,,ansi.state,dFacility.09,NEMSIS,Identity,,1,,ANSI state code.
 facility,facility_type,choice,,,,dFacility.01,dFacility.01,NEMSIS,Information,,1,,
 facility,designations,choices,,,,dFacility.04,dFacility.04,NEMSIS,Information,,1,,
 facility,address_street,text,,,,,dFacility.07,NEMSIS,Information,,1,,
 facility,address_city,text,,,,,dFacility.08,NEMSIS,Information,,1,,
 facility,address_zip,text,,,,,dFacility.10,NEMSIS,Information,,1,,
 facility,phone,text,,,,,dFacility.15,NEMSIS,Information,,1,,
+facility,time_zone,choice,1,,,dAgency.23,,Local,Information,Hospital time zone,1,,Follow-up times are entered and shown in this time zone. Uses the NEMSIS time zone list.
+facility,daylight_savings,choice,,,,dAgency.24,,Local,Information,Hospital uses daylight saving time,1,,Taken as Yes when left empty.
 facility,contact_name,text,,,,,,Local,Contacts,Program contact name,1,,
 facility,contact_email,text,,,,,,Local,Contacts,Program contact email,1,,
 facility,active,bool,1,true,,,,Local,Identity,Active,1,,Only an Admin can change this.
 facility_location_code,facility_id,uuid,1,,facility,,,,,Hospital,0,,
-facility_location_code,state,text,1,,,,dFacility.09,NEMSIS,,State repository,1,,State whose facility list holds this code.
+facility_location_code,state,choice,1,,,ansi.state,dFacility.09,NEMSIS,,State repository,1,,State whose facility list holds this code.
 facility_location_code,code,text,1,,,,dFacility.03,NEMSIS,,,1,,
+blood_supplier,name,text,1,,,,,Local,Identity,Supplier name,1,,
+blood_supplier,supplier_type,choice,1,,,local.supplier_type,,Local,Identity,Supplier type,1,,
+blood_supplier,isbt_fin,text,,,,,,ISBT 128,Identity,ISBT 128 facility identification number (FIN),1,,Five characters assigned by ICCBBA. The first five characters of a unit's donation identification number.
+blood_supplier,fda_fei_number,text,,,,,,FDA,Identity,FDA establishment identifier (FEI),1,,From the FDA blood establishment registration database.
+blood_supplier,aabb_accredited,ynu,,,,,,Local,Identity,AABB accredited,1,,
+blood_supplier,facility_id,uuid,,,facility,,,Local,Identity,Hospital (when the supplier is a listed hospital),1,,
+blood_supplier,address_city,text,,,,,,Local,Contact,City,1,,
+blood_supplier,state,choice,,,,ansi.state,,Local,Contact,State,1,,
+blood_supplier,phone,text,,,,,,Local,Contact,Phone,1,,
+blood_supplier,contact_name,text,,,,,,Local,Contact,Contact name,1,,
+blood_supplier,contact_email,text,,,,,,Local,Contact,Contact email,1,,
+blood_supplier,status,choice,1,approved,,local.supplier_status,,Local,Status,Status,0,,An Agency Admin requests a supplier; an Admin approves it or merges it into an existing one.
+blood_supplier,requested_by_agency_id,uuid,,,agency,,,Local,Status,Requested by agency,0,,
+blood_supplier,request_note,text,,,,,,Local,Status,Note for the Admin,1,,
+blood_supplier,active,bool,1,true,,,,Local,Status,Active,1,,
 app_user,oidc_subject,text,,,,,,OIDC,,OIDC subject,0,,Set at first login.
 app_user,username,text,1,,,,,OIDC,,Username,1,,
 app_user,email,text,,,,,,OIDC,,Email,1,,
@@ -69,7 +95,7 @@ ems_response,back_in_service_at,timestamptz,,,,,eTimes.13,NEMSIS,Times,,1,,
 ems_response,incident_location_type,choice,,,,list.IncidentLocationType,eScene.09,NEMSIS,Scene,,1,,SEMSTAR core 7.
 ems_response,incident_city,text,,,,,eScene.17,NEMSIS,Scene,,1,,Scene city. Not an identifier.
 ems_response,incident_county,text,,,,,eScene.21,NEMSIS,Scene,,1,,
-ems_response,incident_state,text,,,,,eScene.18,NEMSIS,Scene,,1,,
+ems_response,incident_state,choice,,,,ansi.state,eScene.18,NEMSIS,Scene,,1,,
 ems_response,incident_zip,text,,,,,eScene.19,NEMSIS,Scene,,1,,Scene ZIP code. Not an identifier. Used for the heat map.
 ems_response,age,int,,,,,ePatient.15,NEMSIS,Patient,,1,,
 ems_response,age_units,choice,,,,ePatient.16,ePatient.16,NEMSIS,Patient,,1,,
@@ -128,7 +154,7 @@ transfusion,volume_units,choice,,,,eMedications.06,eMedications.06,NEMSIS,,Units
 transfusion,unit_number,text,,,,,,NASEMSO,,Blood product unit number,1,1,Temporary local field. NASEMSO names it custom element eMedications.905.
 transfusion,donor_abo,choice,,,,local.abo,,NASEMSO,,Donor blood type (ABO),1,1,Temporary local field. NASEMSO names it custom element eMedications.906.
 transfusion,donor_rh,choice,,,,local.rh,,NASEMSO,,Donor Rh factor,1,1,Temporary local field. NASEMSO names it custom element eMedications.907.
-transfusion,blood_facility_id,text,,,,,,NASEMSO,,Blood facility ID number,1,1,Temporary local field. NASEMSO names it custom element eMedications.909.
+transfusion,supplier_id,uuid,,,blood_supplier,,,NASEMSO,,Blood supplier,1,1,Temporary local field. NASEMSO names it custom element eMedications.909. Filled in from the unit number when its first five characters match a supplier's ISBT 128 facility number.
 transfusion,complication,choice,,,,eMedications.08,eMedications.08,NEMSIS,,Complication or suspected reaction,1,,
 cardiac_arrest,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
 cardiac_arrest,cardiac_arrest,choice,1,,,eArrest.01,eArrest.01,NEMSIS,,,1,,
@@ -169,7 +195,7 @@ hospital_encounter,alive_24h,ynu,,,,,,SEMSTAR,Outcome,Alive at 24 hours after ar
 hospital_encounter,alive_72h,ynu,,,,,,SEMSTAR,Outcome,Alive at 72 hours after arrival,1,,SEMSTAR core 70. Manual entry.
 hospital_encounter,alive_30d,ynu,,,,,,SEMSTAR,Outcome,Alive at 30 days after arrival,1,,SEMSTAR core 71. Manual entry.
 hospital_encounter,neuro_outcome,text,,,,,,SEMSTAR,Outcome,Neurological outcome,1,,SEMSTAR core 72. Manual entry.
-hospital_encounter,death_at,timestamptz,,,,,,SEMSTAR,Outcome,Date and time of death,1,,SEMSTAR core 80. Manual entry.
+hospital_encounter,death_at,timestamptz,,,,,,SEMSTAR,Outcome,Date and time of death,1,,SEMSTAR core 80 and expanded 60. Manual entry. Days until death are derived from it.
 hospital_encounter,death_from_hemorrhage,ynu,,,,,,SEMSTAR,Outcome,Death attributed to hemorrhage,1,,SEMSTAR core 81. Manual entry.
 hospital_encounter,transfusion_reaction_24h,ynu,,,,,,SEMSTAR,Outcome,Transfusion reaction in first 24 hours,1,,SEMSTAR core 86. Manual entry.
 hospital_encounter,notes,text,,,,,,Local,Notes,Notes (no identifiers),1,,
@@ -187,46 +213,42 @@ transfusion_reaction,encounter_id,uuid,1,,hospital_encounter,,,,,Hospital follow
 transfusion_reaction,reaction_type,choice,1,,,local.transfusion_reaction_type,,SEMSTAR,,Reaction type,1,,SEMSTAR expanded 70-82. Manual entry.
 transfusion_reaction,recognized_at,timestamptz,,,,,,SEMSTAR,,Recognized at,1,,
 transfusion_reaction,notes,text,,,,,,Local,,Notes (no identifiers),1,,
-agency_annual_statistic,agency_id,uuid,1,,agency,,dAgency.01,NEMSIS,Report,EMS agency,1,,
-agency_annual_statistic,stat_year,int,1,,,,dAgency.15,NEMSIS,Report,,1,,
+agency_annual_statistic,agency_id,uuid,1,,agency,,,Local,Report,EMS agency,1,,
+agency_annual_statistic,stat_year,int,1,,,,~dAgency.15,Local,Report,Statistical calendar year,1,,
 agency_annual_statistic,status,choice,1,draft,,local.form_status,,Local,Report,Status,0,,
 agency_annual_statistic,submitted_at,timestamptz,,,,,,Local,Report,Submitted at,0,,
 agency_annual_statistic,submitted_by,uuid,,,,,,Local,Report,Submitted by,0,,
-agency_annual_statistic,service_area_sq_miles,numeric,,,,,dAgency.16,NEMSIS,Service area,,1,,
-agency_annual_statistic,service_area_population,int,,,,,dAgency.17,NEMSIS,Service area,,1,,
-agency_annual_statistic,call_center_volume,int,,,,,dAgency.18,NEMSIS,Volumes,,1,,
-agency_annual_statistic,dispatch_volume,int,,,,,dAgency.19,NEMSIS,Volumes,,1,,
-agency_annual_statistic,transport_volume,int,,,,,dAgency.20,NEMSIS,Volumes,,1,,NASEMSO utilization is per 1000 EMS transports.
-agency_annual_statistic,patient_contact_volume,int,,,,,dAgency.21,NEMSIS,Volumes,,1,,
-agency_annual_statistic,units_carrying_blood,int,,,,,,NASEMSO,PHBT program,Response units carrying blood products,1,,NASEMSO metric: Agency Utilization Tracking.
-agency_annual_statistic,providers_trained_phbt,int,,,,,,Local,PHBT program,Providers trained to transfuse,1,,
+agency_annual_statistic,service_area_size,numeric,,,,,~dAgency.16,Local,Service area,Total primary service area size (square miles),1,,
+agency_annual_statistic,service_area_population,int,,,,,~dAgency.17,Local,Service area,Total service area population,1,,
+agency_annual_statistic,scene_responses,int,,,,,~dAgency.18,Local,Volumes,EMS scene responses per year,1,,
+agency_annual_statistic,total_responses,int,,,,,~dAgency.19,Local,Volumes,Total EMS responses per year,1,,
+agency_annual_statistic,transport_volume,int,,,,,~dAgency.20,Local,Volumes,EMS patient transport volume per year,1,,
+agency_annual_statistic,patient_contact_volume,int,,,,,~dAgency.21,Local,Volumes,EMS patient contact volume per year,1,,
+agency_annual_statistic,billable_calls,int,,,,,~dAgency.22,Local,Volumes,EMS billable calls per year,1,,
 agency_annual_statistic,notes,text,,,,,,Local,Notes,Notes,1,,
-agency_monthly_report,agency_id,uuid,1,,agency,,dAgency.01,NEMSIS,Report,EMS agency,1,,
+agency_monthly_report,agency_id,uuid,1,,agency,,,Local,Report,EMS agency,1,,
 agency_monthly_report,report_year,int,1,,,,,Local,Report,Year,1,,
 agency_monthly_report,report_month,int,1,,,,,Local,Report,Month (1-12),1,,
 agency_monthly_report,status,choice,1,draft,,local.form_status,,Local,Report,Status,0,,
 agency_monthly_report,submitted_at,timestamptz,,,,,,Local,Report,Submitted at,0,,
 agency_monthly_report,submitted_by,uuid,,,,,,Local,Report,Submitted by,0,,
-agency_monthly_report,ems_transports,int,,,,,dAgency.20,NEMSIS,Program totals,EMS patient transports this month,1,,NASEMSO metric: Agency Utilization Tracking (use per 1000 EMS transports).
-agency_monthly_report,patients_meeting_criteria,int,,,,,,NASEMSO,Program totals,Patients meeting blood inclusion criteria,1,,NASEMSO metric: Appropriate Patient(s) for Administration.
-agency_monthly_report,patients_transfused,int,,,,,eMedications.03,NASEMSO,Program totals,Patients transfused,1,,NASEMSO metric: Appropriate Patient(s) for Administration.
-agency_monthly_report,suspected_reactions,int,,,,,eMedications.08,NASEMSO,Program totals,Suspected transfusion reactions reported,1,,NASEMSO metric: Adverse Reaction Reporting.
-agency_monthly_report,cold_chain_excursions,int,,,,,,AABB,Program totals,Cold chain excursions,1,,AABB measure named in the NASEMSO guidance: cold-chain integrity.
+agency_monthly_report,program_status,choice,,,,local.program_status,,Local,PHBT program,PHBT program status,1,,
+agency_monthly_report,service_area_size,numeric,,,,,~dAgency.16,Local,Service area,Total primary service area size (square miles),1,,
+agency_monthly_report,service_area_population,int,,,,,~dAgency.17,Local,Service area,Total service area population,1,,
+agency_monthly_report,scene_responses,int,,,,,~dAgency.18,Local,Volumes,EMS scene responses this month,1,,
+agency_monthly_report,total_responses,int,,,,,~dAgency.19,Local,Volumes,Total EMS responses this month,1,,
+agency_monthly_report,transport_volume,int,,,,,~dAgency.20,Local,Volumes,EMS patient transport volume this month,1,,
+agency_monthly_report,patient_contact_volume,int,,,,,~dAgency.21,Local,Volumes,EMS patient contact volume this month,1,,
+agency_monthly_report,billable_calls,int,,,,,~dAgency.22,Local,Volumes,EMS billable calls this month,1,,
 agency_monthly_report,notes,text,,,,,,Local,Notes,Notes,1,,
 agency_monthly_inventory,monthly_id,uuid,1,,agency_monthly_report,,,,,Monthly report,0,,
-agency_monthly_inventory,product_code,choice,1,,,nasemso.blood_product,eMedications.03,NASEMSO,,Blood product,1,,
-agency_monthly_inventory,product_subtype,choice,,,,local.product_subtype,,SEMSTAR,,Product subtype,1,,
-agency_monthly_inventory,units_start,int,,,,,,Local,,Units on hand at start of month,1,,
-agency_monthly_inventory,units_received,int,,,,,,Local,,Units received,1,,
-agency_monthly_inventory,units_transfused,int,,,,,eMedications.03,NASEMSO,,Units transfused,1,,
-agency_monthly_inventory,units_returned,int,,,,,,AABB,,Units returned or rotated to the supplier,1,,AABB measure: traceability and final disposition.
-agency_monthly_inventory,units_wasted,int,,,,,,AABB,,Units wasted,1,,AABB measure: waste rate.
-agency_monthly_inventory,units_expired,int,,,,,,AABB,,Units expired,1,,AABB measure: waste rate.
-agency_monthly_supplier,monthly_id,uuid,1,,agency_monthly_report,,,,,Monthly report,0,,
-agency_monthly_supplier,supplier_name,text,1,,,,,Local,,Supplier (blood bank or hospital),1,,NASEMSO names the unit-level field custom element eMedications.909.
-agency_monthly_supplier,product_code,choice,,,,nasemso.blood_product,eMedications.03,NASEMSO,,Blood product,1,,
-agency_monthly_supplier,units_supplied,int,,,,,,Local,,Units supplied,1,,
-agency_monthly_supplier,notes,text,,,,,,Local,,Notes,1,,
+agency_monthly_inventory,product_category,choice,1,,,local.inventory_product,,Local,,Blood product,1,,
+agency_monthly_inventory,supplier_id,uuid,,,blood_supplier,,,Local,,Blood supplier,1,,Leave empty when a product is not tracked by supplier.
+agency_monthly_inventory,units_on_hand,int,,,,,,Local,,On hand at the end of the month,1,,
+agency_monthly_inventory,units_received,int,,,,,,Local,,Received,1,,
+agency_monthly_inventory,units_returned,int,,,,,,Local,,Returned,1,,
+agency_monthly_inventory,units_expired,int,,,,,,Local,,Expired,1,,
+agency_monthly_inventory,units_wasted,int,,,,,,Local,,Wasted,1,,
 response_identifier,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
 response_identifier,pcr_number,text,,,,,eRecord.01,NEMSIS,,,1,,PHI.
 response_identifier,incident_number,text,,,,,eResponse.03,NEMSIS,,,1,,PHI.

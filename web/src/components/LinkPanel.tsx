@@ -7,7 +7,7 @@ import { LocalTime } from './bits';
 
 export type CasePcr = {
   id: string; agency_name: string; unit_call_sign: string | null; unit_notified_at: string; transport_disposition: string | null;
-  units: number; is_master: boolean; master_locked: boolean; canWrite: boolean;
+  units: number; is_master: boolean; master_locked: boolean; canWrite: boolean; zone: string; master_zone: string | null;
 };
 type Candidate = {
   response_id: string; agency_name: string; unit_call_sign: string | null; unit_notified_at: string; age: number | null; sex: string | null;
@@ -37,7 +37,8 @@ export function LinkedPcrs({ responseId, pcrs, canManage, onChanged }: { respons
                 {p.is_master && <span className="tag master" title="The transporting unit's PCR is the master record for this patient">Master record</span>}
                 {p.id === responseId && <span className="tag">This PCR</span>}</td>
               <td>{p.unit_call_sign ?? '—'}</td>
-              <td><LocalTime iso={p.unit_notified_at} /></td>
+              <td><LocalTime iso={p.unit_notified_at} zone={p.master_zone ?? p.zone} showZone />
+                {p.master_zone && p.master_zone !== p.zone && <span className="tag" title="This PCR was written in another time zone. It is shown here in the master record's local time.">converted</span>}</td>
               <td>{p.transport_disposition ?? '—'}</td>
               <td>{p.units}</td>
               <td>
@@ -83,7 +84,8 @@ export default function LinkPanel({ responseId, pcrs, canManage, canLink }: { re
     <>
       <h2>PCRs linked to this patient</h2>
       <LinkedPcrs responseId={responseId} pcrs={pcrs} canManage={canManage} onChanged={() => load('')} />
-      <p className="muted small">The PCR of the unit that transported the patient is the master record. It is chosen from the transport disposition
+      <p className="muted small">Times of every linked PCR are shown in the local time of the master record, so the patient has one timeline even when
+        the agencies are in different time zones. The PCR of the unit that transported the patient is the master record. It is chosen from the transport disposition
         (eDisposition.30); use “Make master” to choose another. Hospital follow-up and the reports count linked PCRs as one patient.</p>
 
       {canLink && (
@@ -101,7 +103,7 @@ export default function LinkPanel({ responseId, pcrs, canManage, canLink }: { re
             <tbody>
               {(candidates ?? []).map(c => (
                 <tr key={c.response_id}>
-                  <td><LocalTime iso={c.unit_notified_at} /></td><td>{c.agency_name}</td><td>{c.unit_call_sign ?? '—'}</td>
+                  <td><LocalTime iso={c.unit_notified_at} zone={pcrs.find(p => p.id === responseId)?.zone} showZone /></td><td>{c.agency_name}</td><td>{c.unit_call_sign ?? '—'}</td>
                   <td>{c.age ?? '—'}</td><td>{c.sex ?? '—'}</td><td>{c.destination_name ?? '—'}</td><td>{c.transport_disposition ?? '—'}</td>
                   <td>{c.units}{c.linked_pcrs > 1 && <span className="tag">{c.linked_pcrs} PCRs</span>}</td>
                   <td><button className="small secondary" onClick={() => link(c.response_id)}>Link</button></td>

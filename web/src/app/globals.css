@@ -131,3 +131,12 @@ table.list tbody tr:hover td { background: var(--glass-hover); }
 table.list tbody tr:hover td.phi { background: var(--phi-soft); }
 
 footer.foot { text-align: center; color: var(--faint); font-size: 12px; padding: 0 0 26px; }
+
+/* date plus 24-hour time */
+.datetime { display: flex; gap: 6px; }
+.datetime input[type=date] { flex: 1 1 60%; }
+.datetime input.time24 { flex: 0 0 76px; width: 76px; text-align: center; font-variant-numeric: tabular-nums; }
+.datetime.bad input.time24 { outline: 2px solid var(--danger-line); }
+.calc { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.calc div { border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; background: var(--child); }
+.calc b { display: block; font-size: 1.3rem; color: var(--strong); }

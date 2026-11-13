@@ -29,6 +29,14 @@ create policy facility_location_code_delete on transfuser.facility_location_code
 grant select on transfuser.facility_location_code to transfuser_app, transfuser_report;
 grant insert, update, delete on transfuser.facility_location_code to transfuser_app;
 
+alter table transfuser.blood_supplier enable row level security;
+create policy blood_supplier_select on transfuser.blood_supplier for select to transfuser_app, transfuser_report using (transfuser.has_any_grant() and (status = 'approved' or transfuser.is_admin() or transfuser.can_read_agency(requested_by_agency_id)));
+create policy blood_supplier_insert on transfuser.blood_supplier for insert to transfuser_app with check (transfuser.is_admin() or (status = 'requested' and transfuser.can_edit_agency(requested_by_agency_id)));
+create policy blood_supplier_update on transfuser.blood_supplier for update to transfuser_app using (transfuser.is_admin()) with check (transfuser.is_admin());
+create policy blood_supplier_delete on transfuser.blood_supplier for delete to transfuser_app using (transfuser.is_admin());
+grant select on transfuser.blood_supplier to transfuser_app, transfuser_report;
+grant insert, update, delete on transfuser.blood_supplier to transfuser_app;
+
 alter table transfuser.app_user enable row level security;
 create policy app_user_select on transfuser.app_user for select to transfuser_app, transfuser_report using (id = transfuser.current_user_id() or transfuser.is_admin());
 create policy app_user_insert on transfuser.app_user for insert to transfuser_app with check (transfuser.is_admin());
@@ -152,14 +160,6 @@ create policy agency_monthly_inventory_update on transfuser.agency_monthly_inven
 create policy agency_monthly_inventory_delete on transfuser.agency_monthly_inventory for delete to transfuser_app using (transfuser.can_write_agency(transfuser.monthly_agency(monthly_id)));
 grant select on transfuser.agency_monthly_inventory to transfuser_app, transfuser_report;
 grant insert, update, delete on transfuser.agency_monthly_inventory to transfuser_app;
-
-alter table transfuser.agency_monthly_supplier enable row level security;
-create policy agency_monthly_supplier_select on transfuser.agency_monthly_supplier for select to transfuser_app, transfuser_report using (transfuser.can_read_agency(transfuser.monthly_agency(monthly_id)));
-create policy agency_monthly_supplier_insert on transfuser.agency_monthly_supplier for insert to transfuser_app with check (transfuser.can_write_agency(transfuser.monthly_agency(monthly_id)));
-create policy agency_monthly_supplier_update on transfuser.agency_monthly_supplier for update to transfuser_app using (transfuser.can_write_agency(transfuser.monthly_agency(monthly_id))) with check (transfuser.can_write_agency(transfuser.monthly_agency(monthly_id)));
-create policy agency_monthly_supplier_delete on transfuser.agency_monthly_supplier for delete to transfuser_app using (transfuser.can_write_agency(transfuser.monthly_agency(monthly_id)));
-grant select on transfuser.agency_monthly_supplier to transfuser_app, transfuser_report;
-grant insert, update, delete on transfuser.agency_monthly_supplier to transfuser_app;
 
 alter table transfuser_phi.response_identifier enable row level security;
 -- transfuser_phi.response_identifier: no direct access. Reached only through security definer functions.
