@@ -1,13 +1,14 @@
-# Authorship, AI use and technologies
+# Authorship, acknowledgments, AI use, and technologies
 
-## Author
+## Project author
 
 **Gregory Hanthorn, Jr., B.S., NRP, CCP-C, FP-C, TP-C**
 
-## Credit: the SEMSTAR project
+TransfuseR is an independently conceived, human-directed software project for documenting, analyzing, and benchmarking prehospital blood transfusion programs. Gregory Hanthorn, Jr. is responsible for the project's research, original concept, clinical and functional requirements, workflow design, and approval of design and development decisions. AI coding tools are used to translate those decisions into working software.
 
-TransfuseR measures prehospital blood programs with the metrics of the SEMSTAR project. The SEMSTAR framework, its
-core and expanded metrics and its outcome definitions are the work of the SEMSTAR project authors:
+## Acknowledgment: the SEMSTAR project
+
+TransfuseR implements the standardized measures established by the **Standardized EMS Metrics for Survival in Transfusion and Advanced Resuscitation (SEMSTAR)** project. The SEMSTAR framework, its core and expanded metrics, and its outcome definitions are the work of the SEMSTAR investigators:
 
 Matthew J Levy, Holly O'Byrne, Kaytlin Hack, Amanda Staudt, Remle Crowe, Eric A Bank, Joshua B Brown, Timothy Brown,
 Armand Cayer, David Edwards, Gabriel H Gan, Eric Garfinkel, Craig Goolsby, Frances Guyette, Ryan B Fransman,
@@ -18,34 +19,40 @@ Christopher Winckler, Tung-Lin Jesse Yuan and Jon Krohmer.
 > Levy MJ, O'Byrne H, Hack K, et al. Establishing the Standardized EMS Metrics for Survival in Transfusion and Advanced
 > Resuscitation: the SEMSTAR project. *Trauma Surg Acute Care Open* 2026;11:e002217. doi:10.1136/tsaco-2025-002217
 
-The author of TransfuseR designed and directed the software that records and reports those metrics, and validated
-the mapping of each metric to its NEMSIS, NTDS and ITDX data elements.
+SEMSTAR supplies the clinical measurement framework; TransfuseR is a separate software implementation for collecting, interpreting, and reporting those measures. The TransfuseR author selected the applicable standards and reviewed and validated the mapping of SEMSTAR core and expanded metrics to NEMSIS, NTDS, and ITDX data elements. TransfuseR does not claim authorship of the SEMSTAR metrics or definitions. Reference to SEMSTAR does not imply endorsement of TransfuseR by the SEMSTAR investigators.
 
-## Ethical AI use statement
+## Authorship and ethical AI use
 
-TransfuseR is the original work of the author. The concept, the requirements and the design are the author's own.
+### Human research, conception, and direction
 
-**What the author did.** The author conceived the project and directed every part of it:
+The project's research, purpose, requirements, and workflow design are the author's work. The author makes and approves the substantive clinical, operational, and product decisions; Claude provides the coding and technical implementation under that direction.
 
-- defined the purpose and scope: recording and benchmarking prehospital blood transfusion programs;
-- chose the standards the system is built on (SEMSTAR, NEMSIS, NTDS, ITDX and the NASEMSO blood product guidance) and
-  validated the mapping of every SEMSTAR core and expanded metric to its data elements;
-- designed the first data structure and built the first dashboard, which the dashboard in this repository follows;
-- specified the roles and permissions, the handling of patient identifiers, the linking of patient care reports
-  across agencies, the program forms, the supplier directory and the reports;
-- reviewed each build, found what was wrong or missing, and directed the corrections. `docs/BUILDS.md` records what
-  changed in each build as a result.
+The author's contributions include:
 
-**What AI did.** AI coding assistants wrote the source code, the tests and the technical documentation from the
-author's instructions. The models used were Anthropic's Claude Fable 5.2, Claude Haiku 5.5, Claude Sonnet 5.5 and
-Claude Opus 5.5, working through Claude Code. The AI was a tool for implementation. It did not originate the
-concept or the design, and it was not left to build without direction: the work proceeded build by build, each one
-reviewed and redirected by the author. Commits made with AI assistance name the model in a `Co-Authored-By` line.
+- **Research and clinical foundation:** Researched the relevant clinical literature, standards, and documentation requirements; selected SEMSTAR, NEMSIS, NTDS, ITDX, and NASEMSO guidance; and reviewed and validated the data-element mappings used by the application.
+- **Project concept and scope:** Defined the intended users, purpose, and capabilities of a system for documenting and benchmarking prehospital blood transfusion programs.
+- **Workflow and user-experience design:** Defined how users interact with the system, how information moves between workflows, and how clinical and program data are collected, linked, analyzed, and reported.
+- **Initial design work:** Designed the first data structure and built the initial dashboard on which the repository's dashboard is based.
+- **Functional and operational requirements:** Specified roles and permissions, patient identifier handling, cross-agency patient care report linkage, program forms, supplier-directory functions, reporting requirements, and other system behaviors.
+- **Decision-making and approval:** Reviewed proposed approaches and successive builds, identified omissions or errors, required changes, and approved the direction of development and resulting features.
 
-**Review and responsibility.** The author reviews the final work product for accuracy and is responsible for it.
+The development history in `docs/BUILDS.md` documents changes made during successive builds.
 
-**Data.** This repository contains no patient data. All demonstration and test data are synthetic and are marked
-`DEMO`.
+### AI-assisted coding and implementation
+
+**Claude performs the software coding and implementation.** AI coding assistants, operating through **Claude Code**, generate and revise application source code, tests, and technical documentation in response to the author's instructions, specifications, feedback, and approvals.
+
+The models identified in the project's development record are Anthropic's Claude Fable 5.2, Claude Haiku 5.5, Claude Sonnet 5.5, and Claude Opus 5.5.
+
+This is a directed, iterative development process rather than an autonomous AI-created project. Claude may propose technical approaches and implement solutions, but the author establishes the requirements, evaluates the proposals against the project's clinical and operational goals, and makes or approves the decisions that determine the software's behavior. The author does not claim to have personally written AI-generated source code.
+
+Commits made with AI assistance identify the assisting model using a `Co-Authored-By` trailer where recorded in the repository history.
+
+### Review, accountability, and data
+
+The author is responsible for the project's requirements, final design decisions, and review of the delivered work. AI assistance does not replace the need for software testing, security review, clinical validation, or appropriate assessment before use with real patient information or in operational environments.
+
+**This repository contains no real patient data.** All demonstration and test data are synthetic and marked `DEMO`.
 
 ## Technologies
 
