@@ -1,0 +1,11 @@
+# Third-party source documents: not redistributed in this repo
+references/
+
+# Secrets, keys and local data
+.env
+.env.*
+*.key
+*.pem
+*.p12
+data/local/
+*.log
