@@ -3,6 +3,13 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261113.9
+
+- **A key figure on every dashboard tile**, under the icon and above the title, for the records the filters select:
+  for example the median scene-to-blood time, blood product units, Whole Blood Equivalent Units, the share in
+  hemorrhagic collapse, trauma share, median age, the busiest hour and day, the number of scene ZIP codes, and the
+  share alive at 30 days.
+
 ## 0.0.1 build 20261113.8
 
 - **Works on a phone, a tablet or small desktop, and a wide desktop or TV.** On a phone the menu is a button, the

@@ -124,6 +124,10 @@ COMPACT_CSS <- "
     .launcher-card[data-full-screen='false']{min-height:132px !important}
     .launcher-card .launcher-body{padding:.6rem !important;gap:.15rem}
     .launcher-icon,.launcher-card .launcher-icon{width:34px !important;height:34px !important;font-size:.95rem !important}
+    .launcher-stat{margin:2px 0 4px;line-height:1.1;text-align:center}
+    .launcher-stat .stat-value{display:block;font-size:1.55rem;font-weight:700;color:var(--tf-accent);font-variant-numeric:tabular-nums}
+    .launcher-stat .stat-label{display:block;font-size:.7rem;color:var(--tf-muted);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+    .launcher-card[data-full-screen='false']{min-height:158px !important}
     .launcher-title{font-size:.98rem !important}
     .launcher-desc{font-size:.8rem !important}
     .btn-launch-report{padding:3px 14px !important;font-size:.74rem !important}
@@ -171,13 +175,25 @@ launcher_js <- "
   }, true);"
 
 # A tile that opens its report full screen.
+# The key figure shown on each tile, between the icon and the title: tile title -> output id (see stat_out() in the server).
+LAUNCHER_STATS <- c("Transfusion Timelines" = "stat_timelines", "Agency Timelines" = "stat_agencies", "Product Volumes" = "stat_products",
+  "Resuscitation Intensity (WBEU)" = "stat_wbeu", "Resuscitation Co-Therapies" = "stat_cotherapies", "Patient Acuity (AVPU)" = "stat_avpu",
+  "Heart Rate vs. SBP Physiological Mapping" = "stat_hrsbp", "Patient Severity Stratification & Shock Index" = "stat_cohort",
+  "Physiological Resuscitation Response (Pre- vs. Post-Transfusion)" = "stat_vitals", "Shock Index Resuscitation Trend (Pre- vs. Post-Transfusion)" = "stat_si",
+  "Clinical Etiology: Trauma vs. Medical Split" = "stat_etiology", "Trauma vs. Medical Split by EMS Agency" = "stat_etiology_agency", "Age Distribution" = "stat_age",
+  "Sex Split" = "stat_sex", "Race & Ethnicity Distribution" = "stat_race", "Time of Day" = "stat_hour", "Day of Week" = "stat_day",
+  "External Cause of Injury (Trauma Subtypes)" = "stat_injury", "Primary Clinical Impression" = "stat_impression",
+  "Prehospital Transfusion Geospatial Performance Map" = "stat_zips", "SEMSTAR Prehospital Patient Registry" = "stat_registry",
+  "Survival After Hospital Arrival" = "stat_survival", "ED Disposition" = "stat_ed")
 launcher <- function(title, desc, icon_name, content, footer = NULL, lazy = FALSE) {
   card(class = "launcher-card", full_screen = TRUE,
     card_header(div(class = "d-flex justify-content-between align-items-center w-100", span(strong(title)),
       tags$button(type = "button", class = "btn btn-sm btn-outline-secondary btn-exit-card", title = "Exit full screen view",
         onclick = "event.stopPropagation(); var c = $(this).closest('.launcher-card')[0]; if (window.bslib && bslib.Card) { var i = bslib.Card.getInstance(c); if (i) i.exitFullScreen(); } else { $('#bslib-full-screen-overlay .bslib-full-screen-exit').click(); }",
         icon("compress"), " Return to Dashboard"))),
-    div(class = "launcher-body", div(class = "launcher-icon", icon(icon_name)), div(class = "launcher-title", title),
+    div(class = "launcher-body", div(class = "launcher-icon", icon(icon_name)),
+        if (title %in% names(LAUNCHER_STATS)) div(class = "launcher-stat", uiOutput(LAUNCHER_STATS[[title]], inline = TRUE)),
+        div(class = "launcher-title", title),
         div(class = "launcher-desc", desc), div(class = "btn-launch-report", icon("expand"), "Launch Full-Screen Report")),
     div(class = if (lazy) "report-content lazy" else "report-content", content),
     if (!is.null(footer)) card_footer(footer))
@@ -454,6 +470,41 @@ server <- function(input, output, session) {
   }
   med <- function(x) { x <- x[!is.na(x)]; if (length(x)) round(stats::median(x), 1) else NA_real_ }
   by_agency <- function(df, fun) do.call(rbind, lapply(split(df, df$Agency), fun))
+
+  # ------------------------------------------------- the key figure of each tile
+  pct <- function(x) if (is.na(x)) "—" else sprintf("%.0f%%", 100 * x)
+  top_of <- function(v) { v <- v[!is.na(v) & v != "" & v != "Unknown/Not Recorded" & v != "Not Specified"]; if (!length(v)) return(c("—", "")); t <- sort(table(v), decreasing = TRUE); c(pct(t[[1]] / length(v)), names(t)[1]) }
+  stat_out <- function(id, make, source = df_filtered) {
+    output[[id]] <- renderUI({
+      x <- tryCatch(make(source()), error = function(e) c("—", ""))
+      tagList(span(class = "stat-value", x[1]), if (length(x) > 1 && nzchar(x[2])) span(class = "stat-label", x[2]))
+    })
+    outputOptions(output, id, suspendWhenHidden = FALSE)
+  }
+  nz <- function(v) as.character(format(v, big.mark = ","))
+  stat_out("stat_timelines", function(df) { m <- med(df$TimeToBlood); c(if (is.na(m)) "—" else paste0(m, " min"), "median, scene to first blood") })
+  stat_out("stat_agencies", function(df) c(length(unique(df$Agency)), "EMS agencies"))
+  stat_out("stat_products", function(df) c(nz(sum(df$Units)), "blood product units"))
+  stat_out("stat_wbeu", function(df) c(format(round(sum(df$WBEU), 1), nsmall = 1), "whole blood equivalent units"))
+  stat_out("stat_cotherapies", function(df) c(paste(pct(mean(df$TXA_Given)), "TXA"), paste(pct(mean(df$Calcium_Given)), "calcium")))
+  stat_out("stat_avpu", function(df) c(pct(mean(df$AVPU == "Alert", na.rm = TRUE)), "alert before blood"))
+  stat_out("stat_hrsbp", function(df) c(sum(!is.na(df$SBP) & !is.na(df$HR)), "patients plotted"))
+  stat_out("stat_cohort", function(df) c(pct(mean(df$Cohort == COHORTS[["hcc"]])), "in hemorrhagic collapse"))
+  stat_out("stat_vitals", function(df) { d <- stats::median(df$SBP_Post - df$SBP, na.rm = TRUE); c(if (is.na(d)) "—" else sprintf("%+.0f mmHg", d), "median systolic change") })
+  stat_out("stat_si", function(df) { d <- mean(df$DeltaSI, na.rm = TRUE); c(if (is.nan(d)) "—" else sprintf("%+.2f", d), "mean Shock Index change") })
+  stat_out("stat_etiology", function(df) c(pct(mean(df$Etiology == "Trauma")), "trauma"))
+  stat_out("stat_etiology_agency", function(df) c(paste(sum(df$Etiology == "Trauma"), "/", sum(df$Etiology == "Medical")), "trauma / medical patients"))
+  stat_out("stat_age", function(df) { m <- stats::median(df$Age, na.rm = TRUE); c(if (is.na(m)) "—" else round(m), "median age, years") })
+  stat_out("stat_sex", function(df) c(pct(mean(df$Gender == "Female")), "female"))
+  stat_out("stat_race", function(df) top_of(df$Race))
+  stat_out("stat_hour", function(df) { h <- df$LocalHour[!is.na(df$LocalHour)]; c(if (length(h)) sprintf("%02d:00", as.integer(names(sort(table(h), decreasing = TRUE))[1])) else "—", "busiest hour of the 911 call") })
+  stat_out("stat_day", function(df) { d <- df$Weekday[!is.na(df$Weekday)]; c(if (length(d)) names(sort(table(d), decreasing = TRUE))[1] else "—", "busiest day") })
+  stat_out("stat_injury", function(df) top_of(df$InjuryCause))
+  stat_out("stat_impression", function(df) c(length(unique(df$PrimarySymptom[df$PrimarySymptom != "Not Specified"])), "different impressions"))
+  stat_out("stat_zips", function(df) c(length(unique(df$SceneZIP[!is.na(df$Lat)])), "scene ZIP codes"))
+  stat_out("stat_registry", function(df) c(nz(nrow(df)), "patients in the registry"))
+  stat_out("stat_survival", function(d) { e <- d$encounters; k <- e$alive_30d %in% c("yes", "no"); c(if (any(k)) pct(mean(e$alive_30d[k] == "yes")) else "—", "alive at 30 days") }, source = dat)
+  stat_out("stat_ed", function(d) c(nz(nrow(d$encounters)), "hospital follow-up records"), source = dat)
 
   # ---------------------------------------------------------------- KPIs
   text_out <- function(id, make) { output[[id]] <- renderText(make(df_filtered())); outputOptions(output, id, suspendWhenHidden = FALSE) }

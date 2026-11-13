@@ -281,6 +281,11 @@ let temporaryPassword = '';
   await dash.screenshot({ path: `${OUT}/5-dashboard-summary.png` });
   await dash.setViewportSize({ width: 1500, height: 950 });
 
+  await dash.locator('.launcher-stat .stat-value').first().waitFor({ timeout: 30000 });
+  const stats = await dash.locator('.launcher-stat .stat-value').allInnerTexts();
+  check('Each executive summary tile shows its key figure under the icon', stats.length >= 6 && stats.slice(0, 6).every(t => /\d/.test(t)) && /min/.test(stats[0]));
+  check('The key figure sits between the icon and the title', await dash.locator('.launcher-card').first().evaluate(c => { const y = sel => c.querySelector(sel).getBoundingClientRect().top;
+    return y('.launcher-icon') < y('.launcher-stat') && y('.launcher-stat') < y('.launcher-title'); }));
   let full = await open('Transfusion Timelines');
   await full.locator('.js-plotly-plot .plot-container').waitFor({ timeout: 30000 });
   check('A launcher card opens an interactive chart full screen', await full.locator('.js-plotly-plot .boxlayer .trace').count() >= 2);
