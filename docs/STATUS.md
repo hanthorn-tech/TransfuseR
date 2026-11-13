@@ -24,16 +24,31 @@ Updated after every step of section 8 of the build brief.
 8. **Program forms.** Annual agency statistics and the monthly PHBT report with inventory and suppliers.
    Draft and submitted status; edits after submission are logged and listed on the form.
 
-Checked with `node tests/api-roles.mjs`: 293 checks pass (all 13 roles, scopes, mixed grants, identifiers hidden
-from Read Only accounts, the NASEMSO rule, program forms, admin functions).
+9. **Reports.** `shiny/app.R` is the dashboard and `reports/semstar_core_report.Rmd` is the report. Both use the
+   functions in `r/R/` and show the SEMSTAR core metrics for the records the signed-in user can see. The dashboard
+   is opened from the Reports page with an 8-hour token; its "Download report" button renders the report.
+
+`make demo` starts everything and loads the dummy data; `make demo-clean` removes it. See `README.md`.
+
+## Checks (section 10 of the brief)
+
+| Check | Result | How |
+|---|---|---|
+| Schema builds from scratch on an empty PostgreSQL 16 database | Pass | `db/reset.sh`, and a clean checkout |
+| Each of the 13 roles tested with a Keycloak test user; Read Only sees no PHI; Data Entry limited to its scope | Pass | `make test-api` (293 checks) and `make test-ui` |
+| A mixed-grant user sees exactly the records of each grant | Pass | `make test-api` |
+| A response with two transfusions makes two rows and passes the NASEMSO rule | Pass | `make test-api`, `make test-ui` |
+| R interval functions give the expected values for fixed timestamps | Pass | `make test-r` (56 checks) |
+| Shiny page and R Markdown report run and show the core metrics | Pass | `make test-report`, `make test-ui` |
+| `git status` shows no `references/` files and no secrets | Pass | checked before every commit |
 
 ## Partly done
 
-- The forms have been checked through the API and by loading every page. They still need a pass in a real browser.
+Nothing.
 
 ## Next
 
-9. Reports: the Shiny dashboard and the R Markdown report. Then `make demo`, `make demo-clean` and the README.
+Final checks: `make demo` and `make demo-clean` from a clean checkout.
 
 ## Open decisions
 

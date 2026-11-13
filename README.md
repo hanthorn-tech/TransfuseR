@@ -1,0 +1,99 @@
+# TransfuseR
+
+TransfuseR records and reports prehospital blood transfusion (PHBT) programs. It tracks EMS responses where blood
+is given, the hospital outcome of each patient, and the program metrics defined by SEMSTAR.
+
+Version 0.0.1 is a proof of concept. All data entry is manual.
+
+## What it does
+
+- **EMS entry.** One form for an EMS response: times, scene, patient, situation, history, vital signs, procedures,
+  medications, blood products (one row per unit) and cardiac arrest. Each field shows its NEMSIS 3.5.1 element.
+- **Hospital follow-up.** Found by PCR number and incident number. Labs, interventions, transfusion reactions and outcomes,
+  using NTDS and ITDX element names.
+- **Program forms.** Annual agency statistics and a monthly PHBT program report with blood inventory and suppliers.
+  Draft and submitted status; changes after submission are logged.
+- **Admin menu.** Agencies, hospitals, users and grants.
+- **Reports.** A Shiny dashboard and an R Markdown report with the SEMSTAR core metrics, for the records the user can see.
+
+## Stack
+
+| Part | Technology |
+|---|---|
+| Web application | Next.js and React (TypeScript), in `web/` |
+| Database | PostgreSQL 16, schema generated from `model/*.csv` |
+| Sign-in | OIDC. Development uses Keycloak with the realm in `keycloak/` |
+| Analysis and reports | R, R Shiny and R Markdown, in `r/`, `shiny/` and `reports/` |
+
+## Run the demo
+
+You need Docker with Compose, `make`, `bash` and `curl`.
+
+```
+make demo
+```
+
+This starts PostgreSQL, Keycloak, the web application and the dashboard, builds the database, loads dummy data and
+prints the URLs and the test logins (one for each role). The first run builds the web image and downloads the
+container images, so it takes several minutes.
+
+Every dummy record is flagged `is_dummy` and named `DUMMY`. Records you create under a dummy agency or hospital
+are dummy too. Remove all of them, and the DUMMY sign-in users, with:
+
+```
+make demo-clean
+```
+
+Settings are in `.env`, which `make demo` creates from `.env.example` with random secrets. If your browser is on
+another machine, set `PUBLIC_HOST` in `.env` to this machine's name or address before the first start.
+
+To use your own OIDC provider, set `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in `.env`, and set
+`BOOTSTRAP_ADMIN_USERNAME` to the username that should become the first Admin.
+
+## Roles
+
+A user holds any number of grants. A grant is one role plus one scope: an EMS agency, a hospital, or all records.
+
+| Role | Access |
+|---|---|
+| Admin | Everything, plus agencies, hospitals, users and grants |
+| All Data Entry, All EMS Data Entry, All Hospital Data Entry | Read, write, edit and delete all records, all EMS records, or all hospital records |
+| All Read Only, All EMS Read Only, All Hospital Read Only | Read the same records; no identifiers |
+| EMS Data Entry, Hospital Data Entry | Read, write, edit and delete for the assigned agency or hospital |
+| EMS Read Only, Hospital Read Only | Read the assigned agency or hospital; no identifiers |
+| Agency Admin, Hospital Admin | Data entry for the assigned agency or hospital, plus editing its information record |
+
+Only Admin and Data Entry roles see identifiers (PCR number, incident number, response number, incident city and ZIP, MRN).
+Identifiers live in a separate schema, are reached only through database functions that check the user's grants,
+and every read, write and search is logged. Access rules are enforced in the API and again in the database with
+row-level security. See `docs/design.md`.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `model/` | The data model as CSV: tables, columns, choice lists. The single source of truth |
+| `db/` | Generated and hand-written migrations, `migrate.sh`, the model build tool, dummy data scripts |
+| `web/` | Next.js application: pages, API routes, permission checks |
+| `r/` | R functions: intervals, SEMSTAR core metrics, charts, with tests |
+| `shiny/` | The dashboard |
+| `reports/` | The R Markdown report |
+| `keycloak/` | Development realm |
+| `tests/` | API role tests, report tests, browser walk-through |
+| `docs/` | Design notes, data dictionary, element mapping, build status |
+
+## Changing the data model
+
+Edit `model/tables.csv`, `model/columns.csv` or `model/local_choices.csv`, then run `make generate`. This rewrites
+the schema and policy migrations, the reference data, the web model and the docs in `docs/`. Do not edit generated
+files by hand. `node db/tools/build.mjs reference` rebuilds the NEMSIS choice lists from the NEMSIS XSD files and
+defined lists, and needs those source files in `references/NEMSIS/`.
+
+## Tests
+
+With the demo running:
+
+```
+make test       # R interval and metric tests, API tests for all 13 roles, report tests
+make test-ui    # browser walk-through of the demo; screenshots in tests/out/
+```

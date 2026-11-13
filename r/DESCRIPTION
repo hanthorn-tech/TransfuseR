@@ -1,0 +1,8 @@
+Package: transfuser
+Title: TransfuseR Analysis Functions
+Version: 0.0.1
+Description: Interval and SEMSTAR core metric calculations for prehospital blood transfusion program records.
+    Times are stored in the database; every interval is derived here.
+Encoding: UTF-8
+Imports: DBI, RPostgres, ggplot2
+Suggests: testthat

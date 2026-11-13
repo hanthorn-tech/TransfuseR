@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Render the SEMSTAR core metrics report for several dummy users and check what each one gets.
+# Needs the stack running with the dummy data loaded.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+set -a; . ./.env; set +a
+DOCKER=${DOCKER:-docker}
+sql() { $DOCKER compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "$1"; }
+mkdir -p reports/out
+fail=0
+check() { if eval "$2"; then echo "ok    $1"; else echo "FAIL  $1"; fail=1; fi; }
+
+render() { # username -> reports/out/<username>.html
+  local token="test$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+  sql "insert into transfuser.report_token (token, user_id, expires_at) select '$token', id, now() + interval '10 minutes' from transfuser.app_user where username = '$1'" >/dev/null
+  $DOCKER compose exec -T shiny Rscript /srv/transfuser/reports/render.R "$token" "/tmp/$1.html" >/dev/null
+  $DOCKER compose exec -T shiny cat "/tmp/$1.html" > "reports/out/$1.html"
+  sql "delete from transfuser.report_token where token = '$token'" >/dev/null
+}
+text() { sed -e 's/<[^>]*>/ /g' "reports/out/$1.html" | tr -s ' \n' ' '; }
+count() { text "$1" | grep -o "$2" | head -1 | grep -o '[0-9]\+' | head -1; }
+
+total=$(sql "select count(*) from transfuser.ems_response")
+alpha=$(sql "select count(*) from transfuser.ems_response r join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'DUMMY-001'")
+xray=$(sql "select count(*) from transfuser.hospital_encounter e join transfuser.facility f on f.id = e.facility_id where f.name like 'DUMMY Xray%'")
+
+render dummy-admin
+check "Admin report renders with the core metrics" "text dummy-admin | grep -q 'Patients transfused before hospital arrival'"
+check "Admin report covers all $total EMS responses" "[ \"\$(count dummy-admin 'records the named user can see: [0-9]* EMS responses')\" = \"$total\" ]"
+check "Admin report has charts" "[ \$(grep -c 'data:image/png' reports/out/dummy-admin.html) -ge 5 ]"
+check "Admin report has no identifiers" "! grep -q -E 'DUMMY-(PCR|INC|MRN|RSP)' reports/out/dummy-admin.html"
+
+render dummy-ems-read
+check "EMS Read Only (Alpha) report covers only Alpha's $alpha responses" "[ \"\$(count dummy-ems-read 'records the named user can see: [0-9]* EMS responses')\" = \"$alpha\" ]"
+check "EMS Read Only report has no hospital follow-up" "text dummy-ems-read | grep -q 'EMS responses and 0 hospital follow-up records'"
+
+render dummy-hosp-read
+check "Hospital Read Only (Xray) report has no EMS responses" "[ \"\$(count dummy-hosp-read 'records the named user can see: [0-9]* EMS responses')\" = \"0\" ]"
+check "Hospital Read Only report covers Xray's $xray follow-ups" "text dummy-hosp-read | grep -q 'EMS responses and $xray hospital follow-up records'"
+
+bad=$($DOCKER compose exec -T shiny Rscript /srv/transfuser/reports/render.R not-a-token /tmp/x.html 2>&1 || true)
+check "An invalid token gives no report" "echo \"\$bad\" | grep -q 'not valid'"
+echo "reports are in reports/out/"
+exit $fail

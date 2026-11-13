@@ -21,3 +21,4 @@ reports/out/
 *.Rcheck/
 .Rhistory
 .RData
+tests/out/
