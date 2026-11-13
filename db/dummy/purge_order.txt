@@ -21,3 +21,4 @@ transfuser.agency_monthly_report
 transfuser.agency
 transfuser.facility
 transfuser.app_user
+transfuser.patient_case

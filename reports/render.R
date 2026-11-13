@@ -8,7 +8,7 @@ for (f in list.files(r_dir, full.names = TRUE)) source(f)
 con <- tf_connect()
 user <- tf_login(con, args[1])
 if (is.null(user)) stop("The report token is not valid or has expired.")
-data <- filter_data(tf_load(con, user))
+data <- filter_data(tf_load(con, user))   # one row per patient: linked PCRs are combined
 DBI::dbDisconnect(con)
 rmd <- file.path(tempdir(), "semstar_core_report.Rmd")
 file.copy(file.path(dirname(r_dir), "..", "reports", "semstar_core_report.Rmd"), rmd, overwrite = TRUE)

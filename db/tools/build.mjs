@@ -231,8 +231,17 @@ function buildSchema() {
       case 'user_self': readWrite(`id = transfuser.current_user_id() or ${A}`, A); break;
       case 'grant_self': readWrite(`user_id = transfuser.current_user_id() or ${A}`, A); break;
       case 'admin': readWrite(A, A); break;
-      case 'agency': case 'response': case 'monthly':
+      case 'agency': case 'monthly':
         readWrite(`transfuser.can_read_agency(${fn[t.scope]})`, `transfuser.can_write_agency(${fn[t.scope]})`); break;
+      // An EMS response is readable through its own agency, or through a linked PCR of the same patient.
+      case 'response_root':
+        readWrite('transfuser.can_read_agency(agency_id) or transfuser.can_read_case(case_id)', 'transfuser.can_write_agency(agency_id)'); break;
+      case 'response':
+        readWrite('transfuser.can_read_response(response_id)', `transfuser.can_write_agency(${fn.response})`); break;
+      // Patient cases are changed only by the linking functions.
+      case 'case_self':
+        policy('select', 'transfuser_app, transfuser_report', 'transfuser.can_read_case(id)');
+        pol += `grant select on ${name} to transfuser_app, transfuser_report;\n`; break;
       case 'facility': case 'encounter':
         readWrite(`transfuser.can_read_facility(${fn[t.scope]})`, `transfuser.can_write_facility(${fn[t.scope]})`); break;
       case 'none': pol += `-- ${name}: no direct access. Reached only through security definer functions.\n`; break;

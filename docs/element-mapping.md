@@ -53,6 +53,7 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | eArrest.18 | End of EMS Cardiac Arrest Event | Required | `transfuser.cardiac_arrest.end_of_event` |  |
 | eArrest.20 | Who First Initiated CPR | Required | `transfuser.cardiac_arrest.who_initiated_cpr` |  |
 | eDisposition.01 | Destination hospital | Recommended | `transfuser.ems_response.destination_facility_id` |  |
+| eDisposition.30 | Transport Disposition | Required | `transfuser.ems_response.transport_disposition` | The unit that transported the patient holds the master record when PCRs are linked. |
 | eExam.01 | Estimated Body Weight in Kilograms | Recommended | `transfuser.ems_response.weight_kg` | SEMSTAR core 1. |
 | eHistory.08 | Medical/Surgical History | Recommended | `transfuser.ems_response.medical_history` |  |
 | eHistory.12 | Anticoagulant use | Recommended | `transfuser.ems_response.anticoagulant_use` | SEMSTAR expanded 6. Entered by the user from current medications. |

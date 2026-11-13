@@ -20,7 +20,7 @@ export default async function ResponsesPage() {
       <table className="list">
         <thead>
           <tr>
-            <th>Unit notified</th><th>Agency</th><th>Destination</th><th>Cause of bleeding</th><th>Primary impression</th><th>Units</th>
+            <th>Unit notified</th><th>Agency</th><th>Unit</th><th>Destination</th><th>Cause of bleeding</th><th>Units</th><th>Patient&apos;s PCRs</th>
             {showPhi && <><th className="phi">PCR number</th><th className="phi">Incident number</th></>}
           </tr>
         </thead>
@@ -28,14 +28,16 @@ export default async function ResponsesPage() {
           {rows.map(r => (
             <tr key={r.id}>
               <td><Link href={`/responses/${r.id}`}><LocalTime iso={r.unit_notified_at} /></Link><Dummy on={r.is_dummy} /></td>
-              <td>{r.agency_name}</td><td>{r.destination_name ?? '—'}</td><td>{r.bleeding_cause ?? '—'}</td><td>{r.primary_impression ?? '—'}</td><td>{r.units}</td>
+              <td>{r.agency_name}{!r.own && <span className="tag" title="A PCR of another agency, linked to one of your patients. Read only.">Linked</span>}</td>
+              <td>{r.unit_call_sign ?? '—'}</td><td>{r.destination_name ?? '—'}</td><td>{r.bleeding_cause ?? '—'}</td><td>{r.units}</td>
+              <td>{r.linked_pcrs > 1 ? <>{r.linked_pcrs} linked{r.is_master && <span className="tag master">Master record</span>}</> : <span className="muted">1</span>}</td>
               {showPhi && <><td className="phi">{r.phi ? r.pcr_number ?? '—' : 'hidden'}</td><td className="phi">{r.phi ? r.incident_number ?? '—' : 'hidden'}</td></>}
             </tr>
           ))}
-          {rows.length === 0 && <tr><td colSpan={8} className="muted">No EMS responses yet.</td></tr>}
+          {rows.length === 0 && <tr><td colSpan={9} className="muted">No EMS responses yet.</td></tr>}
         </tbody>
       </table>
-      <p className="muted small">{rows.length} record{rows.length === 1 ? '' : 's'}. {showPhi ? 'Identifier columns are shown because you hold a Data Entry or Admin grant; each view is logged.' : 'Identifiers are not shown to Read Only accounts.'}</p>
+      <p className="muted small">{rows.length} PCR{rows.length === 1 ? '' : 's'} for {new Set(rows.map(r => r.case_id)).size} patient{rows.length === 1 ? '' : 's'}. {showPhi ? 'Identifier columns are shown because you hold a Data Entry or Admin grant; each view is logged.' : 'Identifiers are not shown to Read Only accounts.'}</p>
     </>
   );
 }

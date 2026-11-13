@@ -70,6 +70,24 @@ create function transfuser.monthly_agency(p_monthly uuid) returns uuid language 
   select agency_id from transfuser.agency_monthly_report where id = p_monthly
 $$;
 
+-- Patient cases: PCRs of the same patient share a case. A user who can read one PCR of a case can read the
+-- linked PCRs of other agencies too (clinical data only; identifiers stay with each agency).
+create function transfuser.can_read_case(p_case uuid) returns boolean language sql stable security definer set search_path = pg_temp as $$
+  select exists (select 1 from transfuser.ems_response r where r.case_id = p_case and transfuser.can_read_agency(r.agency_id))
+$$;
+create function transfuser.can_read_response(p_response uuid) returns boolean language sql stable security definer set search_path = pg_temp as $$
+  select coalesce((select transfuser.can_read_agency(r.agency_id) or transfuser.can_read_case(r.case_id)
+                   from transfuser.ems_response r where r.id = p_response), false)
+$$;
+-- True when the user has Data Entry or Admin access to any PCR of the case.
+create function transfuser.can_write_case(p_case uuid) returns boolean language sql stable security definer set search_path = pg_temp as $$
+  select exists (select 1 from transfuser.ems_response r where r.case_id = p_case and transfuser.can_write_agency(r.agency_id))
+$$;
+-- Agency names for linked PCRs of agencies the user has no grant for.
+create function transfuser.agency_name(p_agency uuid) returns text language sql stable security definer set search_path = pg_temp as $$
+  select name from transfuser.agency where id = p_agency
+$$;
+
 -- Only an Admin can change the identity of an agency or hospital, or deactivate it.
 create function transfuser.protect_identity() returns trigger language plpgsql as $$
 begin

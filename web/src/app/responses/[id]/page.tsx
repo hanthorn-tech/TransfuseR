@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import DocForm from '@/components/DocForm';
+import { LinkedPcrs } from '@/components/LinkPanel';
 import { NoAccess } from '@/components/tags';
 import { RESPONSE_CHILDREN, RESPONSE_IDENTIFIERS, setsFor, writableRefs } from '@/lib/forms';
 import { capabilities } from '@/lib/perms';
@@ -19,7 +20,18 @@ export default async function ResponsePage({ params }: { params: Promise<{ id: s
     <>
       <p><Link href="/responses">← EMS responses</Link></p>
       <h1>{isNew ? 'New EMS response' : 'EMS response'}{record?.doc.is_dummy ? <span className="tag dummy">DUMMY</span> : null}</h1>
-      {!canWrite && <p className="message info">Read only. Identifiers are not shown.</p>}
+      {!canWrite && <p className="message info">{record && !record.own
+        ? 'This PCR belongs to another agency and is linked to one of your patients. Read only. Identifiers are not shown.'
+        : 'Read only. Identifiers are not shown.'}</p>}
+      {record && (record.patient.pcrs.length > 1 || canWrite) && (
+        <div className="card">
+          <div className="toolbar">
+            <h2>{record.patient.pcrs.length > 1 ? `This patient has ${record.patient.pcrs.length} linked PCRs` : 'This patient has no other linked PCR'}</h2>
+            {canWrite && <Link className="button small secondary" href={`/responses/${id}/links`}>Link PCRs</Link>}
+          </div>
+          {record.patient.pcrs.length > 1 && <LinkedPcrs responseId={id} pcrs={record.patient.pcrs} canManage={record.patient.canManage} />}
+        </div>
+      )}
       <DocForm rootTable="ems_response" childTables={RESPONSE_CHILDREN} initial={record?.doc ?? {}} lists={lists}
         refs={canWrite ? { agencies: writableRefs(user, refs).agencies, facilities: refs.facilities } : refs}
         readOnly={!canWrite} saveUrl={isNew ? '/api/responses' : `/api/responses/${id}`} method={isNew ? 'POST' : 'PUT'}

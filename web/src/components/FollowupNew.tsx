@@ -5,7 +5,7 @@ import DocForm, { type ChildDef, type IdentifierField } from './DocForm';
 import { LocalTime } from './bits';
 import type { Lists, Refs } from '@/lib/services';
 
-type Summary = { unit_notified_at: string; agency_name: string; destination_name: string | null; transfusion_count: number } | null;
+type Summary = { unit_notified_at: string; agency_name: string | null; destination_name: string | null; transfusion_count: number; pcr_count: number; agencies: string } | null;
 
 export default function FollowupNew({ lists, refs, childTables, identifierFields }: {
   lists: Lists; refs: Refs; childTables: ChildDef[]; identifierFields: IdentifierField[];
@@ -25,7 +25,7 @@ export default function FollowupNew({ lists, refs, childTables, identifierFields
     const data = await res.json();
     setBusy(false);
     if (!res.ok) return setError(data.error ?? 'Could not search.');
-    if (!data.found) return setError('No EMS response with that PCR number and incident number was taken to this hospital.');
+    if (!data.found) return setError('No patient with that PCR number and incident number was taken to this hospital.');
     if (data.existing_followup_id) { window.location.href = `/followups/${data.existing_followup_id}`; return; }
     setFound({ summary: data.summary });
   }
@@ -33,7 +33,7 @@ export default function FollowupNew({ lists, refs, childTables, identifierFields
   if (!found) {
     return (
       <form className="card" onSubmit={lookup}>
-        <h2 style={{ marginTop: 0 }}>Find the EMS response</h2>
+        <h2 style={{ marginTop: 0 }}>Find the patient</h2>
         <div className="grid">
           <label className="field"><span className="field-label">Hospital <span className="req">*</span></span>
             <select value={facility} onChange={e => setFacility(e.target.value)} required>
@@ -54,9 +54,10 @@ export default function FollowupNew({ lists, refs, childTables, identifierFields
   return (
     <>
       <div className="card">
-        <strong>Linked EMS response.</strong>{' '}
+        <strong>Patient found.</strong>{' '}
         {found.summary
-          ? <>Unit notified <LocalTime iso={found.summary.unit_notified_at} /> · {found.summary.agency_name} · {found.summary.transfusion_count} unit(s) given before arrival.</>
+          ? <>First unit notified <LocalTime iso={found.summary.unit_notified_at} /> · {found.summary.agencies} · {found.summary.transfusion_count} unit(s) given before arrival
+            {found.summary.pcr_count > 1 ? ` · ${found.summary.pcr_count} linked PCRs` : ''}.</>
           : 'Found.'}
       </div>
       <DocForm rootTable="hospital_encounter" childTables={childTables} initial={{ facility_id: facility }} lists={lists} refs={refs}

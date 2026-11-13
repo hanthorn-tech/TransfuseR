@@ -5,13 +5,14 @@ facility,transfuser,Hospital,Organization,facility_self,,,1
 facility_location_code,transfuser,Hospital state location code,Organization,facility_child,facility_id,state+code,1
 app_user,transfuser,User,Access,user_self,,oidc_subject;username,1
 user_grant,transfuser,Grant,Access,grant_self,user_id,,1
-ems_response,transfuser,EMS response,EMS,agency,agency_id,,1
+patient_case,transfuser,Patient case (one patient with one or more linked PCRs),EMS,case_self,,,1
+ems_response,transfuser,EMS response,EMS,response_root,agency_id,,1
 vital_sign,transfuser,Vital signs,EMS,response,response_id,,1
 procedure_performed,transfuser,Procedure,EMS,response,response_id,,1
 medication_administered,transfuser,Medication,EMS,response,response_id,,1
 transfusion,transfuser,Transfusion (one row per unit),EMS,response,response_id,,1
 cardiac_arrest,transfuser,Cardiac arrest,EMS,response,response_id,response_id,1
-hospital_encounter,transfuser,Hospital follow-up,Hospital,facility,facility_id,response_id,1
+hospital_encounter,transfuser,Hospital follow-up,Hospital,facility,facility_id,case_id,1
 hospital_lab,transfuser,Hospital lab result,Hospital,encounter,encounter_id,,1
 hospital_procedure,transfuser,Hospital procedure,Hospital,encounter,encounter_id,,1
 transfusion_reaction,transfuser,Transfusion reaction,Hospital,encounter,encounter_id,,1

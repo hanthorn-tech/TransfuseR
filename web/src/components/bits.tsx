@@ -18,7 +18,7 @@ export function ReportButton() {
     setError('');
     const res = await fetch('/api/report-token', { method: 'POST' });
     const data = await res.json();
-    if (res.ok) window.open(data.url, '_blank', 'noopener');
+    if (res.ok) window.open(`${data.url}&theme=${document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'}`, '_blank', 'noopener');
     else setError(data.error ?? 'Could not open the dashboard.');
   }
   return <><button onClick={open}>Open the dashboard</button>{error && <p className="message error">{error}</p>}</>;

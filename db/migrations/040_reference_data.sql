@@ -233,6 +233,13 @@ insert into choice_load (set_code, code, label, source_label, category, sort_ord
   ('eArrest.20', '3020009', 'First Responder (Law Enforcement)', null, null, 5, true),
   ('eArrest.20', '3020011', 'First Responder (non-EMS Fire)', null, null, 6, true),
   ('eArrest.20', '3020013', 'EMS Responder (transport EMS)', null, null, 7, true),
+  ('eDisposition.30', '4230001', 'Transport by This EMS Unit (This Crew Only)', null, null, 1, true),
+  ('eDisposition.30', '4230003', 'Transport by This EMS Unit, with a Member of Another Crew', null, null, 2, true),
+  ('eDisposition.30', '4230005', 'Transport by Another EMS Unit/Agency', null, null, 3, true),
+  ('eDisposition.30', '4230007', 'Transport by Another EMS Unit/Agency, with a Member of This Crew', null, null, 4, true),
+  ('eDisposition.30', '4230009', 'Patient Refused Transport', null, null, 5, true),
+  ('eDisposition.30', '4230011', 'Non-Patient Transport (Not Otherwise Listed)', null, null, 6, true),
+  ('eDisposition.30', '4230013', 'No Transport', null, null, 7, true),
   ('eHistory.17', '3117001', 'Alcohol Containers/Paraphernalia at Scene', null, null, 1, true),
   ('eHistory.17', '3117003', 'Drug Paraphernalia at Scene', null, null, 2, true),
   ('eHistory.17', '3117005', 'Patient Admits to Alcohol Use', null, null, 3, true),
@@ -395,15 +402,15 @@ insert into choice_load (set_code, code, label, source_label, category, sort_ord
   ('eProcedures.13', '3913041', 'IO-Tibia-Left Distal', null, null, 21, true),
   ('eProcedures.13', '3913043', 'IO-Sternum', null, null, 22, true),
   ('eProcedures.13', '3913045', 'IO-Tibia-Right Distal', null, null, 23, true),
-  ('eProcedures.13', '3913047', 'IO-Tibia-Left Proximal', null, null, 24, true),
+  ('eProcedures.13', '3913047', 'IO-Tibia-Left Proximal', null, null, 24, true);
+insert into choice_load (set_code, code, label, source_label, category, sort_order, active) values
   ('eProcedures.13', '3913049', 'IO-Tibia-Right Proximal', null, null, 25, true),
   ('eProcedures.13', '3913051', 'Lower Extremity-Left', null, null, 26, true),
   ('eProcedures.13', '3913053', 'Lower Extremity-Right', null, null, 27, true),
   ('eProcedures.13', '3913055', 'Other Peripheral', null, null, 28, true),
   ('eProcedures.13', '3913057', 'Other Central (PICC, Portacath, etc.)', null, null, 29, true),
   ('eProcedures.13', '3913059', 'Scalp', null, null, 30, true),
-  ('eProcedures.13', '3913061', 'Subclavian-Left', null, null, 31, true);
-insert into choice_load (set_code, code, label, source_label, category, sort_order, active) values
+  ('eProcedures.13', '3913061', 'Subclavian-Left', null, null, 31, true),
   ('eProcedures.13', '3913063', 'Subclavian-Right', null, null, 32, true),
   ('eProcedures.13', '3913065', 'Umbilical', null, null, 33, true),
   ('eProcedures.13', '3913067', 'Venous Cutdown-Left Lower Extremity', null, null, 34, true),
@@ -596,15 +603,15 @@ insert into choice_load (set_code, code, label, source_label, category, sort_ord
   ('list.Impression', 'F99', 'Mental illness, NOS', 'Mental disorder, not otherwise specified', 'Emotional State/Behavior', 29, true),
   ('list.Impression', 'R45.89', 'Other emotional symptoms', 'Other symptoms and signs involving emotional state', 'Emotional State/Behavior', 30, true),
   ('list.Impression', 'F60.8', 'Other personality disorder', 'Other specific personality disorders', 'Emotional State/Behavior', 31, true),
-  ('list.Impression', 'R45.851', 'Suicidal ideation', 'Suicidal ideations', 'Emotional State/Behavior', 32, true),
+  ('list.Impression', 'R45.851', 'Suicidal ideation', 'Suicidal ideations', 'Emotional State/Behavior', 32, true);
+insert into choice_load (set_code, code, label, source_label, category, sort_order, active) values
   ('list.Impression', 'T14.91', 'Suicide attempt', 'Suicide attempt', 'Emotional State/Behavior', 33, true),
   ('list.Impression', 'R73.9', 'Hyperglycemia', 'Hyperglycemia, unspecified', 'Endocrine/Urinary', 34, true),
   ('list.Impression', 'E13.65', 'Hyperglycemia, known diabetic', 'Other specified diabetes mellitus with hyperglycemia', 'Endocrine/Urinary', 35, true),
   ('list.Impression', 'E16.2', 'Hypoglycemia', 'Hypoglycemia, unspecified', 'Endocrine/Urinary', 36, true),
   ('list.Impression', 'E13.64', 'Hypoglycemia, known diabetic', 'Other specified diabetes mellitus with hypoglycemia', 'Endocrine/Urinary', 37, true),
   ('list.Impression', 'N17.8', 'Kidney failure, NOS', 'Other acute kidney failure', 'Endocrine/Urinary', 38, true),
-  ('list.Impression', 'N18.6', 'Kidney/renal disease requiring dialysis', 'End stage renal disease', 'Endocrine/Urinary', 39, true);
-insert into choice_load (set_code, code, label, source_label, category, sort_order, active) values
+  ('list.Impression', 'N18.6', 'Kidney/renal disease requiring dialysis', 'End stage renal disease', 'Endocrine/Urinary', 39, true),
   ('list.Impression', 'N39.0', 'Urinary tract infection (UTI)', 'Urinary tract infection, site not specified', 'Endocrine/Urinary', 40, true),
   ('list.Impression', 'R50.9', 'Fever', 'Fever, unspecified', 'Illness', 41, true),
   ('list.Impression', 'R68.89', 'General symptoms', 'Other general symptoms and signs', 'Illness', 42, true),
@@ -797,15 +804,15 @@ insert into choice_load (set_code, code, label, source_label, category, sort_ord
   ('list.MedicalSurgicalHistory', 'C43.9', 'Skin', 'Malignant melanoma of skin, unspecified', 'Cancer', 72, true),
   ('list.MedicalSurgicalHistory', 'C17.9', 'Small Intestine', 'Malignant neoplasm of small intestine, unspecified', 'Cancer', 73, true),
   ('list.MedicalSurgicalHistory', 'C72.0', 'Spinal Cord', 'Malignant neoplasm of spinal cord', 'Cancer', 74, true),
-  ('list.MedicalSurgicalHistory', 'C26.1', 'Spleen', 'Malignant neoplasm of spleen', 'Cancer', 75, true),
+  ('list.MedicalSurgicalHistory', 'C26.1', 'Spleen', 'Malignant neoplasm of spleen', 'Cancer', 75, true);
+insert into choice_load (set_code, code, label, source_label, category, sort_order, active) values
   ('list.MedicalSurgicalHistory', 'C16.9', 'Stomach', 'Malignant neoplasm of stomach, unspecified', 'Cancer', 76, true),
   ('list.MedicalSurgicalHistory', 'C62.90', 'Testis', 'Malignant neoplasm of unspecified testis, unspecified whether descended or undescended', 'Cancer', 77, true),
   ('list.MedicalSurgicalHistory', 'C73', 'Thyroid', 'Malignant neoplasm of thyroid gland', 'Cancer', 78, true),
   ('list.MedicalSurgicalHistory', 'C55', 'Uterus', 'Malignant neoplasm of uterus, part unspecified', 'Cancer', 79, true),
   ('list.MedicalSurgicalHistory', 'C52', 'Vagina', 'Malignant neoplasm of vagina', 'Cancer', 80, true),
   ('list.MedicalSurgicalHistory', 'I20.9', 'Angina', 'Angina pectoris, unspecified', 'Cardiovascular', 81, true),
-  ('list.MedicalSurgicalHistory', 'I23.7', 'Angina Post MI', 'Postinfarction angina', 'Cardiovascular', 82, true);
-insert into choice_load (set_code, code, label, source_label, category, sort_order, active) values
+  ('list.MedicalSurgicalHistory', 'I23.7', 'Angina Post MI', 'Postinfarction angina', 'Cardiovascular', 82, true),
   ('list.MedicalSurgicalHistory', 'I20.0', 'Angina Unstable', 'Unstable angina', 'Cardiovascular', 83, true),
   ('list.MedicalSurgicalHistory', 'I25.119', 'Atherosclerosis', 'Atherosclerotic heart disease of native coronary artery with unspecified angina pectoris', 'Cardiovascular', 84, true),
   ('list.MedicalSurgicalHistory', 'I48.92', 'Atrial Flutter', 'Unspecified atrial flutter', 'Cardiovascular', 85, true),
@@ -998,15 +1005,15 @@ insert into choice_load (set_code, code, label, source_label, category, sort_ord
   ('list.MedicalSurgicalHistory', 'G20', 'Parkinson''s Disease', 'Parkinson''s disease', 'Neuro', 272, true),
   ('list.MedicalSurgicalHistory', 'G82.50', 'Quadriplegia', 'Quadriplegia, unspecified', 'Neuro', 273, true),
   ('list.MedicalSurgicalHistory', 'G47.30', 'Sleep Apnea', 'Sleep apnea, unspecified', 'Neuro', 274, true),
-  ('list.MedicalSurgicalHistory', 'I69.12', 'Speech Deficit Post CVA', 'Speech and language deficits following nontraumatic intracerebral hemorrhage', 'Neuro', 275, true),
+  ('list.MedicalSurgicalHistory', 'I69.12', 'Speech Deficit Post CVA', 'Speech and language deficits following nontraumatic intracerebral hemorrhage', 'Neuro', 275, true);
+insert into choice_load (set_code, code, label, source_label, category, sort_order, active) values
   ('list.MedicalSurgicalHistory', 'I60.7', 'Subarachnoid Hemorrhage', 'Nontraumatic subarachnoid hemorrhage from unspecified intracranial artery', 'Neuro', 276, true),
   ('list.MedicalSurgicalHistory', 'I62.00', 'Subdural Hemorrhage', 'Nontraumatic subdural hemorrhage, unspecified', 'Neuro', 277, true),
   ('list.MedicalSurgicalHistory', 'P03.0', 'Breech Delivery', 'Newborn affected by breech delivery and extraction', 'Newborn', 278, true),
   ('list.MedicalSurgicalHistory', 'P29.81', 'Cardiac Arrest', 'Cardiac arrest of newborn', 'Newborn', 279, true),
   ('list.MedicalSurgicalHistory', 'P02.5', 'Compressed Cord', 'Newborn affected by other compression of umbilical cord', 'Newborn', 280, true),
   ('list.MedicalSurgicalHistory', 'P91.61', 'Hypoxic Encephalopathy - Mild', 'Mild hypoxic ischemic encephalopathy [HIE]', 'Newborn', 281, true),
-  ('list.MedicalSurgicalHistory', 'P91.62', 'Hypoxic Encephalopathy - Moderate', 'Moderate hypoxic ischemic encephalopathy [HIE]', 'Newborn', 282, true);
-insert into choice_load (set_code, code, label, source_label, category, sort_order, active) values
+  ('list.MedicalSurgicalHistory', 'P91.62', 'Hypoxic Encephalopathy - Moderate', 'Moderate hypoxic ischemic encephalopathy [HIE]', 'Newborn', 282, true),
   ('list.MedicalSurgicalHistory', 'P91.63', 'Hypoxic Encephalopathy - Severe', 'Severe hypoxic ischemic encephalopathy [HIE]', 'Newborn', 283, true),
   ('list.MedicalSurgicalHistory', 'P07.10', 'Low Birth Weight', 'Other low birth weight newborn, unspecified weight', 'Newborn', 284, true),
   ('list.MedicalSurgicalHistory', 'P04.3', 'Maternal Alcohol Use', 'Newborn affected by maternal use of alcohol', 'Newborn', 285, true),
@@ -1199,15 +1206,15 @@ insert into choice_load (set_code, code, label, source_label, category, sort_ord
   ('list.Procedure', '225398001', 'Assessment, neurological', 'Neurological assessment', 'Assessment', 34, true),
   ('list.Procedure', '423850004', 'Assessment, pediatric', 'Pediatric continuous physical assessment', 'Assessment', 35, true),
   ('list.Procedure', '386053000', 'Evaluation/observation', 'Evaluation procedure', 'Assessment', 36, true),
-  ('list.Procedure', '270352002', 'Exam, medical', 'Medical examinations/reports', 'Assessment', 37, true),
+  ('list.Procedure', '270352002', 'Exam, medical', 'Medical examinations/reports', 'Assessment', 37, true);
+insert into choice_load (set_code, code, label, source_label, category, sort_order, active) values
   ('list.Procedure', '171397002', 'Exam, medical, suspected condition', 'Medical examination for suspected condition', 'Assessment', 38, true),
   ('list.Procedure', '182777000', 'Patient monitoring', 'Monitoring of patient', 'Assessment', 39, true),
   ('list.Procedure', '23852006', 'Cardiac monitoring', 'Cardiac monitoring', 'Assessment, Cardiac', 40, true),
   ('list.Procedure', '268400002', 'ECG, 12 lead', '12 lead electrocardiogram', 'Assessment, Cardiac', 41, true),
   ('list.Procedure', '428803005', 'ECG, 3 lead', '3 lead electrocardiographic monitoring', 'Assessment, Cardiac', 42, true),
   ('list.Procedure', '29303009', 'ECG, NOS', 'Electrocardiographic procedure', 'Assessment, Cardiac', 43, true),
-  ('list.Procedure', '46825001', 'ECG, monitoring', 'Electrocardiographic monitoring', 'Assessment, Cardiac', 44, true);
-insert into choice_load (set_code, code, label, source_label, category, sort_order, active) values
+  ('list.Procedure', '46825001', 'ECG, monitoring', 'Electrocardiographic monitoring', 'Assessment, Cardiac', 44, true),
   ('list.Procedure', '250980009', 'Cardioversion', 'Cardioversion', 'Cardiac', 45, true),
   ('list.Procedure', '429283006', 'Chest compressions, mechanical', 'Mechanically assisted chest compression', 'Cardiac', 46, true),
   ('list.Procedure', '89666000', 'CPR, manual', 'Cardiopulmonary resuscitation', 'Cardiac', 47, true),
@@ -1400,7 +1407,8 @@ insert into choice_load (set_code, code, label, source_label, category, sort_ord
   ('list.Symptom', 'R06.2', 'Wheezing', 'Wheezing', 'Respiratory', 119, true),
   ('list.Symptom', 'R60.9', 'Edema', 'Edema, unspecified', 'Skin', 120, true),
   ('list.Symptom', 'R22', 'Localized swelling/mass/lump', 'Localized swelling, mass and lump of skin and subcutaneous tissue', 'Skin', 121, true),
-  ('list.Symptom', 'R20.0', 'Numbness', 'Anesthesia of skin', 'Skin', 122, true),
+  ('list.Symptom', 'R20.0', 'Numbness', 'Anesthesia of skin', 'Skin', 122, true);
+insert into choice_load (set_code, code, label, source_label, category, sort_order, active) values
   ('list.Symptom', 'R23.8', 'Other skin changes', 'Other skin changes', 'Skin', 123, true),
   ('list.Symptom', 'R21', 'Rash', 'Rash and other nonspecific skin eruption', 'Skin', 124, true);
 insert into transfuser.choice_option (set_code, code, label, source_label, category, sort_order, active)

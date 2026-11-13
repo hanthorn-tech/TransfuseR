@@ -87,11 +87,11 @@ begin
       v_units := case when pg_temp.chance(0.55) then 1 when pg_temp.chance(0.7) then 2 else 3 end;
       select id into v_facility from transfuser.facility where is_dummy and state = 'GA' order by random() limit 1;
 
-      insert into transfuser.ems_response (agency_id, unit_call_sign, service_requested, destination_facility_id, psap_call_at, unit_notified_at,
+      insert into transfuser.ems_response (agency_id, unit_call_sign, service_requested, destination_facility_id, transport_disposition, psap_call_at, unit_notified_at,
           unit_enroute_at, arrived_scene_at, arrived_patient_at, left_scene_at, arrived_destination_at, transfer_of_care_at, back_in_service_at,
           incident_location_type, incident_state, age, age_units, sex, race, weight_kg, primary_symptom, primary_impression, cause_of_injury,
           bleeding_cause, alcohol_drug_indicators, anticoagulant_use, antiplatelet_use, airway_self_protected, notes)
-      values (v_agency.id, 'DUMMY-M' || pg_temp.between(1, 9), pg_temp.pick('eResponse.05', '%911%'), v_facility,
+      values (v_agency.id, 'DUMMY-M' || pg_temp.between(1, 9), pg_temp.pick('eResponse.05', '%911%'), v_facility, '4230001',
           v_notified - interval '2 minutes', v_notified, v_notified + interval '1 minute', v_scene, v_scene + interval '2 minutes',
           v_scene + pg_temp.between(8, 24) * interval '1 minute', v_dest, v_dest + interval '6 minutes', v_dest + interval '35 minutes',
           pg_temp.pick('list.IncidentLocationType'), 'GA', pg_temp.between(16, 88), pg_temp.pick('ePatient.16', 'Years'), pg_temp.pick('ePatient.25', '%ale'),
@@ -155,11 +155,11 @@ begin
       -- hospital follow-up for most patients
       if pg_temp.chance(0.8) then
         v_dead := pg_temp.chance(case when v_shock then 0.24 else 0.07 end);
-        insert into transfuser.hospital_encounter (response_id, facility_id, ed_arrival_at, initial_weight_kg, iss, blood_type, rh_status, prbc_4h_ml, whole_blood_4h_ml,
+        insert into transfuser.hospital_encounter (case_id, facility_id, ed_arrival_at, initial_weight_kg, iss, blood_type, rh_status, prbc_4h_ml, whole_blood_4h_ml,
             plasma_4h_ml, platelets_4h_ml, cryo_4h_ml, surgery_hemorrhage_control, angiography, ed_txa, ed_disposition, hospital_disposition,
             hospital_discharge_at, icu_los_days, alive_at_arrival, alive_6h, alive_12h, alive_24h, alive_72h, alive_30d, death_at, death_from_hemorrhage,
             transfusion_reaction_24h, notes)
-        values (v_response, v_facility, v_dest + interval '3 minutes', pg_temp.between(52, 118), case when v_trauma then pg_temp.between(9, 50) end,
+        values ((select case_id from transfuser.ems_response where id = v_response), v_facility, v_dest + interval '3 minutes', pg_temp.between(52, 118), case when v_trauma then pg_temp.between(9, 50) end,
             (array['A', 'B', 'AB', 'O', 'O'])[pg_temp.between(1, 5)], (array['positive', 'positive', 'negative'])[pg_temp.between(1, 3)],
             pg_temp.between(0, 4) * 300, pg_temp.between(0, 3) * 500, pg_temp.between(0, 4) * 250, pg_temp.between(0, 1) * 300, 0,
             (array['1', '1', '2', '3', '5'])[pg_temp.between(1, 5)], (array['1', '1', '1', '2', '3'])[pg_temp.between(1, 5)], (array['yes', 'no', 'no'])[pg_temp.between(1, 3)],
@@ -187,6 +187,65 @@ begin
           from transfuser.hospital_encounter e where e.id = v_encounter and e.transfusion_reaction_24h = 'yes';
       end if;
     end loop;
+  end loop;
+end $$;
+
+-- Linked PCRs: the same patient seen by two agencies. The transporting unit's PCR becomes the master record.
+do $$
+declare
+  v_bravo uuid := (select id from transfuser.agency where state_agency_id = 'DUMMY-002');
+  v_charlie uuid := (select id from transfuser.agency where state_agency_id = 'DUMMY-003');
+  v_main transfuser.ems_response;
+  v_new uuid;
+  v_n int := 0;
+begin
+  -- 1. A first-response unit from Bravo reaches five of Alpha's patients first. In two of them it starts the blood.
+  for v_main in select * from transfuser.ems_response r where r.is_dummy and r.agency_id = (select id from transfuser.agency where state_agency_id = 'DUMMY-001')
+                order by r.unit_notified_at limit 5 loop
+    v_n := v_n + 1;
+    insert into transfuser.ems_response (agency_id, unit_call_sign, service_requested, transport_disposition, unit_notified_at, unit_enroute_at,
+        arrived_scene_at, arrived_patient_at, incident_location_type, incident_state, age, age_units, sex, bleeding_cause, notes)
+    values (v_bravo, 'DUMMY-QRV' || v_n, v_main.service_requested, '4230005', v_main.unit_notified_at - interval '1 minute', v_main.unit_notified_at,
+        v_main.arrived_scene_at - interval '6 minutes', v_main.arrived_scene_at - interval '5 minutes', v_main.incident_location_type, 'GA',
+        v_main.age, v_main.age_units, v_main.sex, v_main.bleeding_cause, 'DUMMY first-response unit, linked to the transporting PCR')
+    returning id into v_new;
+    insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number, incident_city, incident_zip)
+    values (v_new, 'DUMMY-PCR-L' || lpad(v_n::text, 3, '0'), 'DUMMY-INC-L' || lpad(v_n::text, 3, '0'), 'Dummyville', '00000');
+    insert into transfuser.vital_sign (response_id, taken_at, heart_rate, sbp, dbp, spo2, resp_rate)
+    values (v_new, v_main.arrived_scene_at - interval '4 minutes', pg_temp.between(118, 146), pg_temp.between(64, 88), 50, pg_temp.between(88, 97), pg_temp.between(18, 30));
+    if v_n <= 2 then
+      insert into transfuser.procedure_performed (response_id, performed_at, procedure_code) values (v_new, v_main.arrived_scene_at - interval '2 minutes', '116859006');
+      insert into transfuser.transfusion (response_id, started_at, stopped_at, product_code, product_subtype, route, volume, volume_units, unit_number, donor_abo, donor_rh)
+      values (v_new, v_main.arrived_scene_at - interval '2 minutes', v_main.arrived_scene_at + interval '8 minutes', '33389009', 'ltowb',
+              pg_temp.pick('eMedications.04', 'Intravenous%'), 500, pg_temp.pick('eMedications.06', 'Milliliters%'), 'DUMMY-WQ' || lpad(v_n::text, 5, '0'), 'O', 'positive');
+    end if;
+    update transfuser.ems_response set case_id = v_main.case_id where id = v_new;
+  end loop;
+
+  -- 2. Three of Bravo's patients get blood from the ground crew and are then flown by Charlie Air Medical.
+  --    The flight transports, so its PCR is the master record.
+  v_n := 0;
+  for v_main in select r.* from transfuser.ems_response r where r.is_dummy and r.agency_id = v_bravo and r.unit_call_sign like 'DUMMY-M%'
+                order by r.unit_notified_at limit 3 loop
+    v_n := v_n + 1;
+    insert into transfuser.ems_response (agency_id, unit_call_sign, service_requested, destination_facility_id, transport_disposition, unit_notified_at,
+        unit_enroute_at, arrived_scene_at, arrived_patient_at, left_scene_at, arrived_destination_at, transfer_of_care_at,
+        incident_state, age, age_units, sex, weight_kg, primary_impression, cause_of_injury, bleeding_cause, notes)
+    values (v_charlie, 'DUMMY-AIR' || v_n, v_main.service_requested, v_main.destination_facility_id, '4230001', v_main.arrived_scene_at + interval '4 minutes',
+        v_main.arrived_scene_at + interval '8 minutes', v_main.left_scene_at + interval '2 minutes', v_main.left_scene_at + interval '3 minutes',
+        v_main.left_scene_at + interval '12 minutes', v_main.arrived_destination_at, v_main.transfer_of_care_at,
+        'GA', v_main.age, v_main.age_units, v_main.sex, v_main.weight_kg, v_main.primary_impression, v_main.cause_of_injury, v_main.bleeding_cause,
+        'DUMMY flight, linked to the ground PCR that gave the blood')
+    returning id into v_new;
+    insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number, incident_city, incident_zip)
+    values (v_new, 'DUMMY-PCR-A' || lpad(v_n::text, 3, '0'), 'DUMMY-INC-A' || lpad(v_n::text, 3, '0'), 'Dummy Springs', '00000');
+    insert into transfuser.vital_sign (response_id, taken_at, heart_rate, sbp, dbp, spo2, resp_rate)
+    values (v_new, v_main.left_scene_at + interval '6 minutes', pg_temp.between(96, 120), pg_temp.between(92, 116), 60, pg_temp.between(93, 99), pg_temp.between(14, 24)),
+           (v_new, v_main.arrived_destination_at - interval '1 minute', pg_temp.between(90, 112), pg_temp.between(98, 122), 64, pg_temp.between(94, 99), pg_temp.between(14, 22));
+    -- the ground crew did not transport
+    update transfuser.ems_response set transport_disposition = '4230005', destination_facility_id = null, arrived_destination_at = null,
+           transfer_of_care_at = null, left_scene_at = v_main.left_scene_at + interval '12 minutes' where id = v_main.id;
+    update transfuser.ems_response set case_id = v_main.case_id where id = v_new;
   end loop;
 end $$;
 

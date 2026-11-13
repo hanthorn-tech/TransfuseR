@@ -45,8 +45,12 @@ create policy user_grant_delete on transfuser.user_grant for delete to transfuse
 grant select on transfuser.user_grant to transfuser_app, transfuser_report;
 grant insert, update, delete on transfuser.user_grant to transfuser_app;
 
+alter table transfuser.patient_case enable row level security;
+create policy patient_case_select on transfuser.patient_case for select to transfuser_app, transfuser_report using (transfuser.can_read_case(id));
+grant select on transfuser.patient_case to transfuser_app, transfuser_report;
+
 alter table transfuser.ems_response enable row level security;
-create policy ems_response_select on transfuser.ems_response for select to transfuser_app, transfuser_report using (transfuser.can_read_agency(agency_id));
+create policy ems_response_select on transfuser.ems_response for select to transfuser_app, transfuser_report using (transfuser.can_read_agency(agency_id) or transfuser.can_read_case(case_id));
 create policy ems_response_insert on transfuser.ems_response for insert to transfuser_app with check (transfuser.can_write_agency(agency_id));
 create policy ems_response_update on transfuser.ems_response for update to transfuser_app using (transfuser.can_write_agency(agency_id)) with check (transfuser.can_write_agency(agency_id));
 create policy ems_response_delete on transfuser.ems_response for delete to transfuser_app using (transfuser.can_write_agency(agency_id));
@@ -54,7 +58,7 @@ grant select on transfuser.ems_response to transfuser_app, transfuser_report;
 grant insert, update, delete on transfuser.ems_response to transfuser_app;
 
 alter table transfuser.vital_sign enable row level security;
-create policy vital_sign_select on transfuser.vital_sign for select to transfuser_app, transfuser_report using (transfuser.can_read_agency(transfuser.response_agency(response_id)));
+create policy vital_sign_select on transfuser.vital_sign for select to transfuser_app, transfuser_report using (transfuser.can_read_response(response_id));
 create policy vital_sign_insert on transfuser.vital_sign for insert to transfuser_app with check (transfuser.can_write_agency(transfuser.response_agency(response_id)));
 create policy vital_sign_update on transfuser.vital_sign for update to transfuser_app using (transfuser.can_write_agency(transfuser.response_agency(response_id))) with check (transfuser.can_write_agency(transfuser.response_agency(response_id)));
 create policy vital_sign_delete on transfuser.vital_sign for delete to transfuser_app using (transfuser.can_write_agency(transfuser.response_agency(response_id)));
@@ -62,7 +66,7 @@ grant select on transfuser.vital_sign to transfuser_app, transfuser_report;
 grant insert, update, delete on transfuser.vital_sign to transfuser_app;
 
 alter table transfuser.procedure_performed enable row level security;
-create policy procedure_performed_select on transfuser.procedure_performed for select to transfuser_app, transfuser_report using (transfuser.can_read_agency(transfuser.response_agency(response_id)));
+create policy procedure_performed_select on transfuser.procedure_performed for select to transfuser_app, transfuser_report using (transfuser.can_read_response(response_id));
 create policy procedure_performed_insert on transfuser.procedure_performed for insert to transfuser_app with check (transfuser.can_write_agency(transfuser.response_agency(response_id)));
 create policy procedure_performed_update on transfuser.procedure_performed for update to transfuser_app using (transfuser.can_write_agency(transfuser.response_agency(response_id))) with check (transfuser.can_write_agency(transfuser.response_agency(response_id)));
 create policy procedure_performed_delete on transfuser.procedure_performed for delete to transfuser_app using (transfuser.can_write_agency(transfuser.response_agency(response_id)));
@@ -70,7 +74,7 @@ grant select on transfuser.procedure_performed to transfuser_app, transfuser_rep
 grant insert, update, delete on transfuser.procedure_performed to transfuser_app;
 
 alter table transfuser.medication_administered enable row level security;
-create policy medication_administered_select on transfuser.medication_administered for select to transfuser_app, transfuser_report using (transfuser.can_read_agency(transfuser.response_agency(response_id)));
+create policy medication_administered_select on transfuser.medication_administered for select to transfuser_app, transfuser_report using (transfuser.can_read_response(response_id));
 create policy medication_administered_insert on transfuser.medication_administered for insert to transfuser_app with check (transfuser.can_write_agency(transfuser.response_agency(response_id)));
 create policy medication_administered_update on transfuser.medication_administered for update to transfuser_app using (transfuser.can_write_agency(transfuser.response_agency(response_id))) with check (transfuser.can_write_agency(transfuser.response_agency(response_id)));
 create policy medication_administered_delete on transfuser.medication_administered for delete to transfuser_app using (transfuser.can_write_agency(transfuser.response_agency(response_id)));
@@ -78,7 +82,7 @@ grant select on transfuser.medication_administered to transfuser_app, transfuser
 grant insert, update, delete on transfuser.medication_administered to transfuser_app;
 
 alter table transfuser.transfusion enable row level security;
-create policy transfusion_select on transfuser.transfusion for select to transfuser_app, transfuser_report using (transfuser.can_read_agency(transfuser.response_agency(response_id)));
+create policy transfusion_select on transfuser.transfusion for select to transfuser_app, transfuser_report using (transfuser.can_read_response(response_id));
 create policy transfusion_insert on transfuser.transfusion for insert to transfuser_app with check (transfuser.can_write_agency(transfuser.response_agency(response_id)));
 create policy transfusion_update on transfuser.transfusion for update to transfuser_app using (transfuser.can_write_agency(transfuser.response_agency(response_id))) with check (transfuser.can_write_agency(transfuser.response_agency(response_id)));
 create policy transfusion_delete on transfuser.transfusion for delete to transfuser_app using (transfuser.can_write_agency(transfuser.response_agency(response_id)));
@@ -86,7 +90,7 @@ grant select on transfuser.transfusion to transfuser_app, transfuser_report;
 grant insert, update, delete on transfuser.transfusion to transfuser_app;
 
 alter table transfuser.cardiac_arrest enable row level security;
-create policy cardiac_arrest_select on transfuser.cardiac_arrest for select to transfuser_app, transfuser_report using (transfuser.can_read_agency(transfuser.response_agency(response_id)));
+create policy cardiac_arrest_select on transfuser.cardiac_arrest for select to transfuser_app, transfuser_report using (transfuser.can_read_response(response_id));
 create policy cardiac_arrest_insert on transfuser.cardiac_arrest for insert to transfuser_app with check (transfuser.can_write_agency(transfuser.response_agency(response_id)));
 create policy cardiac_arrest_update on transfuser.cardiac_arrest for update to transfuser_app using (transfuser.can_write_agency(transfuser.response_agency(response_id))) with check (transfuser.can_write_agency(transfuser.response_agency(response_id)));
 create policy cardiac_arrest_delete on transfuser.cardiac_arrest for delete to transfuser_app using (transfuser.can_write_agency(transfuser.response_agency(response_id)));

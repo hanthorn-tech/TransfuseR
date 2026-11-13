@@ -72,3 +72,47 @@ test_that("a user with no EMS records still gets metrics and no chart errors", {
   expect_s3_class(plot_survival(empty), "ggplot")
   expect_equal(nrow(registry_table(r)), 0)
 })
+
+test_that("linked PCRs are combined into one patient", {
+  # Patient 1: a ground crew (g) gives blood, a flight (f) transports and is the master record. Patient 2: one PCR (s).
+  responses <- data.frame(id = c("g", "f", "s"), case_id = c("p1", "p1", "p2"), is_master = c(FALSE, TRUE, TRUE),
+    agency_id = c("ground", "air", "ground"), agency_name = c("Ground", "Air", "Ground"), age = c(40, NA, 61),
+    bleeding_cause = c("MVC victim", NA, "GI bleed"), stringsAsFactors = FALSE)
+  responses$unit_notified_at <- c(at(0), at(12), at(100))
+  responses$arrived_scene_at <- c(at(8), at(25), at(108))
+  responses$left_scene_at <- c(at(30), at(32), at(120))
+  responses$arrived_destination_at <- c(as.POSIXct(NA, tz = "UTC"), at(50), at(140))
+  transfusions <- data.frame(response_id = c("g", "f", "s"), product = c("Whole blood", "Plasma", "Whole blood"), stringsAsFactors = FALSE)
+  transfusions$started_at <- c(at(15), at(36), at(112))
+  transfusions$stopped_at <- c(at(25), at(46), at(122))
+  vitals <- data.frame(response_id = c("g", "f"), heart_rate = c(130, 100), sbp = c(80, 100))
+  vitals$taken_at <- c(at(10), at(48))
+  encounters <- data.frame(id = "e1", case_id = "p1", alive_30d = "yes", stringsAsFactors = FALSE)
+  d <- collapse_cases(list(responses = responses, transfusions = transfusions, vitals = vitals,
+    procedures = data.frame(response_id = character(0)), medications = data.frame(response_id = character(0), medication = character(0)),
+    arrests = data.frame(response_id = c("g", "f"), cardiac_arrest = c("Yes, After Any EMS Arrival", "Yes, After Any EMS Arrival"), stringsAsFactors = FALSE),
+    encounters = encounters, reactions = data.frame(encounter_id = character(0)), agencies = data.frame(id = c("ground", "air"), name = c("Ground", "Air"))))
+
+  expect_equal(nrow(d$responses), 2)
+  p1 <- d$responses[d$responses$id == "p1", ]
+  expect_equal(p1$agency_name, "Air")                      # the transporting agency owns the patient
+  expect_equal(p1$pcr_count, 2)
+  expect_equal(p1$age, 40)                                 # filled from the linked PCR when the master has none
+  expect_equal(p1$unit_notified_at, at(0))                 # first unit notified
+  expect_equal(p1$arrived_destination_at, at(50))          # the transporting unit's arrival
+  expect_equal(sort(unique(d$transfusions$response_id)), c("p1", "p2"))
+  expect_equal(d$encounters$response_id, "p1")
+
+  r <- prepare_responses(d)
+  one <- r[r$id == "p1", ]
+  expect_equal(one$units, 2)                               # blood from both units
+  expect_equal(one$notified_to_transfusion_min, 15)        # ground crew's blood, counted from the first notification
+  expect_equal(c(one$initial_hr, one$final_hr), c(130, 100))  # one vital sign timeline across both PCRs
+  m <- core_metrics(d, r)
+  expect_equal(value(m, "Patients transfused before hospital arrival"), "2")
+  expect_equal(value(m, "Blood product units transfused"), "3")
+  expect_equal(value(m, "Patients with linked PCRs from more than one unit"), "1 of 2 (50%)")
+  expect_equal(value(m, "Cardiac arrest documented"), "1 of 2 (50%)")   # documented on both PCRs, counted once
+  expect_equal(nrow(filter_data(d, agency = "ground")$responses), 2)    # the ground agency keeps the flown patient
+  expect_equal(nrow(filter_data(d, agency = "air")$responses), 1)
+})

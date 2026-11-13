@@ -101,14 +101,23 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 
 ## EMS
 
+### Patient case (one patient with one or more linked PCRs) (`transfuser.patient_case`)
+
+| Column | Type | Required | Element | Source | Choice set | Label | Notes |
+|---|---|---|---|---|---|---|---|
+| `master_response_id` | uuid → ems_response |  |  | Local |  | Master record (the transporting unit's PCR) | Chosen automatically: the unit that transported the patient. Can be set by hand. |
+| `master_locked` | bool | yes |  | Local |  | Master record set by hand |  |
+
 ### EMS response (`transfuser.ems_response`)
 
 | Column | Type | Required | Element | Source | Choice set | Label | Notes |
 |---|---|---|---|---|---|---|---|
+| `case_id` | uuid → patient_case |  |  | Local |  | Patient case | Set by the database. PCRs of the same patient share one case. |
 | `agency_id` | uuid → agency | yes | eResponse.01 | NEMSIS |  | EMS agency | Agency name is eResponse.02 (SEMSTAR expanded 3). |
 | `unit_call_sign` | text |  | eResponse.14 | NEMSIS |  | EMS Unit Call Sign |  |
 | `service_requested` | choice |  | eResponse.05 | NEMSIS | `eResponse.05` | Type of Service Requested |  |
 | `destination_facility_id` | uuid → facility |  | eDisposition.01 | NEMSIS |  | Destination hospital |  |
+| `transport_disposition` | choice |  | eDisposition.30 | NEMSIS | `eDisposition.30` | Transport Disposition | The unit that transported the patient holds the master record when PCRs are linked. |
 | `psap_call_at` | timestamptz |  | eTimes.01 | NEMSIS |  | PSAP Call Date/Time |  |
 | `unit_notified_at` | timestamptz | yes | eTimes.03 | NEMSIS |  | Unit Notified by Dispatch Date/Time | SEMSTAR incident date and time (core 2-3). |
 | `unit_enroute_at` | timestamptz |  | eTimes.05 | NEMSIS |  | Unit En Route Date/Time |  |
@@ -221,7 +230,7 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 
 | Column | Type | Required | Element | Source | Choice set | Label | Notes |
 |---|---|---|---|---|---|---|---|
-| `response_id` | uuid → ems_response | yes |  |  |  | EMS response |  |
+| `case_id` | uuid → patient_case | yes |  |  |  | Patient case | One follow-up per patient. It covers every linked PCR. |
 | `facility_id` | uuid → facility | yes |  |  |  | Hospital |  |
 | `ed_arrival_at` | timestamptz |  | ED/Hospital Arrival Date | NTDS |  | ED/hospital arrival date and time |  |
 | `initial_weight_kg` | numeric |  | Initial ED/Hospital Weight | NTDS |  | Initial ED/hospital weight (kg) | SEMSTAR core 1. |

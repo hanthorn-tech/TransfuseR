@@ -49,10 +49,14 @@ user_grant,user_id,uuid,1,,app_user,,,,,User,0,,
 user_grant,role,choice,1,,,local.role,,Local,,Role,1,,
 user_grant,agency_id,uuid,,,agency,,,,,EMS agency,1,,Scope for agency-level roles.
 user_grant,facility_id,uuid,,,facility,,,,,Hospital,1,,Scope for hospital-level roles.
+patient_case,master_response_id,uuid,,,ems_response,,,Local,,Master record (the transporting unit's PCR),0,,Chosen automatically: the unit that transported the patient. Can be set by hand.
+patient_case,master_locked,bool,1,false,,,,Local,,Master record set by hand,0,,
+ems_response,case_id,uuid,,,patient_case,,,Local,,Patient case,0,,Set by the database. PCRs of the same patient share one case.
 ems_response,agency_id,uuid,1,,agency,,eResponse.01,NEMSIS,Response,EMS agency,1,,Agency name is eResponse.02 (SEMSTAR expanded 3).
 ems_response,unit_call_sign,text,,,,,eResponse.14,NEMSIS,Response,,1,,
 ems_response,service_requested,choice,,,,eResponse.05,eResponse.05,NEMSIS,Response,,1,,
 ems_response,destination_facility_id,uuid,,,facility,,eDisposition.01,NEMSIS,Response,Destination hospital,1,,
+ems_response,transport_disposition,choice,,,,eDisposition.30,eDisposition.30,NEMSIS,Response,,1,,The unit that transported the patient holds the master record when PCRs are linked.
 ems_response,psap_call_at,timestamptz,,,,,eTimes.01,NEMSIS,Times,,1,,
 ems_response,unit_notified_at,timestamptz,1,,,,eTimes.03,NEMSIS,Times,,1,,SEMSTAR incident date and time (core 2-3).
 ems_response,unit_enroute_at,timestamptz,,,,,eTimes.05,NEMSIS,Times,,1,,
@@ -133,7 +137,7 @@ cardiac_arrest,rosc,choices,,,,eArrest.12,eArrest.12,NEMSIS,,,1,,
 cardiac_arrest,who_initiated_cpr,choice,,,,eArrest.20,eArrest.20,NEMSIS,,,1,,
 cardiac_arrest,arrest_at,timestamptz,,,,,eArrest.14,NEMSIS,,,1,,
 cardiac_arrest,end_of_event,choice,,,,eArrest.18,eArrest.18,NEMSIS,,,1,,
-hospital_encounter,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
+hospital_encounter,case_id,uuid,1,,patient_case,,,,,Patient case,0,,One follow-up per patient. It covers every linked PCR.
 hospital_encounter,facility_id,uuid,1,,facility,,,,Arrival,Hospital,0,,
 hospital_encounter,ed_arrival_at,timestamptz,,,,,ED/Hospital Arrival Date,NTDS,Arrival,ED/hospital arrival date and time,1,,
 hospital_encounter,initial_weight_kg,numeric,,,,,Initial ED/Hospital Weight,NTDS,Arrival,Initial ED/hospital weight (kg),1,,SEMSTAR core 1.

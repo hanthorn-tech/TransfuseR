@@ -29,7 +29,7 @@ section <- function(names) knitr::kable(m[m$Section %in% names, c("Metric", "Val
 **Prepared for:** `r params$user` &nbsp;·&nbsp; **Agency:** `r params$agency` &nbsp;·&nbsp;
 **Period:** `r params$from` to `r params$to` &nbsp;·&nbsp; **Generated:** `r format(Sys.time(), "%Y-%m-%d %H:%M UTC", tz = "UTC")`
 
-This report covers the records the named user can see: `r nrow(r)` EMS responses and `r nrow(d$encounters)` hospital follow-up records.
+This report covers the records the named user can see: `r nrow(r)` patients (`r sum(r$pcr_count)` PCRs; linked PCRs count as one patient) and `r nrow(d$encounters)` hospital follow-up records.
 It contains no patient identifiers. Intervals are derived from the stored times. Each metric names its source elements
 (NEMSIS, NTDS or SEMSTAR manual entry).
 

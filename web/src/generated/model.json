@@ -755,13 +755,64 @@
     }
    ]
   },
+  "patient_case": {
+   "schema": "transfuser",
+   "label": "Patient case (one patient with one or more linked PCRs)",
+   "group": "EMS",
+   "scope": "case_self",
+   "parent": null,
+   "columns": [
+    {
+     "name": "master_response_id",
+     "type": "uuid",
+     "required": false,
+     "ref": "ems_response",
+     "choiceSet": null,
+     "element": null,
+     "source": "Local",
+     "section": null,
+     "label": "Master record (the transporting unit's PCR)",
+     "ui": false,
+     "temp": false,
+     "notes": "Chosen automatically: the unit that transported the patient. Can be set by hand."
+    },
+    {
+     "name": "master_locked",
+     "type": "bool",
+     "required": true,
+     "ref": null,
+     "choiceSet": null,
+     "element": null,
+     "source": "Local",
+     "section": null,
+     "label": "Master record set by hand",
+     "ui": false,
+     "temp": false,
+     "notes": null
+    }
+   ]
+  },
   "ems_response": {
    "schema": "transfuser",
    "label": "EMS response",
    "group": "EMS",
-   "scope": "agency",
+   "scope": "response_root",
    "parent": "agency_id",
    "columns": [
+    {
+     "name": "case_id",
+     "type": "uuid",
+     "required": false,
+     "ref": "patient_case",
+     "choiceSet": null,
+     "element": null,
+     "source": "Local",
+     "section": null,
+     "label": "Patient case",
+     "ui": false,
+     "temp": false,
+     "notes": "Set by the database. PCRs of the same patient share one case."
+    },
     {
      "name": "agency_id",
      "type": "uuid",
@@ -817,6 +868,20 @@
      "ui": true,
      "temp": false,
      "notes": null
+    },
+    {
+     "name": "transport_disposition",
+     "type": "choice",
+     "required": false,
+     "ref": null,
+     "choiceSet": "eDisposition.30",
+     "element": "eDisposition.30",
+     "source": "NEMSIS",
+     "section": "Response",
+     "label": "Transport Disposition",
+     "ui": true,
+     "temp": false,
+     "notes": "The unit that transported the patient holds the master record when PCRs are linked."
     },
     {
      "name": "psap_call_at",
@@ -1993,18 +2058,18 @@
    "parent": "facility_id",
    "columns": [
     {
-     "name": "response_id",
+     "name": "case_id",
      "type": "uuid",
      "required": true,
-     "ref": "ems_response",
+     "ref": "patient_case",
      "choiceSet": null,
      "element": null,
      "source": null,
      "section": null,
-     "label": "EMS response",
+     "label": "Patient case",
      "ui": false,
      "temp": false,
-     "notes": null
+     "notes": "One follow-up per patient. It covers every linked PCR."
     },
     {
      "name": "facility_id",

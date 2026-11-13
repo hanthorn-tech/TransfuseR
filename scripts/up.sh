@@ -6,6 +6,9 @@ cd "$(dirname "$0")/.."
 set -a; . ./.env; set +a
 DOCKER=${DOCKER:-docker}
 export DOCKER
+# The build shown in the web footer and on the dashboard. Kept in .env so Compose reads it however Docker is run.
+sed -i '/^TRANSFUSER_BUILD=/d' .env
+echo "TRANSFUSER_BUILD=\"$(cat VERSION 2>/dev/null || echo development)\"" >> .env
 $DOCKER compose up -d db
 ./scripts/wait.sh db
 # Keycloak's own database, separate from the TransfuseR database.

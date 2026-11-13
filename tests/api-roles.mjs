@@ -63,7 +63,11 @@ const ID = {
 const allResponses = (await get(admin, '/api/responses')).json;
 const allFollowups = (await get(admin, '/api/followups')).json;
 const inScope = (scope, id) => scope === 'all' || scope.some(k => ID[k] === id);
-console.log(`dummy data: ${allResponses.length} EMS responses, ${allFollowups.length} follow-ups`);
+// An EMS response is visible through its own agency, or through a linked PCR of the same patient.
+const visibleResponse = (scope, r) => inScope(scope, r.agency_id) || allResponses.some(x => x.case_id === r.case_id && inScope(scope, x.agency_id));
+const patients = new Set(allResponses.map(r => r.case_id)).size;
+console.log(`dummy data: ${allResponses.length} PCRs for ${patients} patients, ${allFollowups.length} follow-ups`);
+check('the dummy data has linked PCRs', patients < allResponses.length);
 check('dummy data is loaded', allResponses.length > 0 && allFollowups.length > 0);
 
 // 1. No token, no access.
@@ -76,9 +80,9 @@ for (const [user, expect] of Object.entries(USERS)) {
   check(`${user}: holds ${expect.roles.join('+') || 'no grants'}`, JSON.stringify(me.json.grants.map(g => g.role).sort()) === JSON.stringify([...expect.roles].sort()));
 
   const responses = await get(user, '/api/responses');
-  const wantR = allResponses.filter(r => inScope(expect.ems, r.agency_id));
-  check(`${user}: sees exactly the EMS responses of its grants (${wantR.length})`,
-    responses.status === 200 && responses.json.length === wantR.length && responses.json.every(r => inScope(expect.ems, r.agency_id)), `got ${responses.json?.length}`);
+  const wantR = allResponses.filter(r => visibleResponse(expect.ems, r));
+  check(`${user}: sees exactly the EMS responses of its grants and their linked PCRs (${wantR.length})`,
+    responses.status === 200 && responses.json.length === wantR.length && responses.json.every(r => visibleResponse(expect.ems, r)), `got ${responses.json?.length}`);
   check(`${user}: EMS identifiers only where a Data Entry or Admin grant covers the record`,
     responses.json.every(r => (r.pcr_number !== null) === inScope(expect.emsPhi, r.agency_id)));
   if (!expect.emsPhi.length) check(`${user}: no EMS identifier anywhere in the response list`, !responses.text.includes('DUMMY-PCR') && !responses.text.includes('DUMMY-INC'));
@@ -92,12 +96,18 @@ for (const [user, expect] of Object.entries(USERS)) {
   if (!expect.hospPhi.length) check(`${user}: no MRN anywhere in the follow-up list`, !followups.text.includes('DUMMY-MRN'));
 
   // Single records: a visible record opens; identifiers follow the same rule; an invisible record is 404.
-  const visible = wantR[0], hidden = allResponses.find(r => !inScope(expect.ems, r.agency_id));
+  const visible = wantR.find(r => inScope(expect.ems, r.agency_id)), hidden = allResponses.find(r => !visibleResponse(expect.ems, r));
+  const linkedOnly = wantR.find(r => !inScope(expect.ems, r.agency_id));
   if (visible) {
     const one = await get(user, `/api/responses/${visible.id}`);
     check(`${user}: opens a response in scope`, one.status === 200);
     check(`${user}: response identifiers ${inScope(expect.emsPhi, visible.agency_id) ? 'shown' : 'absent'}`,
       (one.json.identifiers !== null) === inScope(expect.emsPhi, visible.agency_id) && (inScope(expect.emsPhi, visible.agency_id) || !one.text.includes('DUMMY-PCR')));
+  }
+  if (linkedOnly) {
+    const one = await get(user, `/api/responses/${linkedOnly.id}`);
+    check(`${user}: opens another agency's linked PCR read-only, without identifiers`, one.status === 200 && one.json.canWrite === false && one.json.identifiers === null && !/DUMMY-(PCR|INC)/.test(one.text));
+    check(`${user}: cannot edit another agency's linked PCR`, [403, 404].includes((await call(user, 'PUT', `/api/responses/${linkedOnly.id}`, { agency_id: linkedOnly.agency_id, unit_notified_at: linkedOnly.unit_notified_at })).status));
   }
   if (hidden) check(`${user}: cannot open a response out of scope`, (await get(user, `/api/responses/${hidden.id}`)).status === 404);
   const visibleF = wantF[0], hiddenF = allFollowups.find(f => !inScope(expect.hosp, f.facility_id));
@@ -147,7 +157,7 @@ check('a record made under a dummy agency is dummy', loaded.json?.doc.is_dummy =
 check('EMS Data Entry: edits its response', (await call(entry, 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, notes: 'edited', identifiers: loaded.json.identifiers })).status === 200);
 check('a bad code is refused', (await call(entry, 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, sex: 'not-a-code' })).status === 400);
 check('EMS Data Entry: cannot create in another agency', (await call(entry, 'POST', '/api/responses', { ...base, agency_id: ID.B })).status === 403);
-const bravo = allResponses.find(r => r.agency_id === ID.B);
+const bravo = allResponses.find(r => r.agency_id === ID.B && !allResponses.some(x => x.case_id === r.case_id && x.agency_id === ID.A));
 check('EMS Data Entry: cannot edit a response of another agency', [403, 404].includes((await call(entry, 'PUT', `/api/responses/${bravo.id}`, { agency_id: ID.B, unit_notified_at: now })).status));
 check('EMS Data Entry: cannot move a response to another agency', (await call(entry, 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, agency_id: ID.B })).status === 403);
 check('EMS Read Only in the same agency sees the new response without identifiers', await (async () => {
@@ -157,11 +167,49 @@ const mixedNew = await call('dummy-mixed', 'POST', '/api/responses', { agency_id
 check('mixed grants: data entry in Bravo, so create there', mixedNew.status === 200);
 check('mixed grants: delete in Bravo', (await call('dummy-mixed', 'DELETE', `/api/responses/${mixedNew.json?.id}`)).status === 200);
 
+// 3b. Linking PCRs across agencies. Alpha transports (master record); Bravo's first-response unit gave more blood.
+const other = await call('dummy-mixed', 'POST', '/api/responses', { agency_id: ID.B, unit_notified_at: now, transport_disposition: '4230005',
+  identifiers: { pcr_number: 'DUMMY-PCR-TEST-B', incident_number: 'DUMMY-INC-TEST-B' },
+  transfusions: [tx], procedures: [{ procedure_code: '116859006', performed_at: now }] });
+check('a second agency enters its own PCR for the same patient', other.status === 200, other.text);
+const oid = other.json?.id;
+await call(entry, 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, notes: 'edited', transport_disposition: '4230001', identifiers: loaded.json.identifiers });
+check('before linking, Alpha cannot open Bravo\'s PCR', (await get(entry, `/api/responses/${oid}`)).status === 404);
+const candidates = await get(entry, `/api/responses/${rid}/links`);
+check('the linking menu offers PCRs of other agencies near the same time', candidates.status === 200 && candidates.json.some(c => c.response_id === oid));
+check('candidates carry no identifiers', !/DUMMY-(PCR|INC)/.test(candidates.text));
+const byNumber = await get(entry, `/api/responses/${rid}/links?number=DUMMY-PCR-TEST-B`);
+check('a PCR can be found by its exact PCR number', byNumber.status === 200 && byNumber.json.length === 1 && byNumber.json[0].response_id === oid);
+check('Read Only cannot use the linking menu', (await get('dummy-ems-read', `/api/responses/${rid}/links`)).status === 403);
+check('Read Only cannot link', (await call('dummy-ems-read', 'POST', `/api/responses/${rid}/links`, { other_id: oid })).status === 403);
+check('Hospital Data Entry cannot link', [403, 404].includes((await call('dummy-hosp-entry', 'POST', `/api/responses/${rid}/links`, { other_id: oid })).status));
+check('a dummy PCR cannot be linked to nothing', (await call(entry, 'POST', `/api/responses/${rid}/links`, {})).status === 400);
+const linked = await call(entry, 'POST', `/api/responses/${rid}/links`, { other_id: oid });
+check('EMS Data Entry links its PCR to the other agency\'s PCR', linked.status === 200, linked.text);
+const mine = await get(entry, `/api/responses/${rid}`);
+check('the patient now has two PCRs, and the transporting unit\'s PCR is the master record',
+  mine.json.patient.pcrs.length === 2 && mine.json.patient.pcrs.find(p => p.is_master)?.id === rid);
+const theirs = await get(entry, `/api/responses/${oid}`);
+check('after linking, Alpha reads Bravo\'s PCR without identifiers and cannot edit it',
+  theirs.status === 200 && theirs.json.canWrite === false && theirs.json.identifiers === null && !theirs.text.includes('DUMMY-PCR-TEST-B'));
+check('Alpha cannot edit Bravo\'s linked PCR', [403, 404].includes((await call(entry, 'PUT', `/api/responses/${oid}`, { ...theirs.json.doc, notes: 'x' })).status));
+check('Alpha Read Only also sees the linked PCR', (await get('dummy-ems-read', `/api/responses/${oid}`)).status === 200);
+check('Bravo sees Alpha\'s PCR the same way', await (async () => { const r = await get('dummy-mixed', `/api/responses/${rid}`); return r.status === 200 && r.json.patient.pcrs.length === 2; })());
+check('either agency can choose the master record', (await call('dummy-mixed', 'POST', `/api/responses/${oid}/master`)).status === 200
+  && (await get(entry, `/api/responses/${rid}`)).json.patient.pcrs.find(p => p.is_master)?.id === oid);
+await call(entry, 'POST', `/api/responses/${rid}/master`);
+check('Read Only cannot change the master record', (await call('dummy-ems-read', 'POST', `/api/responses/${oid}/master`)).status === 403);
+check('unlinking gives the PCR its own patient again', (await call(entry, 'DELETE', `/api/responses/${oid}/links`)).status === 200
+  && (await get(entry, `/api/responses/${oid}`)).status === 404 && (await get(entry, `/api/responses/${rid}`)).json.patient.pcrs.length === 1);
+check('a PCR that is not linked cannot be unlinked', (await call(entry, 'DELETE', `/api/responses/${rid}/links`)).status === 400);
+check('the PCRs are linked again for the follow-up checks', (await call('dummy-mixed', 'POST', `/api/responses/${oid}/links`, { other_id: rid })).status === 200);
+
 // 4. Hospital follow-up: linked by PCR number and incident number, limited to the user's hospital.
 const hosp = 'dummy-hosp-entry';
 const link = { facility_id: ID.X, pcr_number: 'DUMMY-PCR-TEST', incident_number: 'DUMMY-INC-TEST' };
 const found = await call(hosp, 'POST', '/api/followups/lookup', link);
-check('Hospital Data Entry: finds the EMS response by PCR and incident number', found.status === 200 && found.json.found === true && found.json.summary?.transfusion_count === 2);
+check('Hospital Data Entry: finds the patient by PCR and incident number', found.status === 200 && found.json.found === true && found.json.summary?.transfusion_count === 3 && found.json.summary?.pcr_count === 2);
+check('the patient is also found by the other agency\'s PCR number', (await call(hosp, 'POST', '/api/followups/lookup', { facility_id: ID.X, pcr_number: 'DUMMY-PCR-TEST-B', incident_number: 'DUMMY-INC-TEST-B' })).json?.case_id === found.json.case_id);
 check('wrong incident number finds nothing', (await call(hosp, 'POST', '/api/followups/lookup', { ...link, incident_number: 'nope' })).json?.found === false);
 check('Hospital Data Entry: cannot search for another hospital', (await call(hosp, 'POST', '/api/followups/lookup', { ...link, facility_id: ID.Y })).status === 403);
 check('EMS Data Entry: cannot search for follow-up', (await call(entry, 'POST', '/api/followups/lookup', link)).status === 403);
@@ -170,7 +218,8 @@ const fu = await call(hosp, 'POST', '/api/followups', { facility_id: ID.X, ident
 check('Hospital Data Entry: creates the follow-up', fu.status === 200, fu.text);
 const fuLoaded = await get(hosp, `/api/followups/${fu.json?.id}`);
 check('follow-up holds the MRN, the lab and the reaction', fuLoaded.json?.identifiers?.mrn === 'DUMMY-MRN-TEST' && fuLoaded.json.doc.labs.length === 1 && fuLoaded.json.doc.reactions.length === 1);
-check('a second follow-up for the same response is refused', (await call(hosp, 'POST', '/api/followups', { facility_id: ID.X, identifiers: link })).status === 409);
+check('the follow-up covers both PCRs and shows the master record\'s PCR number', fuLoaded.json?.pcrs.length === 2 && fuLoaded.json.identifiers.pcr_number === 'DUMMY-PCR-TEST' && fuLoaded.json.summary.pcr_count === 2);
+check('a second follow-up for the same patient is refused', (await call(hosp, 'POST', '/api/followups', { facility_id: ID.X, identifiers: link })).status === 409);
 check('Hospital Read Only sees the follow-up without the MRN', await (async () => {
   const r = await get('dummy-hosp-read', `/api/followups/${fu.json?.id}`); return r.status === 200 && r.json.identifiers === null && !r.text.includes('DUMMY-MRN-TEST'); })());
 check('Hospital Data Entry: cannot open the EMS response itself', (await get(hosp, `/api/responses/${rid}`)).status === 404);
@@ -207,7 +256,9 @@ const users = (await get(admin, '/api/admin/users')).json;
 const nobody = users.find(u => u.username === 'dummy-nogrant');
 const grant = await call(admin, 'POST', '/api/admin/grants', { user_id: nobody.id, role: 'ems_read_only', agency_id: ID.B });
 check('Admin: gives a grant', grant.status === 200, grant.text);
-check('the new grant takes effect at once', (await get('dummy-nogrant', '/api/responses')).json.length === allResponses.filter(r => r.agency_id === ID.B).length);
+const current = (await get(admin, '/api/responses')).json;   // includes the PCRs made by this test
+const bravoNow = current.filter(r => r.agency_id === ID.B || current.some(x => x.case_id === r.case_id && x.agency_id === ID.B)).length;
+check('the new grant takes effect at once', (await get('dummy-nogrant', '/api/responses')).json.length === bravoNow);
 check('Admin: a scoped role without a scope is refused', (await call(admin, 'POST', '/api/admin/grants', { user_id: nobody.id, role: 'hospital_read_only' })).status === 400);
 check('Admin: removes the grant', (await call(admin, 'DELETE', `/api/admin/grants/${grant.json?.id}`)).status === 200);
 check('the removed grant stops working at once', (await get('dummy-nogrant', '/api/responses')).json.length === 0);
@@ -236,6 +287,8 @@ check('EMS Data Entry: deletes its program forms', (await call(entry, 'DELETE', 
 
 // clean up the test response
 check('EMS Data Entry: deletes its response', (await call(entry, 'DELETE', `/api/responses/${rid}`)).status === 200);
+check('the other agency\'s PCR stays, as a patient of its own', await (async () => { const r = await get('dummy-mixed', `/api/responses/${oid}`); return r.status === 200 && r.json.patient.pcrs.length === 1 && r.json.patient.pcrs[0].is_master; })());
+check('the other agency deletes its PCR', (await call('dummy-mixed', 'DELETE', `/api/responses/${oid}`)).status === 200);
 check('the deleted response is gone', (await get(admin, `/api/responses/${rid}`)).status === 404);
 
 console.log(`\n${passed} passed, ${failed} failed`);

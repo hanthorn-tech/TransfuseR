@@ -3,13 +3,16 @@
 TransfuseR records and reports prehospital blood transfusion (PHBT) programs. It tracks EMS responses where blood
 is given, the hospital outcome of each patient, and the program metrics defined by SEMSTAR.
 
-Version 0.0.1 is a proof of concept. All data entry is manual.
+Version 0.0.1 is a proof of concept. All data entry is manual. The current build is in `VERSION`; `docs/BUILDS.md` lists what each build changed.
 
 ## What it does
 
 - **EMS entry.** One form for an EMS response: times, scene, patient, situation, history, vital signs, procedures,
   medications, blood products (one row per unit) and cardiac arrest. Each field shows its NEMSIS 3.5.1 element.
-- **Hospital follow-up.** Found by PCR number and incident number. Labs, interventions, transfusion reactions and outcomes,
+- **Linked PCRs.** One patient can have a PCR from each unit that cared for them, from different agencies: a
+  first-response unit and the ambulance, ground EMS and a helicopter, a fire department that carries the blood and the
+  agency that transports. "Link PCRs" joins them into one patient. The transporting unit's PCR is the master record.
+- **Hospital follow-up.** One per patient. Found by the PCR number and incident number of any linked PCR. Labs, interventions, transfusion reactions and outcomes,
   using NTDS and ITDX element names.
 - **Program forms.** Annual agency statistics and a monthly PHBT program report with blood inventory and suppliers.
   Draft and submitted status; changes after submission are logged.
@@ -50,6 +53,11 @@ another machine, set `PUBLIC_HOST` in `.env` to this machine's name or address b
 To use your own OIDC provider, set `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in `.env`, and set
 `BOOTSTRAP_ADMIN_USERNAME` to the username that should become the first Admin.
 
+## Appearance
+
+Solarized colours with frosted-glass cards. Dark mode is the default; the button in the header switches to light mode
+and the choice is remembered in the browser. The dashboard opens in the same mode.
+
 ## Roles
 
 A user holds any number of grants. A grant is one role plus one scope: an EMS agency, a hospital, or all records.
@@ -63,9 +71,11 @@ A user holds any number of grants. A grant is one role plus one scope: an EMS ag
 | EMS Read Only, Hospital Read Only | Read the assigned agency or hospital; no identifiers |
 | Agency Admin, Hospital Admin | Data entry for the assigned agency or hospital, plus editing its information record |
 
+A user who can read one PCR of a patient can also read the linked PCRs of other agencies, read-only.
+
 Only Admin and Data Entry roles see identifiers (PCR number, incident number, response number, incident city and ZIP, MRN).
 Identifiers live in a separate schema, are reached only through database functions that check the user's grants,
-and every read, write and search is logged. Access rules are enforced in the API and again in the database with
+and every read, write and search is logged. Identifiers of a linked PCR stay with the agency that owns that PCR. Access rules are enforced in the API and again in the database with
 row-level security. See `docs/design.md`.
 
 ## Layout
@@ -80,7 +90,8 @@ row-level security. See `docs/design.md`.
 | `reports/` | The R Markdown report |
 | `keycloak/` | Development realm |
 | `tests/` | API role tests, report tests, browser walk-through |
-| `docs/` | Design notes, data dictionary, element mapping, build status |
+| `docs/` | Design notes, data dictionary, element mapping, build log, build status |
+| `VERSION` | The current version and build |
 
 ## Changing the data model
 

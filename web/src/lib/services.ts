@@ -46,15 +46,22 @@ async function responseIdentifiers(db: Db, ids: string[]): Promise<Map<string, R
   return new Map(res.rows.map(r => [r.response_id as string, r as Row]));
 }
 
+/**
+ * EMS responses the user can see: those of their agencies, and PCRs of other agencies that are linked to the same
+ * patient. Linked PCRs of other agencies are read-only and never carry identifiers.
+ */
 export async function listResponses(user: CurrentUser) {
   return withUser(user.id, async db => {
     const rows = (await db.query(`
-      select r.id, r.agency_id, r.destination_facility_id, r.unit_notified_at, r.age, r.is_dummy, a.name as agency_name, f.name as destination_name,
+      select r.id, r.case_id, r.agency_id, r.destination_facility_id, r.unit_notified_at, r.unit_call_sign, r.age, r.is_dummy,
+             transfuser.agency_name(r.agency_id) as agency_name, f.name as destination_name,
              ${label('local.bleeding_cause', 'r.bleeding_cause')} as bleeding_cause,
              ${label('list.Impression', 'r.primary_impression')} as primary_impression,
-             (select count(*)::int from transfuser.transfusion t where t.response_id = r.id) as units
+             (select count(*)::int from transfuser.transfusion t where t.response_id = r.id) as units,
+             (select count(*)::int from transfuser.ems_response x where x.case_id = r.case_id) as linked_pcrs,
+             c.master_response_id = r.id as is_master
       from transfuser.ems_response r
-      join transfuser.agency a on a.id = r.agency_id
+      join transfuser.patient_case c on c.id = r.case_id
       left join transfuser.facility f on f.id = r.destination_facility_id
       order by r.unit_notified_at desc
       limit 500`)).rows;
@@ -62,9 +69,22 @@ export async function listResponses(user: CurrentUser) {
     const phi = await responseIdentifiers(db, rows.filter(r => canWriteAgency(user, r.agency_id)).map(r => r.id));
     return rows.map(r => {
       const id = phi.get(r.id);
-      return { ...r, phi: canWriteAgency(user, r.agency_id), pcr_number: id?.pcr_number ?? null, incident_number: id?.incident_number ?? null };
+      return { ...r, phi: canWriteAgency(user, r.agency_id), own: canReadAgency(user, r.agency_id),
+        pcr_number: id?.pcr_number ?? null, incident_number: id?.incident_number ?? null };
     });
   });
+}
+
+/** The PCRs that share a patient case, as far as the user can see them. */
+async function casePcrs(db: Db, user: CurrentUser, caseId: string) {
+  const rows = (await db.query(`
+    select r.id, r.agency_id, transfuser.agency_name(r.agency_id) as agency_name, r.unit_call_sign, r.unit_notified_at,
+           ${label('eDisposition.30', 'r.transport_disposition')} as transport_disposition,
+           (select count(*)::int from transfuser.transfusion t where t.response_id = r.id) as units,
+           c.master_response_id = r.id as is_master, c.master_locked
+    from transfuser.ems_response r join transfuser.patient_case c on c.id = r.case_id
+    where r.case_id = $1 order by r.unit_notified_at, r.id`, [caseId])).rows;
+  return rows.map(r => ({ ...r, canWrite: canWriteAgency(user, r.agency_id) }));
 }
 
 export async function getResponse(user: CurrentUser, id: string) {
@@ -77,7 +97,9 @@ export async function getResponse(user: CurrentUser, id: string) {
       const found = (await responseIdentifiers(db, [id])).get(id);
       identifiers = Object.fromEntries(RESPONSE_PHI.map(k => [k, found?.[k] ?? null]));
     }
-    return { doc, identifiers, canWrite };
+    const pcrs = await casePcrs(db, user, doc.case_id as string);
+    return { doc, identifiers, canWrite, own: canReadAgency(user, doc.agency_id as string),
+      patient: { case_id: doc.case_id as string, pcrs, canManage: pcrs.some(p => p.canWrite) } };
   });
 }
 
@@ -109,20 +131,68 @@ export async function deleteResponse(user: CurrentUser, id: string) {
   });
 }
 
+// ------------------------------------------------------------- linking PCRs
+// One patient can have PCRs from several agencies. Linking puts them in one patient case; the PCR of the unit
+// that transported the patient is the master record. A user links from a PCR they have Data Entry access to.
+async function writableResponse(db: Db, user: CurrentUser, id: string) {
+  const row = (await db.query('select agency_id, case_id from transfuser.ems_response where id = $1', [id])).rows[0];
+  if (!row) throw notFound();
+  return row as { agency_id: string; case_id: string };
+}
+
+/** PCRs that could be the same patient: within 24 hours of this PCR, or matching a PCR or incident number exactly. */
+export async function linkCandidates(user: CurrentUser, id: string, number?: string) {
+  return withUser(user.id, async db => {
+    const row = await writableResponse(db, user, id);
+    if (!canWriteAgency(user, row.agency_id)) throw forbidden('You need Data Entry access to this PCR to link it.');
+    let ids: string[] | null = null;
+    if (number) ids = (await db.query('select transfuser_phi.find_link_candidates($1, $2) as ids', [id, number])).rows[0].ids;
+    return (await db.query('select * from transfuser.link_candidates($1, 24, $2::uuid[])', [id, ids])).rows;
+  });
+}
+
+export async function linkResponses(user: CurrentUser, id: string, otherId: string) {
+  if (!otherId) throw badRequest('Choose the PCR to link.');
+  return withUser(user.id, async db => {
+    const row = await writableResponse(db, user, id);
+    if (!canWriteAgency(user, row.agency_id)) throw forbidden('You need Data Entry access to this PCR to link it.');
+    return { case_id: (await db.query('select transfuser.link_responses($1, $2) as id', [id, otherId])).rows[0].id as string };
+  });
+}
+
+/** Anyone with Data Entry access to one PCR of the patient can unlink a PCR or choose the master record. */
+async function manageCase(user: CurrentUser, id: string, sql: string) {
+  return withUser(user.id, async db => {
+    const row = await writableResponse(db, user, id);
+    const pcrs = await casePcrs(db, user, row.case_id);
+    if (!pcrs.some(p => p.canWrite)) throw forbidden('You need Data Entry access to one of the linked PCRs.');
+    await db.query(sql, [id]);
+  });
+}
+export const unlinkResponse = (user: CurrentUser, id: string) => manageCase(user, id, 'select transfuser.unlink_response($1)');
+export const setMasterResponse = (user: CurrentUser, id: string) => manageCase(user, id, 'select transfuser.set_case_master($1)');
+
+/** The linking menu: the user's own PCRs, with how many PCRs each patient has. */
+export async function listLinkable(user: CurrentUser) {
+  const rows = await listResponses(user);
+  return rows.filter(r => r.phi);
+}
+
 // ---------------------------------------------------------------- follow-up
-async function responseSummary(db: Db, responseId: string): Promise<Row | null> {
-  return (await db.query('select * from transfuser.response_summary($1)', [responseId])).rows[0] ?? null;
+async function caseSummary(db: Db, caseId: string): Promise<Row | null> {
+  return (await db.query('select * from transfuser.case_summary($1)', [caseId])).rows[0] ?? null;
 }
 
 export async function listFollowups(user: CurrentUser) {
   return withUser(user.id, async db => {
     const rows = (await db.query(`
-      select e.id, e.response_id, e.facility_id, e.ed_arrival_at, e.is_dummy, f.name as facility_name, s.unit_notified_at, s.agency_name, s.transfusion_count,
+      select e.id, e.case_id, e.facility_id, e.ed_arrival_at, e.is_dummy, f.name as facility_name, s.unit_notified_at, s.agency_name,
+             s.transfusion_count, s.pcr_count,
              ${label('ntds.ed_discharge_disposition', 'e.ed_disposition')} as ed_disposition,
              ${label('local.yes_no_unknown', 'e.alive_30d')} as alive_30d
       from transfuser.hospital_encounter e
       join transfuser.facility f on f.id = e.facility_id
-      left join lateral transfuser.response_summary(e.response_id) s on true
+      left join lateral transfuser.case_summary(e.case_id) s on true
       order by e.ed_arrival_at desc nulls last
       limit 500`)).rows;
     const allowed = rows.filter(r => canWriteFacility(user, r.facility_id)).map(r => r.id);
@@ -135,16 +205,16 @@ export async function listFollowups(user: CurrentUser) {
   });
 }
 
-/** Find the EMS response for a follow-up by PCR number and incident number. The search is logged. */
+/** Find the patient for a follow-up by the PCR number and incident number of any of their PCRs. The search is logged. */
 export async function lookupResponse(user: CurrentUser, input: Row) {
   const facility = str(input.facility_id), pcr = str(input.pcr_number), incident = str(input.incident_number);
   if (!facility || !pcr || !incident) throw badRequest('Choose the hospital and enter the PCR number and the incident number.');
   if (!canWriteFacility(user, facility)) throw forbidden('You cannot enter hospital data for this hospital.');
   return withUser(user.id, async db => {
-    const found = (await db.query('select transfuser_phi.find_response_for_followup($1, $2, $3) as id', [pcr, incident, facility])).rows[0].id as string | null;
+    const found = (await db.query('select transfuser_phi.find_case_for_followup($1, $2, $3) as id', [pcr, incident, facility])).rows[0].id as string | null;
     if (!found) return { found: false as const };
-    const existing = (await db.query('select id from transfuser.hospital_encounter where response_id = $1', [found])).rows[0]?.id ?? null;
-    return { found: true as const, response_id: found, existing_followup_id: existing, summary: await responseSummary(db, found) };
+    const existing = (await db.query('select id from transfuser.hospital_encounter where case_id = $1', [found])).rows[0]?.id ?? null;
+    return { found: true as const, case_id: found, existing_followup_id: existing, summary: await caseSummary(db, found) };
   });
 }
 
@@ -154,12 +224,14 @@ export async function getFollowup(user: CurrentUser, id: string) {
     if (!doc) throw notFound();
     const canWrite = canWriteFacility(user, doc.facility_id as string);
     let identifiers: Row | null = null;
+    let pcrs: Row[] = [];
     if (canWrite) {
       const enc = (await db.query('select * from transfuser_phi.get_encounter_identifiers($1::uuid[])', [[id]])).rows[0];
-      const resp = (await responseIdentifiers(db, [doc.response_id as string])).get(doc.response_id as string);
-      identifiers = { mrn: enc?.mrn ?? null, pcr_number: resp?.pcr_number ?? null, incident_number: resp?.incident_number ?? null };
+      pcrs = (await db.query('select * from transfuser_phi.get_case_identifiers($1)', [doc.case_id])).rows;
+      const master = pcrs.find(p => p.is_master) ?? pcrs[0];
+      identifiers = { mrn: enc?.mrn ?? null, pcr_number: master?.pcr_number ?? null, incident_number: master?.incident_number ?? null };
     }
-    return { doc, identifiers, canWrite, summary: await responseSummary(db, doc.response_id as string) };
+    return { doc, identifiers, pcrs, canWrite, summary: await caseSummary(db, doc.case_id as string) };
   });
 }
 
@@ -175,12 +247,12 @@ export async function saveFollowup(user: CurrentUser, id: string | null, input: 
       if (!canWriteFacility(user, facility)) throw forbidden('You cannot enter hospital data for this hospital.');
       const ident = (input.identifiers ?? {}) as Row;
       const pcr = str(ident.pcr_number), incident = str(ident.incident_number);
-      if (!pcr || !incident) throw badRequest('Enter the PCR number and the incident number to link the EMS response.');
-      const found = (await db.query('select transfuser_phi.find_response_for_followup($1, $2, $3) as id', [pcr, incident, facility])).rows[0].id;
-      if (!found) throw new ApiError(404, 'No EMS response with that PCR number and incident number was taken to this hospital.');
-      const existing = await db.query('select id from transfuser.hospital_encounter where response_id = $1', [found]);
-      if (existing.rows.length) throw new ApiError(409, 'A follow-up record already exists for this EMS response.');
-      fixed = { response_id: found, facility_id: facility };
+      if (!pcr || !incident) throw badRequest('Enter the PCR number and the incident number to find the patient.');
+      const found = (await db.query('select transfuser_phi.find_case_for_followup($1, $2, $3) as id', [pcr, incident, facility])).rows[0].id;
+      if (!found) throw new ApiError(404, 'No patient with that PCR number and incident number was taken to this hospital.');
+      const existing = await db.query('select id from transfuser.hospital_encounter where case_id = $1', [found]);
+      if (existing.rows.length) throw new ApiError(409, 'A follow-up record already exists for this patient.');
+      fixed = { case_id: found, facility_id: facility };
     }
     const saved = await saveDoc(db, FOLLOWUP_DOC, id, input, { fixed });
     const ident = input.identifiers;

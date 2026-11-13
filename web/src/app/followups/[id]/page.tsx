@@ -12,7 +12,7 @@ export default async function FollowupPage({ params }: { params: Promise<{ id: s
   const user = await requireUser();
   if (!capabilities(user).hospitalRead) return <NoAccess what="hospital records" />;
   const [lists, refs, record] = await Promise.all([getLists(setsFor('hospital_encounter', FOLLOWUP_CHILDREN)), getRefs(user), getFollowup(user, id)]);
-  const s = record.summary as { unit_notified_at: string; agency_name: string; transfusion_count: number } | null;
+  const s = record.summary as { unit_notified_at: string; agency_name: string; transfusion_count: number; pcr_count: number; agencies: string } | null;
   const hospital = refs.facilities.find(f => f.id === record.doc.facility_id);
   return (
     <>
@@ -20,7 +20,16 @@ export default async function FollowupPage({ params }: { params: Promise<{ id: s
       <h1>Hospital follow-up{record.doc.is_dummy ? <span className="tag dummy">DUMMY</span> : null}</h1>
       <div className="card">
         <strong>{hospital?.name ?? 'Hospital'}.</strong>{' '}
-        {s ? <>Linked EMS response: unit notified <LocalTime iso={s.unit_notified_at} /> · {s.agency_name} · {s.transfusion_count} unit(s) given before arrival.</> : 'Linked EMS response.'}
+        {s ? <>Patient brought by {s.agency_name ?? 'EMS'}: first unit notified <LocalTime iso={s.unit_notified_at} /> · {s.transfusion_count} unit(s) given before arrival
+          {s.pcr_count > 1 ? <> · {s.pcr_count} linked PCRs ({s.agencies})</> : null}.</> : 'Linked EMS patient.'}
+        {record.pcrs.length > 0 && (
+          <div className="small" style={{ marginTop: 6 }}>
+            {record.pcrs.map(p => (
+              <span key={String(p.response_id)} style={{ marginRight: 14 }}>{String(p.agency_name)}: PCR <span className="tag phi-tag">{String(p.pcr_number ?? '—')}</span>
+                {p.is_master ? <span className="tag master">Master record</span> : null}</span>
+            ))}
+          </div>
+        )}
       </div>
       {!record.canWrite && <p className="message info">Read only. Identifiers are not shown.</p>}
       <DocForm rootTable="hospital_encounter" childTables={FOLLOWUP_CHILDREN} initial={record.doc} lists={lists} refs={refs}

@@ -13,14 +13,40 @@ report_rmd <- normalizePath(file.path("..", "reports", "semstar_core_report.Rmd"
 
 card_plot <- function(id, height = "340px") card(full_screen = TRUE, plotOutput(id, height = height))
 
-ui <- page_fluid(
-  theme = bs_theme(version = 5, primary = "#9b1c2e"),
-  title = "TransfuseR dashboard",
-  tags$head(tags$style(HTML(".tf-head{background:#9b1c2e;color:#fff;padding:10px 18px;margin:0 -12px 14px;display:flex;justify-content:space-between;align-items:center}
-    .tf-head a{color:#fff} .tf-head h1{font-size:20px;margin:0} table{font-size:14px}"))),
-  div(class = "tf-head", h1("TransfuseR dashboard: SEMSTAR core metrics"), uiOutput("who", inline = TRUE)),
-  uiOutput("body")
-)
+build <- Sys.getenv("TRANSFUSER_BUILD", "development")
+
+# Same look as the web application: Solarized colours, frosted-glass cards, teal accent. Dark unless ?theme=light.
+theme_for <- function(dark) {
+  if (dark) bs_theme(version = 5, bg = "#073642", fg = "#eee8d5", primary = "#2aa198", secondary = "#586e75", "border-radius" = "12px")
+  else bs_theme(version = 5, bg = "#fdf6e3", fg = "#073642", primary = "#1f8a82", secondary = "#93a1a1", "border-radius" = "12px")
+}
+css_for <- function(dark) {
+  page <- if (dark) "linear-gradient(160deg,#002b36 0%,#073642 55%,#001f28 130%)" else "linear-gradient(160deg,#fdf6e3 0%,#f3ecd8 55%,#eee8d5 130%)"
+  glass <- if (dark) "rgba(7,54,66,.62)" else "rgba(255,255,255,.72)"
+  line <- if (dark) "rgba(255,255,255,.09)" else "rgba(0,43,54,.12)"
+  top <- if (dark) "rgba(0,43,54,.74)" else "rgba(253,246,227,.8)"
+  sprintf("body{background:%s fixed}
+    .tf-head{background:%s;backdrop-filter:blur(22px) saturate(160%%);border-bottom:1px solid %s;padding:10px 18px;margin:0 -12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
+    .tf-head h1{font-size:19px;font-weight:700;margin:0} .tf-head .small{opacity:.75}
+    .card,.bslib-sidebar-layout,.bslib-value-box{background:%s !important;backdrop-filter:blur(22px) saturate(160%%);border:1px solid %s !important;border-radius:20px !important;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+    .bslib-sidebar-layout>.sidebar{background:transparent !important} .card-header{background:transparent;border-bottom:1px solid %s;font-weight:600}
+    table{font-size:14px} .nav-tabs{border-bottom-color:%s} .shiny-plot-output img{background:transparent}
+    .btn-default{color:inherit !important;border-color:%s !important;background:rgba(42,161,152,.18) !important}
+    .btn-default:hover{background:rgba(42,161,152,.32) !important}",
+    page, top, line, glass, line, line, line, if (dark) "rgba(42,161,152,.5)" else "rgba(31,138,130,.55)")
+}
+
+ui <- function(request) {
+  dark <- !identical(parseQueryString(request$QUERY_STRING)$theme, "light")
+  page_fluid(
+    theme = theme_for(dark),
+    title = "TransfuseR dashboard",
+    tags$head(tags$style(HTML(css_for(dark)))),
+    div(class = "tf-head", h1("TransfuseR dashboard: SEMSTAR core metrics"), uiOutput("who", inline = TRUE)),
+    uiOutput("body"),
+    p(class = "text-center small text-muted mt-3", paste("TransfuseR version", build))
+  )
+}
 
 server <- function(input, output, session) {
   con <- tf_connect()
@@ -29,8 +55,11 @@ server <- function(input, output, session) {
   raw <- reactiveVal(NULL)
   checked <- reactiveVal(FALSE)
 
+  dark <- reactiveVal(TRUE)
   observeEvent(session$clientData$url_search, {
-    name <- tf_login(con, parseQueryString(session$clientData$url_search)$token)
+    query <- parseQueryString(session$clientData$url_search)
+    dark(!identical(query$theme, "light"))
+    name <- tf_login(con, query$token)
     if (!is.null(name)) { user(name); raw(tf_load(con, name)) }
     checked(TRUE)
   }, once = TRUE)
@@ -53,7 +82,7 @@ server <- function(input, output, session) {
         dateRangeInput("dates", "Unit notified between", start = dates[1], end = dates[2]),
         actionButton("refresh", "Reload data"),
         downloadButton("report", "Download report"),
-        p(class = "text-muted small mt-2", "You see the records your grants allow. Identifiers are never shown here.")),
+        p(class = "text-muted small mt-2", "You see the records your grants allow. Linked PCRs count as one patient. Identifiers are never shown here.")),
       navset_tab(
         nav_panel("Summary", layout_columns(fill = FALSE, uiOutput("box_patients"), uiOutput("box_units"), uiOutput("box_time"), uiOutput("box_alive")),
                   card(card_header("SEMSTAR core metrics"), tableOutput("metrics"))),
@@ -62,7 +91,7 @@ server <- function(input, output, session) {
         nav_panel("Products and causes", layout_columns(col_widths = c(6, 6), card_plot("p_products"), card_plot("p_causes", "420px"))),
         nav_panel("Hospital outcomes", layout_columns(col_widths = c(6, 6), card_plot("p_survival"), card_plot("p_dispo")),
                   card(card_header("Transfusion reactions in the first 24 hours"), tableOutput("reactions"))),
-        nav_panel("Registry", card(card_header("EMS responses (no identifiers)"), tableOutput("registry")))
+        nav_panel("Registry", card(card_header("Patients (linked PCRs combined; no identifiers)"), tableOutput("registry")))
       )
     )
   })
@@ -74,7 +103,7 @@ server <- function(input, output, session) {
   resp <- reactive(prepare_responses(dat()))
   metrics <- reactive(core_metrics(dat(), resp()))
   metric_value <- function(name) { v <- metrics()$Value[metrics()$Metric == name]; if (length(v)) sub(" \\(.*", "", v[1]) else "no data" }
-  box <- function(title, value) value_box(title = title, value = value, theme = "light")
+  box <- function(title, value) value_box(title = title, value = value)
 
   output$box_patients <- renderUI(box("Patients transfused", metric_value("Patients transfused before hospital arrival")))
   output$box_units <- renderUI(box("Units given", metric_value("Blood product units transfused")))
@@ -82,18 +111,24 @@ server <- function(input, output, session) {
   output$box_alive <- renderUI(box("Alive at 30 days", metric_value("Alive at 30 days")))
   output$metrics <- renderTable(metrics(), striped = TRUE, width = "100%")
 
-  draw <- function(plot, empty = "No records to show for this selection.") {
-    validate(need(!is.null(plot), empty))
-    plot
+  # Build each chart with the page's theme, on a transparent background.
+  chart <- function(id, make, empty = "No records to show for this selection.") {
+    output[[id]] <- renderPlot({
+      old <- options(transfuser.dark = dark())
+      on.exit(options(old))
+      plot <- make()
+      validate(need(!is.null(plot), empty))
+      plot
+    }, bg = "transparent")
   }
-  output$p_time <- renderPlot(draw(plot_time_to_blood(resp())))
-  output$p_scene <- renderPlot(draw(plot_scene_time(resp())))
-  output$p_monthly <- renderPlot(draw(plot_monthly(resp())))
-  output$p_si <- renderPlot(draw(plot_shock_index(resp()), "No vital signs to show for this selection."))
-  output$p_products <- renderPlot(draw(plot_products(dat())))
-  output$p_causes <- renderPlot(draw(plot_causes(resp())))
-  output$p_survival <- renderPlot(draw(plot_survival(dat()), "No hospital follow-up records that you can see."))
-  output$p_dispo <- renderPlot(draw(plot_ed_disposition(dat()), "No hospital follow-up records that you can see."))
+  chart("p_time", function() plot_time_to_blood(resp()))
+  chart("p_scene", function() plot_scene_time(resp()))
+  chart("p_monthly", function() plot_monthly(resp()))
+  chart("p_si", function() plot_shock_index(resp()), "No vital signs to show for this selection.")
+  chart("p_products", function() plot_products(dat()))
+  chart("p_causes", function() plot_causes(resp()))
+  chart("p_survival", function() plot_survival(dat()), "No hospital follow-up records that you can see.")
+  chart("p_dispo", function() plot_ed_disposition(dat()), "No hospital follow-up records that you can see.")
   output$reactions <- renderTable({
     x <- dat()$reactions
     validate(need(nrow(x) > 0, "None recorded."))

@@ -80,6 +80,37 @@ const PCR = `DUMMY-PCR-UI-${stamp}`;
   await page.goto(`${WEB}/responses`);
   check('The new response appears in the registry', (await page.locator('main').innerText()).includes(PCR));
   await page.screenshot({ path: `${OUT}/3-registry-data-entry.png`, fullPage: true });
+
+  // 2b. Link PCRs: find another agency's PCR by its number, link it, see the master record, unlink it again.
+  page.on('dialog', d => d.accept());
+  await page.goto(`${WEB}/link`);
+  await page.locator('tr', { hasText: PCR }).getByRole('link', { name: 'Link…' }).click();
+  await page.waitForURL(/\/responses\/[0-9a-f-]{36}\/links/);
+  await page.getByRole('heading', { name: 'Find PCRs to link' }).waitFor();
+  await page.locator('form.inline-form input').fill('DUMMY-PCR-0040');
+  await page.getByRole('button', { name: 'Search' }).click();
+  const candidate = page.locator('table.list').last().locator('tbody tr', { hasText: 'DUMMY Bravo Fire Rescue' });
+  await candidate.waitFor();
+  check('The linking menu finds another agency\'s PCR by its number, without showing identifiers', !/DUMMY-PCR-0040/.test(await candidate.innerText()));
+  await candidate.getByRole('button', { name: 'Link' }).click();
+  const linkedTable = page.locator('table.list').first();
+  await linkedTable.locator('tbody tr', { hasText: 'DUMMY Bravo Fire Rescue' }).waitFor();
+  check('The two PCRs are linked to one patient', await linkedTable.locator('tbody tr').count() >= 2);
+  check('One PCR is marked as the master record', await linkedTable.getByText('Master record').count() === 1);
+  await page.screenshot({ path: `${OUT}/3b-link-pcrs.png`, fullPage: true });
+  await linkedTable.locator('tbody tr', { hasText: 'This PCR' }).getByRole('button', { name: 'Unlink' }).click();
+  await page.locator('table.list').first().locator('tbody tr', { hasText: 'DUMMY Bravo Fire Rescue' }).waitFor({ state: 'detached' });
+  check('Unlinking gives the PCR its own patient again', await page.locator('table.list').first().locator('tbody tr').count() === 1);
+
+  // 2c. Theme: dark by default, light on request, remembered.
+  check('Dark mode is the default', await page.evaluate(() => document.documentElement.dataset.theme !== 'light'));
+  await page.goto(`${WEB}/responses`);
+  await page.screenshot({ path: `${OUT}/3c-registry-dark.png` });
+  await page.getByRole('button', { name: 'Switch between dark and light mode' }).click();
+  check('The toggle switches to light mode', await page.evaluate(() => document.documentElement.dataset.theme === 'light'));
+  await page.reload();
+  check('The chosen mode is remembered', await page.evaluate(() => document.documentElement.dataset.theme === 'light'));
+  await page.screenshot({ path: `${OUT}/3d-registry-light.png` });
   await context.close();
 }
 
@@ -95,7 +126,7 @@ const PCR = `DUMMY-PCR-UI-${stamp}`;
   await field(page, 'EMS agency').waitFor();
   const one = await page.content();
   check('Read Only opens a response without the identifier block', !one.includes('Identifiers (PHI)') && !/DUMMY-(PCR|INC|RSP)/.test(one));
-  check('Read Only cannot edit or save', (await page.getByRole('button', { name: 'Save', exact: true }).count()) === 0 && await field(page, 'EMS agency').isDisabled());
+  check('Read Only cannot edit, save or link', (await page.getByRole('button', { name: 'Save', exact: true }).count()) === 0 && await field(page, 'EMS agency').isDisabled() && (await page.getByRole('link', { name: 'Link PCRs' }).count()) === 0);
   await page.goto(`${WEB}/followups`);
   check('Read Only sees no MRN in hospital follow-up', !/DUMMY-MRN/.test(await page.content()));
   await page.screenshot({ path: `${OUT}/4-read-only.png`, fullPage: true });

@@ -105,6 +105,13 @@ eArrest.20,3020007,First Responder (EMS),,,4,1
 eArrest.20,3020009,First Responder (Law Enforcement),,,5,1
 eArrest.20,3020011,First Responder (non-EMS Fire),,,6,1
 eArrest.20,3020013,EMS Responder (transport EMS),,,7,1
+eDisposition.30,4230001,Transport by This EMS Unit (This Crew Only),,,1,1
+eDisposition.30,4230003,"Transport by This EMS Unit, with a Member of Another Crew",,,2,1
+eDisposition.30,4230005,Transport by Another EMS Unit/Agency,,,3,1
+eDisposition.30,4230007,"Transport by Another EMS Unit/Agency, with a Member of This Crew",,,4,1
+eDisposition.30,4230009,Patient Refused Transport,,,5,1
+eDisposition.30,4230011,Non-Patient Transport (Not Otherwise Listed),,,6,1
+eDisposition.30,4230013,No Transport,,,7,1
 eHistory.17,3117001,Alcohol Containers/Paraphernalia at Scene,,,1,1
 eHistory.17,3117003,Drug Paraphernalia at Scene,,,2,1
 eHistory.17,3117005,Patient Admits to Alcohol Use,,,3,1

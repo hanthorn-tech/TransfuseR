@@ -38,6 +38,7 @@ eArrest.14,Date/Time of Cardiac Arrest,Required
 eArrest.18,End of EMS Cardiac Arrest Event,Required
 eArrest.20,Who First Initiated CPR,Required
 eDisposition.01,"Destination/Transferred To, Name",Recommended
+eDisposition.30,Transport Disposition,Required
 eExam.01,Estimated Body Weight in Kilograms,Recommended
 eHistory.08,Medical/Surgical History,Recommended
 eHistory.12,Current Medications,Recommended
