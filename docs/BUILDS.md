@@ -3,6 +3,11 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.1.0 build 20261114.14
+
+- **The footer shows the running build.** `make deploy` (`scripts/deploy.sh`) rebuilds the web application and dashboard and writes the current
+  build to `.env`; a plain `docker compose up -d --build` left the build of the last `make up` in the footer.
+
 ## 0.1.0 build 20261114.13
 
 - **MIT License** (`LICENSE`), `THIRD-PARTY-NOTICES.md`, the font license beside the bundled font files, and release notes for 0.1.0
