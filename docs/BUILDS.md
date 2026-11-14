@@ -3,6 +3,11 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.1.0 build 20261114.15
+
+- **An import leaves out PCRs from before the agency's PHBT start date** (the date on the agency's page), and says how many in its report. Before
+  the program began there is nothing to report, so a transfer between hospitals of that time is not imported again.
+
 ## 0.1.0 build 20261114.14
 
 - **The footer shows the running build.** `make deploy` (`scripts/deploy.sh`) rebuilds the web application and dashboard and writes the current

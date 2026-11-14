@@ -174,7 +174,7 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log
 
   res <- P$response
   stats <- c(records = nrow(res), added = 0L, existing = 0L, failed = 0L)
-  problems <- character(); no_agency <- character(); unplaced <- 0L; filled <- character(); other_state <- character()
+  problems <- character(); no_agency <- character(); unplaced <- 0L; filled <- character(); other_state <- character(); skipped_start <- 0L
   split_by <- function(kind) { d <- P[[kind]]; if (is.null(d)) NULL else split(d, d[["eRecord.01"]]) }
   kinds <- c("patient", "impression", "conditions", "current_medications", "allergies", "vitals", "medications", "treatment", "airway", "arrest")
   kid <- stats::setNames(lapply(kinds, split_by), kinds)
@@ -188,10 +188,10 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log
     begin()
     ok <- tryCatch({
       st <- tf_code(row[["dAgency.04"]]); if (!is.na(st) && grepl("^[0-9]$", st)) st <- paste0("0", st); sid <- row[["dAgency.01"]]
-      ag <- DBI::dbGetQuery(con, "select id, transfuser.agency_zone(id) as zone from transfuser.agency where state = $1 and state_agency_id = $2 and is_demo = $3::boolean", params = list(st, sid, dflag))
+      ag <- DBI::dbGetQuery(con, "select id, transfuser.agency_zone(id) as zone, phbt_start_date from transfuser.agency where state = $1 and state_agency_id = $2 and is_demo = $3::boolean", params = list(st, sid, dflag))
       if (!nrow(ag)) {
         # Mutual aid across a state line: the record can carry the other state. The agency is then the only one with that state ID.
-        ag <- DBI::dbGetQuery(con, "select id, transfuser.agency_zone(id) as zone from transfuser.agency where state_agency_id = $1 and is_demo = $2::boolean", params = list(sid, dflag))
+        ag <- DBI::dbGetQuery(con, "select id, transfuser.agency_zone(id) as zone, phbt_start_date from transfuser.agency where state_agency_id = $1 and is_demo = $2::boolean", params = list(sid, dflag))
         if (nrow(ag) == 1) other_state <- c(other_state, sprintf("%s (state %s on the record)", substr(rec, 1, 8), st)) else ag <- ag[0, ]
       }
       if (!nrow(ag)) { no_agency <- union(no_agency, paste(st, sid)); stop("the agency is not in TransfuseR: load the state agency list first") }
@@ -224,6 +224,12 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log
         vals$unit_notified_at <- vals[[stand_in[1]]]; filled <- c(filled, sprintf("%s (%s)", substr(rec, 1, 8), stand_in[1]))
       }
 
+      # Before the agency's PHBT program started there is nothing to report: a PCR of that time (a transfer between hospitals, for
+      # example) is left out. The start date is on the agency's page.
+      if (!is.na(ag$phbt_start_date)) {
+        local_day <- as.Date(format(as.POSIXct(vals$unit_notified_at, tz = "UTC"), "%Y-%m-%d", tz = zone))
+        if (local_day < as.Date(ag$phbt_start_date)) stop(structure(class = c("tf_skip", "error", "condition"), list(message = "before the PHBT program start", call = NULL)))
+      }
       have <- DBI::dbGetQuery(con, "select r.id from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id where r.agency_id = $1::uuid and i.pcr_number = $2 and r.is_demo = $3::boolean",
                               params = list(ag$id, rec, dflag))
       existing <- nrow(have) > 0
@@ -281,6 +287,7 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log
       TRUE
     }, error = function(e) {
       undo()
+      if (inherits(e, "tf_skip")) { skipped_start <<- skipped_start + 1L; return(FALSE) }
       stats[["failed"]] <<- stats[["failed"]] + 1L
       problems <<- c(problems, sprintf("%s: %s", substr(rec, 1, 8), gsub("\\s+", " ", sub("\n.*", "", conditionMessage(e)))))
       FALSE
@@ -292,7 +299,7 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log
     records = as.list(stats), rows_read = prep$report$rows_read, items_after_cleaning = prep$report$items,
     child_rows_added = as.list(added), conflicts = prep$report$conflicts,
     ignored_columns = prep$report$ignored_columns[vapply(prep$report$ignored_columns, length, 1L) > 0],
-    missing_files = as.list(raw$notes), unit_notified_taken_from_another_time = as.list(filled), agency_found_by_state_id_only = as.list(other_state), agencies_not_found = as.list(no_agency), destinations_not_matched = unplaced,
+    missing_files = as.list(raw$notes), unit_notified_taken_from_another_time = as.list(filled), left_out_before_the_program_start = skipped_start, agency_found_by_state_id_only = as.list(other_state), agencies_not_found = as.list(no_agency), destinations_not_matched = unplaced,
     codes_not_in_list = if (nrow(unlisted)) lapply(split(unlisted, unlisted$set), function(d) stats::setNames(as.list(d$uses), d$code)) else list(),
     problems = as.list(problems), dry_run = dry_run, seconds = round(as.numeric(difftime(Sys.time(), started, units = "secs")), 1))
   if (!dry_run) {

@@ -64,6 +64,7 @@ time, supplier FIN) are read from the custom elements `eMedications.905` to `eMe
   so it is not offered to crews). It is shown that way, counted as **Other (not in the list)** in the dashboard and
   reports, and can be trended by code. An Admin can name it and put it on the list under **Admin, Codes outside the
   lists**; every record that used it is then counted on its own.
+- **Before the program started.** A PCR dated before the agency's PHBT start date (set on the agency page) is left out and counted in the report: a transfer between hospitals before the program began has nothing to report.
 - **Never overwrites.** A PCR that is already there (same agency, same PCR number) keeps what it has: only empty fields
   are filled, and vitals, medications, blood units and the rest are added only to a table that has none for that PCR yet, so a
   correction made in TransfuseR is never undone or doubled by importing again. To correct a PCR that was imported, change it in

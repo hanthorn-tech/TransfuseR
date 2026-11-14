@@ -71,6 +71,15 @@ check "counts are the same" "$(sql "select (select count(*) from transfuser.ems_
 sql "update transfuser.transfusion t set product_code = '116861002' from transfuser.ems_response r join transfuser.agency a on a.id = r.agency_id where t.response_id = r.id and a.state_agency_id = 'T-001' and t.product_code = '33389009'" >/dev/null
 out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
 check "a corrected unit is not added again" "$(sql "select count(*) from transfuser.transfusion t join transfuser.ems_response r on r.id = t.response_id join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'T-001'")" 2
+# PCRs before the agency's PHBT start date are left out of an import.
+sql "update transfuser.agency set phbt_start_date = '2026-03-01' where state_agency_id = 'T-001'" >/dev/null
+sql "delete from transfuser.ems_response r using transfuser.agency a where a.id = r.agency_id and a.state_agency_id = 'T-001' and r.unit_notified_at < '2025-01-01'" >/dev/null
+out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
+check "a PCR from before the program start is left out, and counted" "$(echo "$out" | json "(j['left_out_before_the_program_start'], j['records']['added'], j['records']['failed'])")" "(1, 0, 0)"
+check "and is not in the data" "$(sql "select count(*) from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id where i.pcr_number like 'aaaaaaaa%'")" 0
+sql "update transfuser.agency set phbt_start_date = null where state_agency_id = 'T-001'" >/dev/null
+out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
+check "without a start date it is imported again" "$(echo "$out" | json "j['records']['added']")" 1
 # A later export brings the destination: it fills the empty field and never overwrites the one already there.
 sed -i 's/NOT-A-HOSPITAL/TESTH0002/; s/,TESTH0001$/,TESTH0002/' "$tmp/eso/response.csv"
 out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
