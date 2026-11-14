@@ -36,7 +36,8 @@ type Props = {
   /** Monthly report: show the inventory carried over from the month before beside the figure entered by hand. */
   carryOver?: boolean;
 };
-type Carry = { previous_report: boolean; rows: { product_category: string; supplier_id: string | null; expected: number }[] };
+type ServiceArea = { size: number | null; population: number | null; year: number; month: number };
+type Carry = { previous_report: boolean; service_area?: ServiceArea | null; rows: { product_category: string; supplier_id: string | null; expected: number }[] };
 
 const TRANSFUSION_PROCEDURE = '116859006';
 const NO_CARDIAC_ARREST = '3001001';                       // eArrest.01 "No"
@@ -181,6 +182,17 @@ export default function DocForm(props: Props) {
     fetch(`/api/program-carry?${carryKey}`).then(r => (r.ok ? r.json() : null)).then(d => { if (current) setCarry(d); }).catch(() => undefined);
     return () => { current = false; };
   }, [carryKey]);
+  // A new monthly report starts with the service area figures of the latest earlier report; they rarely change.
+  const [areaFrom, setAreaFrom] = useState<ServiceArea | null>(null);
+  const isNewDoc = !props.initial.id;
+  useEffect(() => {
+    const a = carry?.service_area;
+    if (!a || !isNewDoc || areaFrom) return;
+    setDoc(d => (d.service_area_size || d.service_area_population ? d : { ...d, service_area_size: a.size, service_area_population: a.population }));
+    setAreaFrom(a);
+  }, [carry, isNewDoc, areaFrom]);
+  const areaEmpty = !doc.service_area_size && !doc.service_area_population;
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   /** The carry-over note under one inventory row: the figure worked out from last month, and whether the entry agrees. */
   function carryNote(row: Row) {
     if (!carry?.previous_report || !row.product_category) return null;
@@ -290,6 +302,15 @@ export default function DocForm(props: Props) {
                 zone={zone} disabled={readOnly || !!props.locked?.includes(col.name)} onChange={v => setRoot(col.name, v)} />
             ))}
           </div>
+          {props.carryOver && section === 'Service area' && carry?.service_area && (
+            <p className="small muted" data-testid="service-area-source">
+              {areaFrom && !areaEmpty ? <>Filled in from the {MONTHS[carry.service_area.month - 1]} {carry.service_area.year} report. Change it if it is different now.</>
+                : <>The {MONTHS[carry.service_area.month - 1]} {carry.service_area.year} report has {carry.service_area.size ?? '—'} square miles and a population of {carry.service_area.population ?? '—'}.</>}
+              {!readOnly && (areaEmpty || (doc.service_area_size !== carry.service_area.size || doc.service_area_population !== carry.service_area.population)) && (
+                <> <button type="button" className="link" onClick={() => { const a = carry.service_area!; setDoc(d => ({ ...d, service_area_size: a.size, service_area_population: a.population })); setAreaFrom(a); }}>Copy from last report</button></>
+              )}
+            </p>
+          )}
         </fieldset>
       ))}
 

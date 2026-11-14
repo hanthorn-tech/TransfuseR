@@ -3,6 +3,13 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261114.6
+
+- **Service area size and population on the monthly report fill themselves in.** A new monthly report starts with the
+  figures of the latest earlier report that has them, with a line saying which report they came from. A "Copy from last
+  report" button fills them on a report that has none. When the figures are entered on a report, later draft reports of
+  the same agency that have none take them (a report that already has figures, and a submitted report, are never changed).
+
 ## 0.0.1 build 20261114.5
 
 - **The movement-log import takes a supplier** (`--supplier <name>`): the monthly inventory rows are for that supplier, and

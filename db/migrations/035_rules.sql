@@ -191,7 +191,14 @@ language sql stable as $$
   used as (
     select x ->> 'product_category' as category, nullif(x ->> 'supplier_id', '')::uuid as supplier_id, (x ->> 'units')::int as n
     from prev, jsonb_array_elements(transfuser.monthly_calculated(p_agency, prev.y, prev.mo) -> 'by_product_supplier') x)
-  select jsonb_build_object('previous_report', exists (select 1 from prev), 'rows', coalesce((
+  select jsonb_build_object('previous_report', exists (select 1 from prev),
+    -- The service area figures of the latest earlier report that has them (they rarely change from month to month).
+    'service_area', (select jsonb_build_object('size', m.service_area_size, 'population', m.service_area_population, 'year', m.report_year, 'month', m.report_month)
+       from transfuser.agency_monthly_report m
+       where m.agency_id = p_agency and (m.report_year, m.report_month) < (p_year, p_month)
+         and (m.service_area_size is not null or m.service_area_population is not null)
+       order by m.report_year desc, m.report_month desc limit 1),
+    'rows', coalesce((
     select jsonb_agg(jsonb_build_object('product_category', i.product_category, 'supplier_id', i.supplier_id,
       'expected', greatest(0, coalesce(i.units_on_hand, 0) + coalesce(i.units_received, 0) - coalesce(u.n, 0)
                              - coalesce(i.units_returned, 0) - coalesce(i.units_expired, 0) - coalesce(i.units_wasted, 0))))
@@ -205,6 +212,20 @@ language sql stable as $$
           or (i.supplier_id is null and not exists (select 1 from transfuser.agency_monthly_inventory j
                 where j.monthly_id = prev.id and j.product_category = i.product_category and j.supplier_id = x.supplier_id)))) u on true), '[]'::jsonb))
 $$;
+
+-- The service area figures rarely change: when they are entered on a monthly report, later drafts of the same agency that
+-- have none yet take them. A report that already has figures, and a submitted report, are never touched.
+create function transfuser.service_area_forward() returns trigger language plpgsql security definer set search_path = pg_temp as $$
+begin
+  if new.service_area_size is null and new.service_area_population is null then return null; end if;
+  update transfuser.agency_monthly_report m
+     set service_area_size = new.service_area_size, service_area_population = new.service_area_population
+   where m.agency_id = new.agency_id and (m.report_year, m.report_month) > (new.report_year, new.report_month)
+     and m.status = 'draft' and m.service_area_size is null and m.service_area_population is null and m.is_demo = new.is_demo;
+  return null;
+end $$;
+create trigger service_area_forward after insert or update of service_area_size, service_area_population on transfuser.agency_monthly_report
+  for each row when (pg_trigger_depth() = 0) execute function transfuser.service_area_forward();
 
 -- Annual statistics from the twelve monthly reports of a year. Counts are summed; the service area size and
 -- population come from the latest month that has them. "complete" is true only when all twelve months are submitted.

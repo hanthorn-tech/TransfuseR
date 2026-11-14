@@ -83,6 +83,13 @@ check "the log and the PCRs are compared" "$(echo "$out" | json "len(j['months_w
 out=$(scripts/import.sh movement "$tmp/movement.csv" --agency T-001 --prefix AHN --demo 2>&1)
 check "running it again makes no second report" "$(echo "$out" | json "(j['reports_made'], j['reports_already_there'])")" "(0, 2)"
 
+echo "service area figures"
+sql "update transfuser.agency_monthly_report m set service_area_size = 120.5, service_area_population = 45000 from transfuser.agency a where a.id = m.agency_id and a.state_agency_id = 'T-001' and m.report_month = 2" >/dev/null
+check "a later draft takes the service area figures entered on an earlier report" "$(sql "select m.service_area_size || ':' || m.service_area_population from transfuser.agency_monthly_report m join transfuser.agency a on a.id = m.agency_id where a.state_agency_id = 'T-001' and m.report_month = 3")" "120.5:45000"
+sql "update transfuser.agency_monthly_report m set service_area_size = 130 where m.id = (select m2.id from transfuser.agency_monthly_report m2 join transfuser.agency a on a.id = m2.agency_id where a.state_agency_id = 'T-001' and m2.report_month = 2)" >/dev/null
+check "figures a later report already has are not overwritten" "$(sql "select m.service_area_size from transfuser.agency_monthly_report m join transfuser.agency a on a.id = m.agency_id where a.state_agency_id = 'T-001' and m.report_month = 3")" "120.5"
+check "the carry-over offers the latest earlier figures" "$(sql "select (transfuser.monthly_carry_over(a.id, 2026, 4) -> 'service_area' ->> 'population') from transfuser.agency a where a.state_agency_id = 'T-001'")" 45000
+
 echo "demo and real data stay apart"
 real=$(sql "select id from transfuser.app_user where not is_demo and exists (select 1 from transfuser.user_grant g where g.user_id = app_user.id and g.role = 'admin') order by created_at limit 1")
 as_user() { $DOCKER compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "set role transfuser_app; select set_config('app.user_id', '$1', false); $2" | grep -v -e '^SET$' -e '^INSERT' | tail -1; }
