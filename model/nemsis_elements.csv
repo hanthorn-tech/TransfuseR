@@ -29,44 +29,75 @@ dFacility.08,Facility City,Optional
 dFacility.09,Facility State,Optional
 dFacility.10,Facility ZIP Code,Optional
 dFacility.15,Facility Phone Number,Optional
+eAirway.01,Indications for Invasive Airway,Recommended
+eAirway.02,Date/Time Airway Device Placement Confirmation,Recommended
+eAirway.03,Airway Device Being Confirmed,Recommended
+eAirway.04,Airway Device Placement Confirmed Method,Recommended
+eAirway.05,Tube Depth,Optional
+eAirway.06,Type of Individual Confirming Airway Device Placement,Recommended
+eAirway.08,Airway Complications Encountered,Recommended
+eAirway.09,Suspected Reasons for Failed Airway Management,Optional
+eAirway.10,Date/Time Decision to Manage the Patient with an Invasive Airway,Optional
+eAirway.11,Date/Time Invasive Airway Placement Attempts Abandoned,Optional
 eArrest.01,Cardiac Arrest,Required
 eArrest.02,Cardiac Arrest Etiology,Required
+eArrest.03,Resuscitation Attempted By EMS,Required
 eArrest.04,Arrest Witnessed By,Required
+eArrest.07,AED Use Prior to EMS Arrival,Required
+eArrest.09,Type of CPR Provided,Required
 eArrest.11,First Monitored Arrest Rhythm of the Patient,Required
 eArrest.12,Any Return of Spontaneous Circulation,Required
 eArrest.14,Date/Time of Cardiac Arrest,Required
+eArrest.17,Cardiac Rhythm on Arrival at Destination,Required
 eArrest.18,End of EMS Cardiac Arrest Event,Required
 eArrest.20,Who First Initiated CPR,Required
+eDispatch.01,Dispatch Reason,Mandatory
+eDispatch.02,EMD Performed,Required
+eDispatch.03,EMD Determinant Code,Optional
 eDisposition.01,"Destination/Transferred To, Name",Recommended
+eDisposition.27,Unit Disposition,Mandatory
+eDisposition.28,Patient Evaluation/Care,Required
+eDisposition.29,Crew Disposition,Required
 eDisposition.30,Transport Disposition,Required
+eDisposition.32,Level of Care Provided per Protocol,Required
 eExam.01,Estimated Body Weight in Kilograms,Recommended
+eHistory.06,Medication Allergies,Recommended
 eHistory.08,Medical/Surgical History,Recommended
 eHistory.12,Current Medications,Recommended
 eHistory.17,Alcohol/Drug Use Indicators,Required
 eInjury.01,Cause of Injury,Required
+eInjury.02,Mechanism of Injury,Recommended
 eMedications.01,Date/Time Medication Administered,Required
+eMedications.02,Medication Administered Prior to this Unit's EMS Care,Required
 eMedications.03,Medication Administered,Required
 eMedications.04,Medication Administered Route,Required
 eMedications.05,Medication Dosage,Required
 eMedications.06,Medication Dosage Units,Required
 eMedications.07,Response to Medication,Required
 eMedications.08,Medication Complication,Required
+eMedications.10,Role/Type of Person Administering Medication,Required
+eMedications.13,Medication Administered by Another Unit,Recommended
+ePatient.13,Gender (DEPRECATED),Required
 ePatient.14,Race,Required
 ePatient.15,Age,Required
 ePatient.16,Age Units,Required
 ePatient.25,Sex,Required
 eProcedures.01,Date/Time Procedure Performed,Required
+eProcedures.02,Procedure Performed Prior to this Unit's EMS Care,Required
 eProcedures.03,Procedure,Required
 eProcedures.04,Size of Procedure Equipment,Optional
 eProcedures.05,Number of Procedure Attempts,Required
 eProcedures.06,Procedure Successful,Required
 eProcedures.07,Procedure Complication,Required
+eProcedures.08,Response to Procedure,Required
+eProcedures.10,Role/Type of Person Performing the Procedure,Required
 eProcedures.13,Vascular Access Location,Recommended
 eRecord.01,Patient Care Report Number,Mandatory
 eResponse.01,EMS Agency Number,Mandatory
 eResponse.03,Incident Number,Required
 eResponse.04,EMS Response Number,Required
 eResponse.05,Type of Service Requested,Mandatory
+eResponse.07,Unit Transport and Equipment Capability,Mandatory
 eResponse.14,EMS Unit Call Sign,Mandatory
 eScene.09,Incident Location Type,Required
 eScene.17,Incident City,Recommended
@@ -96,15 +127,17 @@ eTimes.17,Unit Arrived at Staging Area Date/Time,Optional
 eVitals.01,Date/Time Vital Signs Taken,Required
 eVitals.02,Obtained Prior to this Unit's EMS Care,Required
 eVitals.03,Cardiac Rhythm / Electrocardiography (ECG),Required
+eVitals.04,ECG Type,Required
 eVitals.06,SBP (Systolic Blood Pressure),Required
 eVitals.07,DBP (Diastolic Blood Pressure),Recommended
 eVitals.08,Method of Blood Pressure Measurement,Recommended
 eVitals.10,Heart Rate,Required
+eVitals.11,Method of Heart Rate Measurement,Optional
 eVitals.12,Pulse Oximetry,Required
 eVitals.14,Respiratory Rate,Required
 eVitals.16,End Tidal Carbon Dioxide (ETCO2),Required
-eVitals.19,Glasgow Coma Score-Eye,Recommended
-eVitals.20,Glasgow Coma Score-Verbal,Recommended
-eVitals.21,Glasgow Coma Score-Motor,Recommended
+eVitals.19,Glasgow Coma Score-Eye,Required
+eVitals.20,Glasgow Coma Score-Verbal,Required
+eVitals.21,Glasgow Coma Score-Motor,Required
 eVitals.23,Total Glasgow Coma Score,Recommended
 eVitals.26,Level of Responsiveness (AVPU),Required

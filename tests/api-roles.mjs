@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const env = Object.fromEntries(fs.readFileSync(path.join(root, '.env'), 'utf8').split('\n')
   .filter(l => l && !l.startsWith('#') && l.includes('=')).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+for (const k of ['PUBLIC_WEB_URL', 'PUBLIC_AUTH_URL', 'OIDC_ISSUER']) if (process.env[k]) env[k] = process.env[k];   // e.g. the LAN addresses when the public ones are limited
 const WEB = env.PUBLIC_WEB_URL || `http://${env.PUBLIC_HOST}:${env.WEB_PORT}`;
 const ISSUER = env.OIDC_ISSUER || `${env.PUBLIC_AUTH_URL || `http://${env.PUBLIC_HOST}:${env.KEYCLOAK_PORT}`}/realms/transfuser`;
 
@@ -156,6 +157,16 @@ const rid = created.json?.id;
 const loaded = await get(entry, `/api/responses/${rid}`);
 check('two transfusions are two rows, with the transfusion procedure', loaded.json?.doc.transfusions.length === 2 && loaded.json.doc.procedures.some(p => p.procedure_code === '116859006'));
 check('EMS Data Entry: sees the identifiers it entered', loaded.json?.identifiers?.pcr_number === 'DEMO-PCR-TEST');
+// A PCR number (eRecord.01) is always kept: when none is entered, a short one is made from the response number or the incident number.
+const noPcr = await call(entry, 'POST', '/api/responses', { ...base, identifiers: { incident_number: 'DEMO-INC-9', response_number: 'DEMO-RESP-9' } });
+const noPcr2 = await call(entry, 'POST', '/api/responses', { ...base, identifiers: { incident_number: 'DEMO-INC-9', response_number: 'DEMO-RESP-9' } });
+const fromRespNo = [noPcr, noPcr2].map(r => r.json?.id);
+const ids = [];
+for (const id of fromRespNo) ids.push((await get(entry, `/api/responses/${id}`)).json?.identifiers?.pcr_number);
+check('a manual PCR without a number gets one made from the response number, one for each patient of the unit', ids[0] === 'DEMO-RESP-9-1' && ids[1] === 'DEMO-RESP-9-2', JSON.stringify(ids));
+const bare = await call(entry, 'POST', '/api/responses', { ...base, identifiers: {} });
+check('and with no numbers at all it still gets a short number', /^TF-[0-9A-F]{8}$/.test((await get(entry, `/api/responses/${bare.json?.id}`)).json?.identifiers?.pcr_number ?? ''));
+for (const r of [noPcr, noPcr2, bare]) await call(entry, 'DELETE', `/api/responses/${r.json?.id}`);
 // Every eTimes element, the Glasgow Coma Score parts, a weight, "No cardiac arrest" and more than one complication on a unit.
 const detail = await call(entry, 'PUT', `/api/responses/${rid}`, { ...loaded.json.doc, identifiers: loaded.json.identifiers, weight_kg: 81.6,
   dispatch_notified_at: now, dispatch_acknowledged_at: now, arrived_staging_at: now, ems_transfer_of_care_at: now, arrived_landing_area_at: now, unit_canceled_at: now,
@@ -401,11 +412,10 @@ check('agencies carry their time zone', refs.agencies.find(a => a.name.includes(
 check('states are shown by their postal abbreviation', refs2.agencies.find(a => a.name.includes('Central')).state === 'TN' && refs.facilities.find(f => f.name.includes('Xray')).state === 'GA');
 check('the demo agencies and hospitals are all in Georgia, on Eastern time', refs.agencies.length === 3 && refs.facilities.length === 4
   && refs.agencies.concat(refs.facilities).every(o => o.name.startsWith('DEMO') && o.state === 'GA' && o.zone === 'America/New_York'));
-// Two test agencies, because a record of a demo agency cannot be linked to a record of an agency that is not demo.
+// Two test agencies (each one is a demo agency whatever the form sends: a demo account can only make demo records).
 const eastern = await call(admin, 'POST', '/api/agencies', { state: '13', state_agency_id: 'DEMO-ET', name: 'DEMO Test Eastern EMS', time_zone: '1027005', daylight_savings: '9923003', active: true });
 const flight = await call(admin, 'POST', '/api/responses', { agency_id: central.json?.id, unit_notified_at: now, transport_disposition: '4230001' });
 const ground = await call(admin, 'POST', '/api/responses', { agency_id: eastern.json?.id, unit_notified_at: now, transport_disposition: '4230005' });
-check('a demo PCR cannot be linked to a PCR that is not demo', (await call(admin, 'POST', `/api/responses/${rid}/links`, { other_id: flight.json?.id })).status === 400);
 const flightLink = await call(admin, 'POST', `/api/responses/${ground.json?.id}/links`, { other_id: flight.json?.id });
 check('a flight and a ground PCR are linked', flightLink.status === 200, `${flight.text} ${ground.text} ${flightLink.text}`);
 const flownPcrs = (await get(admin, `/api/responses/${ground.json?.id}`)).json.patient.pcrs;
@@ -428,6 +438,12 @@ check('carry-over: the demo reports follow on from each other', await (async () 
   const rec = (await get(admin, `/api/program/monthly/${list[0]?.id}`)).json;
   const c = (await get(admin, `/api/program-carry?agency_id=${ID.B}&year=${d.getFullYear()}&month=${d.getMonth() + 1}`)).json;
   return rec?.doc.inventory.length === 3 && rec.doc.inventory.every(i => c.rows.find(r => r.product_category === i.product_category && r.supplier_id === i.supplier_id)?.expected === i.units_on_hand); })());
+
+// 7e. Codes outside the lists, and the import log (Admin only).
+const codesList = await get(admin, '/api/admin/codes');
+check('Admin: reads the codes outside the lists and the import log', codesList.status === 200 && Array.isArray(codesList.json?.codes) && Array.isArray(codesList.json?.imports), codesList.text);
+check('Data Entry: cannot read the codes outside the lists', (await get(entry, '/api/admin/codes')).status === 403);
+check('Admin: cannot rename a code that is not waiting to be listed', (await call(admin, 'PUT', '/api/admin/codes', { set_code: 'list.Medication', code: '6960', label: 'x', listed: true })).status >= 400);
 
 // 8. The user portal and sign-in accounts.
 const kcAdmin = await (await fetch(`${ISSUER.replace('/realms/transfuser', '/realms/master')}/protocol/openid-connect/token`, { method: 'POST', body: new URLSearchParams({

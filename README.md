@@ -96,6 +96,12 @@ People sign in through an OIDC provider. Two ways to run it:
 
 A user who has signed in is never removed, only disabled, so the record of who entered what stays complete.
 
+## Importing data
+
+The state agency and hospital lists and a CSV export from another EMS record system can be loaded with plain R, without any
+other service: `scripts/import.sh`, described in [docs/importing.md](docs/importing.md). Demo records and real records are kept
+apart: a demo account sees only demo records, and everyone else never sees them.
+
 ## Screen sizes
 
 The web application and the dashboard adapt to a phone, a tablet or small desktop, and a wide desktop or TV.
@@ -154,6 +160,7 @@ defined lists, and needs those source files in `references/NEMSIS/`.
 With the demo running:
 
 ```
-make test       # R tests, API tests for all 13 roles, report tests (PDF text checks use pdftotext when it is installed)
+make test       # R tests, API tests for all 13 roles, report tests (PDF text checks use pdftotext when it is installed),
+                # and the importers on made-up files (demo data only; removed afterwards)
 make test-ui    # browser walk-through of the demo; screenshots in tests/out/
 ```

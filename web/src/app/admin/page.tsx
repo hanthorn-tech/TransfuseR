@@ -36,6 +36,8 @@ export default async function AdminPage() {
       </div>
       <div className="toolbar"><h2>Blood suppliers</h2><Link className="button secondary" href="/suppliers">Manage suppliers{pending > 0 ? ` (${pending} waiting)` : ''}</Link></div>
       <p className="muted small">{suppliers.length} supplier{suppliers.length === 1 ? '' : 's'} listed. Agency Admins can request a supplier; you approve it or merge it into one that is already listed.</p>
+      <div className="toolbar"><h2>Codes outside the lists</h2><Link className="button secondary" href="/admin/codes">Review codes and imports</Link></div>
+      <p className="muted small">Codes an import found that are not in the NEMSIS lists, and the latest imports. Name a code and put it on the list when it should be offered to the crews.</p>
       <div className="toolbar"><h2>Users</h2><Link className="button secondary" href="/users">Manage users</Link></div>
       <p className="muted small">{users.users.length} user{users.users.length === 1 ? '' : 's'}, {users.users.filter(u => !u.active).length} disabled.
         Add, edit and disable users, give them roles, and require a password change.</p>

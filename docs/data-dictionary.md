@@ -190,6 +190,18 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `anticoagulant_use` | ynu |  | eHistory.12 | SEMSTAR | `local.yes_no_unknown` | Anticoagulant use | SEMSTAR expanded 6. Entered by the user from current medications. |
 | `antiplatelet_use` | ynu |  | eHistory.12 | SEMSTAR | `local.yes_no_unknown` | Antiplatelet use | SEMSTAR expanded 7. |
 | `airway_self_protected` | ynu |  |  | SEMSTAR | `local.yes_no_unknown` | Patient protecting own airway | SEMSTAR core 30. Manual entry. |
+| `dispatch_reason` | choice |  | eDispatch.01 | NEMSIS | `eDispatch.01` | Dispatch Reason |  |
+| `emd_performed` | choice |  | eDispatch.02 | NEMSIS | `eDispatch.02` | EMD Performed |  |
+| `emd_determinant_code` | text |  | eDispatch.03 | NEMSIS |  | EMD Determinant Code |  |
+| `unit_capability` | choice |  | eResponse.07 | NEMSIS | `eResponse.07` | Unit Transport and Equipment Capability |  |
+| `unit_disposition` | choice |  | eDisposition.27 | NEMSIS | `eDisposition.27` | Unit Disposition |  |
+| `patient_evaluation_care` | choice |  | eDisposition.28 | NEMSIS | `eDisposition.28` | Patient Evaluation/Care |  |
+| `crew_disposition` | choice |  | eDisposition.29 | NEMSIS | `eDisposition.29` | Crew Disposition |  |
+| `level_of_care_provided` | choice |  | eDisposition.32 | NEMSIS | `eDisposition.32` | Level of Care Provided per Protocol |  |
+| `gender` | choice |  | ePatient.13 | NEMSIS | `ePatient.13` | Gender (DEPRECATED) |  |
+| `injury_mechanism` | choices |  | eInjury.02 | NEMSIS | `eInjury.02` | Mechanism of Injury |  |
+| `medication_allergies` | choices |  | eHistory.06 | NEMSIS | `list.Medication` | Medication allergies | Codes outside the list are kept and shown as not in the list. |
+| `current_medications` | choices |  | eHistory.12 | NEMSIS | `list.Medication` | Current medications | Anticoagulant and antiplatelet use is worked out from this list when it is not entered. |
 | `notes` | text |  |  | Local |  | Notes (no identifiers) |  |
 
 ### Vital signs (`transfuser.vital_sign`)
@@ -213,6 +225,8 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `gcs_motor` | int |  | eVitals.21 | NEMSIS |  | Glasgow Coma Score-Motor | 1 to 6. |
 | `gcs_total` | int |  | eVitals.23 | NEMSIS |  | Total Glasgow Coma Score |  |
 | `avpu` | choice |  | eVitals.26 | NEMSIS | `eVitals.26` | Level of Responsiveness (AVPU) |  |
+| `ecg_type` | choice |  | eVitals.04 | NEMSIS | `eVitals.04` | ECG Type |  |
+| `heart_rate_method` | choice |  | eVitals.11 | NEMSIS | `eVitals.11` | Method of Heart Rate Measurement |  |
 
 ### Procedure (`transfuser.procedure_performed`)
 
@@ -224,8 +238,11 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `equipment_size` | text |  | eProcedures.04 | NEMSIS |  | Size of Procedure Equipment | IV catheter gauge for SEMSTAR core 59-60. |
 | `attempts` | int |  | eProcedures.05 | NEMSIS |  | Number of Procedure Attempts |  |
 | `successful` | choice |  | eProcedures.06 | NEMSIS | `eProcedures.06` | Procedure Successful |  |
-| `complication` | choice |  | eProcedures.07 | NEMSIS | `eProcedures.07` | Procedure Complication |  |
+| `complication` | choices |  | eProcedures.07 | NEMSIS | `eProcedures.07` | Procedure Complication |  |
 | `vascular_access_location` | choice |  | eProcedures.13 | NEMSIS | `eProcedures.13` | Vascular Access Location |  |
+| `prior_to_ems_care` | choice |  | eProcedures.02 | NEMSIS | `eProcedures.02` | Procedure Performed Prior to this Unit's EMS Care |  |
+| `patient_response` | choice |  | eProcedures.08 | NEMSIS | `eProcedures.08` | Response to Procedure |  |
+| `performed_by_role` | choice |  | eProcedures.10 | NEMSIS | `eProcedures.10` | Role/Type of Person Performing the Procedure |  |
 
 ### Medication (`transfuser.medication_administered`)
 
@@ -238,7 +255,10 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `dose` | numeric |  | eMedications.05 | NEMSIS |  | Medication Dosage |  |
 | `dose_units` | choice |  | eMedications.06 | NEMSIS | `eMedications.06` | Medication Dosage Units |  |
 | `response` | choice |  | eMedications.07 | NEMSIS | `eMedications.07` | Response to Medication |  |
-| `complication` | choice |  | eMedications.08 | NEMSIS | `eMedications.08` | Medication Complication |  |
+| `complication` | choices |  | eMedications.08 | NEMSIS | `eMedications.08` | Medication Complication |  |
+| `prior_to_ems_care` | choice |  | eMedications.02 | NEMSIS | `eMedications.02` | Medication Administered Prior to this Unit's EMS Care |  |
+| `performed_by_role` | choice |  | eMedications.10 | NEMSIS | `eMedications.10` | Role/Type of Person Administering Medication |  |
+| `given_by_other_unit` | choice |  | eMedications.13 | NEMSIS | `eMedications.13` | Medication Administered by Another Unit |  |
 
 ### Transfusion (one row per unit) (`transfuser.transfusion`)
 
@@ -272,6 +292,26 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `who_initiated_cpr` | choice |  | eArrest.20 | NEMSIS | `eArrest.20` | Who First Initiated CPR |  |
 | `arrest_at` | timestamptz |  | eArrest.14 | NEMSIS |  | Date/Time of Cardiac Arrest |  |
 | `end_of_event` | choice |  | eArrest.18 | NEMSIS | `eArrest.18` | End of EMS Cardiac Arrest Event |  |
+| `resuscitation_attempted` | choices |  | eArrest.03 | NEMSIS | `eArrest.03` | Resuscitation Attempted By EMS |  |
+| `aed_before_ems` | choice |  | eArrest.07 | NEMSIS | `eArrest.07` | AED Use Prior to EMS Arrival |  |
+| `cpr_type` | choices |  | eArrest.09 | NEMSIS | `eArrest.09` | Type of CPR Provided |  |
+| `rhythm_at_destination` | choices |  | eArrest.17 | NEMSIS | `eArrest.17` | Cardiac Rhythm on Arrival at Destination |  |
+
+### Airway management (`transfuser.airway_management`)
+
+| Column | Type | Required | Element | Source | Choice set | Label | Notes |
+|---|---|---|---|---|---|---|---|
+| `response_id` | uuid → ems_response | yes |  |  |  | EMS response |  |
+| `indications` | choices |  | eAirway.01 | NEMSIS | `eAirway.01` | Indications for Invasive Airway |  |
+| `confirmed_at` | timestamptz |  | eAirway.02 | NEMSIS |  | Date/Time Airway Device Placement Confirmation |  |
+| `device` | choice |  | eAirway.03 | NEMSIS | `eAirway.03` | Airway Device Being Confirmed |  |
+| `confirmation_methods` | choices |  | eAirway.04 | NEMSIS | `eAirway.04` | Airway Device Placement Confirmed Method |  |
+| `tube_depth` | text |  | eAirway.05 | NEMSIS |  | Tube Depth |  |
+| `confirmed_by_role` | choice |  | eAirway.06 | NEMSIS | `eAirway.06` | Type of Individual Confirming Airway Device Placement |  |
+| `complications` | choices |  | eAirway.08 | NEMSIS | `eAirway.08` | Airway Complications Encountered |  |
+| `failure_reasons` | choices |  | eAirway.09 | NEMSIS | `eAirway.09` | Suspected Reasons for Failed Airway Management |  |
+| `decision_at` | timestamptz |  | eAirway.10 | NEMSIS |  | Date/Time Decision to Manage the Patient with an Invasive Airway |  |
+| `abandoned_at` | timestamptz |  | eAirway.11 | NEMSIS |  | Date/Time Invasive Airway Placement Attempts Abandoned |  |
 
 ## Hospital
 
@@ -403,6 +443,7 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 |---|---|---|---|---|---|---|---|
 | `response_id` | uuid → ems_response | yes |  |  |  | EMS response |  |
 | `pcr_number` | text |  | eRecord.01 | NEMSIS |  | Patient Care Report Number | PHI. This patient's encounter with this unit. Unique within the agency. |
+| `pcr_number_source` | text |  |  | Local |  | PCR number issued by | The system that issued the PCR number (eRecord.01): the source system of an import (ESO uses a long hexadecimal value), or TransfuseR when it made the number. |
 | `incident_number` | text |  | eResponse.03 | NEMSIS |  | Incident Number | PHI. The same for every unit and every patient of this agency on the incident. |
 | `response_number` | text |  | eResponse.04 | NEMSIS |  | EMS Response Number | PHI. One for each unit of this agency on the incident; the same for every patient that unit saw. |
 
@@ -439,3 +480,12 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `action` | text | yes |  |  |  | Action |  |
 | `detail` | jsonb |  |  |  |  | Detail |  |
 | `is_demo` | bool | yes |  |  |  | Demo |  |
+
+### Data import (`transfuser.data_import`)
+
+| Column | Type | Required | Element | Source | Choice set | Label | Notes |
+|---|---|---|---|---|---|---|---|
+| `source_system` | text | yes |  | Local |  | Source system | The system the files came from, such as ESO. |
+| `directory` | text |  |  | Local |  | Folder |  |
+| `dry_run` | bool |  |  | Local |  | Test run | A test run changes nothing. |
+| `summary` | jsonb |  |  | Local |  | Summary | Counts of records read, added, updated and skipped, and the codes that were not in a list. |

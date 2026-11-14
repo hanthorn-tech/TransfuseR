@@ -11,6 +11,11 @@ alter table transfuser.agency_monthly_report add constraint agency_monthly_repor
 create unique index agency_monthly_inventory_unique on transfuser.agency_monthly_inventory (monthly_id, product_category, supplier_id) nulls not distinct;
 alter table transfuser.blood_supplier add constraint blood_supplier_fin_check check (isbt_fin is null or isbt_fin ~ '^[A-Z0-9]{5}$');
 
+-- Demo and real records never mix: this is the side of the line the signed-in user is on.
+create function transfuser.is_demo_user() returns boolean language sql stable security definer set search_path = pg_temp as $$
+  select coalesce((select is_demo from transfuser.app_user where id = transfuser.current_user_id()), false)
+$$;
+
 -- Local time. EMS works in local time on a 24-hour clock. Times are stored as instants and shown in the time zone
 -- of the agency or hospital they belong to. The NEMSIS time zone (dAgency.23) and daylight saving flag (dAgency.24)
 -- give the zone name the database uses for the conversion.
@@ -33,6 +38,7 @@ create function transfuser.facility_zone(p_facility uuid) returns text language 
 $$;
 
 -- True when the current user holds one of p_all, or one of p_scoped for the given agency or hospital.
+-- The agency or hospital must be on the same side of the demo line as the user.
 create function transfuser.user_has(p_all text[], p_scoped text[], p_agency uuid, p_facility uuid) returns boolean
 language sql stable security definer set search_path = pg_temp as $$
   select exists (
@@ -41,7 +47,12 @@ language sql stable security definer set search_path = pg_temp as $$
     join transfuser.app_user u on u.id = g.user_id
     where u.id = transfuser.current_user_id() and u.active
       and (g.role = any (p_all)
-        or (g.role = any (p_scoped) and (g.agency_id = p_agency or g.facility_id = p_facility))))
+        or (g.role = any (p_scoped) and (g.agency_id = p_agency or g.facility_id = p_facility)))
+      -- Demo accounts reach only demo agencies and hospitals; real accounts never reach demo ones.
+      -- (A row that cannot be seen yet, such as one being inserted by the same statement, passes here; the restrictive
+      -- policy of the table decides.)
+      and not exists (select 1 from transfuser.agency a where a.id = p_agency and a.is_demo <> u.is_demo)
+      and not exists (select 1 from transfuser.facility f where f.id = p_facility and f.is_demo <> u.is_demo))
 $$;
 
 create function transfuser.is_admin() returns boolean language sql stable as $$

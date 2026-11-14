@@ -1,0 +1,23 @@
+#!/usr/bin/env Rscript
+# Command line for the importers. Plain R: it needs no AI and no network.
+#   Rscript r/import/run.R eso   <folder> --user <username> [--dry-run] [--demo]
+#   Rscript r/import/run.R lists <agencies.csv> <facilities.csv> --user <username> [--state GA] [--dry-run] [--demo]
+# The database connection comes from the PG* environment variables (the owner role: importing writes data).
+args <- commandArgs(trailingOnly = TRUE)
+here <- Sys.getenv("TRANSFUSER_IMPORT_DIR", "/srv/transfuser/r/import")
+for (f in c("clean.R", "eso.R", "lists.R")) source(file.path(here, f))
+flag <- function(name) name %in% args
+opt <- function(name) { i <- match(name, args); if (is.na(i) || i == length(args)) NULL else args[i + 1] }
+pos <- args[!args %in% c("--dry-run", "--demo") & !seq_along(args) %in% (match(c("--user", "--state"), args) + 1)]
+pos <- pos[!pos %in% c("--user", "--state")]
+con <- DBI::dbConnect(RPostgres::Postgres(), timezone = "UTC", timezone_out = "UTC")
+on.exit(DBI::dbDisconnect(con))
+show <- function(x) cat(jsonlite::toJSON(x, auto_unbox = TRUE, pretty = TRUE, null = "null"), "\n")
+what <- pos[1]
+if (identical(what, "eso") && length(pos) >= 2) {
+  show(eso_import(con, pos[2], user = opt("--user"), demo = flag("--demo"), dry_run = flag("--dry-run")))
+} else if (identical(what, "lists") && length(pos) >= 3) {
+  show(import_state_lists(con, pos[2], pos[3], state = opt("--state") %||% "GA", user = opt("--user"), demo = flag("--demo"), dry_run = flag("--dry-run")))
+} else {
+  cat("Usage:\n  run.R eso <folder> --user <username> [--dry-run] [--demo]\n  run.R lists <agencies.csv> <facilities.csv> --user <username> [--state GA] [--dry-run] [--demo]\n"); quit(status = 2)
+}

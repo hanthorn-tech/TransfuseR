@@ -202,6 +202,18 @@ create table transfuser.ems_response (
   anticoagulant_use text,
   antiplatelet_use text,
   airway_self_protected text,
+  dispatch_reason text,
+  emd_performed text,
+  emd_determinant_code text,
+  unit_capability text,
+  unit_disposition text,
+  patient_evaluation_care text,
+  crew_disposition text,
+  level_of_care_provided text,
+  gender text,
+  injury_mechanism text[],
+  medication_allergies text[],
+  current_medications text[],
   notes text,
   is_demo boolean not null default false,
   created_at timestamptz not null default now(),
@@ -230,6 +242,8 @@ create table transfuser.vital_sign (
   gcs_motor integer,
   gcs_total integer,
   avpu text,
+  ecg_type text,
+  heart_rate_method text,
   is_demo boolean not null default false,
   created_at timestamptz not null default now(),
   created_by uuid,
@@ -246,8 +260,11 @@ create table transfuser.procedure_performed (
   equipment_size text,
   attempts integer,
   successful text,
-  complication text,
+  complication text[],
   vascular_access_location text,
+  prior_to_ems_care text,
+  patient_response text,
+  performed_by_role text,
   is_demo boolean not null default false,
   created_at timestamptz not null default now(),
   created_by uuid,
@@ -265,7 +282,10 @@ create table transfuser.medication_administered (
   dose numeric,
   dose_units text,
   response text,
-  complication text,
+  complication text[],
+  prior_to_ems_care text,
+  performed_by_role text,
+  given_by_other_unit text,
   is_demo boolean not null default false,
   created_at timestamptz not null default now(),
   created_by uuid,
@@ -309,6 +329,10 @@ create table transfuser.cardiac_arrest (
   who_initiated_cpr text,
   arrest_at timestamptz,
   end_of_event text,
+  resuscitation_attempted text[],
+  aed_before_ems text,
+  cpr_type text[],
+  rhythm_at_destination text[],
   is_demo boolean not null default false,
   created_at timestamptz not null default now(),
   created_by uuid,
@@ -316,6 +340,27 @@ create table transfuser.cardiac_arrest (
   updated_by uuid
 );
 comment on table transfuser.cardiac_arrest is 'Cardiac arrest';
+
+create table transfuser.airway_management (
+  id uuid primary key default gen_random_uuid(),
+  response_id uuid not null,
+  indications text[],
+  confirmed_at timestamptz,
+  device text,
+  confirmation_methods text[],
+  tube_depth text,
+  confirmed_by_role text,
+  complications text[],
+  failure_reasons text[],
+  decision_at timestamptz,
+  abandoned_at timestamptz,
+  is_demo boolean not null default false,
+  created_at timestamptz not null default now(),
+  created_by uuid,
+  updated_at timestamptz not null default now(),
+  updated_by uuid
+);
+comment on table transfuser.airway_management is 'Airway management';
 
 create table transfuser.hospital_encounter (
   id uuid primary key default gen_random_uuid(),
@@ -474,6 +519,7 @@ create table transfuser_phi.response_identifier (
   id uuid primary key default gen_random_uuid(),
   response_id uuid not null,
   pcr_number text,
+  pcr_number_source text,
   incident_number text,
   response_number text,
   is_demo boolean not null default false,
@@ -529,16 +575,33 @@ create table transfuser.report_token (
 );
 comment on table transfuser.report_token is 'Report session token';
 
+create table transfuser.data_import (
+  id uuid primary key default gen_random_uuid(),
+  source_system text not null,
+  directory text,
+  dry_run boolean,
+  summary jsonb,
+  is_demo boolean not null default false,
+  created_at timestamptz not null default now(),
+  created_by uuid,
+  updated_at timestamptz not null default now(),
+  updated_by uuid
+);
+comment on table transfuser.data_import is 'Data import';
+
 alter table transfuser.choice_option add constraint choice_option_set_code_code_key unique (set_code, code);
 alter table transfuser.agency add constraint agency_state_state_agency_id_key unique (state, state_agency_id);
 create trigger stamp before insert or update on transfuser.agency for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.agency for each row execute function transfuser.set_demo();
 create trigger check_choices before insert or update on transfuser.agency for each row execute function transfuser.check_choices('state', 'ansi.state', 'primary_service_type', 'dAgency.09', 'levels_of_service', 'dAgency.11', 'organization_status', 'dAgency.12', 'organizational_type', 'dAgency.13', 'tax_status', 'dAgency.14', 'other_service_types', 'dAgency.10', 'service_area_states', 'ansi.state', 'time_zone', 'dAgency.23', 'daylight_savings', 'dAgency.24');
 create trigger stamp before insert or update on transfuser.facility for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.facility for each row execute function transfuser.set_demo();
 create trigger check_choices before insert or update on transfuser.facility for each row execute function transfuser.check_choices('state', 'ansi.state', 'facility_type', 'dFacility.01', 'designations', 'dFacility.04', 'time_zone', 'dAgency.23', 'daylight_savings', 'dAgency.24');
 alter table transfuser.facility_location_code add constraint facility_location_code_facility_id_fkey foreign key (facility_id) references transfuser.facility(id) on delete cascade;
 create index facility_location_code_facility_id_idx on transfuser.facility_location_code (facility_id);
 alter table transfuser.facility_location_code add constraint facility_location_code_state_code_key unique (state, code);
 create trigger stamp before insert or update on transfuser.facility_location_code for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.facility_location_code for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.facility_location_code for each row execute function transfuser.inherit_demo('transfuser.facility', 'facility_id');
 create trigger check_choices before insert or update on transfuser.facility_location_code for each row execute function transfuser.check_choices('state', 'ansi.state');
 alter table transfuser.blood_supplier add constraint blood_supplier_facility_id_fkey foreign key (facility_id) references transfuser.facility(id) on delete set null;
@@ -546,10 +609,12 @@ create index blood_supplier_facility_id_idx on transfuser.blood_supplier (facili
 alter table transfuser.blood_supplier add constraint blood_supplier_requested_by_agency_id_fkey foreign key (requested_by_agency_id) references transfuser.agency(id) on delete set null;
 create index blood_supplier_requested_by_agency_id_idx on transfuser.blood_supplier (requested_by_agency_id);
 create trigger stamp before insert or update on transfuser.blood_supplier for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.blood_supplier for each row execute function transfuser.set_demo();
 create trigger check_choices before insert or update on transfuser.blood_supplier for each row execute function transfuser.check_choices('supplier_type', 'local.supplier_type', 'aabb_accredited', 'local.yes_no_unknown', 'state', 'ansi.state', 'status', 'local.supplier_status');
 alter table transfuser.app_user add constraint app_user_oidc_subject_key unique (oidc_subject);
 alter table transfuser.app_user add constraint app_user_username_key unique (username);
 create trigger stamp before insert or update on transfuser.app_user for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.app_user for each row execute function transfuser.set_demo();
 alter table transfuser.user_grant add constraint user_grant_user_id_fkey foreign key (user_id) references transfuser.app_user(id) on delete cascade;
 create index user_grant_user_id_idx on transfuser.user_grant (user_id);
 alter table transfuser.user_grant add constraint user_grant_agency_id_fkey foreign key (agency_id) references transfuser.agency(id) on delete set null;
@@ -557,12 +622,14 @@ create index user_grant_agency_id_idx on transfuser.user_grant (agency_id);
 alter table transfuser.user_grant add constraint user_grant_facility_id_fkey foreign key (facility_id) references transfuser.facility(id) on delete set null;
 create index user_grant_facility_id_idx on transfuser.user_grant (facility_id);
 create trigger stamp before insert or update on transfuser.user_grant for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.user_grant for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.user_grant for each row execute function transfuser.inherit_demo('transfuser.app_user', 'user_id');
 create trigger check_choices before insert or update on transfuser.user_grant for each row execute function transfuser.check_choices('role', 'local.role');
 alter table transfuser.patient_case add constraint patient_case_master_response_id_fkey foreign key (master_response_id) references transfuser.ems_response(id) on delete set null;
 create index patient_case_master_response_id_idx on transfuser.patient_case (master_response_id);
 alter table transfuser.patient_case add constraint patient_case_registry_number_key unique (registry_number);
 create trigger stamp before insert or update on transfuser.patient_case for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.patient_case for each row execute function transfuser.set_demo();
 alter table transfuser.ems_response add constraint ems_response_case_id_fkey foreign key (case_id) references transfuser.patient_case(id) on delete set null;
 create index ems_response_case_id_idx on transfuser.ems_response (case_id);
 alter table transfuser.ems_response add constraint ems_response_agency_id_fkey foreign key (agency_id) references transfuser.agency(id) on delete cascade;
@@ -570,69 +637,87 @@ create index ems_response_agency_id_idx on transfuser.ems_response (agency_id);
 alter table transfuser.ems_response add constraint ems_response_destination_facility_id_fkey foreign key (destination_facility_id) references transfuser.facility(id) on delete set null;
 create index ems_response_destination_facility_id_idx on transfuser.ems_response (destination_facility_id);
 create trigger stamp before insert or update on transfuser.ems_response for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.ems_response for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.ems_response for each row execute function transfuser.inherit_demo('transfuser.agency', 'agency_id');
-create trigger check_choices before insert or update on transfuser.ems_response for each row execute function transfuser.check_choices('service_requested', 'eResponse.05', 'transport_disposition', 'eDisposition.30', 'incident_location_type', 'list.IncidentLocationType', 'incident_state', 'ansi.state', 'age_units', 'ePatient.16', 'sex', 'ePatient.25', 'race', 'ePatient.14', 'primary_symptom', 'list.Symptom', 'primary_impression', 'list.Impression', 'secondary_impression', 'list.Impression', 'cause_of_injury', 'list.CauseOfInjury', 'bleeding_cause', 'local.bleeding_cause', 'medical_history', 'list.MedicalSurgicalHistory', 'alcohol_drug_indicators', 'eHistory.17', 'anticoagulant_use', 'local.yes_no_unknown', 'antiplatelet_use', 'local.yes_no_unknown', 'airway_self_protected', 'local.yes_no_unknown');
+create trigger check_choices before insert or update on transfuser.ems_response for each row execute function transfuser.check_choices('service_requested', 'eResponse.05', 'transport_disposition', 'eDisposition.30', 'incident_location_type', 'list.IncidentLocationType', 'incident_state', 'ansi.state', 'age_units', 'ePatient.16', 'sex', 'ePatient.25', 'race', 'ePatient.14', 'primary_symptom', 'list.Symptom', 'primary_impression', 'list.Impression', 'secondary_impression', 'list.Impression', 'cause_of_injury', 'list.CauseOfInjury', 'bleeding_cause', 'local.bleeding_cause', 'medical_history', 'list.MedicalSurgicalHistory', 'alcohol_drug_indicators', 'eHistory.17', 'anticoagulant_use', 'local.yes_no_unknown', 'antiplatelet_use', 'local.yes_no_unknown', 'airway_self_protected', 'local.yes_no_unknown', 'dispatch_reason', 'eDispatch.01', 'emd_performed', 'eDispatch.02', 'unit_capability', 'eResponse.07', 'unit_disposition', 'eDisposition.27', 'patient_evaluation_care', 'eDisposition.28', 'crew_disposition', 'eDisposition.29', 'level_of_care_provided', 'eDisposition.32', 'gender', 'ePatient.13', 'injury_mechanism', 'eInjury.02', 'medication_allergies', 'list.Medication', 'current_medications', 'list.Medication');
 alter table transfuser.vital_sign add constraint vital_sign_response_id_fkey foreign key (response_id) references transfuser.ems_response(id) on delete cascade;
 create index vital_sign_response_id_idx on transfuser.vital_sign (response_id);
 create trigger stamp before insert or update on transfuser.vital_sign for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.vital_sign for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.vital_sign for each row execute function transfuser.inherit_demo('transfuser.ems_response', 'response_id');
-create trigger check_choices before insert or update on transfuser.vital_sign for each row execute function transfuser.check_choices('prior_to_ems_care', 'eVitals.02', 'cardiac_rhythm', 'eVitals.03', 'bp_method', 'eVitals.08', 'avpu', 'eVitals.26');
+create trigger check_choices before insert or update on transfuser.vital_sign for each row execute function transfuser.check_choices('prior_to_ems_care', 'eVitals.02', 'cardiac_rhythm', 'eVitals.03', 'bp_method', 'eVitals.08', 'avpu', 'eVitals.26', 'ecg_type', 'eVitals.04', 'heart_rate_method', 'eVitals.11');
 alter table transfuser.procedure_performed add constraint procedure_performed_response_id_fkey foreign key (response_id) references transfuser.ems_response(id) on delete cascade;
 create index procedure_performed_response_id_idx on transfuser.procedure_performed (response_id);
 create trigger stamp before insert or update on transfuser.procedure_performed for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.procedure_performed for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.procedure_performed for each row execute function transfuser.inherit_demo('transfuser.ems_response', 'response_id');
-create trigger check_choices before insert or update on transfuser.procedure_performed for each row execute function transfuser.check_choices('procedure_code', 'list.Procedure', 'successful', 'eProcedures.06', 'complication', 'eProcedures.07', 'vascular_access_location', 'eProcedures.13');
+create trigger check_choices before insert or update on transfuser.procedure_performed for each row execute function transfuser.check_choices('procedure_code', 'list.Procedure', 'successful', 'eProcedures.06', 'complication', 'eProcedures.07', 'vascular_access_location', 'eProcedures.13', 'prior_to_ems_care', 'eProcedures.02', 'patient_response', 'eProcedures.08', 'performed_by_role', 'eProcedures.10');
 alter table transfuser.medication_administered add constraint medication_administered_response_id_fkey foreign key (response_id) references transfuser.ems_response(id) on delete cascade;
 create index medication_administered_response_id_idx on transfuser.medication_administered (response_id);
 create trigger stamp before insert or update on transfuser.medication_administered for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.medication_administered for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.medication_administered for each row execute function transfuser.inherit_demo('transfuser.ems_response', 'response_id');
-create trigger check_choices before insert or update on transfuser.medication_administered for each row execute function transfuser.check_choices('medication_code', 'list.Medication', 'route', 'eMedications.04', 'dose_units', 'eMedications.06', 'response', 'eMedications.07', 'complication', 'eMedications.08');
+create trigger check_choices before insert or update on transfuser.medication_administered for each row execute function transfuser.check_choices('medication_code', 'list.Medication', 'route', 'eMedications.04', 'dose_units', 'eMedications.06', 'response', 'eMedications.07', 'complication', 'eMedications.08', 'prior_to_ems_care', 'eMedications.02', 'performed_by_role', 'eMedications.10', 'given_by_other_unit', 'eMedications.13');
 alter table transfuser.transfusion add constraint transfusion_response_id_fkey foreign key (response_id) references transfuser.ems_response(id) on delete cascade;
 create index transfusion_response_id_idx on transfuser.transfusion (response_id);
 alter table transfuser.transfusion add constraint transfusion_supplier_id_fkey foreign key (supplier_id) references transfuser.blood_supplier(id) on delete set null;
 create index transfusion_supplier_id_idx on transfuser.transfusion (supplier_id);
 create trigger stamp before insert or update on transfuser.transfusion for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.transfusion for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.transfusion for each row execute function transfuser.inherit_demo('transfuser.ems_response', 'response_id');
 create trigger check_choices before insert or update on transfuser.transfusion for each row execute function transfuser.check_choices('product_code', 'nasemso.blood_product', 'product_subtype', 'local.product_subtype', 'route', 'eMedications.04', 'volume_units', 'eMedications.06', 'donor_abo', 'local.abo', 'donor_rh', 'local.rh', 'complication', 'eMedications.08');
 alter table transfuser.cardiac_arrest add constraint cardiac_arrest_response_id_fkey foreign key (response_id) references transfuser.ems_response(id) on delete cascade;
 create index cardiac_arrest_response_id_idx on transfuser.cardiac_arrest (response_id);
 alter table transfuser.cardiac_arrest add constraint cardiac_arrest_response_id_key unique (response_id);
 create trigger stamp before insert or update on transfuser.cardiac_arrest for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.cardiac_arrest for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.cardiac_arrest for each row execute function transfuser.inherit_demo('transfuser.ems_response', 'response_id');
-create trigger check_choices before insert or update on transfuser.cardiac_arrest for each row execute function transfuser.check_choices('cardiac_arrest', 'eArrest.01', 'etiology', 'eArrest.02', 'witnessed_by', 'eArrest.04', 'first_monitored_rhythm', 'eArrest.11', 'pea_qrs', 'local.pea_qrs', 'rosc', 'eArrest.12', 'who_initiated_cpr', 'eArrest.20', 'end_of_event', 'eArrest.18');
+create trigger check_choices before insert or update on transfuser.cardiac_arrest for each row execute function transfuser.check_choices('cardiac_arrest', 'eArrest.01', 'etiology', 'eArrest.02', 'witnessed_by', 'eArrest.04', 'first_monitored_rhythm', 'eArrest.11', 'pea_qrs', 'local.pea_qrs', 'rosc', 'eArrest.12', 'who_initiated_cpr', 'eArrest.20', 'end_of_event', 'eArrest.18', 'resuscitation_attempted', 'eArrest.03', 'aed_before_ems', 'eArrest.07', 'cpr_type', 'eArrest.09', 'rhythm_at_destination', 'eArrest.17');
+alter table transfuser.airway_management add constraint airway_management_response_id_fkey foreign key (response_id) references transfuser.ems_response(id) on delete cascade;
+create index airway_management_response_id_idx on transfuser.airway_management (response_id);
+create trigger stamp before insert or update on transfuser.airway_management for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.airway_management for each row execute function transfuser.set_demo();
+create trigger inherit_demo before insert on transfuser.airway_management for each row execute function transfuser.inherit_demo('transfuser.ems_response', 'response_id');
+create trigger check_choices before insert or update on transfuser.airway_management for each row execute function transfuser.check_choices('indications', 'eAirway.01', 'device', 'eAirway.03', 'confirmation_methods', 'eAirway.04', 'confirmed_by_role', 'eAirway.06', 'complications', 'eAirway.08', 'failure_reasons', 'eAirway.09');
 alter table transfuser.hospital_encounter add constraint hospital_encounter_case_id_fkey foreign key (case_id) references transfuser.patient_case(id) on delete cascade;
 create index hospital_encounter_case_id_idx on transfuser.hospital_encounter (case_id);
 alter table transfuser.hospital_encounter add constraint hospital_encounter_facility_id_fkey foreign key (facility_id) references transfuser.facility(id) on delete cascade;
 create index hospital_encounter_facility_id_idx on transfuser.hospital_encounter (facility_id);
 alter table transfuser.hospital_encounter add constraint hospital_encounter_case_id_key unique (case_id);
 create trigger stamp before insert or update on transfuser.hospital_encounter for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.hospital_encounter for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.hospital_encounter for each row execute function transfuser.inherit_demo('transfuser.facility', 'facility_id');
 create trigger check_choices before insert or update on transfuser.hospital_encounter for each row execute function transfuser.check_choices('blood_type', 'local.abo', 'rh_status', 'local.rh', 'hcg_qualitative', 'local.hcg_qualitative', 'surgery_hemorrhage_control', 'ntds.surgery_hemorrhage_control', 'angiography', 'ntds.angiography', 'ed_txa', 'local.yes_no_unknown', 'ed_disposition', 'ntds.ed_discharge_disposition', 'hospital_disposition', 'ntds.hospital_discharge_disposition', 'alive_at_arrival', 'local.yes_no_unknown', 'alive_6h', 'local.yes_no_unknown', 'alive_12h', 'local.yes_no_unknown', 'alive_24h', 'local.yes_no_unknown', 'alive_72h', 'local.yes_no_unknown', 'alive_30d', 'local.yes_no_unknown', 'death_from_hemorrhage', 'local.yes_no_unknown', 'transfusion_reaction_24h', 'local.yes_no_unknown');
 alter table transfuser.hospital_lab add constraint hospital_lab_encounter_id_fkey foreign key (encounter_id) references transfuser.hospital_encounter(id) on delete cascade;
 create index hospital_lab_encounter_id_idx on transfuser.hospital_lab (encounter_id);
 create trigger stamp before insert or update on transfuser.hospital_lab for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.hospital_lab for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.hospital_lab for each row execute function transfuser.inherit_demo('transfuser.hospital_encounter', 'encounter_id');
 create trigger check_choices before insert or update on transfuser.hospital_lab for each row execute function transfuser.check_choices('lab_type', 'local.lab_type');
 alter table transfuser.hospital_procedure add constraint hospital_procedure_encounter_id_fkey foreign key (encounter_id) references transfuser.hospital_encounter(id) on delete cascade;
 create index hospital_procedure_encounter_id_idx on transfuser.hospital_procedure (encounter_id);
 create trigger stamp before insert or update on transfuser.hospital_procedure for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.hospital_procedure for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.hospital_procedure for each row execute function transfuser.inherit_demo('transfuser.hospital_encounter', 'encounter_id');
 create trigger check_choices before insert or update on transfuser.hospital_procedure for each row execute function transfuser.check_choices('category', 'local.hospital_procedure_category');
 alter table transfuser.transfusion_reaction add constraint transfusion_reaction_encounter_id_fkey foreign key (encounter_id) references transfuser.hospital_encounter(id) on delete cascade;
 create index transfusion_reaction_encounter_id_idx on transfuser.transfusion_reaction (encounter_id);
 create trigger stamp before insert or update on transfuser.transfusion_reaction for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.transfusion_reaction for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.transfusion_reaction for each row execute function transfuser.inherit_demo('transfuser.hospital_encounter', 'encounter_id');
 create trigger check_choices before insert or update on transfuser.transfusion_reaction for each row execute function transfuser.check_choices('reaction_type', 'local.transfusion_reaction_type');
 alter table transfuser.agency_annual_statistic add constraint agency_annual_statistic_agency_id_fkey foreign key (agency_id) references transfuser.agency(id) on delete cascade;
 create index agency_annual_statistic_agency_id_idx on transfuser.agency_annual_statistic (agency_id);
 alter table transfuser.agency_annual_statistic add constraint agency_annual_statistic_agency_id_stat_year_key unique (agency_id, stat_year);
 create trigger stamp before insert or update on transfuser.agency_annual_statistic for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.agency_annual_statistic for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.agency_annual_statistic for each row execute function transfuser.inherit_demo('transfuser.agency', 'agency_id');
 create trigger check_choices before insert or update on transfuser.agency_annual_statistic for each row execute function transfuser.check_choices('status', 'local.form_status');
 alter table transfuser.agency_monthly_report add constraint agency_monthly_report_agency_id_fkey foreign key (agency_id) references transfuser.agency(id) on delete cascade;
 create index agency_monthly_report_agency_id_idx on transfuser.agency_monthly_report (agency_id);
 alter table transfuser.agency_monthly_report add constraint agency_monthly_report_agency_id_report_year_report_month_key unique (agency_id, report_year, report_month);
 create trigger stamp before insert or update on transfuser.agency_monthly_report for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.agency_monthly_report for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.agency_monthly_report for each row execute function transfuser.inherit_demo('transfuser.agency', 'agency_id');
 create trigger check_choices before insert or update on transfuser.agency_monthly_report for each row execute function transfuser.check_choices('status', 'local.form_status', 'program_status', 'local.program_status');
 alter table transfuser.agency_monthly_inventory add constraint agency_monthly_inventory_monthly_id_fkey foreign key (monthly_id) references transfuser.agency_monthly_report(id) on delete cascade;
@@ -640,18 +725,23 @@ create index agency_monthly_inventory_monthly_id_idx on transfuser.agency_monthl
 alter table transfuser.agency_monthly_inventory add constraint agency_monthly_inventory_supplier_id_fkey foreign key (supplier_id) references transfuser.blood_supplier(id) on delete set null;
 create index agency_monthly_inventory_supplier_id_idx on transfuser.agency_monthly_inventory (supplier_id);
 create trigger stamp before insert or update on transfuser.agency_monthly_inventory for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.agency_monthly_inventory for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser.agency_monthly_inventory for each row execute function transfuser.inherit_demo('transfuser.agency_monthly_report', 'monthly_id');
 create trigger check_choices before insert or update on transfuser.agency_monthly_inventory for each row execute function transfuser.check_choices('product_category', 'local.inventory_product');
 alter table transfuser_phi.response_identifier add constraint response_identifier_response_id_fkey foreign key (response_id) references transfuser.ems_response(id) on delete cascade;
 create index response_identifier_response_id_idx on transfuser_phi.response_identifier (response_id);
 alter table transfuser_phi.response_identifier add constraint response_identifier_response_id_key unique (response_id);
 create trigger stamp before insert or update on transfuser_phi.response_identifier for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser_phi.response_identifier for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser_phi.response_identifier for each row execute function transfuser.inherit_demo('transfuser.ems_response', 'response_id');
 alter table transfuser_phi.encounter_identifier add constraint encounter_identifier_encounter_id_fkey foreign key (encounter_id) references transfuser.hospital_encounter(id) on delete cascade;
 create index encounter_identifier_encounter_id_idx on transfuser_phi.encounter_identifier (encounter_id);
 alter table transfuser_phi.encounter_identifier add constraint encounter_identifier_encounter_id_key unique (encounter_id);
 create trigger stamp before insert or update on transfuser_phi.encounter_identifier for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser_phi.encounter_identifier for each row execute function transfuser.set_demo();
 create trigger inherit_demo before insert on transfuser_phi.encounter_identifier for each row execute function transfuser.inherit_demo('transfuser.hospital_encounter', 'encounter_id');
 alter table transfuser.report_token add constraint report_token_user_id_fkey foreign key (user_id) references transfuser.app_user(id) on delete cascade;
 create index report_token_user_id_idx on transfuser.report_token (user_id);
 alter table transfuser.report_token add constraint report_token_token_key unique (token);
+create trigger stamp before insert or update on transfuser.data_import for each row execute function transfuser.stamp();
+create trigger aa_set_demo before insert on transfuser.data_import for each row execute function transfuser.set_demo();

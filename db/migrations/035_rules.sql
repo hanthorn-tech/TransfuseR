@@ -1,14 +1,13 @@
 -- Business rules, audit logging and the PHI access functions.
 
 -- ------------------------------------------------------------------ audit
-create function transfuser.is_demo_user() returns boolean language sql stable security definer set search_path = pg_temp as $$
-  select coalesce((select is_demo from transfuser.app_user where id = transfuser.current_user_id()), false)
-$$;
 
 create function transfuser.audit(p_table text, p_record uuid, p_action text, p_detail jsonb) returns void
 language sql security definer set search_path = pg_temp as $$
   insert into transfuser.audit_log (user_id, table_name, record_id, action, detail, is_demo)
-  values (transfuser.current_user_id(), p_table, p_record, p_action, p_detail, transfuser.is_demo_user())
+  -- Logged as demo when a demo account did it, or when the record it is about is demo (a loader has no account).
+  values (transfuser.current_user_id(), p_table, p_record, p_action, p_detail,
+          transfuser.is_demo_user() or coalesce((p_detail ->> 'is_demo')::boolean, (p_detail #>> '{new,is_demo}')::boolean, (p_detail #>> '{old,is_demo}')::boolean, false))
 $$;
 revoke execute on function transfuser.audit(text, uuid, text, jsonb) from public;
 
@@ -303,6 +302,27 @@ create constraint trigger transfusion_rule after insert or update or delete on t
 create constraint trigger transfusion_rule after insert or update or delete on transfuser.transfusion
   deferrable initially deferred for each row execute function transfuser.check_transfusion_rule();
 
+
+-- ------------------------------------------------- codes that were not in a list
+-- An import keeps a code that is not in its list: it joins the list as category "unlisted", inactive, so it is counted,
+-- shown as "not in the list" and kept off the pick lists. An Admin can name it and put it on the list for good.
+create function transfuser.set_unlisted_code(p_set text, p_code text, p_label text, p_listed boolean) returns void
+language plpgsql security definer set search_path = pg_temp as $$
+begin
+  if not transfuser.is_admin() then raise exception 'Only an Admin can change the lists' using errcode = '42501'; end if;
+  if nullif(btrim(p_label), '') is null then raise exception 'Give the code a name' using errcode = '23514'; end if;
+  update transfuser.choice_option set label = btrim(p_label),
+      category = case when p_listed then 'added' else category end,   -- kept when the lists are reloaded
+      active = case when p_listed then true else active end,
+      sort_order = case when p_listed then (select coalesce(max(sort_order), 0) + 1 from transfuser.choice_option where set_code = p_set and sort_order < 9999) else sort_order end
+    where set_code = p_set and code = p_code and category = 'unlisted';
+  if not found then raise exception 'That code is not waiting to be listed' using errcode = '23514'; end if;
+  perform transfuser.audit('choice_option', null, case when p_listed then 'list_code' else 'name_code' end,
+    jsonb_build_object('set', p_set, 'code', p_code, 'label', btrim(p_label)));
+end $$;
+revoke execute on function transfuser.set_unlisted_code(text, text, text, boolean) from public;
+grant execute on function transfuser.set_unlisted_code(text, text, text, boolean) to transfuser_app;
+
 -- ------------------------------------------------------------ patient cases
 -- One patient can have several PCRs: a first-response unit and the ambulance, ground EMS and a helicopter,
 -- or a fire department that carries the blood and an agency that transports. Every EMS response belongs to a
@@ -552,21 +572,49 @@ begin
     from allowed a where (select count(*) from logged) >= 0;
 end $$;
 
-create function transfuser_phi.set_response_identifier(p_response uuid, p_pcr text, p_incident text, p_response_number text)
-returns void language plpgsql security definer set search_path = pg_temp as $$
+-- A PCR number (eRecord.01) is always kept for a unit and patient. An import brings the number of the source system
+-- (ESO issues a long hexadecimal value). A manual entry without one gets a short number made here from the response
+-- number (eResponse.04), else the incident number (eResponse.03), with a sequence so each patient of the unit differs.
+create function transfuser_phi.make_pcr_number(p_agency uuid, p_incident text, p_response_number text) returns text
+language plpgsql security definer set search_path = pg_temp as $$
+declare
+  v_base text := coalesce(nullif(p_response_number, ''), nullif(p_incident, ''));
+  v_n int := 1;
+  v_try text;
 begin
-  if not transfuser.can_write_agency(transfuser.response_agency(p_response)) then
+  loop
+    v_try := case when v_base is null then 'TF-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8)) else v_base || '-' || v_n end;
+    exit when not exists (select 1 from transfuser_phi.response_identifier i join transfuser.ems_response r on r.id = i.response_id
+                          where i.pcr_number = v_try and r.agency_id = p_agency);
+    v_n := v_n + 1;
+  end loop;
+  return v_try;
+end $$;
+
+create function transfuser_phi.set_response_identifier(p_response uuid, p_pcr text, p_incident text, p_response_number text, p_source text default null)
+returns void language plpgsql security definer set search_path = pg_temp as $$
+declare
+  v_agency uuid := transfuser.response_agency(p_response);
+  v_pcr text := nullif(p_pcr, '');
+  v_source text := nullif(p_source, '');
+begin
+  if not transfuser.can_write_agency(v_agency) then
     raise exception 'Not allowed to write identifiers for this response' using errcode = '42501';
   end if;
-  if nullif(p_pcr, '') is not null and exists (
+  if v_pcr is not null and exists (
        select 1 from transfuser_phi.response_identifier i join transfuser.ems_response r on r.id = i.response_id
-       where i.pcr_number = p_pcr and i.response_id <> p_response and r.agency_id = transfuser.response_agency(p_response)) then
-    raise exception 'PCR number % is already used by another PCR of this agency', p_pcr using errcode = '23505';
+       where i.pcr_number = v_pcr and i.response_id <> p_response and r.agency_id = v_agency) then
+    raise exception 'PCR number % is already used by another PCR of this agency', v_pcr using errcode = '23505';
   end if;
-  insert into transfuser_phi.response_identifier (response_id, pcr_number, incident_number, response_number)
-  values (p_response, nullif(p_pcr, ''), nullif(p_incident, ''), nullif(p_response_number, ''))
+  if v_pcr is null then
+    v_pcr := (select i.pcr_number from transfuser_phi.response_identifier i where i.response_id = p_response);
+    if v_pcr is null then v_pcr := transfuser_phi.make_pcr_number(v_agency, p_incident, p_response_number); v_source := 'TransfuseR'; end if;
+  end if;
+  insert into transfuser_phi.response_identifier as i (response_id, pcr_number, pcr_number_source, incident_number, response_number)
+  values (p_response, v_pcr, coalesce(v_source, 'TransfuseR'), nullif(p_incident, ''), nullif(p_response_number, ''))
   on conflict on constraint response_identifier_response_id_key do update
-    set pcr_number = excluded.pcr_number, incident_number = excluded.incident_number, response_number = excluded.response_number;
+    set pcr_number = excluded.pcr_number, incident_number = excluded.incident_number, response_number = excluded.response_number,
+        pcr_number_source = case when excluded.pcr_number is distinct from i.pcr_number then excluded.pcr_number_source else i.pcr_number_source end;
   perform transfuser_phi.log_access('write', 'response_identifier', p_response, 'pcr_number,incident_number,response_number');
 end $$;
 
@@ -688,7 +736,7 @@ end $$;
 
 revoke execute on all functions in schema transfuser_phi from public;
 grant execute on function transfuser_phi.get_response_identifiers(uuid[]) to transfuser_app;
-grant execute on function transfuser_phi.set_response_identifier(uuid, text, text, text) to transfuser_app;
+grant execute on function transfuser_phi.set_response_identifier(uuid, text, text, text, text) to transfuser_app;
 grant execute on function transfuser_phi.get_encounter_identifiers(uuid[]) to transfuser_app;
 grant execute on function transfuser_phi.set_encounter_identifier(uuid, text, text) to transfuser_app;
 grant execute on function transfuser_phi.get_case_identifiers(uuid) to transfuser_app;

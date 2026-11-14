@@ -43,24 +43,49 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | dFacility.09 | Facility State | Optional | `transfuser.facility.state` | ANSI state code. |
 | dFacility.10 | Facility ZIP Code | Optional | `transfuser.facility.address_zip` |  |
 | dFacility.15 | Facility Phone Number | Optional | `transfuser.facility.phone` |  |
+| eAirway.01 | Indications for Invasive Airway | Recommended | `transfuser.airway_management.indications` |  |
+| eAirway.02 | Date/Time Airway Device Placement Confirmation | Recommended | `transfuser.airway_management.confirmed_at` |  |
+| eAirway.03 | Airway Device Being Confirmed | Recommended | `transfuser.airway_management.device` |  |
+| eAirway.04 | Airway Device Placement Confirmed Method | Recommended | `transfuser.airway_management.confirmation_methods` |  |
+| eAirway.05 | Tube Depth | Optional | `transfuser.airway_management.tube_depth` |  |
+| eAirway.06 | Type of Individual Confirming Airway Device Placement | Recommended | `transfuser.airway_management.confirmed_by_role` |  |
+| eAirway.08 | Airway Complications Encountered | Recommended | `transfuser.airway_management.complications` |  |
+| eAirway.09 | Suspected Reasons for Failed Airway Management | Optional | `transfuser.airway_management.failure_reasons` |  |
+| eAirway.10 | Date/Time Decision to Manage the Patient with an Invasive Airway | Optional | `transfuser.airway_management.decision_at` |  |
+| eAirway.11 | Date/Time Invasive Airway Placement Attempts Abandoned | Optional | `transfuser.airway_management.abandoned_at` |  |
 | eArrest.01 | Cardiac Arrest | Required | `transfuser.cardiac_arrest.cardiac_arrest` |  |
 | eArrest.02 | Cardiac Arrest Etiology | Required | `transfuser.cardiac_arrest.etiology` |  |
+| eArrest.03 | Resuscitation Attempted By EMS | Required | `transfuser.cardiac_arrest.resuscitation_attempted` |  |
 | eArrest.04 | Arrest Witnessed By | Required | `transfuser.cardiac_arrest.witnessed_by` |  |
+| eArrest.07 | AED Use Prior to EMS Arrival | Required | `transfuser.cardiac_arrest.aed_before_ems` |  |
+| eArrest.09 | Type of CPR Provided | Required | `transfuser.cardiac_arrest.cpr_type` |  |
 | eArrest.11 | First Monitored Arrest Rhythm of the Patient | Required | `transfuser.cardiac_arrest.first_monitored_rhythm` |  |
 | eArrest.12 | Any Return of Spontaneous Circulation | Required | `transfuser.cardiac_arrest.rosc` |  |
 | eArrest.14 | Date/Time of Cardiac Arrest | Required | `transfuser.cardiac_arrest.arrest_at` |  |
+| eArrest.17 | Cardiac Rhythm on Arrival at Destination | Required | `transfuser.cardiac_arrest.rhythm_at_destination` |  |
 | eArrest.18 | End of EMS Cardiac Arrest Event | Required | `transfuser.cardiac_arrest.end_of_event` |  |
 | eArrest.20 | Who First Initiated CPR | Required | `transfuser.cardiac_arrest.who_initiated_cpr` |  |
+| eDispatch.01 | Dispatch Reason | Mandatory | `transfuser.ems_response.dispatch_reason` |  |
+| eDispatch.02 | EMD Performed | Required | `transfuser.ems_response.emd_performed` |  |
+| eDispatch.03 | EMD Determinant Code | Optional | `transfuser.ems_response.emd_determinant_code` |  |
 | eDisposition.01 | Destination hospital | Recommended | `transfuser.ems_response.destination_facility_id` |  |
+| eDisposition.27 | Unit Disposition | Mandatory | `transfuser.ems_response.unit_disposition` |  |
+| eDisposition.28 | Patient Evaluation/Care | Required | `transfuser.ems_response.patient_evaluation_care` |  |
+| eDisposition.29 | Crew Disposition | Required | `transfuser.ems_response.crew_disposition` |  |
 | eDisposition.30 | Transport Disposition | Required | `transfuser.ems_response.transport_disposition` | The unit that transported the patient holds the master record when PCRs are linked. |
+| eDisposition.32 | Level of Care Provided per Protocol | Required | `transfuser.ems_response.level_of_care_provided` |  |
 | eExam.01 | Estimated Body Weight in Kilograms | Recommended | `transfuser.ems_response.weight_kg` | SEMSTAR core 1. |
+| eHistory.06 | Medication allergies | Recommended | `transfuser.ems_response.medication_allergies` | Codes outside the list are kept and shown as not in the list. |
 | eHistory.08 | Medical/Surgical History | Recommended | `transfuser.ems_response.medical_history` |  |
 | eHistory.12 | Anticoagulant use | Recommended | `transfuser.ems_response.anticoagulant_use` | SEMSTAR expanded 6. Entered by the user from current medications. |
 | eHistory.12 | Antiplatelet use | Recommended | `transfuser.ems_response.antiplatelet_use` | SEMSTAR expanded 7. |
+| eHistory.12 | Current medications | Recommended | `transfuser.ems_response.current_medications` | Anticoagulant and antiplatelet use is worked out from this list when it is not entered. |
 | eHistory.17 | Alcohol/Drug Use Indicators | Required | `transfuser.ems_response.alcohol_drug_indicators` | SEMSTAR core 8. |
 | eInjury.01 | Cause of Injury | Required | `transfuser.ems_response.cause_of_injury` |  |
+| eInjury.02 | Mechanism of Injury | Recommended | `transfuser.ems_response.injury_mechanism` |  |
 | eMedications.01 | Date/Time Medication Administered | Required | `transfuser.medication_administered.administered_at` |  |
 | eMedications.01 | Transfusion started | Required | `transfuser.transfusion.started_at` | SEMSTAR core 5. |
+| eMedications.02 | Medication Administered Prior to this Unit's EMS Care | Required | `transfuser.medication_administered.prior_to_ems_care` |  |
 | eMedications.03 | Medication Administered | Required | `transfuser.medication_administered.medication_code` | Blood products are recorded as transfusion rows. |
 | eMedications.03 | Blood product | Required | `transfuser.transfusion.product_code` | SNOMED CT codes from the NASEMSO guidance. |
 | eMedications.04 | Medication Administered Route | Required | `transfuser.medication_administered.route` |  |
@@ -72,22 +97,29 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | eMedications.07 | Response to Medication | Required | `transfuser.medication_administered.response` |  |
 | eMedications.08 | Medication Complication | Required | `transfuser.medication_administered.complication` |  |
 | eMedications.08 | Complication or suspected reaction | Required | `transfuser.transfusion.complication` |  |
+| eMedications.10 | Role/Type of Person Administering Medication | Required | `transfuser.medication_administered.performed_by_role` |  |
+| eMedications.13 | Medication Administered by Another Unit | Recommended | `transfuser.medication_administered.given_by_other_unit` |  |
+| ePatient.13 | Gender (DEPRECATED) | Required | `transfuser.ems_response.gender` |  |
 | ePatient.14 | Race | Required | `transfuser.ems_response.race` |  |
 | ePatient.15 | Age | Required | `transfuser.ems_response.age` |  |
 | ePatient.16 | Age Units | Required | `transfuser.ems_response.age_units` |  |
 | ePatient.25 | Sex | Required | `transfuser.ems_response.sex` |  |
 | eProcedures.01 | Date/Time Procedure Performed | Required | `transfuser.procedure_performed.performed_at` |  |
+| eProcedures.02 | Procedure Performed Prior to this Unit's EMS Care | Required | `transfuser.procedure_performed.prior_to_ems_care` |  |
 | eProcedures.03 | Procedure | Required | `transfuser.procedure_performed.procedure_code` | 116859006 is Transfusion of blood product. |
 | eProcedures.04 | Size of Procedure Equipment | Optional | `transfuser.procedure_performed.equipment_size` | IV catheter gauge for SEMSTAR core 59-60. |
 | eProcedures.05 | Number of Procedure Attempts | Required | `transfuser.procedure_performed.attempts` |  |
 | eProcedures.06 | Procedure Successful | Required | `transfuser.procedure_performed.successful` |  |
 | eProcedures.07 | Procedure Complication | Required | `transfuser.procedure_performed.complication` |  |
+| eProcedures.08 | Response to Procedure | Required | `transfuser.procedure_performed.patient_response` |  |
+| eProcedures.10 | Role/Type of Person Performing the Procedure | Required | `transfuser.procedure_performed.performed_by_role` |  |
 | eProcedures.13 | Vascular Access Location | Recommended | `transfuser.procedure_performed.vascular_access_location` |  |
 | eRecord.01 | Patient Care Report Number | Mandatory | `transfuser_phi.response_identifier.pcr_number` | PHI. This patient's encounter with this unit. Unique within the agency. |
 | eResponse.01 | EMS agency | Mandatory | `transfuser.ems_response.agency_id` | Agency name is eResponse.02 (SEMSTAR expanded 3). |
 | eResponse.03 | Incident Number | Required | `transfuser_phi.response_identifier.incident_number` | PHI. The same for every unit and every patient of this agency on the incident. |
 | eResponse.04 | EMS Response Number | Required | `transfuser_phi.response_identifier.response_number` | PHI. One for each unit of this agency on the incident; the same for every patient that unit saw. |
 | eResponse.05 | Type of Service Requested | Mandatory | `transfuser.ems_response.service_requested` |  |
+| eResponse.07 | Unit Transport and Equipment Capability | Mandatory | `transfuser.ems_response.unit_capability` |  |
 | eResponse.14 | EMS Unit Call Sign | Mandatory | `transfuser.ems_response.unit_call_sign` |  |
 | eScene.09 | Incident Location Type | Required | `transfuser.ems_response.incident_location_type` | SEMSTAR core 7. |
 | eScene.17 | Incident City | Recommended | `transfuser.ems_response.incident_city` | Scene city. Not an identifier. |
@@ -117,17 +149,19 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | eVitals.01 | Date/Time Vital Signs Taken | Required | `transfuser.vital_sign.taken_at` |  |
 | eVitals.02 | Obtained Prior to this Unit's EMS Care | Required | `transfuser.vital_sign.prior_to_ems_care` |  |
 | eVitals.03 | Cardiac Rhythm / Electrocardiography (ECG) | Required | `transfuser.vital_sign.cardiac_rhythm` |  |
+| eVitals.04 | ECG Type | Required | `transfuser.vital_sign.ecg_type` |  |
 | eVitals.06 | Unable to obtain blood pressure | Required | `transfuser.vital_sign.bp_unable` | Pertinent negative 8801023 Unable to Complete. |
 | eVitals.06 | SBP (Systolic Blood Pressure) | Required | `transfuser.vital_sign.sbp` |  |
 | eVitals.07 | DBP (Diastolic Blood Pressure) | Recommended | `transfuser.vital_sign.dbp` |  |
 | eVitals.08 | Method of Blood Pressure Measurement | Recommended | `transfuser.vital_sign.bp_method` |  |
 | eVitals.10 | Heart Rate | Required | `transfuser.vital_sign.heart_rate` |  |
+| eVitals.11 | Method of Heart Rate Measurement | Optional | `transfuser.vital_sign.heart_rate_method` |  |
 | eVitals.12 | Pulse Oximetry | Required | `transfuser.vital_sign.spo2` |  |
 | eVitals.14 | Respiratory Rate | Required | `transfuser.vital_sign.resp_rate` |  |
 | eVitals.16 | End Tidal Carbon Dioxide (ETCO2) | Required | `transfuser.vital_sign.etco2` |  |
-| eVitals.19 | Glasgow Coma Score-Eye | Recommended | `transfuser.vital_sign.gcs_eye` | 1 to 4. |
-| eVitals.20 | Glasgow Coma Score-Verbal | Recommended | `transfuser.vital_sign.gcs_verbal` | 1 to 5. |
-| eVitals.21 | Glasgow Coma Score-Motor | Recommended | `transfuser.vital_sign.gcs_motor` | 1 to 6. |
+| eVitals.19 | Glasgow Coma Score-Eye | Required | `transfuser.vital_sign.gcs_eye` | 1 to 4. |
+| eVitals.20 | Glasgow Coma Score-Verbal | Required | `transfuser.vital_sign.gcs_verbal` | 1 to 5. |
+| eVitals.21 | Glasgow Coma Score-Motor | Required | `transfuser.vital_sign.gcs_motor` | 1 to 6. |
 | eVitals.23 | Total Glasgow Coma Score | Recommended | `transfuser.vital_sign.gcs_total` |  |
 | eVitals.26 | Level of Responsiveness (AVPU) | Required | `transfuser.vital_sign.avpu` |  |
 

@@ -10,6 +10,7 @@ export const RESPONSE_CHILDREN: ChildDef[] = [
   { key: 'medications', table: 'medication_administered', title: 'Medications (not blood products)' },
   { key: 'transfusions', table: 'transfusion', title: 'Blood products transfused',
     help: 'One row per unit. The procedure "Transfusion of blood product" (116859006) is added for you when a unit is recorded (NASEMSO rule).' },
+  { key: 'airway', table: 'airway_management', title: 'Airway management' },
   { key: 'arrest', table: 'cardiac_arrest', title: 'Cardiac arrest', single: true },
 ];
 export const FOLLOWUP_CHILDREN: ChildDef[] = [

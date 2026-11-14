@@ -46,6 +46,10 @@ let temporaryPassword = '';
   check('Admin menu lists the DEMO agencies', text.includes('DEMO Alpha County EMS') && text.includes('DEMO Bravo Fire Rescue'));
   check('Admin menu lists the DEMO hospitals', text.includes('DEMO Xray Regional Medical Center') && text.includes('DEMO Zulu Trauma Center'));
   await page.screenshot({ path: `${OUT}/1-admin.png`, fullPage: true });
+  check('Admin menu shows no real agency or hospital to a demo Admin', !text.includes('Atrium Health') && !text.includes('Emory'));
+  await page.goto(`${WEB}/admin/codes`);
+  check('Admin: the codes outside the lists page opens', (await page.locator('main').innerText()).includes('Codes outside the lists'));
+  await page.goto(`${WEB}/admin`);
 
   // 1b. The user portal: roles, a new user with a temporary password, edit, require a password change.
   await page.getByRole('link', { name: 'Manage users' }).click();
@@ -481,7 +485,8 @@ let temporaryPassword = '';
   await page.goto(`${WEB}/users`);
   const row = page.locator(`tr[data-username="${NEW_USER}"]`);
   await row.waitFor();
-  check('A user who has signed in cannot be removed', /Last sign-in/.test(await row.innerText()) && await row.getByRole('button', { name: 'Remove', exact: true }).count() === 0);
+  // A user a demo Admin adds is a demo user, and demo users can always be removed (a real user who has signed in never can: tests/import.sh).
+  check('A user a demo Admin adds is a demo user', /Last sign-in/.test(await row.innerText()) && await row.locator('.tag.demo').count() === 1 && await row.getByRole('button', { name: 'Remove', exact: true }).count() === 1);
   await row.getByRole('button', { name: 'Require password change' }).click();
   await row.getByText('Password change required').waitFor();
   check('Admin requires a password change', true);

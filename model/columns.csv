@@ -124,6 +124,18 @@ ems_response,alcohol_drug_indicators,choices,,,,eHistory.17,eHistory.17,NEMSIS,H
 ems_response,anticoagulant_use,ynu,,,,,eHistory.12,SEMSTAR,History,Anticoagulant use,1,,SEMSTAR expanded 6. Entered by the user from current medications.
 ems_response,antiplatelet_use,ynu,,,,,eHistory.12,SEMSTAR,History,Antiplatelet use,1,,SEMSTAR expanded 7.
 ems_response,airway_self_protected,ynu,,,,,,SEMSTAR,History,Patient protecting own airway,1,,SEMSTAR core 30. Manual entry.
+ems_response,dispatch_reason,choice,,,,eDispatch.01,eDispatch.01,NEMSIS,Response,,1,,
+ems_response,emd_performed,choice,,,,eDispatch.02,eDispatch.02,NEMSIS,Response,,1,,
+ems_response,emd_determinant_code,text,,,,,eDispatch.03,NEMSIS,Response,,1,,
+ems_response,unit_capability,choice,,,,eResponse.07,eResponse.07,NEMSIS,Response,,1,,
+ems_response,unit_disposition,choice,,,,eDisposition.27,eDisposition.27,NEMSIS,Response,,1,,
+ems_response,patient_evaluation_care,choice,,,,eDisposition.28,eDisposition.28,NEMSIS,Response,,1,,
+ems_response,crew_disposition,choice,,,,eDisposition.29,eDisposition.29,NEMSIS,Response,,1,,
+ems_response,level_of_care_provided,choice,,,,eDisposition.32,eDisposition.32,NEMSIS,Response,,1,,
+ems_response,gender,choice,,,,ePatient.13,ePatient.13,NEMSIS,Patient,,1,,
+ems_response,injury_mechanism,choices,,,,eInjury.02,eInjury.02,NEMSIS,Situation,,1,,
+ems_response,medication_allergies,choices,,,,list.Medication,eHistory.06,NEMSIS,History,Medication allergies,1,,Codes outside the list are kept and shown as not in the list.
+ems_response,current_medications,choices,,,,list.Medication,eHistory.12,NEMSIS,History,Current medications,1,,Anticoagulant and antiplatelet use is worked out from this list when it is not entered.
 ems_response,notes,text,,,,,,Local,Notes,Notes (no identifiers),1,,
 vital_sign,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
 vital_sign,taken_at,timestamptz,1,,,,eVitals.01,NEMSIS,,,1,,
@@ -142,14 +154,19 @@ vital_sign,gcs_verbal,int,,,,,eVitals.20,NEMSIS,,,1,,1 to 5.
 vital_sign,gcs_motor,int,,,,,eVitals.21,NEMSIS,,,1,,1 to 6.
 vital_sign,gcs_total,int,,,,,eVitals.23,NEMSIS,,,1,,
 vital_sign,avpu,choice,,,,eVitals.26,eVitals.26,NEMSIS,,,1,,
+vital_sign,ecg_type,choice,,,,eVitals.04,eVitals.04,NEMSIS,,,1,,
+vital_sign,heart_rate_method,choice,,,,eVitals.11,eVitals.11,NEMSIS,,,1,,
 procedure_performed,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
 procedure_performed,performed_at,timestamptz,,,,,eProcedures.01,NEMSIS,,,1,,
 procedure_performed,procedure_code,choice,1,,,list.Procedure,eProcedures.03,NEMSIS,,,1,,116859006 is Transfusion of blood product.
 procedure_performed,equipment_size,text,,,,,eProcedures.04,NEMSIS,,,1,,IV catheter gauge for SEMSTAR core 59-60.
 procedure_performed,attempts,int,,,,,eProcedures.05,NEMSIS,,,1,,
 procedure_performed,successful,choice,,,,eProcedures.06,eProcedures.06,NEMSIS,,,1,,
-procedure_performed,complication,choice,,,,eProcedures.07,eProcedures.07,NEMSIS,,,1,,
+procedure_performed,complication,choices,,,,eProcedures.07,eProcedures.07,NEMSIS,,,1,,
 procedure_performed,vascular_access_location,choice,,,,eProcedures.13,eProcedures.13,NEMSIS,,,1,,
+procedure_performed,prior_to_ems_care,choice,,,,eProcedures.02,eProcedures.02,NEMSIS,,,1,,
+procedure_performed,patient_response,choice,,,,eProcedures.08,eProcedures.08,NEMSIS,,,1,,
+procedure_performed,performed_by_role,choice,,,,eProcedures.10,eProcedures.10,NEMSIS,,,1,,
 medication_administered,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
 medication_administered,administered_at,timestamptz,,,,,eMedications.01,NEMSIS,,,1,,
 medication_administered,medication_code,choice,1,,,list.Medication,eMedications.03,NEMSIS,,,1,,Blood products are recorded as transfusion rows.
@@ -157,7 +174,10 @@ medication_administered,route,choice,,,,eMedications.04,eMedications.04,NEMSIS,,
 medication_administered,dose,numeric,,,,,eMedications.05,NEMSIS,,,1,,
 medication_administered,dose_units,choice,,,,eMedications.06,eMedications.06,NEMSIS,,,1,,
 medication_administered,response,choice,,,,eMedications.07,eMedications.07,NEMSIS,,,1,,
-medication_administered,complication,choice,,,,eMedications.08,eMedications.08,NEMSIS,,,1,,
+medication_administered,complication,choices,,,,eMedications.08,eMedications.08,NEMSIS,,,1,,
+medication_administered,prior_to_ems_care,choice,,,,eMedications.02,eMedications.02,NEMSIS,,,1,,
+medication_administered,performed_by_role,choice,,,,eMedications.10,eMedications.10,NEMSIS,,,1,,
+medication_administered,given_by_other_unit,choice,,,,eMedications.13,eMedications.13,NEMSIS,,,1,,
 transfusion,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
 transfusion,started_at,timestamptz,1,,,,eMedications.01,NEMSIS,,Transfusion started,1,,SEMSTAR core 5.
 transfusion,stopped_at,timestamptz,,,,,,SEMSTAR,,Transfusion completed,1,1,SEMSTAR core 6. Manual entry. NASEMSO names it custom element eMedications.908.
@@ -181,6 +201,10 @@ cardiac_arrest,rosc,choices,,,,eArrest.12,eArrest.12,NEMSIS,,,1,,
 cardiac_arrest,who_initiated_cpr,choice,,,,eArrest.20,eArrest.20,NEMSIS,,,1,,
 cardiac_arrest,arrest_at,timestamptz,,,,,eArrest.14,NEMSIS,,,1,,
 cardiac_arrest,end_of_event,choice,,,,eArrest.18,eArrest.18,NEMSIS,,,1,,
+cardiac_arrest,resuscitation_attempted,choices,,,,eArrest.03,eArrest.03,NEMSIS,,,1,,
+cardiac_arrest,aed_before_ems,choice,,,,eArrest.07,eArrest.07,NEMSIS,,,1,,
+cardiac_arrest,cpr_type,choices,,,,eArrest.09,eArrest.09,NEMSIS,,,1,,
+cardiac_arrest,rhythm_at_destination,choices,,,,eArrest.17,eArrest.17,NEMSIS,,,1,,
 hospital_encounter,case_id,uuid,1,,patient_case,,,,,Patient case,0,,One follow-up per patient. It covers every linked PCR.
 hospital_encounter,facility_id,uuid,1,,facility,,,,Arrival,Hospital,0,,
 hospital_encounter,ed_arrival_at,timestamptz,,,,,ED/Hospital Arrival Date,NTDS,Arrival,ED/hospital arrival date and time,1,,
@@ -266,6 +290,7 @@ agency_monthly_inventory,units_expired,int,,,,,,Local,,Expired,1,,
 agency_monthly_inventory,units_wasted,int,,,,,,Local,,Wasted,1,,
 response_identifier,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
 response_identifier,pcr_number,text,,,,,eRecord.01,NEMSIS,,,1,,PHI. This patient's encounter with this unit. Unique within the agency.
+response_identifier,pcr_number_source,text,,,,,,Local,,PCR number issued by,0,,"The system that issued the PCR number (eRecord.01): the source system of an import (ESO uses a long hexadecimal value), or TransfuseR when it made the number."
 response_identifier,incident_number,text,,,,,eResponse.03,NEMSIS,,,1,,PHI. The same for every unit and every patient of this agency on the incident.
 response_identifier,response_number,text,,,,,eResponse.04,NEMSIS,,,1,,PHI. One for each unit of this agency on the incident; the same for every patient that unit saw.
 encounter_identifier,encounter_id,uuid,1,,hospital_encounter,,,,,Hospital follow-up,0,,
@@ -288,3 +313,18 @@ audit_log,is_demo,bool,1,false,,,,,,Demo,0,,
 report_token,token,text,1,,,,,,,Token,0,,
 report_token,user_id,uuid,1,,app_user,,,,,User,0,,
 report_token,expires_at,timestamptz,1,,,,,,,Expires at,0,,
+airway_management,response_id,uuid,1,,ems_response,,,,,EMS response,0,,
+airway_management,indications,choices,,,,eAirway.01,eAirway.01,NEMSIS,,,1,,
+airway_management,confirmed_at,timestamptz,,,,,eAirway.02,NEMSIS,,,1,,
+airway_management,device,choice,,,,eAirway.03,eAirway.03,NEMSIS,,,1,,
+airway_management,confirmation_methods,choices,,,,eAirway.04,eAirway.04,NEMSIS,,,1,,
+airway_management,tube_depth,text,,,,,eAirway.05,NEMSIS,,,1,,
+airway_management,confirmed_by_role,choice,,,,eAirway.06,eAirway.06,NEMSIS,,,1,,
+airway_management,complications,choices,,,,eAirway.08,eAirway.08,NEMSIS,,,1,,
+airway_management,failure_reasons,choices,,,,eAirway.09,eAirway.09,NEMSIS,,,1,,
+airway_management,decision_at,timestamptz,,,,,eAirway.10,NEMSIS,,,1,,
+airway_management,abandoned_at,timestamptz,,,,,eAirway.11,NEMSIS,,,1,,
+data_import,source_system,text,1,,,,,Local,,Source system,0,,"The system the files came from, such as ESO."
+data_import,directory,text,,,,,,Local,,Folder,0,,
+data_import,dry_run,bool,,,,,,Local,,Test run,0,,A test run changes nothing.
+data_import,summary,jsonb,,,,,,Local,,Summary,0,,"Counts of records read, added, updated and skipped, and the codes that were not in a list."

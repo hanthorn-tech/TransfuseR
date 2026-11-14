@@ -35,6 +35,14 @@ begin
   return new;
 end $$;
 
+-- A record made by a demo account is a demo record, whatever the form sent; a real account can never make one.
+-- Without a signed-in user (the demo loader, the importer run from the command line) the value given is kept.
+create function transfuser.set_demo() returns trigger language plpgsql as $$
+begin
+  if transfuser.current_user_id() is not null then new.is_demo := transfuser.is_demo_user(); end if;
+  return new;
+end $$;
+
 -- A row created under a demo parent is demo too, so one purge removes everything made during a demo.
 create function transfuser.inherit_demo() returns trigger language plpgsql security definer set search_path = pg_temp as $$
 declare

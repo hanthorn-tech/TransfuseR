@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Acceptance test of the importers on made-up files (tests/import-fixtures.mjs). Everything is imported as demo data
+# and removed afterwards, so it can run next to real data. Needs the stack up:  make up && tests/import.sh
+set -uo pipefail
+cd "$(dirname "$0")/.."
+set -a; . ./.env; set +a
+DOCKER=${DOCKER:-docker}; export DOCKER
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+pass=0; fail=0
+check() { if [ "$2" = "$3" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL  $1: expected '$3', got '$2'"; fi; }
+sql() { $DOCKER compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "$1"; }
+json() { python3 -c "import sys,json; t=sys.stdin.read(); j,_=json.JSONDecoder().raw_decode(t[t.index('{\n'):]); print(eval(sys.argv[1], {'j': j}))" "$1"; }
+cleanup() { sql "delete from transfuser.agency where is_demo and state_agency_id like 'T-%'; delete from transfuser.facility where is_demo and name like 'Test %' or name = 'Other Hospital Alabama' and is_demo; delete from transfuser.choice_option where category in ('unlisted', 'added') and code in ('99999999','S27.0','I48.91','E13','R57.1','T14.8','9863','11289','4603','7052')" >/dev/null; sql "delete from transfuser.data_import where is_demo" >/dev/null; }
+cleanup
+node tests/import-fixtures.mjs "$tmp" >/dev/null
+
+echo "state lists"
+out=$(scripts/import.sh lists "$tmp/agencies.csv" "$tmp/facilities.csv" --demo --dry-run 2>&1)
+check "dry run adds 2 agencies in its report" "$(echo "$out" | json "j['agencies_added']")" 2
+check "dry run changes nothing" "$(sql "select count(*) from transfuser.agency where state_agency_id like 'T-%'")" 0
+out=$(scripts/import.sh lists "$tmp/agencies.csv" "$tmp/facilities.csv" --demo 2>&1)
+check "agencies added" "$(echo "$out" | json "j['agencies_added']")" 2
+check "only hospitals are added (3 of 4 rows)" "$(echo "$out" | json "j['hospitals_added']")" 3
+check "the hospital without a state takes it from its name" "$(sql "select state from transfuser.facility where name = 'Other Hospital Alabama' and is_demo")" 01
+check "a hospital west of the line is on Central time" "$(sql "select time_zone from transfuser.facility where name = 'Test Mercy Hospital'")" 1027007
+check "designations are matched to the NEMSIS list" "$(sql "select array_length(designations, 1) from transfuser.facility where name = 'Test General Hospital'")" 2
+out=$(scripts/import.sh lists "$tmp/agencies.csv" "$tmp/facilities.csv" --demo 2>&1)
+check "a second run adds nothing" "$(echo "$out" | json "j['agencies_added'] + j['hospitals_added']")" 0
+check "and makes no second copy" "$(sql "select count(*) from transfuser.facility where is_demo and name like 'Test %'")" 2
+
+echo "ESO export"
+out=$(scripts/import.sh eso "$tmp/eso" --demo --dry-run 2>&1)
+check "dry run reports 3 added" "$(echo "$out" | json "j['records']['added']")" 3
+check "dry run changes nothing" "$(sql "select count(*) from transfuser_phi.response_identifier i join transfuser.ems_response r on r.id = i.response_id where i.pcr_number like 'aaaaaaaa%'")" 0
+out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
+check "3 PCRs added, none failed" "$(echo "$out" | json "(j['records']['added'], j['records']['failed'])")" "(3, 0)"
+check "the join's repeated patient rows become one record each" "$(echo "$out" | json "j['items_after_cleaning']['patient']")" 3
+check "the ESO record ID is kept as the PCR number" "$(sql "select count(*) from transfuser_phi.response_identifier where pcr_number = 'aaaaaaaa11111111aaaaaaaa11111111' and pcr_number_source = 'ESO' and incident_number = '24-T1' and response_number = 'T-RESP-1'")" 1
+check "unit notified in Eastern standard time becomes UTC (19:11 in February)" "$(sql "select to_char(unit_notified_at at time zone 'UTC', 'YYYY-MM-DD HH24:MI') from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id where i.pcr_number like 'aaaaaaaa%'")" "2024-02-03 00:11"
+check "summer time is respected (22:49 in June)" "$(sql "select to_char(unit_notified_at at time zone 'UTC', 'YYYY-MM-DD HH24:MI') from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id where i.pcr_number like 'bbbbbbbb%'")" "2026-06-05 02:49"
+check "thousands separators are removed from codes" "$(sql "select dispatch_reason from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id where i.pcr_number like 'aaaaaaaa%'")" 2301063
+check "destination is found by the state location code" "$(sql "select f.name from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id join transfuser.facility f on f.id = r.destination_facility_id where i.pcr_number like 'aaaaaaaa%'")" "Test General Hospital"
+check "a destination that is not on the list is reported, not guessed" "$(echo "$out" | json "j['destinations_not_matched']")" 1
+check "units: 1 whole blood (complications merged) + 1 packed red cells" "$(sql "select count(*) from transfuser.transfusion t join transfuser.ems_response r on r.id = t.response_id join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'T-001'")" 2
+check "the merged unit keeps both complications" "$(sql "select array_length(t.complication, 1) from transfuser.transfusion t join transfuser.ems_response r on r.id = t.response_id join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'T-001' and t.product_code = '33389009'")" 2
+check "saline is a medication, not a blood product" "$(sql "select count(*) from transfuser.medication_administered where medication_code = '9863' and is_demo")" 1
+check "a code on no list is kept" "$(sql "select count(*) from transfuser.medication_administered where medication_code = '99999999' and is_demo")" 1
+check "and is added to the list as not in the list" "$(sql "select category || ':' || active from transfuser.choice_option where set_code = 'list.Medication' and code = '99999999'")" "unlisted:false"
+check "an unlisted code is kept off the pick list but shown as chosen" "$(sql "select label from transfuser.choice_option where set_code = 'list.Medication' and code = '99999999'")" "Code 99999999 (not in the list)"
+check "repeated vitals are one row (3 distinct)" "$(sql "select count(*) from transfuser.vital_sign v join transfuser.ems_response r on r.id = v.response_id join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'T-001'")" 3
+check "a diastolic of P (palpated) is not a number" "$(sql "select count(*) from transfuser.vital_sign where is_demo and sbp = 90 and dbp is null")" 1
+check "airway is kept" "$(sql "select count(*) from transfuser.airway_management where is_demo")" 1
+check "airway time is read" "$(sql "select to_char(confirmed_at at time zone 'UTC', 'HH24:MI') from transfuser.airway_management where is_demo")" "03:20"
+check "arrest rows merge, multi values kept" "$(sql "select array_length(cpr_type, 1) from transfuser.cardiac_arrest where is_demo and cpr_type is not null")" 2
+check "the NASEMSO procedure is kept" "$(sql "select count(*) from transfuser.procedure_performed p join transfuser.ems_response r on r.id = p.response_id join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'T-001' and p.procedure_code = '116859006'")" 2
+check "medical history keeps both codes, outside the list too" "$(sql "select array_length(medical_history, 1) from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id where i.pcr_number like 'aaaaaaaa%'")" 2
+check "anticoagulant use is worked out from current medications" "$(sql "select anticoagulant_use || ',' || coalesce(antiplatelet_use, '-') from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id where i.pcr_number like 'aaaaaaaa%'")" "yes,no"
+check "no anticoagulant when other drugs only" "$(sql "select anticoagulant_use from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id where i.pcr_number like 'bbbbbbbb%'")" no
+check "unknown when no medications were recorded" "$(sql "select coalesce(anticoagulant_use, 'unknown') from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id where i.pcr_number like 'cccccccc%'")" unknown
+check "the import is logged for an Admin" "$(sql "select count(*) from transfuser.data_import where is_demo and source_system = 'ESO'")" 1
+
+echo "importing the same files again"
+before=$(sql "select (select count(*) from transfuser.ems_response where is_demo) || ',' || (select count(*) from transfuser.vital_sign where is_demo) || ',' || (select count(*) from transfuser.transfusion where is_demo) || ',' || (select count(*) from transfuser.medication_administered where is_demo) || ',' || (select count(*) from transfuser.procedure_performed where is_demo)")
+out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
+check "nothing is added" "$(echo "$out" | json "(j['records']['added'], j['records']['existing'])")" "(0, 3)"
+check "and no child row either" "$(echo "$out" | json "sum(j['child_rows_added'].values())")" 0
+check "counts are the same" "$(sql "select (select count(*) from transfuser.ems_response where is_demo) || ',' || (select count(*) from transfuser.vital_sign where is_demo) || ',' || (select count(*) from transfuser.transfusion where is_demo) || ',' || (select count(*) from transfuser.medication_administered where is_demo) || ',' || (select count(*) from transfuser.procedure_performed where is_demo)")" "$before"
+# A later export brings the destination: it fills the empty field and never overwrites the one already there.
+sed -i 's/NOT-A-HOSPITAL/TESTH0002/; s/,TESTH0001$/,TESTH0002/' "$tmp/eso/response.csv"
+out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
+check "a destination that was empty is filled by a later export" "$(sql "select f.name from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id join transfuser.facility f on f.id = r.destination_facility_id where i.pcr_number like 'bbbbbbbb%'")" "Test Mercy Hospital"
+check "a destination already set is not overwritten" "$(sql "select f.name from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id join transfuser.facility f on f.id = r.destination_facility_id where i.pcr_number like 'aaaaaaaa%'")" "Test General Hospital"
+
+echo "demo and real data stay apart"
+real=$(sql "select id from transfuser.app_user where not is_demo and exists (select 1 from transfuser.user_grant g where g.user_id = app_user.id and g.role = 'admin') order by created_at limit 1")
+as_user() { $DOCKER compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "set role transfuser_app; select set_config('app.user_id', '$1', false); $2" | grep -v -e '^SET$' -e '^INSERT' | tail -1; }
+demo=$(sql "select id from transfuser.app_user where username = 'demo-admin'")
+check "a real Admin sees no imported demo PCR" "$(as_user "$real" "select count(*) from transfuser.ems_response where is_demo")" 0
+check "a real Admin does not see the demo agencies" "$(as_user "$real" "select count(*) from transfuser.agency where state_agency_id like 'T-%'")" 0
+check "a demo Admin sees them" "$(as_user "$demo" "select count(*) from transfuser.ems_response r join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'T-001'")" 3
+check "a demo Admin cannot read PCR numbers of other agencies" "$(as_user "$demo" "select count(*) from transfuser_phi.get_response_identifiers(array(select id from transfuser.ems_response where is_demo and agency_id in (select id from transfuser.agency where state_agency_id = 'T-001')))")" 3
+check "a demo account's new record is demo, whatever the form sends" "$(as_user "$demo" "insert into transfuser.agency (state, state_agency_id, name, time_zone, is_demo) values ('13', 'T-999', 'Test Made By Demo', '1027005', false) returning is_demo")" t
+check "an Admin names a code outside the list and puts it on the list" "$(as_user "$demo" "select transfuser.set_unlisted_code('list.Medication', '99999999', 'Test drug', true)" >/dev/null; sql "select label || ':' || category || ':' || active from transfuser.choice_option where set_code = 'list.Medication' and code = '99999999'")" "Test drug:added:true"
+check "a code that is on the list can no longer be renamed this way" "$(as_user "$demo" "select transfuser.set_unlisted_code('list.Medication', '6960', 'x', true)" 2>&1 | grep -c 'not waiting')" 1
+sql "insert into transfuser.app_user (username, oidc_subject) values ('t-signed-in', 'test-subject')" >/dev/null
+check "a real user who has signed in is never removed" "$(sql "delete from transfuser.app_user where username = 't-signed-in'" 2>&1 | grep -c 'never removed')" 1
+sql "update transfuser.app_user set is_demo = true where username = 't-signed-in'; delete from transfuser.app_user where username = 't-signed-in'" >/dev/null
+sql "delete from transfuser.agency where state_agency_id = 'T-999'" >/dev/null
+cleanup
+echo "importers: $pass passed, $fail failed"
+[ "$fail" = 0 ]

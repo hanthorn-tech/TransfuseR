@@ -209,6 +209,8 @@ function buildSchema() {
       later.push(`alter table ${q(t)} add constraint ${t.table}_${u.replace(/\+/g, '_')}_key unique (${u.replace(/\+/g, ', ')});`);
     }
     if (std) later.push(`create trigger stamp before insert or update on ${q(t)} for each row execute function transfuser.stamp();`);
+    // A record made by a demo account is a demo record, whatever the form sent. Runs first (triggers fire in name order).
+    if (std) later.push(`create trigger aa_set_demo before insert on ${q(t)} for each row execute function transfuser.set_demo();`);
     if (std && t.parent) {
       const parent = byName[t.columns.find(c => c.column === t.parent).ref];
       later.push(`create trigger inherit_demo before insert on ${q(t)} for each row execute function transfuser.inherit_demo(${sqlStr(q(parent))}, ${sqlStr(t.parent)});`);
@@ -270,6 +272,13 @@ function buildSchema() {
       case 'none': pol += `-- ${name}: no direct access. Reached only through security definer functions.\n`; break;
       default: throw new Error(`unknown scope ${t.scope} on ${t.table}`);
     }
+    // Demo and real records never mix. Demo accounts see only demo records. Real accounts never see demo records,
+    // except that an Admin sees the demo accounts themselves so they can be managed.
+    if (!['none', 'public_read'].includes(t.scope) && (t.std === '1' || t.columns.some(c => c.column === 'is_demo'))) {
+      const same = ['user_self', 'grant_self'].includes(t.scope)
+        ? '(not (select transfuser.is_demo_user()) or is_demo)' : 'is_demo = (select transfuser.is_demo_user())';
+      pol += `create policy ${t.table}_demo_split on ${name} as restrictive for all to transfuser_app, transfuser_report using (${same}) with check (${same});\n`;
+    }
     pol += '\n';
   }
   write('db/migrations/030_policies.sql', pol);
@@ -285,7 +294,8 @@ function buildSchema() {
   select set_code, code, label, source_label, category, sort_order, active from choice_load
   on conflict (set_code, code) do update set label = excluded.label, source_label = excluded.source_label,
     category = excluded.category, sort_order = excluded.sort_order, active = excluded.active;
-delete from transfuser.choice_option o where not exists (select 1 from choice_load l where l.set_code = o.set_code and l.code = o.code);
+delete from transfuser.choice_option o where not exists (select 1 from choice_load l where l.set_code = o.set_code and l.code = o.code)
+  and coalesce(o.category, '') not in ('unlisted', 'added');   -- codes an import found, and codes an Admin put on a list
 `;
   write('db/migrations/040_reference_data.sql', ref);
 

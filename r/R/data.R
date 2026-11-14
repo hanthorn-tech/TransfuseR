@@ -30,7 +30,8 @@ local_hour <- function(x, zone) as.integer(local_time(x, zone, "%H"))
 
 tf_load_raw <- function(con, user = NULL) {
   q <- function(sql) DBI::dbGetQuery(con, sql)
-  lab <- function(set, col, as) sprintf("(select o.label from transfuser.choice_option o where o.set_code = '%s' and o.code = %s) as %s", set, col, as)
+  # Codes an import kept that are not in their list are grouped as "Other (not in the list)" so every chart adds up.
+  lab <- function(set, col, as) sprintf("(select case when o.category = 'unlisted' then 'Other (not in the list)' else o.label end from transfuser.choice_option o where o.set_code = '%s' and o.code = %s) as %s", set, col, as)
   abbr <- function(col, as) sprintf("(select o.source_label from transfuser.choice_option o where o.set_code = 'ansi.state' and o.code = %s) as %s", col, as)
   list(
     user = user,

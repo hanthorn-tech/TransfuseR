@@ -5,6 +5,7 @@ transfuser.procedure_performed
 transfuser.medication_administered
 transfuser.transfusion
 transfuser.cardiac_arrest
+transfuser.airway_management
 transfuser.hospital_lab
 transfuser.hospital_procedure
 transfuser.transfusion_reaction
@@ -22,3 +23,4 @@ transfuser.facility
 transfuser.blood_supplier
 transfuser.app_user
 transfuser.patient_case
+transfuser.data_import

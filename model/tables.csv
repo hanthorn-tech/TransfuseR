@@ -13,6 +13,7 @@ procedure_performed,transfuser,Procedure,EMS,response,response_id,,1
 medication_administered,transfuser,Medication,EMS,response,response_id,,1
 transfusion,transfuser,Transfusion (one row per unit),EMS,response,response_id,,1
 cardiac_arrest,transfuser,Cardiac arrest,EMS,response,response_id,response_id,1
+airway_management,transfuser,Airway management,EMS,response,response_id,,1
 hospital_encounter,transfuser,Hospital follow-up,Hospital,facility,facility_id,case_id,1
 hospital_lab,transfuser,Hospital lab result,Hospital,encounter,encounter_id,,1
 hospital_procedure,transfuser,Hospital procedure,Hospital,encounter,encounter_id,,1
@@ -25,3 +26,4 @@ encounter_identifier,transfuser_phi,Hospital encounter identifiers (PHI),PHI,non
 phi_access_log,transfuser_phi,PHI access log,Audit,none,,,0
 audit_log,transfuser,Audit log,Audit,admin,,,0
 report_token,transfuser,Report session token,Access,none,,token,0
+data_import,transfuser,Data import,Audit,admin,,,1

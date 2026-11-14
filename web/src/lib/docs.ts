@@ -15,6 +15,7 @@ export const RESPONSE_DOC: DocSpec = {
     { key: 'procedures', table: 'procedure_performed', fk: 'response_id' },
     { key: 'medications', table: 'medication_administered', fk: 'response_id' },
     { key: 'transfusions', table: 'transfusion', fk: 'response_id' },
+    { key: 'airway', table: 'airway_management', fk: 'response_id' },
     { key: 'arrest', table: 'cardiac_arrest', fk: 'response_id', single: true },
   ],
 };

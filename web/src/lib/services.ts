@@ -3,6 +3,7 @@
 // database applies row-level security and the PHI functions check and log identifier access again.
 import { withUser, type Db } from './db';
 import { badRequest, forbidden, notFound, ApiError } from './errors';
+import { MODEL } from './model';
 import {
   AGENCY_DOC, ANNUAL_DOC, FACILITY_DOC, FOLLOWUP_DOC, MONTHLY_DOC, RESPONSE_DOC, SUPPLIER_DOC, deleteDoc, loadDoc, saveDoc, type DocSpec, type Row,
 } from './docs';
@@ -125,8 +126,9 @@ export async function saveResponse(user: CurrentUser, id: string | null, input: 
     }
     const saved = await saveDoc(db, RESPONSE_DOC, id, input);
     const ident = input.identifiers;
-    if (ident && typeof ident === 'object') {
-      const i = ident as Row;
+    // A new PCR always gets a PCR number (eRecord.01): one is made when none is entered (see make_pcr_number).
+    if ((ident && typeof ident === 'object') || !id) {
+      const i = (ident && typeof ident === 'object' ? ident : {}) as Row;
       await db.query('select transfuser_phi.set_response_identifier($1, $2, $3, $4)',
         [saved, str(i.pcr_number), str(i.incident_number), str(i.response_number)]);
     }
@@ -471,7 +473,7 @@ export async function deleteSupplier(user: CurrentUser, id: string) {
 // Hospital Admins see the users who hold a grant for their agency or hospital and can require a password change.
 // A person who has signed in is never removed, only disabled; demo accounts and accounts never used can be removed.
 // Sign-in accounts live at the OIDC provider: see lib/idp.ts for when the portal manages them too.
-const adminOnly = (user: CurrentUser) => { if (!isAdmin(user)) throw forbidden('Only an Admin can manage users and grants.'); };
+const adminOnly = (user: CurrentUser) => { if (!isAdmin(user)) throw forbidden('Only an Admin can do that.'); };
 const text = (v: unknown) => str(v) || null;
 const fullName = (first: string | null, last: string | null) => [first, last].filter(Boolean).join(' ') || null;
 
@@ -643,3 +645,35 @@ export async function createReportUrl(user: CurrentUser): Promise<string> {
 }
 
 export { canReadAgency };
+
+
+// ------------------------------------------------------- codes outside the lists, and imports
+/** Codes an import found that are not in their list, with how many records use each, and the latest imports. Admin only. */
+export async function listUnlisted(user: CurrentUser) {
+  adminOnly(user);
+  return withUser(user.id, async db => {
+    const codes = (await db.query(`select set_code, code, label from transfuser.choice_option where category = 'unlisted' order by set_code, code`)).rows as
+      { set_code: string; code: string; label: string }[];
+    const columns = Object.entries(MODEL.tables).flatMap(([t, def]) => def.columns.filter(c => c.choiceSet).map(c => ({ table: `${def.schema}.${t}`, column: c.name, set: c.choiceSet!, many: c.type === 'choices' })));
+    const out = [];
+    for (const c of codes) {
+      let uses = 0;
+      for (const col of columns.filter(x => x.set === c.set_code)) {
+        const where = col.many ? `$1 = any (${col.column})` : `${col.column} = $1`;
+        uses += Number((await db.query(`select count(*) n from ${col.table} where ${where}`, [c.code])).rows[0].n);
+      }
+      out.push({ set: c.set_code, code: c.code, label: c.label, uses });
+    }
+    const imports = (await db.query(`select id, created_at, source_system, directory, summary, is_demo, (select coalesce(display_name, username) from transfuser.app_user u where u.id = d.created_by) as by
+                                     from transfuser.data_import d order by created_at desc limit 10`)).rows;
+    // Only codes used by records this Admin can see: a demo Admin never learns what the real data holds, nor the other way round.
+    return { codes: out.filter(c => c.uses > 0).sort((a, b) => b.uses - a.uses || a.set.localeCompare(b.set)), imports };
+  });
+}
+
+export async function setUnlistedCode(user: CurrentUser, input: Row) {
+  adminOnly(user);
+  const set = str(input.set_code), code = str(input.code);
+  if (!set || !code) throw badRequest('Choose a code.');
+  await withUser(user.id, db => db.query('select transfuser.set_unlisted_code($1, $2, $3, $4)', [set, code, str(input.label), input.listed === true]));
+}

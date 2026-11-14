@@ -90,6 +90,59 @@ dFacility.04,9908041,Stroke-Thrombectomy-Capable Stroke Center (TSC),,,18,1
 dFacility.04,9908043,Stroke-Comprehensive Stroke Center (CSC),,,19,1
 dFacility.04,9908045,Cancer Center,,,20,1
 dFacility.04,9908047,Labor and Delivery,,,21,1
+eAirway.01,4001001,"Adequate Airway Reflexes/Effort, Potential for Compromise",,,1,1
+eAirway.01,4001003,Airway Reflex Compromised,,,2,1
+eAirway.01,4001005,Apnea or Agonal Respirations,,,3,1
+eAirway.01,4001007,Illness Involving Airway,,,4,1
+eAirway.01,4001009,Injury Involving Airway,,,5,1
+eAirway.01,4001011,Other,,,6,1
+eAirway.01,4001013,Ventilatory Effort Compromised,,,7,1
+eAirway.03,4003001,Cricothyrotomy Tube,,,1,1
+eAirway.03,4003003,Endotracheal Tube,,,2,1
+eAirway.03,4003005,Other-Invasive Airway,,,3,1
+eAirway.03,4003007,SAD-Combitube,,,4,1
+eAirway.03,4003009,SAD-King,,,5,1
+eAirway.03,4003011,SAD-LMA,,,6,1
+eAirway.03,4003013,SAD-Other,,,7,1
+eAirway.03,4003015,Tracheostomy Tube,,,8,1
+eAirway.04,4004001,Auscultation,,,1,1
+eAirway.04,4004003,Bulb/Syringe Aspiration,,,2,1
+eAirway.04,4004005,Colorimetric ETCO2,,,3,1
+eAirway.04,4004007,Condensation in Tube,,,4,1
+eAirway.04,4004009,Digital (Numeric) ETCO2,,,5,1
+eAirway.04,4004011,Direct Re-Visualization of Tube in Place,,,6,1
+eAirway.04,4004013,"Endotracheal Tube Whistle (BAAM, etc.)",,,7,1
+eAirway.04,4004015,Other,,,8,1
+eAirway.04,4004017,Visualization of Vocal Cords,,,9,1
+eAirway.04,4004019,Waveform ETCO2,,,10,1
+eAirway.04,4004021,Chest Rise,,,11,1
+eAirway.06,4006001,Another Person on the Same Crew,,,1,1
+eAirway.06,4006003,Other,,,2,1
+eAirway.06,4006005,Person Performing Intubation,,,3,1
+eAirway.06,4006007,Receiving Air Medical/EMS Crew,,,4,1
+eAirway.06,4006009,Receiving Hospital Team,,,5,1
+eAirway.08,4008001,Adverse Event from Facilitating Drugs,,,1,1
+eAirway.08,4008003,Bradycardia (<50),,,2,1
+eAirway.08,4008005,Cardiac Arrest,,,3,1
+eAirway.08,4008007,Esophageal Intubation-Delayed Detection (After Tube Secured),,,4,1
+eAirway.08,4008009,Esophageal Intubation-Detected in Emergency Department,,,5,1
+eAirway.08,4008011,Failed Intubation Effort,,,6,1
+eAirway.08,4008013,Injury or Trauma to Patient from Airway Management Effort,,,7,1
+eAirway.08,4008015,Other,,,8,1
+eAirway.08,4008017,Oxygen Desaturation (<90%),,,9,1
+eAirway.08,4008019,Patient Vomiting/Aspiration,,,10,1
+eAirway.08,4008021,Tube Dislodged During Transport/Patient Care,,,11,1
+eAirway.08,4008023,Tube Was Not in Correct Position when EMS Crew/Team Assumed Care of the Patient,,,12,1
+eAirway.09,4009001,Difficult Patient Airway Anatomy,,,1,1
+eAirway.09,4009003,"ETI Attempted, but Arrived At Destination Facility Before Accomplished",,,2,1
+eAirway.09,4009005,Facial or Oral Trauma,,,3,1
+eAirway.09,4009007,Inability to Expose Vocal Cords,,,4,1
+eAirway.09,4009009,Inadequate Patient Relaxation/Presence of Protective Airway Reflexes,,,5,1
+eAirway.09,4009011,Jaw Clenched (Trismus),,,6,1
+eAirway.09,4009013,Other,,,7,1
+eAirway.09,4009015,Poor Patient Access,,,8,1
+eAirway.09,4009017,Secretions/Blood/Vomit,,,9,1
+eAirway.09,4009019,Unable to Position or Access Patient,,,10,1
 eArrest.01,3001001,No,,,1,1
 eArrest.01,3001003,"Yes, Prior to Any EMS Arrival (includes Transport EMS & Medical First Responders)",,,2,1
 eArrest.01,3001005,"Yes, After Any EMS Arrival (includes Transport EMS & Medical First Responders)",,,3,1
@@ -101,10 +154,33 @@ eArrest.02,3002009,Exsanguination-Medical (Non-Traumatic),,,5,1
 eArrest.02,3002011,Other,,,6,1
 eArrest.02,3002013,Respiratory/Asphyxia,,,7,1
 eArrest.02,3002015,Traumatic Cause,,,8,1
+eArrest.03,3003001,Attempted Defibrillation,,,1,1
+eArrest.03,3003003,Attempted Ventilation,,,2,1
+eArrest.03,3003005,Initiated Chest Compressions,,,3,1
+eArrest.03,3003007,Not Attempted-Considered Futile,,,4,1
+eArrest.03,3003009,Not Attempted-DNR Orders,,,5,1
+eArrest.03,3003011,Not Attempted-Signs of Circulation,,,6,1
 eArrest.04,3004001,Not Witnessed,,,1,1
 eArrest.04,3004003,Witnessed by Family Member,,,2,1
 eArrest.04,3004005,Witnessed by Healthcare Provider,,,3,1
 eArrest.04,3004007,Witnessed by Bystander,,,4,1
+eArrest.07,3007001,No,,,1,1
+eArrest.07,3007003,"Yes, Applied without Defibrillation",,,2,1
+eArrest.07,3007005,"Yes, With Defibrillation",,,3,1
+eArrest.09,3009001,Compressions-Manual,,,1,1
+eArrest.09,3009003,Compressions-External Band Type Device,,,2,1
+eArrest.09,3009005,Compressions-External Plunger Type Device,,,3,1
+eArrest.09,3009007,Compressions-External Thumper Type Device,,,4,1
+eArrest.09,3009009,Compressions-Intermittent with Ventilation,,,5,1
+eArrest.09,3009011,Compressions-Other Device,,,6,1
+eArrest.09,3009021,Compressions-Hands Only CPR,,,7,0
+eArrest.09,3009013,Ventilation-Bag Valve Mask,,,8,1
+eArrest.09,3009015,Ventilation-Impedance Threshold Device,,,9,1
+eArrest.09,3009017,Ventilation-Mouth to Mouth,,,10,1
+eArrest.09,3009019,Ventilation-Pocket Mask,,,11,1
+eArrest.09,3009023,Ventilation-with OPA/NPA,,,12,1
+eArrest.09,3009025,Ventilation-Advanced Airway Device,,,13,1
+eArrest.09,3009027,Ventilation-Passive Ventilation with Oxygen,,,14,1
 eArrest.11,3011001,Asystole,,,1,1
 eArrest.11,3011005,PEA,,,2,1
 eArrest.11,3011007,Unknown AED Non-Shockable Rhythm,,,3,1
@@ -115,6 +191,44 @@ eArrest.12,3012001,No,,,1,1
 eArrest.12,3012003,"Yes, At Arrival at the ED",,,2,1
 eArrest.12,3012005,"Yes, Prior to Arrival at the ED",,,3,1
 eArrest.12,3012007,"Yes, Sustained for 20 consecutive minutes",,,4,1
+eArrest.17,9901001,Agonal/Idioventricular,,,1,1
+eArrest.17,9901003,Asystole,,,2,1
+eArrest.17,9901005,Artifact,,,3,1
+eArrest.17,9901007,Atrial Fibrillation,,,4,1
+eArrest.17,9901009,Atrial Flutter,,,5,1
+eArrest.17,9901011,AV Block-1st Degree,,,6,1
+eArrest.17,9901013,AV Block-2nd Degree-Type 1,,,7,1
+eArrest.17,9901015,AV Block-2nd Degree-Type 2,,,8,1
+eArrest.17,9901017,AV Block-3rd Degree,,,9,1
+eArrest.17,9901019,Junctional,,,10,1
+eArrest.17,9901021,Left Bundle Branch Block,,,11,1
+eArrest.17,9901023,Non-STEMI Anterior Ischemia,,,12,1
+eArrest.17,9901025,Non-STEMI Inferior Ischemia,,,13,1
+eArrest.17,9901027,Non-STEMI Lateral Ischemia,,,14,1
+eArrest.17,9901029,Non-STEMI Posterior Ischemia,,,15,1
+eArrest.17,9901030,Non-STEMI Septal Ischemia,,,16,1
+eArrest.17,9901031,Other,,,17,1
+eArrest.17,9901033,Paced Rhythm,,,18,1
+eArrest.17,9901035,PEA,,,19,1
+eArrest.17,9901037,Premature Atrial Contractions,,,20,1
+eArrest.17,9901039,Premature Ventricular Contractions,,,21,1
+eArrest.17,9901041,Right Bundle Branch Block,,,22,1
+eArrest.17,9901043,Sinus Arrhythmia,,,23,1
+eArrest.17,9901045,Sinus Bradycardia,,,24,1
+eArrest.17,9901047,Sinus Rhythm,,,25,1
+eArrest.17,9901049,Sinus Tachycardia,,,26,1
+eArrest.17,9901051,STEMI Anterior Ischemia,,,27,1
+eArrest.17,9901053,STEMI Inferior Ischemia,,,28,1
+eArrest.17,9901055,STEMI Lateral Ischemia,,,29,1
+eArrest.17,9901057,STEMI Posterior Ischemia,,,30,1
+eArrest.17,9901058,STEMI Septal Ischemia,,,31,1
+eArrest.17,9901059,Supraventricular Tachycardia,,,32,1
+eArrest.17,9901061,Torsades De Points,,,33,1
+eArrest.17,9901063,Unknown AED Non-Shockable Rhythm,,,34,1
+eArrest.17,9901065,Unknown AED Shockable Rhythm,,,35,1
+eArrest.17,9901067,Ventricular Fibrillation,,,36,1
+eArrest.17,9901069,Ventricular Tachycardia (With Pulse),,,37,1
+eArrest.17,9901071,Ventricular Tachycardia (Pulseless),,,38,1
 eArrest.18,3018001,Expired in ED,,,1,1
 eArrest.18,3018003,Expired in the Field,,,2,1
 eArrest.18,3018005,Ongoing Resuscitation in ED,,,3,1
@@ -128,6 +242,78 @@ eArrest.20,3020007,First Responder (EMS),,,4,1
 eArrest.20,3020009,First Responder (Law Enforcement),,,5,1
 eArrest.20,3020011,First Responder (non-EMS Fire),,,6,1
 eArrest.20,3020013,EMS Responder (transport EMS),,,7,1
+eDispatch.01,2301001,Abdominal Pain/Problems,,,1,1
+eDispatch.01,2301003,Allergic Reaction/Stings,,,2,1
+eDispatch.01,2301005,Animal Bite,,,3,1
+eDispatch.01,2301007,Assault,,,4,1
+eDispatch.01,2301009,Automated Crash Notification,,,5,1
+eDispatch.01,2301011,Back Pain (Non-Traumatic),,,6,1
+eDispatch.01,2301013,Breathing Problem,,,7,1
+eDispatch.01,2301015,Burns/Explosion,,,8,1
+eDispatch.01,2301017,Carbon Monoxide/Hazmat/Inhalation/CBRN,,,9,1
+eDispatch.01,2301019,Cardiac Arrest/Death,,,10,1
+eDispatch.01,2301021,Chest Pain (Non-Traumatic),,,11,1
+eDispatch.01,2301023,Choking,,,12,1
+eDispatch.01,2301025,Convulsions/Seizure,,,13,1
+eDispatch.01,2301027,Diabetic Problem,,,14,1
+eDispatch.01,2301029,Electrocution/Lightning,,,15,1
+eDispatch.01,2301031,Eye Problem/Injury,,,16,1
+eDispatch.01,2301033,Falls,,,17,1
+eDispatch.01,2301035,Fire,,,18,1
+eDispatch.01,2301037,Headache,,,19,1
+eDispatch.01,2301039,Healthcare Professional/Admission,,,20,1
+eDispatch.01,2301041,Heart Problems/AICD,,,21,1
+eDispatch.01,2301043,Heat/Cold Exposure,,,22,1
+eDispatch.01,2301045,Hemorrhage/Laceration,,,23,1
+eDispatch.01,2301047,Industrial Accident/Inaccessible Incident/Other Entrapments (Non-Vehicle),,,24,1
+eDispatch.01,2301049,Medical Alarm,,,25,1
+eDispatch.01,2301051,No Other Appropriate Choice,,,26,1
+eDispatch.01,2301053,Overdose/Poisoning/Ingestion,,,27,1
+eDispatch.01,2301055,Pandemic/Epidemic/Outbreak,,,28,1
+eDispatch.01,2301057,Pregnancy/Childbirth/Miscarriage,,,29,1
+eDispatch.01,2301059,Psychiatric Problem/Abnormal Behavior/Suicide Attempt,,,30,1
+eDispatch.01,2301061,Sick Person,,,31,1
+eDispatch.01,2301063,Stab/Gunshot Wound/Penetrating Trauma,,,32,1
+eDispatch.01,2301065,Standby,,,33,1
+eDispatch.01,2301067,Stroke/CVA,,,34,1
+eDispatch.01,2301069,Traffic/Transportation Incident,,,35,1
+eDispatch.01,2301071,Transfer/Interfacility/Palliative Care,,,36,1
+eDispatch.01,2301073,Traumatic Injury,,,37,1
+eDispatch.01,2301075,Well Person Check,,,38,1
+eDispatch.01,2301077,Unconscious/Fainting/Near-Fainting,,,39,1
+eDispatch.01,2301079,Unknown Problem/Person Down,,,40,1
+eDispatch.01,2301081,Drowning/Diving/SCUBA Accident,,,41,1
+eDispatch.01,2301083,Airmedical Transport,,,42,1
+eDispatch.01,2301085,Altered Mental Status,,,43,1
+eDispatch.01,2301087,Intercept,,,44,1
+eDispatch.01,2301089,Nausea,,,45,1
+eDispatch.01,2301091,Vomiting,,,46,1
+eDispatch.01,2301093,Hanging/Strangulation/Asphyxiation,,,47,1
+eDispatch.01,2301095,Intoxicated Subject,,,48,1
+eDispatch.01,2301097,EMS Requested by Law Enforcement,,,49,1
+eDispatch.01,2301099,Active Shooter,,,50,1
+eDispatch.02,2302001,No,,,1,1
+eDispatch.02,2302003,"Yes, With Pre-Arrival Instructions",,,2,1
+eDispatch.02,2302005,"Yes, Without Pre-Arrival Instructions",,,3,1
+eDispatch.02,2302007,"Yes, Unknown if Pre-Arrival Instructions Given",,,4,1
+eDisposition.27,4227001,Patient Contact Made,,,1,1
+eDisposition.27,4227003,Cancelled on Scene,,,2,1
+eDisposition.27,4227005,Cancelled Prior to Arrival at Scene,,,3,1
+eDisposition.27,4227007,No Patient Contact,,,4,1
+eDisposition.27,4227009,No Patient Found,,,5,1
+eDisposition.27,4227011,Non-Patient Incident (Not Otherwise Listed),,,6,1
+eDisposition.28,4228001,Patient Evaluated and Care Provided,,,1,1
+eDisposition.28,4228003,Patient Evaluated and Refused Care,,,2,1
+eDisposition.28,4228005,"Patient Evaluated, No Care Required",,,3,1
+eDisposition.28,4228007,Patient Refused Evaluation/Care,,,4,1
+eDisposition.28,4228009,Patient Support Services Provided,,,5,1
+eDisposition.29,4229001,Initiated and Continued Primary Care,,,1,1
+eDisposition.29,4229003,Initiated Primary Care and Transferred to Another EMS Crew,,,2,1
+eDisposition.29,4229005,Provided Care Supporting Primary EMS Crew,,,3,1
+eDisposition.29,4229007,Assumed Primary Care from Another EMS Crew,,,4,1
+eDisposition.29,4229009,Incident Support Services Provided (Including Standby),,,5,1
+eDisposition.29,4229011,"Back in Service, No Care/Support Services Required",,,6,1
+eDisposition.29,4229013,"Back in Service, Care/Support Services Refused",,,7,1
 eDisposition.30,4230001,Transport by This EMS Unit (This Crew Only),,,1,1
 eDisposition.30,4230003,"Transport by This EMS Unit, with a Member of Another Crew",,,2,1
 eDisposition.30,4230005,Transport by Another EMS Unit/Agency,,,3,1
@@ -135,6 +321,13 @@ eDisposition.30,4230007,"Transport by Another EMS Unit/Agency, with a Member of 
 eDisposition.30,4230009,Patient Refused Transport,,,5,1
 eDisposition.30,4230011,Non-Patient Transport (Not Otherwise Listed),,,6,1
 eDisposition.30,4230013,No Transport,,,7,1
+eDisposition.32,4232001,BLS - All Levels,,,1,1
+eDisposition.32,4232003,ALS - AEMT/Intermediate,,,2,1
+eDisposition.32,4232005,ALS - Paramedic,,,3,1
+eDisposition.32,4232007,EMS and Other Health-Care Staff,,,4,1
+eDisposition.32,4232009,Critical Care,,,5,1
+eDisposition.32,4232011,Integrated Health Care,,,6,1
+eDisposition.32,4232013,No Care Provided,,,7,1
 eHistory.17,3117001,Alcohol Containers/Paraphernalia at Scene,,,1,1
 eHistory.17,3117003,Drug Paraphernalia at Scene,,,2,1
 eHistory.17,3117005,Patient Admits to Alcohol Use,,,3,1
@@ -143,6 +336,12 @@ eHistory.17,3117009,Positive Level known from Law Enforcement or Hospital Record
 eHistory.17,3117013,Physical Exam Indicates Suspected Alcohol or Drug Use,,,6,1
 eHistory.17,3117015,Bystander/Family Reports Drug Use,,,7,1
 eHistory.17,3117017,Bystander/Family Reports Alcohol Use,,,8,1
+eInjury.02,2902001,Blunt,,,1,1
+eInjury.02,2902003,Burn,,,2,1
+eInjury.02,2902005,Other,,,3,1
+eInjury.02,2902007,Penetrating,,,4,1
+eMedications.02,9923001,No,,,1,1
+eMedications.02,9923003,Yes,,,2,1
 eMedications.04,9927001,Blow-By,,,1,1
 eMedications.04,9927003,Buccal,,,2,1
 eMedications.04,9927005,Endotracheal Tube (ET),,,3,1
@@ -233,6 +432,35 @@ eMedications.08,3708039,Tachypnea,,,19,1
 eMedications.08,3708041,Vomiting,,,20,1
 eMedications.08,3708043,Itching,,,21,1
 eMedications.08,3708045,Urticaria,,,22,1
+eMedications.10,9905001,Advanced Emergency Medical Technician (AEMT),,,1,1
+eMedications.10,9905002,Emergency Medical Technician - Intermediate,,,2,1
+eMedications.10,9905003,Emergency Medical Responder (EMR),,,3,1
+eMedications.10,9905005,Emergency Medical Technician (EMT),,,4,1
+eMedications.10,9905007,Paramedic,,,5,1
+eMedications.10,9905019,Other Healthcare Professional,,,6,1
+eMedications.10,9905021,Other Non-Healthcare Professional,,,7,1
+eMedications.10,9905025,Physician,,,8,1
+eMedications.10,9905027,Respiratory Therapist,,,9,1
+eMedications.10,9905029,Student,,,10,1
+eMedications.10,9905031,Critical Care Paramedic,,,11,1
+eMedications.10,9905033,Community Paramedicine,,,12,1
+eMedications.10,9905035,Nurse Practitioner,,,13,1
+eMedications.10,9905037,Physician Assistant,,,14,1
+eMedications.10,9905039,Licensed Practical Nurse (LPN),,,15,1
+eMedications.10,9905041,Registered Nurse,,,16,1
+eMedications.10,9905043,Patient,,,17,1
+eMedications.10,9905045,Lay Person,,,18,1
+eMedications.10,9905047,Law Enforcement,,,19,1
+eMedications.10,9905049,Family Member,,,20,1
+eMedications.10,9905051,Fire Personnel (non EMS),,,21,1
+eMedications.13,9923001,No,,,1,1
+eMedications.13,9923003,Yes,,,2,1
+ePatient.13,9906001,Female,,,1,0
+ePatient.13,9906003,Male,,,2,0
+ePatient.13,9906007,"Female-to-Male, Transgender Male",,,3,0
+ePatient.13,9906009,"Male-to-Female, Transgender Female",,,4,0
+ePatient.13,9906011,"Other, neither exclusively male or female",,,5,0
+ePatient.13,9906005,Unknown (Unable to Determine),,,6,0
 ePatient.14,2514001,American Indian or Alaska Native,,,1,1
 ePatient.14,2514003,Asian,,,2,1
 ePatient.14,2514005,Black or African American,,,3,1
@@ -248,6 +476,8 @@ ePatient.16,2516009,Years,,,5,1
 ePatient.25,9919001,Female,,,1,1
 ePatient.25,9919003,Male,,,2,1
 ePatient.25,9919005,Unknown,,,3,1
+eProcedures.02,9923001,No,,,1,1
+eProcedures.02,9923003,Yes,,,2,1
 eProcedures.06,9923001,No,,,1,1
 eProcedures.06,9923003,Yes,,,2,1
 eProcedures.07,3907001,Altered Mental Status,,,1,1
@@ -274,6 +504,30 @@ eProcedures.07,3907045,Vomiting,,,21,1
 eProcedures.07,3907047,Bradycardia,,,22,1
 eProcedures.07,3907049,Itching,,,23,1
 eProcedures.07,3907051,Urticaria,,,24,1
+eProcedures.08,9916001,Improved,,,1,1
+eProcedures.08,9916003,Unchanged,,,2,1
+eProcedures.08,9916005,Worse,,,3,1
+eProcedures.10,9905001,Advanced Emergency Medical Technician (AEMT),,,1,1
+eProcedures.10,9905002,Emergency Medical Technician - Intermediate,,,2,1
+eProcedures.10,9905003,Emergency Medical Responder (EMR),,,3,1
+eProcedures.10,9905005,Emergency Medical Technician (EMT),,,4,1
+eProcedures.10,9905007,Paramedic,,,5,1
+eProcedures.10,9905019,Other Healthcare Professional,,,6,1
+eProcedures.10,9905021,Other Non-Healthcare Professional,,,7,1
+eProcedures.10,9905025,Physician,,,8,1
+eProcedures.10,9905027,Respiratory Therapist,,,9,1
+eProcedures.10,9905029,Student,,,10,1
+eProcedures.10,9905031,Critical Care Paramedic,,,11,1
+eProcedures.10,9905033,Community Paramedicine,,,12,1
+eProcedures.10,9905035,Nurse Practitioner,,,13,1
+eProcedures.10,9905037,Physician Assistant,,,14,1
+eProcedures.10,9905039,Licensed Practical Nurse (LPN),,,15,1
+eProcedures.10,9905041,Registered Nurse,,,16,1
+eProcedures.10,9905043,Patient,,,17,1
+eProcedures.10,9905045,Lay Person,,,18,1
+eProcedures.10,9905047,Law Enforcement,,,19,1
+eProcedures.10,9905049,Family Member,,,20,1
+eProcedures.10,9905051,Fire Personnel (non EMS),,,21,1
 eProcedures.13,3913001,Antecubital-Left,,,1,1
 eProcedures.13,3913003,Antecubital-Right,,,2,1
 eProcedures.13,3913005,External Jugular-Left,,,3,1
@@ -333,6 +587,15 @@ eResponse.05,2205029,Mortuary Services,,,15,1
 eResponse.05,2205031,Mobile Integrated Health Care Encounter,,,16,1
 eResponse.05,2205033,Evaluation for Special Referral/Intake Programs,,,17,1
 eResponse.05,2205035,Administrative Operations,,,18,1
+eResponse.07,2207011,Air Transport-Helicopter,,,1,1
+eResponse.07,2207013,Air Transport-Fixed Wing,,,2,1
+eResponse.07,2207015,Ground Transport (ALS Equipped),,,3,1
+eResponse.07,2207017,Ground Transport (BLS Equipped),,,4,1
+eResponse.07,2207019,Ground Transport (Critical Care Equipped),,,5,1
+eResponse.07,2207021,Non-Transport-Medical Treatment (ALS Equipped),,,6,1
+eResponse.07,2207023,Non-Transport-Medical Treatment (BLS Equipped),,,7,1
+eResponse.07,2207025,Wheel Chair Van/Ambulette,,,8,1
+eResponse.07,2207027,Non-Transport-No Medical Equipment,,,9,1
 eVitals.02,9923001,No,,,1,1
 eVitals.02,9923003,Yes,,,2,1
 eVitals.03,9901001,Agonal/Idioventricular,,,1,1
@@ -373,12 +636,27 @@ eVitals.03,9901065,Unknown AED Shockable Rhythm,,,35,1
 eVitals.03,9901067,Ventricular Fibrillation,,,36,1
 eVitals.03,9901069,Ventricular Tachycardia (With Pulse),,,37,1
 eVitals.03,9901071,Ventricular Tachycardia (Pulseless),,,38,1
+eVitals.04,3304000,2 Lead ECG (pads or paddles),,,1,1
+eVitals.04,3304001,3 Lead,,,2,1
+eVitals.04,3304003,4 Lead,,,3,1
+eVitals.04,3304005,5 Lead,,,4,1
+eVitals.04,3304007,12 Lead-Left Sided (Normal),,,5,1
+eVitals.04,3304009,12 Lead-Right Sided,,,6,1
+eVitals.04,3304011,15 Lead,,,7,1
+eVitals.04,3304013,18 Lead,,,8,1
+eVitals.04,3304015,Other,,,9,1
 eVitals.08,3308001,Arterial Line,,,1,1
 eVitals.08,3308003,Doppler,,,2,1
 eVitals.08,3308005,Cuff-Automated,,,3,1
 eVitals.08,3308007,Cuff-Manual Auscultated,,,4,1
 eVitals.08,3308009,Cuff-Manual Palpated Only,,,5,1
 eVitals.08,3308011,Venous Line,,,6,1
+eVitals.11,3311001,Auscultated,,,1,1
+eVitals.11,3311003,Doppler,,,2,1
+eVitals.11,3311005,Electronic Monitor - Cardiac,,,3,1
+eVitals.11,3311007,Electronic Monitor - Pulse Oximeter,,,4,1
+eVitals.11,3311009,Electronic Monitor (Other),,,5,1
+eVitals.11,3311011,Palpated,,,6,1
 eVitals.26,3326001,Alert,,,1,1
 eVitals.26,3326003,Verbal,,,2,1
 eVitals.26,3326005,Painful,,,3,1

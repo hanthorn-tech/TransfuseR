@@ -3,6 +3,26 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261114.1
+
+- **Demo and real data never mix.** A demo account sees only demo records; every other account never sees them, and a
+  record made by a demo account is a demo record automatically. The database enforces it with a restrictive
+  row-level-security policy on every data table, so the API, the dashboard and the PHI functions all follow it.
+- **Importers in plain R** (`scripts/import.sh`, `r/import/`, described in `docs/importing.md`): the state agency
+  and hospital lists (hospitals only), and a CSV export from another EMS record system. They clean the data
+  (de-duplicate joined rows, strip thousands separators, unify date formats, read times in the agency's time zone),
+  keep the source's record ID, never overwrite, can be run again safely, and report what they did. `--dry-run` shows
+  the result and changes nothing.
+- **Codes that are not in a list are kept**, shown as "not in the list", counted as Other in the reports, and
+  reviewed by an Admin (Admin, Codes outside the lists), who can name a code and put it on the list.
+- **A PCR number (eRecord.01) is always kept.** An import keeps the number of the source system (and records which
+  system issued it); a PCR entered by hand without one gets a short number made from the response or incident number.
+- **More of NEMSIS is kept**, for trends: airway management, dispatch reason, EMD, unit capability, unit and crew
+  disposition, level of care, gender, mechanism of injury, medication allergies, current medications, ECG type, heart
+  rate method, who performed a procedure or gave a medication, and the other cardiac arrest elements. Procedure and
+  medication complications can now be more than one.
+- **Imports are logged** for an Admin (Data import).
+
 ## 0.0.1 build 20261113.10
 
 - **The heat map and the case registry open full size** on their own pages, with no tile to click first, because each

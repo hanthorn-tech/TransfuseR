@@ -5,7 +5,7 @@ DOCKER ?= $(shell docker info >/dev/null 2>&1 && echo docker || echo "sudo docke
 export DOCKER
 NODE_RUN = $(DOCKER) run --rm --network host -v "$(CURDIR):/repo:ro" node:22-bookworm-slim node
 
-.PHONY: help up demo demo-clean down migrate generate admin-password test test-r test-api test-report test-ui logs
+.PHONY: help up demo demo-clean down migrate generate admin-password test test-r test-api test-report test-import test-ui logs
 
 help:
 	@echo "make demo        start the stack, load the demo data, print the URLs and test logins"
@@ -38,7 +38,7 @@ migrate:
 generate:
 	node db/tools/build.mjs schema
 
-test: test-r test-api test-report
+test: test-r test-api test-report test-import
 
 # A new temporary password for the first administrator, "admin" (bundled sign-in service).
 admin-password:
@@ -52,6 +52,9 @@ test-api:
 
 test-report:
 	./tests/report.sh
+
+test-import:
+	DOCKER="$(DOCKER)" ./tests/import.sh
 
 test-ui:
 	./tests/ui-demo.sh
