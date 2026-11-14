@@ -39,3 +39,11 @@ test_that("a custom period is whole months, from the first day to the last", {
   expect_equal(as.character(report_period_range(2024, 2, 2024, 2)$to), "2024-02-29")
   expect_error(report_period_range(2026, 5, 2026, 4))
 })
+
+test_that("only agencies with a prehospital blood program are offered to the reports", {
+  d <- list(agencies = data.frame(id = c("a", "b", "c"), name = c("Alpha", "Bravo", "Charlie"), state = c("GA", "GA", "AL"), is_phbt_program = c(TRUE, FALSE, NA), stringsAsFactors = FALSE),
+            facilities = data.frame(id = character(), name = character()), encounters = data.frame(facility_id = character()), suppliers = data.frame(id = character(), name = character(), status = character()))
+  expect_equal(unname(report_scopes(d, "agency")), "a")
+  expect_equal(unname(report_scopes(d, "state")), "GA")        # Alabama has no PHBT agency
+  expect_equal(phbt_agencies(d)$name, "Alpha")
+})

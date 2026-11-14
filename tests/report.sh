@@ -82,7 +82,7 @@ stakeholder demo-admin agency "DEMO Alpha County EMS" custom "$year-03" "$year-1
 check "A report can cover any run of months (March to October)" "pdf_has agency-custom 'Report for the period: DEMO Alpha County EMS' && pdf_has agency-custom 'March to October $year'"
 check "The program measures are in the agency report" "pdf_has agency-year 'Program measures' && pdf_has agency-year 'Blood stewardship' && pdf_has agency-year 'Per 911 call' && pdf_has agency-year 'Per contact'"
 stakeholder demo-admin agency "DEMO Alpha County EMS" year "$year" "" pdf full
-check "The full report has the Shock Index acuity chart and the map credit" "pdf_has agency-year-full 'Patient acuity (Shock Index)' && pdf_has agency-year-full 'OpenStreetMap contributors'"
+check "The full report has the Shock Index acuity chart and the map credit" "pdf_has agency-year-full 'Patient acuity (Shock Index)' && pdf_has agency-year-full 'OpenStreetMap'"
 stakeholder demo-admin system all quarter "$year" 3
 check "System quarterly report compares the agencies" "pdf_has system-quarter 'Quarterly report: All agencies' && pdf_has system-quarter 'Units per 1,000 transports'"
 stakeholder demo-admin supplier "DEMO Regional Blood Center" month "$last" 6

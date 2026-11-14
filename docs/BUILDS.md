@@ -3,6 +3,15 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261114.9
+
+- **The new hospital follow-up form offers only hospitals that have a patient waiting** (a patient the transporting unit's PCR
+  took there, with no follow-up yet and its incident and PCR numbers), with how many are waiting.
+- **A new EMS response offers only agencies with a prehospital blood program** (the PHBT flag of the agency). An existing
+  response keeps its agency.
+- **Stakeholder reports offer only agencies with a PHBT program**: the agency and state choices, and the state and system
+  reports, leave out agencies that are not set up for PHBT.
+
 ## 0.0.1 build 20261114.8
 
 - **A reporting period of any run of months** (for example March to October 2026) joins Month, Quarter and Year in the

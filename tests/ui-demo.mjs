@@ -88,6 +88,11 @@ let temporaryPassword = '';
   await page.goto(`${WEB}/agencies/new`);
   await field(page, 'EMS Agency State').waitFor();
   check('Admin opens the add-agency form', await page.getByRole('button', { name: 'Save' }).isVisible());
+  // A new EMS response offers only agencies with a prehospital blood program (the third demo agency has none).
+  await page.goto(`${WEB}/responses/new`);
+  await field(page, 'EMS agency').waitFor();
+  const offered = (await field(page, 'EMS agency').locator('option').allInnerTexts()).filter(a => a !== 'Select…');
+  check('A new EMS response offers only agencies with a PHBT program', offered.length === 2 && offered.every(a => !/Charlie/.test(a)), offered.join(', '));
   await context.close();
 }
 
@@ -441,6 +446,7 @@ let temporaryPassword = '';
   check('The hospital, incident number and PCR number are pick lists', await page.locator('.card input[type=text]').count() === 0
     && /DEMO Xray/.test(await hospital.locator('option:checked').innerText()) && await pcr.isDisabled());
   const incidents = await incident.locator('option').allInnerTexts();
+  check('Only hospitals with a patient waiting are offered', (await hospital.locator('option').allInnerTexts()).filter(t => t !== 'Select…').every(t => /\d+ waiting/.test(t)));
   check('The incident numbers are those of patients brought to this hospital', incidents.length > 2 && incidents.slice(1).every(t => /^DEMO-INC-/.test(t)));
   await incident.selectOption({ index: 1 });
   await page.getByText(/Registry # TFR-\d{4}-\d{6}/).waitFor();

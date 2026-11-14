@@ -31,14 +31,22 @@ report_period_range <- function(from_year, from_month, to_year, to_month) {
   list(type = "custom", from = from, to = to, label = label, title = "Report for the period")
 }
 
+#' The agencies with an active prehospital blood program: the ones the reports are for. An agency that has not been set up for
+#' PHBT has nothing to report, so it is not offered, and the state and system reports leave it out.
+phbt_agencies <- function(d) {
+  a <- d$agencies
+  if (!"is_phbt_program" %in% names(a)) return(a)
+  a[!is.na(a$is_phbt_program) & a$is_phbt_program, , drop = FALSE]
+}
+
 #' The scopes a user can choose for an audience, from the records they can see: a named vector id -> name.
 report_scopes <- function(d, audience) {
   named <- function(x) stats::setNames(x$id, x$name)
   switch(audience,
-    agency = named(d$agencies),
+    agency = named(phbt_agencies(d)),
     hospital = named(d$facilities[d$facilities$id %in% d$encounters$facility_id, , drop = FALSE]),
     supplier = named(d$suppliers[d$suppliers$status == "approved", , drop = FALSE]),
-    state = { st <- sort(unique(stats::na.omit(d$agencies$state))); stats::setNames(st, st) },
+    state = { st <- sort(unique(stats::na.omit(phbt_agencies(d)$state))); stats::setNames(st, st) },
     system = c("All agencies you can see" = "all"))
 }
 
@@ -47,7 +55,7 @@ report_scopes <- function(d, audience) {
 stakeholder_data <- function(d, audience, scope, period, sections = character(0)) {
   from <- period$from; to <- period$to
   within <- function(day) !is.na(day) & day >= from & day <= to
-  agencies <- d$agencies
+  agencies <- phbt_agencies(d)
   scope_label <- switch(audience,
     agency = agencies$name[match(scope, agencies$id)], hospital = d$facilities$name[match(scope, d$facilities$id)],
     supplier = d$suppliers$name[match(scope, d$suppliers$id)], state = paste("State of", scope), system = "All agencies")
@@ -55,7 +63,7 @@ stakeholder_data <- function(d, audience, scope, period, sections = character(0)
 
   r <- d$responses[within(d$responses$incident_date), , drop = FALSE]
   e <- d$encounters
-  if (audience == "agency" || audience == "state") {
+  if (audience %in% c("agency", "state", "system")) {
     r <- r[vapply(strsplit(r$agency_ids, ",", fixed = TRUE), function(a) any(a %in% agency_ids), logical(1)), , drop = FALSE]
   } else if (audience == "hospital") {
     e <- e[e$facility_id == scope & within(e$arrival_date), , drop = FALSE]

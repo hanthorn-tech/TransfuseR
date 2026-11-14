@@ -41,6 +41,7 @@ export default function FollowupNew({ lists, refs, childTables, identifierFields
   useEffect(() => { setResponseId(pcrs.length === 1 ? pcrs[0].response_id : ''); }, [pcrs]);
   const chosen = pcrs.find(c => c.response_id === responseId) ?? null;
 
+  if (!hospitals.length) return <p className="message info">No hospital has a patient waiting for a follow-up. A patient appears here when the transporting unit's PCR names the hospital as the destination and has its incident and PCR numbers.</p>;
   return (
     <>
       <div className="card">
@@ -49,7 +50,7 @@ export default function FollowupNew({ lists, refs, childTables, identifierFields
           <label className="field"><span className="field-label">Hospital <span className="req">*</span></span>
             <select aria-label="Hospital" value={facility} onChange={e => setFacility(e.target.value)}>
               <option value="">Select…</option>
-              {hospitals.map(f => <option key={f.id} value={f.id}>{f.name} ({f.state})</option>)}
+              {hospitals.map(f => <option key={f.id} value={f.id}>{f.name} ({f.state}){f.waiting ? ` · ${f.waiting} waiting` : ''}</option>)}
             </select></label>
           <label className="field"><span className="field-label">Incident number <span className="req">*</span><span className="el">eResponse.03</span></span>
             <select aria-label="Incident number" value={incident} disabled={!facility || !incidents.length} onChange={e => setIncident(e.target.value)}>

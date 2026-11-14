@@ -19,7 +19,7 @@ import {
 export type Option = { code: string; label: string; category: string | null; active: boolean; short?: string | null };
 export type Lists = Record<string, Option[]>;
 /** An agency, hospital or supplier in a picker. `state` is the postal abbreviation; `zone` is the IANA time zone of an agency or hospital. */
-export type Ref = { id: string; name: string; state: string | null; active: boolean; zone?: string; pending?: boolean };
+export type Ref = { id: string; name: string; state: string | null; active: boolean; zone?: string; pending?: boolean; phbt?: boolean; waiting?: number };
 export type Refs = { agencies: Ref[]; facilities: Ref[]; suppliers?: Ref[] };
 const STATE_ABBR = (column: string) => `(select o.source_label from transfuser.choice_option o where o.set_code = 'ansi.state' and o.code = ${column})`;
 
@@ -39,7 +39,7 @@ export async function getLists(sets: string[]): Promise<Lists> {
 
 export async function getRefs(user: CurrentUser): Promise<Refs> {
   return withUser(user.id, async db => ({
-    agencies: (await db.query(`select a.id, a.name, ${STATE_ABBR('a.state')} as state, a.active, transfuser.zone_name(a.time_zone, a.daylight_savings) as zone
+    agencies: (await db.query(`select a.id, a.name, ${STATE_ABBR('a.state')} as state, a.active, transfuser.zone_name(a.time_zone, a.daylight_savings) as zone, a.is_phbt_program as phbt
                                from transfuser.agency a order by a.name`)).rows,
     facilities: (await db.query(`select f.id, f.name, ${STATE_ABBR('f.state')} as state, f.active, transfuser.zone_name(f.time_zone, f.daylight_savings) as zone
                                  from transfuser.facility f order by f.name`)).rows,
@@ -676,4 +676,10 @@ export async function setUnlistedCode(user: CurrentUser, input: Row) {
   const set = str(input.set_code), code = str(input.code);
   if (!set || !code) throw badRequest('Choose a code.');
   await withUser(user.id, db => db.query('select transfuser.set_unlisted_code($1, $2, $3, $4)', [set, code, str(input.label), input.listed === true]));
+}
+
+
+/** The hospitals the user can enter follow-ups for that have a patient waiting, with how many are waiting. */
+export async function followupHospitals(user: CurrentUser): Promise<{ id: string; waiting: number }[]> {
+  return withUser(user.id, async db => (await db.query('select facility_id as id, waiting from transfuser_phi.followup_hospitals()')).rows as { id: string; waiting: number }[]);
 }

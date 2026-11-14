@@ -737,6 +737,24 @@ begin
     order by w.unit_notified_at desc;
 end $$;
 
+-- The hospitals that have a patient waiting for a follow-up (the pick list of the new follow-up form starts here): a patient
+-- taken there by the transporting unit (the master PCR) with no follow-up yet and the identifiers that form asks for.
+-- Only hospitals the caller may enter data for. Returns counts, no identifiers.
+create function transfuser_phi.followup_hospitals()
+returns table (facility_id uuid, waiting integer)
+language sql stable security definer set search_path = pg_temp as $$
+  select r.destination_facility_id, count(*)::int
+  from transfuser.patient_case c
+  join transfuser.ems_response r on r.id = c.master_response_id
+  join transfuser_phi.response_identifier i on i.response_id = r.id
+  where r.destination_facility_id is not null and i.pcr_number is not null and i.incident_number is not null
+    and transfuser.can_write_facility(r.destination_facility_id)
+    and not exists (select 1 from transfuser.hospital_encounter e where e.case_id = c.id)
+  group by r.destination_facility_id
+$$;
+revoke execute on function transfuser_phi.followup_hospitals() from public;
+grant execute on function transfuser_phi.followup_hospitals() to transfuser_app;
+
 -- Find PCRs to link by an exact PCR number, incident number or registry number, across agencies. The search is logged.
 create function transfuser_phi.find_link_candidates(p_response uuid, p_number text) returns uuid[]
 language plpgsql security definer set search_path = pg_temp as $$
@@ -763,3 +781,4 @@ grant execute on function transfuser_phi.set_encounter_identifier(uuid, text, te
 grant execute on function transfuser_phi.get_case_identifiers(uuid) to transfuser_app;
 grant execute on function transfuser_phi.find_link_candidates(uuid, text) to transfuser_app;
 grant execute on function transfuser_phi.followup_candidates(uuid) to transfuser_app;
+grant execute on function transfuser_phi.followup_hospitals() to transfuser_app;
