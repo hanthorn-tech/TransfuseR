@@ -17,6 +17,7 @@ csv('facilities.csv', fh, [
   fac('Hospital', 'Test General Hospital', 'TESTH0001', 'Trauma Center Level 2\nPediatric Center', 'Testville', 'GA', '33.1,-84.2'),
   fac('Hospital', 'Test Mercy Hospital', 'TESTH0002', '', 'Sampleton', 'AL', '33.2,-86.8'),
   fac('Hospital', 'Other Hospital Alabama', 'TESTH0003', '', '', '', ''),
+  fac('Freestanding Emergency Department', 'Test Freestanding ED', 'TESTE0001', '', 'Testville', 'GA', '33.1,-84.25'),
   fac('Nursing Home', 'Test Nursing Home', 'TESTN0001', '', 'Testville', 'GA', '33.1,-84.3'),
 ]);
 
@@ -53,7 +54,7 @@ csv('eso/medications.csv', med, [
 ]);
 const tr = ['eRecord.01', 'treatment_03', 'treatment_04', 'treatment_05', 'treatment_06', 'treatment_07', 'treatment_08', 'treatment_09', 'treatment_10', 'treatment_11', 'treatment_12', 'treatment_13', 'treatment_14'];
 const t = (r, time, code) => [r, time, '9,923,001', code, '', '1', '9,923,003', '', '9,916,001', '9,905,007', '', '', ''];
-csv('eso/treatment.csv', tr, [t(R[0], '02/02/2024 19:40:00', '116,859,006'), t(R[0], '02/02/2024 19:10:00', '392,230,005'), t(R[1], '06/04/2026 23:12:00', '116,859,006')]);
+csv('eso/treatment.csv', tr, [t(R[0], '02/02/2024 19:40:00', '116,859,006'), t(R[0], '02/02/2024 19:10:00', '392,230,005'), t(R[1], '06/04/2026 23:12:00', '116,859,006'), t(R[2], '', '386,053,000')]);   // a procedure with no time
 csv('eso/airway.csv', ['eRecord.01', 'eAirway.01', 'eAirway.02', 'eAirway.03', 'eAirway.04', 'eAirway.05', 'eAirway.06', 'eAirway.08', 'eAirway.09', 'eAirway.10', 'eAirway.11'],
   [[R[1], '4,001,005', '2026-06-04 23:20:00.0', '4,003,013', '4,004,001', '23', '4,006,005', '', '', '', ''], [R[1], '4,001,005', '2026-06-04 23:20:00.0', '4,003,013', '4,004,001', '23', '4,006,005', '', '', '', '']]);
 csv('eso/arrest.csv', ['eRecord.01', 'eArrest.01', 'eArrest.02', 'eArrest.03', 'eArrest.04', 'eArrest.07', 'eArrest.09', 'eArrest.11', 'eArrest.12', 'eArrest.17', 'eArrest.18'],

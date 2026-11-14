@@ -174,7 +174,7 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log
 
   res <- P$response
   stats <- c(records = nrow(res), added = 0L, existing = 0L, failed = 0L)
-  problems <- character(); no_agency <- character(); unplaced <- 0L; filled <- character()
+  problems <- character(); no_agency <- character(); unplaced <- 0L; filled <- character(); other_state <- character()
   split_by <- function(kind) { d <- P[[kind]]; if (is.null(d)) NULL else split(d, d[["eRecord.01"]]) }
   kinds <- c("patient", "impression", "conditions", "current_medications", "allergies", "vitals", "medications", "treatment", "airway", "arrest")
   kid <- stats::setNames(lapply(kinds, split_by), kinds)
@@ -189,8 +189,13 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log
     rec_added <- added * 0L; rec_state <- ""
     begin()
     ok <- tryCatch({
-      st <- tf_code(row[["dAgency.04"]]); sid <- row[["dAgency.01"]]
+      st <- tf_code(row[["dAgency.04"]]); if (!is.na(st) && grepl("^[0-9]$", st)) st <- paste0("0", st); sid <- row[["dAgency.01"]]
       ag <- DBI::dbGetQuery(con, "select id, transfuser.agency_zone(id) as zone from transfuser.agency where state = $1 and state_agency_id = $2 and is_demo = $3::boolean", params = list(st, sid, dflag))
+      if (!nrow(ag)) {
+        # Mutual aid across a state line: the record can carry the other state. The agency is then the only one with that state ID.
+        ag <- DBI::dbGetQuery(con, "select id, transfuser.agency_zone(id) as zone from transfuser.agency where state_agency_id = $1 and is_demo = $2::boolean", params = list(sid, dflag))
+        if (nrow(ag) == 1) other_state <- c(other_state, sprintf("%s (state %s on the record)", substr(rec, 1, 8), st)) else ag <- ag[0, ]
+      }
       if (!nrow(ag)) { no_agency <- union(no_agency, paste(st, sid)); stop("the agency is not in TransfuseR: load the state agency list first") }
       zone <- ag$zone
 
@@ -245,7 +250,7 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log
         if (existing && !is.null(natural[[table]])) {
           k <- natural[[table]]
           w <- paste(sprintf("%s is not distinct from $%d::%s", k, seq_along(k) + 1, vapply(k, function(c) cast_of(table, c), "")), collapse = " and ")
-          n <- DBI::dbGetQuery(con, sprintf("select count(*) n from transfuser.%s where response_id = $1::uuid and %s", table, w), params = c(list(id), unname(as.list(values[k]))))$n
+          n <- DBI::dbGetQuery(con, sprintf("select count(*) n from transfuser.%s where response_id = $1::uuid and %s", table, w), params = c(list(id), unname(lapply(k, function(c) if (is.null(values[[c]])) NA_character_ else values[[c]]))))$n
           if (n > 0) return(invisible())
         }
         eso_insert(con, table, values, types[[table]]); rec_added[[table]] <<- rec_added[[table]] + 1L
@@ -288,7 +293,7 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log
     records = as.list(stats), rows_read = prep$report$rows_read, items_after_cleaning = prep$report$items,
     child_rows_added = as.list(added), conflicts = prep$report$conflicts,
     ignored_columns = prep$report$ignored_columns[vapply(prep$report$ignored_columns, length, 1L) > 0],
-    missing_files = as.list(raw$notes), unit_notified_taken_from_another_time = as.list(filled), agencies_not_found = as.list(no_agency), destinations_not_matched = unplaced,
+    missing_files = as.list(raw$notes), unit_notified_taken_from_another_time = as.list(filled), agency_found_by_state_id_only = as.list(other_state), agencies_not_found = as.list(no_agency), destinations_not_matched = unplaced,
     codes_not_in_list = if (nrow(unlisted)) lapply(split(unlisted, unlisted$set), function(d) stats::setNames(as.list(d$uses), d$code)) else list(),
     problems = as.list(problems), dry_run = dry_run, seconds = round(as.numeric(difftime(Sys.time(), started, units = "secs")), 1))
   if (!dry_run) {

@@ -1,11 +1,14 @@
-# Import of the state EMS agency list and hospital list (the NEMSIS state data set files of a state).
+# Import of the state EMS agency list and facility list (the NEMSIS state data set files of a state).
 #
 #   Rscript r/import/run.R lists <agencies.csv> <facilities.csv> --user <username> [--state GA] [--dry-run]
 #
-# Agencies: every row (Unique State ID, Number, Name). Hospitals: only rows of type Hospital. Running it again
+# Agencies: every row (Unique State ID, Number, Name). Facilities: only hospitals and free-standing emergency
+# departments, the places a patient is taken to. Running it again
 # updates names and addresses and never makes a second copy: an agency is found by its state ID, a hospital by its
 # state location code. Records an Admin has changed by hand elsewhere (the program fields) are not touched.
 
+# The facility types that are loaded (dFacility.01), by the name the state list uses.
+TF_FACILITY_TYPES <- c(Hospital = "1701005", "Freestanding Emergency Department" = "1701021")
 TF_STATE_ZONES <- c(AL = "1027007", FL = "1027005", GA = "1027005", NC = "1027005", SC = "1027005", TN = "1027007")
 
 # Eastern or Central by position where a state straddles the line (longitude west of the line is Central).
@@ -57,9 +60,9 @@ import_state_lists <- function(con, agencies_csv, facilities_csv, state = "GA", 
       params = list(state_code, a[["Unique State ID"]][i], a[["Number"]][i], a[["Name"]][i], unname(TF_STATE_ZONES[state]), dflag))
     after <- DBI::dbGetQuery(con, "select count(*) n from transfuser.agency where state = $1 and is_demo = $2::boolean", params = list(state_code, dflag))$n
 
-    # ---- hospitals (only)
+    # ---- hospitals and free-standing emergency departments (no nursing homes, dialysis centers, ...)
     f <- read_state_csv(facilities_csv)
-    f <- f[f[["Type"]] %in% "Hospital" & !is.na(f[["Location Code"]]) & !is.na(f[["Name"]]), , drop = FALSE]
+    f <- f[f[["Type"]] %in% names(TF_FACILITY_TYPES) & !is.na(f[["Location Code"]]) & !is.na(f[["Name"]]), , drop = FALSE]
     f <- f[!duplicated(f[["Location Code"]]), , drop = FALSE]
     names_to_abbr <- stats::setNames(st$abbr, st$label)
     f$State[is.na(f$State)] <- vapply(f$Name[is.na(f$State)], tf_state_from_name, "", states = names_to_abbr)
@@ -84,14 +87,14 @@ import_state_lists <- function(con, agencies_csv, facilities_csv, state = "GA", 
         updated <- updated + 1L
       } else {
         id <- DBI::dbGetQuery(con, "insert into transfuser.facility (name, state, facility_type, designations, address_street, address_city, address_zip, phone, time_zone, daylight_savings, is_demo)
-                                    values ($1, $2, '1701005', $3::text[], $4, $5, $6, $7, $8, '9923003', $9::boolean) returning id",
-                              params = list(f$Name[i], sc, desig, street, f$City[i], f[["ZIP Code"]][i], phone, zone[i], dflag))$id
+                                    values ($1, $2, $10, $3::text[], $4, $5, $6, $7, $8, '9923003', $9::boolean) returning id",
+                              params = list(f$Name[i], sc, desig, street, f$City[i], f[["ZIP Code"]][i], phone, zone[i], dflag, unname(TF_FACILITY_TYPES[f$Type[i]])))$id
         DBI::dbExecute(con, "insert into transfuser.facility_location_code (facility_id, state, code, is_demo) values ($1::uuid, $2, $3, $4::boolean)", params = list(id, state_code, f[["Location Code"]][i], dflag))
         added <- added + 1L
       }
     }
     list(state = state, agencies_in_file = nrow(a), agencies_added = after - before, agencies_updated = nrow(a) - (after - before),
-         hospitals_in_file = nrow(f), hospitals_added = added, hospitals_updated = updated,
+         facilities_in_file = nrow(f), facilities_added = added, facilities_updated = updated,
          hospital_designations_not_in_nemsis_list = as.list(unmapped), dry_run = dry_run)
   }, error = function(e) { try(DBI::dbRollback(con), silent = TRUE); stop(e) })
   if (dry_run) DBI::dbRollback(con) else DBI::dbCommit(con)

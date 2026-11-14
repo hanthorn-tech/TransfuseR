@@ -20,13 +20,14 @@ check "dry run adds 2 agencies in its report" "$(echo "$out" | json "j['agencies
 check "dry run changes nothing" "$(sql "select count(*) from transfuser.agency where state_agency_id like 'T-%'")" 0
 out=$(scripts/import.sh lists "$tmp/agencies.csv" "$tmp/facilities.csv" --demo 2>&1)
 check "agencies added" "$(echo "$out" | json "j['agencies_added']")" 2
-check "only hospitals are added (3 of 4 rows)" "$(echo "$out" | json "j['hospitals_added']")" 3
+check "hospitals and free-standing EDs are added, a nursing home is not (4 of 5 rows)" "$(echo "$out" | json "j['facilities_added']")" 4
 check "the hospital without a state takes it from its name" "$(sql "select state from transfuser.facility where name = 'Other Hospital Alabama' and is_demo")" 01
 check "a hospital west of the line is on Central time" "$(sql "select time_zone from transfuser.facility where name = 'Test Mercy Hospital'")" 1027007
+check "a free-standing emergency department is typed as one" "$(sql "select facility_type from transfuser.facility where name = 'Test Freestanding ED'")" 1701021
 check "designations are matched to the NEMSIS list" "$(sql "select array_length(designations, 1) from transfuser.facility where name = 'Test General Hospital'")" 2
 out=$(scripts/import.sh lists "$tmp/agencies.csv" "$tmp/facilities.csv" --demo 2>&1)
-check "a second run adds nothing" "$(echo "$out" | json "j['agencies_added'] + j['hospitals_added']")" 0
-check "and makes no second copy" "$(sql "select count(*) from transfuser.facility where is_demo and name like 'Test %'")" 2
+check "a second run adds nothing" "$(echo "$out" | json "j['agencies_added'] + j['facilities_added']")" 0
+check "and makes no second copy" "$(sql "select count(*) from transfuser.facility where is_demo and name like 'Test %'")" 3
 
 echo "ESO export"
 out=$(scripts/import.sh eso "$tmp/eso" --demo --dry-run 2>&1)
@@ -82,9 +83,8 @@ check "a demo Admin cannot read PCR numbers of other agencies" "$(as_user "$demo
 check "a demo account's new record is demo, whatever the form sends" "$(as_user "$demo" "insert into transfuser.agency (state, state_agency_id, name, time_zone, is_demo) values ('13', 'T-999', 'Test Made By Demo', '1027005', false) returning is_demo")" t
 check "an Admin names a code outside the list and puts it on the list" "$(as_user "$demo" "select transfuser.set_unlisted_code('list.Medication', '99999999', 'Test drug', true)" >/dev/null; sql "select label || ':' || category || ':' || active from transfuser.choice_option where set_code = 'list.Medication' and code = '99999999'")" "Test drug:added:true"
 check "a code that is on the list can no longer be renamed this way" "$(as_user "$demo" "select transfuser.set_unlisted_code('list.Medication', '6960', 'x', true)" 2>&1 | grep -c 'not waiting')" 1
-sql "insert into transfuser.app_user (username, oidc_subject) values ('t-signed-in', 'test-subject')" >/dev/null
-check "a real user who has signed in is never removed" "$(sql "delete from transfuser.app_user where username = 't-signed-in'" 2>&1 | grep -c 'never removed')" 1
-sql "update transfuser.app_user set is_demo = true where username = 't-signed-in'; delete from transfuser.app_user where username = 't-signed-in'" >/dev/null
+# One statement, so the failed delete takes the made-up user with it.
+check "a real user who has signed in is never removed" "$(sql "insert into transfuser.app_user (username, oidc_subject) values ('t-signed-in', 'test-subject'); delete from transfuser.app_user where username = 't-signed-in'" 2>&1 | grep -c 'never removed')" 1
 sql "delete from transfuser.agency where state_agency_id = 'T-999'" >/dev/null
 cleanup
 echo "importers: $pass passed, $fail failed"

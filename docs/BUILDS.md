@@ -3,6 +3,15 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261114.2
+
+- **Free-standing emergency departments are loaded with the state hospital list**, because patients are taken to them
+  (type Hospital and type Freestanding Emergency Department; other facility types are still left out).
+- **Mutual aid across a state line.** A PCR whose record carries the other state is matched to its agency by the
+  agency's state ID when only one agency has it, and is listed in the import report. A one-digit state code (a lost
+  leading zero) is read as two digits.
+- **Fixed:** importing a file again failed for PCRs that had a child row with no time (a procedure, for example).
+
 ## 0.0.1 build 20261114.1
 
 - **Demo and real data never mix.** A demo account sees only demo records; every other account never sees them, and a

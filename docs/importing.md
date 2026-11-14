@@ -15,8 +15,8 @@ imports and their results under **Admin, Codes outside the lists**.
 ## State lists
 
 The state agency list (Unique State ID, Number, Name) and the state facility list (the NEMSIS state data set files).
-Every agency is loaded. Only facilities of type **Hospital** are loaded, with their state location code, address,
-phone and designations. A hospital the list gives no state (for example "Other Hospital Alabama") takes the state from
+Every agency is loaded. Only facilities of type **Hospital** and **Freestanding Emergency Department** are loaded (the places a patient is taken to), with their state location code, address,
+phone and designations. A facility the list gives no state (for example "Other Hospital Alabama") takes the state from
 its name. Time zones are set from the state, and from the position for a state with two zones (Tennessee, Florida);
 an Admin can change one. Running it again updates names and addresses and never makes a second copy.
 
@@ -42,6 +42,8 @@ time, supplier FIN) are read from the custom elements `eMedications.905` to `eMe
   date formats, and the rows a join repeats (a patient file with one row for every vital sign, for example) are reduced
   to one item each. Where one item still has two different values the first is kept and the count is reported. Values
   that may repeat in NEMSIS (complications, race, history codes, CPR types) are kept as sets.
+- **Agency.** An agency is found by its state and state ID. A PCR can carry the other state when a unit gave mutual aid across a
+  state line; the agency is then the only one with that state ID, and the PCR is listed in the report.
 - **Times.** A file carries no time zone. Times are read as local time in the time zone of the record's agency, then
   stored as instants, so an agency in another state is read in its own zone.
 - **Record ID.** The record ID of the source (eRecord.01) is kept as the PCR number, and the system that issued it is
