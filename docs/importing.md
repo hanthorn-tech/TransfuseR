@@ -65,7 +65,9 @@ time, supplier FIN) are read from the custom elements `eMedications.905` to `eMe
   reports, and can be trended by code. An Admin can name it and put it on the list under **Admin, Codes outside the
   lists**; every record that used it is then counted on its own.
 - **Never overwrites.** A PCR that is already there (same agency, same PCR number) keeps what it has: only empty fields
-  are filled, and vitals, medications and the rest that are not there yet are added. Importing the same files again
+  are filled, and vitals, medications, blood units and the rest are added only to a table that has none for that PCR yet, so a
+  correction made in TransfuseR is never undone or doubled by importing again. To correct a PCR that was imported, change it in
+  TransfuseR. Importing the same files again
   changes nothing, and a later export that adds the destination fills it in.
 - **One PCR at a time.** Each PCR is saved on its own; one that cannot be saved (for example, no time at all) is reported
   and the others go ahead.

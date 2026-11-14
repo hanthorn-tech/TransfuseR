@@ -179,9 +179,7 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log
   kinds <- c("patient", "impression", "conditions", "current_medications", "allergies", "vitals", "medications", "treatment", "airway", "arrest")
   kid <- stats::setNames(lapply(kinds, split_by), kinds)
   added <- c(vital_sign = 0L, medication_administered = 0L, transfusion = 0L, procedure_performed = 0L, airway_management = 0L, cardiac_arrest = 0L)
-  natural <- list(vital_sign = "taken_at", procedure_performed = c("performed_at", "procedure_code"), medication_administered = c("administered_at", "medication_code"),
-                  transfusion = c("started_at", "product_code"), airway_management = c("confirmed_at", "device"))
-  cast_of <- function(table, col) { t <- types[[table]][[col]]; if (t == "_text") "text[]" else if (t == "int4") "integer" else if (t == "bool") "boolean" else t }
+    cast_of <- function(table, col) { t <- types[[table]][[col]]; if (t == "_text") "text[]" else if (t == "int4") "integer" else if (t == "bool") "boolean" else t }
   vals_of <- function(row, kind, table, zone) eso_values(as.list(row), tg[tg$kind == kind & tg$table == table, ], zone)
 
   for (r in seq_len(nrow(res))) {
@@ -245,13 +243,14 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log
         rec_state <- "added"
       }
 
+      # A PCR that is already there keeps what it has: rows of vitals, medications, blood units and the rest are added only to a table
+      # that has none for this PCR yet. A row that someone corrected in TransfuseR is never added again from the export.
+      has_rows <- list()
       add_child <- function(table, values) {
         values$response_id <- id
-        if (existing && !is.null(natural[[table]])) {
-          k <- natural[[table]]
-          w <- paste(sprintf("%s is not distinct from $%d::%s", k, seq_along(k) + 1, vapply(k, function(c) cast_of(table, c), "")), collapse = " and ")
-          n <- DBI::dbGetQuery(con, sprintf("select count(*) n from transfuser.%s where response_id = $1::uuid and %s", table, w), params = c(list(id), unname(lapply(k, function(c) if (is.null(values[[c]])) NA_character_ else values[[c]]))))$n
-          if (n > 0) return(invisible())
+        if (existing) {
+          if (is.null(has_rows[[table]])) has_rows[[table]] <<- DBI::dbGetQuery(con, sprintf("select count(*) n from transfuser.%s where response_id = $1::uuid", table), params = list(id))$n > 0
+          if (isTRUE(has_rows[[table]])) return(invisible())
         }
         eso_insert(con, table, values, types[[table]]); rec_added[[table]] <<- rec_added[[table]] + 1L
       }

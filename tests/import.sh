@@ -67,6 +67,10 @@ out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
 check "nothing is added" "$(echo "$out" | json "(j['records']['added'], j['records']['existing'])")" "(0, 3)"
 check "and no child row either" "$(echo "$out" | json "sum(j['child_rows_added'].values())")" 0
 check "counts are the same" "$(sql "select (select count(*) from transfuser.ems_response where is_demo) || ',' || (select count(*) from transfuser.vital_sign where is_demo) || ',' || (select count(*) from transfuser.transfusion where is_demo) || ',' || (select count(*) from transfuser.medication_administered where is_demo) || ',' || (select count(*) from transfuser.procedure_performed where is_demo)")" "$before"
+# A unit that was corrected in TransfuseR is not added again from the export (the product is part of what was corrected).
+sql "update transfuser.transfusion t set product_code = '116861002' from transfuser.ems_response r join transfuser.agency a on a.id = r.agency_id where t.response_id = r.id and a.state_agency_id = 'T-001' and t.product_code = '33389009'" >/dev/null
+out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
+check "a corrected unit is not added again" "$(sql "select count(*) from transfuser.transfusion t join transfuser.ems_response r on r.id = t.response_id join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'T-001'")" 2
 # A later export brings the destination: it fills the empty field and never overwrites the one already there.
 sed -i 's/NOT-A-HOSPITAL/TESTH0002/; s/,TESTH0001$/,TESTH0002/' "$tmp/eso/response.csv"
 out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)

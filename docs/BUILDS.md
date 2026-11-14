@@ -3,6 +3,12 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.1.0 build 20261114.12
+
+- **Importing again never doubles a corrected unit.** A PCR that is already there gets rows of vitals, medications, blood units and the
+  rest only in a table that has none for it yet, so a correction made in TransfuseR (for example a blood product that was
+  documented wrongly) is not added again from the export.
+
 ## 0.1.0 build 20261114.11 — the first release
 
 TransfuseR 0.1.0 brings together the work of builds 0.0.1 build 20261113.1 to 20261114.10:
