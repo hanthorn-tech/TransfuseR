@@ -70,6 +70,7 @@ stakeholder_data <- function(d, audience, scope, period, sections = character(0)
 
   list(audience = audience, audience_label = REPORT_AUDIENCES[[audience]], scope = scope, scope_label = scope_label, period = period,
        sections = intersect(names(REPORT_SECTIONS), sections),
+       measures = if (audience %in% c("agency", "state", "system")) measure_totals(program_measures(d, agency_ids, from, to)) else NULL,
        data = out, cases = case_table(out), monthly = m, inventory = inventory_summary(inv, given), inventory_rows = inv, units_given = given)
 }
 

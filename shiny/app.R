@@ -184,7 +184,9 @@ LAUNCHER_STATS <- c("Transfusion Timelines" = "stat_timelines", "Agency Timeline
   "Sex Split" = "stat_sex", "Race & Ethnicity Distribution" = "stat_race", "Time of Day" = "stat_hour", "Day of Week" = "stat_day",
   "External Cause of Injury (Trauma Subtypes)" = "stat_injury", "Primary Clinical Impression" = "stat_impression",
   "Prehospital Transfusion Geospatial Performance Map" = "stat_zips", "SEMSTAR Prehospital Patient Registry" = "stat_registry",
-  "Survival After Hospital Arrival" = "stat_survival", "ED Disposition" = "stat_ed")
+  "Survival After Hospital Arrival" = "stat_survival", "ED Disposition" = "stat_ed",
+  "Blood Stewardship" = "stat_m_stewardship", "% Administered" = "stat_m_pct_administered", "PHBT per Call" = "stat_m_per_call",
+  "PHBT per 911 Call" = "stat_m_per_911", "PHBT per Transport" = "stat_m_per_transport", "PHBT per Patient Contact" = "stat_m_per_contact")
 launcher <- function(title, desc, icon_name, content, footer = NULL, lazy = FALSE) {
   card(class = "launcher-card", full_screen = TRUE,
     card_header(div(class = "d-flex justify-content-between align-items-center w-100", span(strong(title)),
@@ -300,6 +302,21 @@ ui <- function(request) {
           chart("plot_survival", "500px"), "Share of patients with a known status at each time point, from the hospital follow-up records you can see."),
         launcher("ED Disposition", "Where patients went from the emergency department (SEMSTAR core 73-79).", "bed-pulse", chart("plot_dispo", "500px"))),
       card(card_header("Transfusion reactions in the first 24 hours"), tableOutput("reactions"))),
+
+    nav_panel("Program Measures",
+      p(class = "text-muted px-1", "Program measures that are not SEMSTAR metrics. They use the monthly program reports (units received and returned, and the call, scene, transport and patient contact volumes) with the units and patients counted from the PCRs. A month that lacks a figure shows nothing for the measures that need it."),
+      div(class = "launcher-grid",
+      tagList(
+        launcher("Blood Stewardship", "(Administered + returned) / received.", "scale-balanced", chart("plot_m_stewardship"), "Units used or returned, as a share of the units received."),
+        launcher("% Administered", "Administered / received.", "syringe", chart("plot_m_pct_administered"), "The share of the units received that were given to patients.")),
+      tagList(
+        launcher("PHBT per Call", "Patients given blood per 1,000 EMS responses.", "truck-medical", chart("plot_m_per_call"), "Uses the total EMS responses of the monthly report."),
+        launcher("PHBT per 911 Call", "Patients given blood per 1,000 scene responses.", "phone-volume", chart("plot_m_per_911"), "Uses the EMS scene responses of the monthly report.")),
+      tagList(
+        launcher("PHBT per Transport", "Patients given blood per 1,000 patient transports.", "truck-arrow-right", chart("plot_m_per_transport"), "Uses the EMS patient transport volume of the monthly report."),
+        launcher("PHBT per Patient Contact", "Patients given blood per 1,000 patient contacts.", "user-injured", chart("plot_m_per_contact"), "Uses the EMS patient contact volume of the monthly report."))),
+      card(card_header("Program measures for the selected agency and dates"), card_body(fillable = FALSE, tableOutput("measure_table"),
+        p(class = "text-muted small", "Rates are patients given blood per 1,000. Months without the needed figure are left out of that rate. Administered is counted from the PCRs; received and returned come from the monthly inventory.")))),
 
     nav_panel("SEMSTAR Metrics",
       navset_card_tab(
@@ -507,6 +524,28 @@ server <- function(input, output, session) {
   stat_out("stat_registry", function(df) c(nz(nrow(df)), "patients in the registry"))
   stat_out("stat_survival", function(d) { e <- d$encounters; k <- e$alive_30d %in% c("yes", "no"); c(if (any(k)) pct(mean(e$alive_30d[k] == "yes")) else "—", "alive at 30 days") }, source = dat)
   stat_out("stat_ed", function(d) c(nz(nrow(d$encounters)), "hospital follow-up records"), source = dat)
+
+  # ------------------------------------------------ program measures (not SEMSTAR)
+  measures <- reactive({
+    req(raw(), input$filter_agency, input$filter_date)
+    d <- raw()
+    ids <- if (identical(input$filter_agency, "all")) NULL else d$agencies$id[d$agencies$name == input$filter_agency]
+    program_measures(d, ids, input$filter_date[1], input$filter_date[2])
+  })
+  for (k in names(PROGRAM_MEASURES)) local({
+    key <- k
+    output[[paste0("plot_m_", key)]] <- renderPlotly({
+      plot <- chart_measure(measures(), key)
+      validate(need(!is.null(plot), "No month has the monthly figures this measure needs. Enter them on the monthly program report."))
+      gg(function() plot, tooltip = "text")
+    })
+    outputOptions(output, paste0("plot_m_", key), suspendWhenHidden = TRUE)
+    stat_out(paste0("stat_m_", key), function(x) {
+      t <- measure_totals(x); t <- t[nrow(t), ]
+      c(fmt_measure(t[[key]], key), if (key %in% c("stewardship", "pct_administered")) "of units received" else "patients per 1,000")
+    }, source = measures)
+  })
+  output$measure_table <- renderTable({ t <- measure_totals(measures()); validate(need(!is.null(t) && nrow(t) > 0, "No monthly program report in this selection.")); measure_table(t) }, striped = TRUE, align = "lrrrrrrrrrr")
 
   # ---------------------------------------------------------------- KPIs
   text_out <- function(id, make) { output[[id]] <- renderText(make(df_filtered())); outputOptions(output, id, suspendWhenHidden = FALSE) }

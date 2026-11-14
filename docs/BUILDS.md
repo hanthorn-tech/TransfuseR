@@ -3,6 +3,15 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261114.7
+
+- **Program measures that are not SEMSTAR metrics**, on a new dashboard tab (and in the stakeholder PDF report for agency,
+  state and system reports): blood stewardship ((administered + returned) / received), % administered (administered /
+  received), and patients given blood per 1,000 EMS responses, scene (911) responses, patient transports and patient
+  contacts. Units given and patients are counted from the PCRs; received, returned and the volumes come from the monthly
+  program reports. A month that lacks a figure shows nothing for the measures that need it, and is left out of the
+  period rates. The figures follow the dashboard's agency and date filters.
+
 ## 0.0.1 build 20261114.6
 
 - **Service area size and population on the monthly report fill themselves in.** A new monthly report starts with the

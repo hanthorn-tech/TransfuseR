@@ -312,6 +312,19 @@ let temporaryPassword = '';
   check('The trauma vs. medical chart is drawn', await full.locator('.js-plotly-plot .pielayer .slice').count() === 2);
   await close();
 
+  await tab('Program Measures');
+  check('Program measures: six tiles, none of them a SEMSTAR metric', await dash.locator('.tab-pane[data-value="Program Measures"] .launcher-card').count() === 6);
+  full = await open('Blood Stewardship');
+  await full.locator('.js-plotly-plot .plot-container').waitFor({ timeout: 30000 });
+  check('The blood stewardship chart plots a line for the months with figures', await full.locator('.js-plotly-plot .scatterlayer .trace').count() >= 1);
+  await close();
+  full = await open('PHBT per Transport');
+  await full.locator('.js-plotly-plot .plot-container').waitFor({ timeout: 30000 });
+  check('The PHBT per transport chart is drawn', await full.locator('.js-plotly-plot .scatterlayer .trace').count() >= 1);
+  await close();
+  await dash.locator('#measure_table table').waitFor({ timeout: 30000 });
+  check('The measures table lists the six measures', /PHBT per 911 call/i.test(await dash.locator('#measure_table').innerText()) && /Blood stewardship/i.test(await dash.locator('#measure_table').innerText()));
+
   await tab('Geospatial Heat Map');
   const mapPane = dash.locator('.tab-pane[data-value="Geospatial Heat Map"]');
   await mapPane.locator('.js-plotly-plot .mapboxgl-canvas').waitFor({ timeout: 45000 });
