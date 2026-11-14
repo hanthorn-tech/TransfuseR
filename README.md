@@ -125,6 +125,10 @@ The state agency and hospital lists and a CSV export from another EMS record sys
 other service: `scripts/import.sh`, described in [docs/importing.md](docs/importing.md). Demo records and real records are kept
 apart: a demo account sees only demo records, and everyone else never sees them.
 
+## License
+
+MIT. See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 ## Screen sizes
 
 The web application and the dashboard adapt to a phone, a tablet or small desktop, and a wide desktop or TV.

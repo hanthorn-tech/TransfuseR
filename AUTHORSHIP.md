@@ -54,6 +54,10 @@ The author is responsible for the project's requirements, final design decisions
 
 **This repository contains no real patient data.** All demonstration and test data are synthetic and marked `DEMO`.
 
+## License
+
+TransfuseR is released under the MIT License (`LICENSE`). Notices that third-party components ask for are in `THIRD-PARTY-NOTICES.md`.
+
 ## Technologies
 
 | Part | Technology | Version | License |
@@ -95,7 +99,8 @@ Versions are those in use at the build named in `VERSION`.
   documentation rules.
 - **NTDS** 2027 Admissions Data Dictionary and **ITDX** 2026 Data Dictionary. Hospital follow-up elements.
 - **US Census Bureau** 2024 Gazetteer, ZIP Code Tabulation Areas. ZIP code centroids for the heat map.
-- **OpenStreetMap.** Map tiles shown behind the heat map.
+- **OpenStreetMap.** Map tiles shown behind the heat map and in the PDF reports. Map data (c) OpenStreetMap contributors (ODbL).
+- **USGS GNIS** place names and the **US Census Bureau** county list. Scene city and county codes shown as names (public domain).
 - **ISBT 128** (ICCBBA) facility identification numbers and the **FDA** blood establishment registration. How blood
   suppliers are identified in the supplier directory.
 - **ANSI state codes** (INCITS 38). State values, as used by NEMSIS.

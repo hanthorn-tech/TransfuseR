@@ -3,6 +3,11 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.1.0 build 20261114.13
+
+- **MIT License** (`LICENSE`), `THIRD-PARTY-NOTICES.md`, the font license beside the bundled font files, and release notes for 0.1.0
+  (`docs/RELEASE-0.1.0.md`).
+
 ## 0.1.0 build 20261114.12
 
 - **Importing again never doubles a corrected unit.** A PCR that is already there gets rows of vitals, medications, blood units and the
