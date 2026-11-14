@@ -114,7 +114,7 @@ case_table <- function(d, r = prepare_responses(d), centroids = zip_centroids())
     TXA_Given = given("tranexamic|TXA"), Calcium_Given = given("calcium"),
     SBP = sbp, DBP = dbp, HR = hr, MAP = map_of(sbp, dbp), SpO2 = vital(FALSE, "spo2"), RR = vital(FALSE, "resp_rate"), AVPU = avpu,
     ShockIndex = si, InitialSI = initial_si, SBP_Post = sbp_post, HR_Post = hr_post, MAP_Post = map_of(sbp_post, dbp_post), ShockIndex_Post = si_post, DeltaSI = si_post - si,
-    SceneZIP = zip, City = text_or(col("incident_city"), ""), County = text_or(col("incident_county"), ""),
+    SceneZIP = zip, City = place_name(text_or(col("incident_city"), "")), County = county_name(text_or(col("incident_county"), "")),
     Lat = centroids$lat[where], Lon = centroids$lon[where],
     InjuryCause = injury_group, PrimarySymptom = text_or(col("impression"), "Not Specified"), CardiacArrest = arrest,
     Etiology = etiology, Cohort = classify_cohort(sbp, hr, arrest), TXA_Eligible = etiology == "Trauma",

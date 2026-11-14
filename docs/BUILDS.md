@@ -3,6 +3,14 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261114.10
+
+- **Scene cities and counties are names in the reports and on the dashboard.** NEMSIS stores the scene city as a USGS place code
+  (eScene.17) and the county as a Census FIPS code (eScene.21), as an import brings them. The PDF reports, the dashboard map and
+  the scene table now show "Macon" and "Bibb County". The lookup tables are `r/data/places.csv` (Georgia and Alabama) and
+  `r/data/counties.csv`; `scripts/build-places.sh` rebuilds them from the public USGS and Census lists and can add more states.
+  A code that is not in the table is left out, never printed as a number.
+
 ## 0.0.1 build 20261114.9
 
 - **The new hospital follow-up form offers only hospitals that have a patient waiting** (a patient the transporting unit's PCR

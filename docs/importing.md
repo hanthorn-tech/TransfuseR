@@ -48,6 +48,8 @@ time, supplier FIN) are read from the custom elements `eMedications.905` to `eMe
   that may repeat in NEMSIS (complications, race, history codes, CPR types) are kept as sets.
 - **Agency.** An agency is found by its state and state ID. A PCR can carry the other state when a unit gave mutual aid across a
   state line; the agency is then the only one with that state ID, and the PCR is listed in the report.
+- **Places.** The scene city and county come as codes (a USGS place code, a Census county code) and are kept as they are; the reports
+  show their names (`r/data/places.csv`, `r/data/counties.csv`, rebuilt with `scripts/build-places.sh` for more states).
 - **Times.** A file carries no time zone. Times are read as local time in the time zone of the record's agency, then
   stored as instants, so an agency in another state is read in its own zone.
 - **Record ID.** The record ID of the source (eRecord.01) is kept as the PCR number, and the system that issued it is
