@@ -77,7 +77,7 @@ All six steps were run from a clean clone on empty volumes, and again on the dev
 - Report roll-ups by region and federal region (planned; need a region for each agency).
 - Small-number suppression in reports (planned for a later version, once real counts show what is small).
 - Automated or scheduled sending of reports.
-- Import, export, mobile layout: out of scope for v0.0.1.
+- Import, export, mobile layout: out of scope for v0.1.0.
 
 ## Next
 

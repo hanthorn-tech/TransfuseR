@@ -3249,7 +3249,7 @@
      "label": "Injury Severity Score (ISS)",
      "ui": true,
      "temp": false,
-     "notes": "Per-region ISS and AIS are not in v0.0.1 (SME review pending)."
+     "notes": "Per-region ISS and AIS are not in v0.1.0 (SME review pending)."
     },
     {
      "name": "blood_type",

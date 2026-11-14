@@ -209,7 +209,7 @@ hospital_encounter,case_id,uuid,1,,patient_case,,,,,Patient case,0,,One follow-u
 hospital_encounter,facility_id,uuid,1,,facility,,,,Arrival,Hospital,0,,
 hospital_encounter,ed_arrival_at,timestamptz,,,,,ED/Hospital Arrival Date,NTDS,Arrival,ED/hospital arrival date and time,1,,
 hospital_encounter,initial_weight_kg,numeric,,,,,Initial ED/Hospital Weight,NTDS,Arrival,Initial ED/hospital weight (kg),1,,SEMSTAR core 1.
-hospital_encounter,iss,int,,,,,Locally Calculated ISS,ITDX,Arrival,Injury Severity Score (ISS),1,,Per-region ISS and AIS are not in v0.0.1 (SME review pending).
+hospital_encounter,iss,int,,,,,Locally Calculated ISS,ITDX,Arrival,Injury Severity Score (ISS),1,,Per-region ISS and AIS are not in v0.1.0 (SME review pending).
 hospital_encounter,blood_type,choice,,,,local.abo,,SEMSTAR,Blood bank,Patient blood type (ABO),1,,SEMSTAR expanded 42. Manual entry.
 hospital_encounter,rh_status,choice,,,,local.rh,,SEMSTAR,Blood bank,Patient Rh status,1,,SEMSTAR expanded 43. Manual entry.
 hospital_encounter,antibodies,text,,,,,,SEMSTAR,Blood bank,Antibodies,1,,SEMSTAR expanded 44. Manual entry.

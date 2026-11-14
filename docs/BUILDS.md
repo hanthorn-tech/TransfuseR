@@ -3,6 +3,21 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.1.0 build 20261114.11 — the first release
+
+TransfuseR 0.1.0 brings together the work of builds 0.0.1 build 20261113.1 to 20261114.10:
+
+- EMS, hospital and program data entry on a model-driven PostgreSQL schema with row-level security, identifiers (PHI) held apart
+  and every read and write logged; OIDC sign-in (bundled Keycloak or your own provider); roles and scopes for agencies and hospitals.
+- The SEMSTAR core and expanded metrics, the dashboard, and PDF and on-screen stakeholder reports for a month, a quarter, a year or
+  any run of months, with the program measures that are not SEMSTAR metrics.
+- Importers in plain R: state agency and hospital lists, a CSV export from another EMS record system, and monthly inventory from a
+  blood movement log (`docs/importing.md`). Demo and real data are kept apart in the database.
+- Phone, tablet and wide-screen layouts, and the published container images (`compose.release.yaml`).
+
+Known limits: no independent security review or clinical validation (see `SECURITY.md`); the Windows desktop version is planned
+for a later release; the bundled Keycloak is meant for evaluation and small programs.
+
 ## 0.0.1 build 20261114.10
 
 - **Scene cities and counties are names in the reports and on the dashboard.** NEMSIS stores the scene city as a USGS place code

@@ -323,7 +323,7 @@ Columns marked *temporary* are local fields that are expected to change when NEM
 | `facility_id` | uuid → facility | yes |  |  |  | Hospital |  |
 | `ed_arrival_at` | timestamptz |  | ED/Hospital Arrival Date | NTDS |  | ED/hospital arrival date and time |  |
 | `initial_weight_kg` | numeric |  | Initial ED/Hospital Weight | NTDS |  | Initial ED/hospital weight (kg) | SEMSTAR core 1. |
-| `iss` | int |  | Locally Calculated ISS | ITDX |  | Injury Severity Score (ISS) | Per-region ISS and AIS are not in v0.0.1 (SME review pending). |
+| `iss` | int |  | Locally Calculated ISS | ITDX |  | Injury Severity Score (ISS) | Per-region ISS and AIS are not in v0.1.0 (SME review pending). |
 | `blood_type` | choice |  |  | SEMSTAR | `local.abo` | Patient blood type (ABO) | SEMSTAR expanded 42. Manual entry. |
 | `rh_status` | choice |  |  | SEMSTAR | `local.rh` | Patient Rh status | SEMSTAR expanded 43. Manual entry. |
 | `antibodies` | text |  |  | SEMSTAR |  | Antibodies | SEMSTAR expanded 44. Manual entry. |

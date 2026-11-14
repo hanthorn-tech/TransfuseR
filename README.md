@@ -7,7 +7,9 @@ is given, the hospital outcome of each patient, and the program metrics defined 
 assistants wrote the code under the author's direction. The metrics are those of the SEMSTAR project (Levy MJ, et al., 2026). See [AUTHORSHIP.md](AUTHORSHIP.md) for
 the credit to the SEMSTAR authors, the ethical AI use statement and the technologies and licenses used.
 
-Version 0.0.1 is a proof of concept. All data entry is manual. The current build is in `VERSION`; `docs/BUILDS.md` lists what each build changed.
+Version 0.1.0 is the first release. It runs from Docker (see below), takes data by manual entry or by the importers in plain R (`docs/importing.md`), and
+is meant for evaluation and for programs that will review it with their own privacy and security officers before holding real patient data (see
+[SECURITY.md](SECURITY.md)). The current build is in `VERSION`; `docs/BUILDS.md` lists what each build changed.
 
 ## What it does
 
@@ -78,6 +80,27 @@ Behind a reverse proxy (HTTPS, one host name), set `PUBLIC_WEB_URL`, `PUBLIC_AUT
 `KEYCLOAK_PATH` in `.env` as shown in `.env.example`, and run `make up` again. The proxy sends `/` to the web
 application, `/auth` to the sign-in service and `/dashboard/` (prefix removed, WebSocket allowed) to the dashboard.
 Do not publish the sign-in service's administration paths (`/auth/admin`, `/auth/realms/master`).
+
+## Run it for real (no demo data)
+
+```
+make up                              # the stack, with a first administrator "admin" (a temporary password is printed once)
+scripts/import.sh lists <agencies.csv> <facilities.csv> --user <username>     # your state's agency and hospital lists
+```
+
+Then add people on the Users page, set each agency's PHBT flag on the Admin page, and load data by entry or with the importers
+(`docs/importing.md`). Read [SECURITY.md](SECURITY.md) first.
+
+## Run the published images
+
+Release tags (`v0.1.0`) publish the web and dashboard images to the GitHub Container Registry. To run them instead of
+building from source:
+
+```
+docker compose -f compose.yaml -f compose.release.yaml up -d
+```
+
+Set `TRANSFUSER_VERSION` (for example `0.1.0`) to pin a release.
 
 ## Users, sign-in and passwords
 

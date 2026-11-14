@@ -180,7 +180,7 @@ Each row links a source element to the column that stores it. SEMSTAR metric num
 | ICD-10 Hospital Procedures | Hospital intervention |  | `transfuser.hospital_procedure.category` | SEMSTAR expanded 46-53. |
 | ICD-10 Hospital Procedures | ICD-10-PCS code |  | `transfuser.hospital_procedure.icd10_pcs_code` |  |
 | Initial ED/Hospital Weight | Initial ED/hospital weight (kg) |  | `transfuser.hospital_encounter.initial_weight_kg` | SEMSTAR core 1. |
-| Locally Calculated ISS | Injury Severity Score (ISS) |  | `transfuser.hospital_encounter.iss` | Per-region ISS and AIS are not in v0.0.1 (SME review pending). |
+| Locally Calculated ISS | Injury Severity Score (ISS) |  | `transfuser.hospital_encounter.iss` | Per-region ISS and AIS are not in v0.1.0 (SME review pending). |
 | Packed Red Blood Cells | Packed red blood cells in first 4 hours (mL) |  | `transfuser.hospital_encounter.prbc_4h_ml` | SEMSTAR core 65. |
 | Plasma | Plasma in first 4 hours (mL) |  | `transfuser.hospital_encounter.plasma_4h_ml` | SEMSTAR core 65. |
 | Platelets | Platelets in first 4 hours (mL) |  | `transfuser.hospital_encounter.platelets_4h_ml` | SEMSTAR core 65. |
