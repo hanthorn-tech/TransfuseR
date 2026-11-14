@@ -19,6 +19,18 @@ report_period <- function(type, year, n = 1) {
   list(type = type, from = from, to = to, label = label, title = c(month = "Monthly report", quarter = "Quarterly report", year = "Annual report")[[type]])
 }
 
+#' A period of whole months, such as March to October 2026: from the first day of the first month to the last day of the last.
+report_period_range <- function(from_year, from_month, to_year, to_month) {
+  from <- as.Date(sprintf("%d-%02d-01", as.integer(from_year), as.integer(from_month)))
+  last <- as.Date(sprintf("%d-%02d-01", as.integer(to_year), as.integer(to_month)))
+  if (last < from) stop("The last month is before the first month.")
+  to <- seq(last, by = "month", length.out = 2)[2] - 1
+  label <- if (format(from, "%Y") == format(last, "%Y")) {
+    if (from == last) format(from, "%B %Y") else sprintf("%s to %s", format(from, "%B"), format(last, "%B %Y"))
+  } else sprintf("%s to %s", format(from, "%B %Y"), format(last, "%B %Y"))
+  list(type = "custom", from = from, to = to, label = label, title = "Report for the period")
+}
+
 #' The scopes a user can choose for an audience, from the records they can see: a named vector id -> name.
 report_scopes <- function(d, audience) {
   named <- function(x) stats::setNames(x$id, x$name)

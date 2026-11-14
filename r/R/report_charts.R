@@ -56,11 +56,21 @@ chart_co_therapies <- function(df) {
     ggplot2::scale_fill_manual(values = c("Tranexamic Acid (TXA)" = GREEN, "Intravenous Calcium" = TEAL)) + ggplot2::ylim(0, 100) + tf_theme() +
     ggplot2::labs(x = "EMS Agency", y = "Administration Rate (%)", fill = "Therapy")
 }
-chart_avpu <- function(df) {
-  counts <- as.data.frame(table(AVPU = df$AVPU), responseName = "Count")
-  if (!nrow(counts)) return(NULL)
-  ggplot2::ggplot(counts, ggplot2::aes(AVPU, Count, fill = AVPU)) + ggplot2::geom_col(alpha = 0.85) + ggplot2::scale_fill_brewer(palette = "Set2") + tf_theme() +
-    ggplot2::labs(x = "AVPU Status", y = "Patients")
+#' Patient acuity: the Shock Index (heart rate / systolic pressure) of the first set of vital signs and of the set just before
+#' blood, for each EMS agency. 1.0 or more (dashed line) is the SEMSTAR threshold. Patients without a usable value are counted.
+chart_si_acuity <- function(df) {
+  if (!nrow(df)) return(NULL)
+  long <- rbind(data.frame(Agency = df$Agency, Stage = "First set", SI = df$InitialSI, stringsAsFactors = FALSE),
+                data.frame(Agency = df$Agency, Stage = "Just before blood", SI = df$ShockIndex, stringsAsFactors = FALSE))
+  none <- sum(is.na(df$ShockIndex)); long <- long[!is.na(long$SI) & is.finite(long$SI), , drop = FALSE]
+  if (!nrow(long)) return(NULL)
+  long$Stage <- factor(long$Stage, levels = c("First set", "Just before blood"))
+  ggplot2::ggplot(long, ggplot2::aes(Agency, SI, fill = Stage)) +
+    ggplot2::geom_boxplot(alpha = 0.55, outlier.alpha = 0.6, position = ggplot2::position_dodge(width = 0.8)) +
+    ggplot2::geom_hline(yintercept = 1, linetype = "dashed", colour = TF_RED) +
+    ggplot2::scale_fill_manual(values = c("First set" = TF_BLUE, "Just before blood" = TF_TEAL)) + tf_theme() +
+    ggplot2::labs(subtitle = sprintf("Heart rate / systolic pressure. Dashed line: 1.0. %d of %d patients have no Shock Index before blood.", none, nrow(df)),
+                  x = "EMS Agency", y = "Shock Index", fill = NULL)
 }
 
 # ------------------------------------------------------- clinical and shock
@@ -183,18 +193,34 @@ scene_zip_summary <- function(df) {
   out
 }
 #' The printed twin of the dashboard's heat map: a bubble for each scene ZIP code at its centroid, sized by the number
-#' of patients and coloured by the average change in Shock Index. It has no street map behind it.
+#' of patients given blood (PHBT) there, on a street map (OpenStreetMap) when the map tiles can be
+#' fetched, and on a plain background when they cannot.
 chart_scene_map <- function(df) {
   zips <- scene_zip_summary(df)
   if (is.null(zips)) return(NULL)
-  pad <- max(diff(range(zips$Lon)), diff(range(zips$Lat)), 0.1) * 0.12
-  ggplot2::ggplot(zips, ggplot2::aes(Lon, Lat)) +
-    ggplot2::geom_point(ggplot2::aes(size = Count, fill = AvgDeltaSI), shape = 21, colour = tf_ink(), alpha = 0.85) +
-    ggplot2::geom_text(ggplot2::aes(label = ifelse(City == "", SceneZIP, paste0(City, " ", SceneZIP))), size = 2.5, vjust = -1.6, colour = tf_ink(), check_overlap = TRUE) +
-    ggplot2::scale_size_area(max_size = 11) +
-    ggplot2::scale_fill_gradient2(low = "#1a9850", mid = "#fee08b", high = "#d73027", midpoint = mean(range(zips$AvgDeltaSI, na.rm = TRUE)), na.value = "grey70") +
-    ggplot2::coord_quickmap(xlim = range(zips$Lon) + c(-pad, pad), ylim = range(zips$Lat) + c(-pad, pad * 1.6)) + tf_theme() +
-    ggplot2::labs(x = "Longitude", y = "Latitude", size = "Patients", fill = "Avg Shock Index\nchange (post - pre)")
+  pad <- max(diff(range(zips$Lon)), diff(range(zips$Lat)), 0.1) * 0.2
+  lon <- range(zips$Lon) + c(-pad, pad); lat <- range(zips$Lat) + c(-pad, pad * 1.6)
+  base <- tryCatch(street_basemap(lon, lat), error = function(e) NULL)
+  fill_scale <- ggplot2::scale_fill_gradient(low = "#fee08b", high = "#d73027", breaks = function(l) unique(round(pretty(l, 4))), guide = ggplot2::guide_colourbar(title = "PHBT patients"))
+  label <- ggplot2::aes(label = ifelse(City == "", SceneZIP, paste0(City, " ", SceneZIP)))
+  if (is.null(base)) {
+    return(ggplot2::ggplot(zips, ggplot2::aes(Lon, Lat)) +
+      ggplot2::geom_point(ggplot2::aes(size = Count, fill = Count), shape = 21, colour = tf_ink(), alpha = 0.85) +
+      ggplot2::geom_text(label, size = 2.5, vjust = -1.6, colour = tf_ink(), check_overlap = TRUE) +
+      ggplot2::scale_size_area(max_size = 11) + fill_scale +
+      ggplot2::coord_quickmap(xlim = lon, ylim = lat) + tf_theme() +
+      ggplot2::labs(x = "Longitude", y = "Latitude", size = "PHBT patients", fill = "PHBT patients"))
+  }
+  m <- lonlat_to_mercator(zips$Lon, zips$Lat); zips$X <- m$x; zips$Y <- m$y
+  view_x <- lonlat_to_mercator(lon, lat)$x; view_y <- lonlat_to_mercator(lon, lat)$y
+  ggplot2::ggplot(zips, ggplot2::aes(X, Y)) +
+    ggplot2::annotation_raster(base$raster, xmin = base$xmin, xmax = base$xmax, ymin = base$ymin, ymax = base$ymax, interpolate = TRUE) +
+    ggplot2::geom_point(ggplot2::aes(size = Count, fill = Count), shape = 21, colour = "#073642", alpha = 0.85) +
+    ggplot2::geom_text(ggplot2::aes(label = ifelse(City == "", SceneZIP, paste0(City, " ", SceneZIP))), size = 2.5, vjust = -1.6, colour = "#073642", check_overlap = TRUE) +
+    ggplot2::scale_size_area(max_size = 11, guide = "none") + fill_scale +
+    ggplot2::coord_fixed(xlim = pmax(pmin(view_x, base$xmax), base$xmin), ylim = pmax(pmin(view_y, base$ymax), base$ymin), expand = FALSE) + tf_theme() +
+    ggplot2::theme(axis.text = ggplot2::element_blank(), axis.ticks = ggplot2::element_blank(), axis.title = ggplot2::element_blank(), panel.grid = ggplot2::element_blank()) +
+    ggplot2::labs(size = "PHBT patients", fill = "PHBT patients", caption = "Map data (c) OpenStreetMap contributors")
 }
 #' The table that goes with the map.
 scene_zip_table <- function(df) {
@@ -203,7 +229,7 @@ scene_zip_table <- function(df) {
   zips <- zips[order(-zips$Count, zips$SceneZIP), , drop = FALSE]
   na_text <- function(v, fmt = "%s") ifelse(is.na(v), "", sprintf(fmt, v))
   data.frame(`Scene ZIP` = zips$SceneZIP, City = zips$City, County = zips$County, Patients = zips$Count, `Scene to blood, min` = na_text(zips$AvgTime),
-             `911 to blood, min` = na_text(zips$AvgPSAPTime), HCC = sprintf("%.0f%%", zips$HCC_Rate), `Shock Index change` = na_text(zips$AvgDeltaSI, "%+.2f"),
+             `911 to blood, min` = na_text(zips$AvgPSAPTime), HCC = sprintf("%.0f%%", zips$HCC_Rate),
              check.names = FALSE, stringsAsFactors = FALSE)
 }
 
@@ -227,7 +253,7 @@ report_charts <- function(section, df, d) {
       item("Resuscitation intensity (WBEU)", chart_wbeu(df) + ggplot2::theme(legend.position = "none"),
            note = "1 Whole Blood Equivalent Unit = 1 unit of whole blood, or 1 unit of packed red cells plus 1 unit of plasma."),
       item("Resuscitation co-therapies", chart_co_therapies(df), note = "Share of patients who were given tranexamic acid and calcium."),
-      item("Patient acuity (AVPU)", { p <- chart_avpu(df); if (is.null(p)) NULL else p + ggplot2::theme(legend.position = "none") }, note = "Responsiveness before blood.")),
+      item("Patient acuity (Shock Index)", chart_si_acuity(df), note = "Shock Index of the first set and of the set just before blood.")),
     clinical = list(
       item("Heart rate vs. systolic blood pressure", below(chart_physiological_space(df)), 5.4,
            "Vital signs just before the first blood product, in the SEMSTAR clinical zones. Red: Cohort 1, hemorrhagic circulatory collapse. Orange: Cohort 2, at risk (Shock Index of 1.0 or more). Green: Cohort 3, low risk."),
@@ -245,7 +271,7 @@ report_charts <- function(section, df, d) {
       item("External cause of injury", chart_bar_by_agency(df, "InjuryCause"), rows("InjuryCause")),
       item("Primary clinical impression", chart_bar_by_agency(df, "PrimarySymptom"), rows("PrimarySymptom"), "eSituation.11")),
     map = list(item("Scene locations by ZIP code", chart_scene_map(df), 4.6,
-      "A bubble at the centroid of each scene ZIP code (eScene.19), sized by the number of patients and coloured by the average change in Shock Index (green = improved). The dashboard shows the same data on a street map.")),
+      "Scene ZIP codes (eScene.19), sized and coloured by the patients given blood (PHBT) from each. Map data (c) OpenStreetMap contributors.")),
     outcomes = list(
       item("Survival after hospital arrival", if (nrow(d$encounters)) plot_survival(d) else NULL, 2.9),
       item("ED disposition", if (nrow(d$encounters)) plot_ed_disposition(d) else NULL)),

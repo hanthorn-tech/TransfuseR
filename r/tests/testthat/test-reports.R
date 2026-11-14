@@ -29,3 +29,13 @@ test_that("inventory summary counts transfused units from the PCRs", {
   expect_equal(s$Transfused[s$Product == "Plasma (liquid or fresh frozen)"], 1)   # given, though none was recorded as received
   expect_false("Freeze-dried plasma" %in% s$Product)
 })
+
+test_that("a custom period is whole months, from the first day to the last", {
+  p <- report_period_range(2026, 3, 2026, 10)
+  expect_equal(c(as.character(p$from), as.character(p$to)), c("2026-03-01", "2026-10-31"))
+  expect_equal(p$label, "March to October 2026")
+  expect_equal(report_period_range(2026, 11, 2027, 2)$label, "November 2026 to February 2027")
+  expect_equal(report_period_range(2026, 2, 2026, 2)$label, "February 2026")
+  expect_equal(as.character(report_period_range(2024, 2, 2024, 2)$to), "2024-02-29")
+  expect_error(report_period_range(2026, 5, 2026, 4))
+})

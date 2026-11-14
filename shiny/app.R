@@ -177,7 +177,7 @@ launcher_js <- "
 # A tile that opens its report full screen.
 # The key figure shown on each tile, between the icon and the title: tile title -> output id (see stat_out() in the server).
 LAUNCHER_STATS <- c("Transfusion Timelines" = "stat_timelines", "Agency Timelines" = "stat_agencies", "Product Volumes" = "stat_products",
-  "Resuscitation Intensity (WBEU)" = "stat_wbeu", "Resuscitation Co-Therapies" = "stat_cotherapies", "Patient Acuity (AVPU)" = "stat_avpu",
+  "Resuscitation Intensity (WBEU)" = "stat_wbeu", "Resuscitation Co-Therapies" = "stat_cotherapies", "Patient Acuity (Shock Index)" = "stat_acuity",
   "Heart Rate vs. SBP Physiological Mapping" = "stat_hrsbp", "Patient Severity Stratification & Shock Index" = "stat_cohort",
   "Physiological Resuscitation Response (Pre- vs. Post-Transfusion)" = "stat_vitals", "Shock Index Resuscitation Trend (Pre- vs. Post-Transfusion)" = "stat_si",
   "Clinical Etiology: Trauma vs. Medical Split" = "stat_etiology", "Trauma vs. Medical Split by EMS Agency" = "stat_etiology_agency", "Age Distribution" = "stat_age",
@@ -236,7 +236,8 @@ ui <- function(request) {
                  "1 WBEU = 1 Unit Whole Blood or (1 PRBC + 1 Plasma). Components = 0.5 WBEU.")),
       tagList(
         launcher("Resuscitation Co-Therapies", "TXA and Calcium adherence rates.", "notes-medical", chart("plot_co_therapies")),
-        launcher("Patient Acuity (AVPU)", "Baseline responsiveness before blood.", "brain", chart("plot_avpu"))))),
+        launcher("Patient Acuity (Shock Index)", "Shock Index of the first set and just before blood.", "gauge-high", chart("plot_acuity"),
+                 "Shock Index = heart rate / systolic pressure. 1.0 or more (dashed line) is the SEMSTAR threshold.")))),
     nav_panel("Clinical & Shock Analysis",
       div(class = "launcher-grid",
       tagList(
@@ -284,10 +285,10 @@ ui <- function(request) {
     # One report on each of these two pages, so it is shown full size at once instead of behind a tile.
     nav_panel("Geospatial Heat Map",
       card(fill = FALSE, card_header(strong("Prehospital Transfusion Geospatial Performance Map")), card_body(fillable = FALSE,
-        p(class = "text-muted small", "Transfusion density contours, ZIP-code clusters and Shock Index delta across the response area."),
+        p(class = "text-muted small", "Where patients were given prehospital blood (PHBT): density contours and the number of PHBT patients for each scene ZIP code."),
         chart("plot_geospatial_map", "68vh"),
         p(class = "small mt-2", strong("Map legend: "), strong("Glowing heat contours:"), " transfusion density hot-spots. ", strong("Bubbles:"),
-          " at scene ZIP code centroids (eScene.19), sized by volume and coloured by average Shock Index delta (green = improved hemodynamics).")))),
+          " at scene ZIP code centroids (eScene.19), sized and coloured by the number of PHBT patients from that ZIP code (red = most).")))),
 
     nav_panel("Case Registry",
       card(fill = FALSE, card_header(strong("SEMSTAR Prehospital Patient Registry")), card_body(fillable = FALSE,
@@ -333,7 +334,7 @@ ui <- function(request) {
         layout_columns(col_widths = c(3, 4, 2, 3), fill = FALSE,
           selectInput("rep_audience", "Report for", choices = stats::setNames(names(REPORT_AUDIENCES), unname(REPORT_AUDIENCES)), selectize = FALSE),
           uiOutput("rep_scope_ui"),
-          selectInput("rep_period", "Period", choices = c("Month" = "month", "Quarter" = "quarter", "Year" = "year"), selected = "quarter", selectize = FALSE),
+          selectInput("rep_period", "Period", choices = c("Month" = "month", "Quarter" = "quarter", "Year" = "year", "Months from to" = "custom"), selected = "quarter", selectize = FALSE),
           uiOutput("rep_when_ui")),
         layout_columns(col_widths = c(4, 8), fill = FALSE,
           radioButtons("rep_kind", "Report", choices = c("Short report" = "short", "Full report: the short report and the dashboard charts" = "full"), selected = "short"),
@@ -506,7 +507,7 @@ server <- function(input, output, session) {
   stat_out("stat_products", function(df) c(nz(sum(df$Units)), "blood product units"))
   stat_out("stat_wbeu", function(df) c(format(round(sum(df$WBEU), 1), nsmall = 1), "whole blood equivalent units"))
   stat_out("stat_cotherapies", function(df) c(paste(pct(mean(df$TXA_Given)), "TXA"), paste(pct(mean(df$Calcium_Given)), "calcium")))
-  stat_out("stat_avpu", function(df) c(pct(mean(df$AVPU == "Alert", na.rm = TRUE)), "alert before blood"))
+  stat_out("stat_acuity", function(df) { k <- !is.na(df$ShockIndex); c(if (any(k)) pct(mean(df$ShockIndex[k] >= 1)) else "—", sprintf("Shock Index 1.0 or more before blood (%d patients)", sum(k))) })
   stat_out("stat_hrsbp", function(df) c(sum(!is.na(df$SBP) & !is.na(df$HR)), "patients plotted"))
   stat_out("stat_cohort", function(df) c(pct(mean(df$Cohort == COHORTS[["hcc"]])), "in hemorrhagic collapse"))
   stat_out("stat_vitals", function(df) { d <- stats::median(df$SBP_Post - df$SBP, na.rm = TRUE); c(if (is.na(d)) "—" else sprintf("%+.0f mmHg", d), "median systolic change") })
@@ -592,10 +593,10 @@ server <- function(input, output, session) {
     validate(need(!is.null(plot), "No patients for this selection."))
     gg(function() plot)
   })
-  plot_out("plot_avpu", function(df) {
-    plot <- chart_avpu(df)
-    validate(need(!is.null(plot), "No AVPU recorded for this selection."))
-    gg(function() plot, legend = FALSE)
+  plot_out("plot_acuity", function(df) {
+    plot <- chart_si_acuity(df)
+    validate(need(!is.null(plot), "No Shock Index (heart rate and systolic pressure) before blood for this selection."))
+    gg(function() plot)
   })
 
   # ------------------------------------------------- clinical and shock
@@ -681,13 +682,13 @@ server <- function(input, output, session) {
     map <- plot_ly() %>%
       add_trace(data = zips, lat = ~Lat, lon = ~Lon, z = ~Count, type = "densitymapbox", radius = 35, colorscale = "Jet", showscale = FALSE, hoverinfo = "none") %>%
       add_trace(data = zips, lat = ~Lat, lon = ~Lon, type = "scattermapbox", mode = "markers",
-        marker = list(size = ~(Count * 1.5 + 12), color = ~AvgDeltaSI, showscale = TRUE, opacity = 0.9,
-                      # green = the Shock Index fell most (improved), red = little or no improvement
-                      colorscale = list(list(0, "#1a9850"), list(0.5, "#fee08b"), list(1, "#d73027")),
-                      colorbar = list(title = "Avg SI Delta<br>(Post-Pre)", thickness = 15, len = 0.8, y = 0.5, tickfont = list(color = ink()), titlefont = list(color = ink()))),
+        marker = list(size = ~(Count * 1.5 + 12), color = ~Count, showscale = TRUE, opacity = 0.9,
+                      # the more patients were given blood from a ZIP code, the redder
+                      colorscale = list(list(0, "#fee08b"), list(1, "#d73027")),
+                      colorbar = list(title = "PHBT patients<br>per ZIP code", thickness = 15, len = 0.8, y = 0.5, tickfont = list(color = ink()), titlefont = list(color = ink()))),
         text = ~paste0("<b>ZIP Code: ", SceneZIP, ifelse(City == "", "", paste0(" (", City, ifelse(County == "", "", paste0(", ", County, " Co")), ")")), "</b><br>",
-          "Total Resuscitations: ", Count, "<br>Avg PSAP to Blood: ", na_text(AvgPSAPTime, " min"), "<br>Avg Scene to Blood: ", na_text(AvgTime, " min"),
-          "<br>Avg SI Delta (Post-Pre): ", ifelse(is.na(AvgDeltaSI), "N/A", sprintf("%+.2f", AvgDeltaSI)), "<br>Cohort 1 (HCC) Rate: ", HCC_Rate, "%"),
+          "PHBT patients: ", Count, "<br>Avg PSAP to Blood: ", na_text(AvgPSAPTime, " min"), "<br>Avg Scene to Blood: ", na_text(AvgTime, " min"),
+          "<br>Cohort 1 (HCC) Rate: ", HCC_Rate, "%"),
         hoverinfo = "text") %>%
       layout(mapbox = list(style = "open-street-map", zoom = 8.1 - log2(spread),
                            center = list(lon = mean(range(zips$Lon)), lat = mean(range(zips$Lat)))),
@@ -781,13 +782,30 @@ server <- function(input, output, session) {
     } else if (input$rep_period == "quarter") {
       layout_columns(col_widths = c(6, 6), fill = FALSE, year, selectInput("rep_n", "Quarter", choices = stats::setNames(1:4, paste("Quarter", 1:4)),
                                                                            selected = max(1, (as.integer(format(Sys.Date(), "%m")) - 1) %/% 3), selectize = FALSE))
+    } else if (input$rep_period == "custom") {
+      # Any run of whole months, such as March to October 2026.
+      this <- as.integer(format(Sys.Date(), "%Y")); last <- seq(Sys.Date(), by = "-1 month", length.out = 2)[2]
+      months <- stats::setNames(1:12, month.name)
+      layout_columns(col_widths = c(3, 3, 3, 3), fill = FALSE,
+        selectInput("rep_from_month", "From month", choices = months, selected = 1, selectize = FALSE),
+        selectInput("rep_from_year", "Year", choices = years, selected = this, selectize = FALSE),
+        selectInput("rep_to_month", "To month", choices = months, selected = as.integer(format(last, "%m")), selectize = FALSE),
+        selectInput("rep_to_year", "Year", choices = years, selected = as.integer(format(last, "%Y")), selectize = FALSE))
     } else year
   })
   stakeholder <- reactive({
-    req(raw(), input$rep_audience, input$rep_scope, input$rep_period, input$rep_year)
-    if (input$rep_period != "year") req(input$rep_n)
+    req(raw(), input$rep_audience, input$rep_scope, input$rep_period)
     validate(need(input$rep_scope %in% report_scopes(raw(), input$rep_audience), "Choose a scope."))
-    stakeholder_data(raw(), input$rep_audience, input$rep_scope, report_period(input$rep_period, input$rep_year, if (input$rep_period == "year") 1 else input$rep_n))
+    period <- if (input$rep_period == "custom") {
+      req(input$rep_from_month, input$rep_from_year, input$rep_to_month, input$rep_to_year)
+      validate(need(as.integer(input$rep_to_year) * 12 + as.integer(input$rep_to_month) >= as.integer(input$rep_from_year) * 12 + as.integer(input$rep_from_month),
+                    "The last month is before the first month."))
+      report_period_range(input$rep_from_year, input$rep_from_month, input$rep_to_year, input$rep_to_month)
+    } else {
+      req(input$rep_year); if (input$rep_period != "year") req(input$rep_n)
+      report_period(input$rep_period, input$rep_year, if (input$rep_period == "year") 1 else input$rep_n)
+    }
+    stakeholder_data(raw(), input$rep_audience, input$rep_scope, period)
   })
   # The short report, or the full report with the chart sections that are ticked.
   report <- reactive({

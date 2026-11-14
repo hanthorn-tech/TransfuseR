@@ -91,6 +91,11 @@ case_table <- function(d, r = prepare_responses(d), centroids = zip_centroids())
   prbc <- count_of(BLOOD[["prbc"]]); plasma <- count_of(BLOOD[["plasma"]]); plt <- count_of(BLOOD[["platelets"]]); wb <- count_of(BLOOD[["whole_blood"]])
   zip <- as.character(col("incident_zip")); where <- match(zip, centroids$zip)
   si <- round(shock_index(hr, sbp), 2); si_post <- round(shock_index(hr_post, sbp_post), 2)
+  # The first set that has both a heart rate and a systolic pressure (the one just before blood is ShockIndex).
+  initial_si <- vapply(r$id, function(id) {
+    v <- vit[vit$response_id == id & !is.na(vit$heart_rate) & !is.na(vit$sbp), , drop = FALSE]
+    if (!nrow(v)) NA_real_ else { v <- v[order(v$taken_at), , drop = FALSE]; round(shock_index(v$heart_rate[1], v$sbp[1]), 2) }
+  }, numeric(1))
   etiology <- classify_etiology(as.character(col("bleeding_cause_code")), injury_group, impression_code)
   text_or <- function(x, default) { x <- as.character(x); x[is.na(x) | x == ""] <- default; x }
 
@@ -108,7 +113,7 @@ case_table <- function(d, r = prepare_responses(d), centroids = zip_centroids())
     WBEU = wb + (prbc + plasma) / 2,                                   # 1 WBEU = 1 whole blood, or 1 PRBC + 1 plasma
     TXA_Given = given("tranexamic|TXA"), Calcium_Given = given("calcium"),
     SBP = sbp, DBP = dbp, HR = hr, MAP = map_of(sbp, dbp), SpO2 = vital(FALSE, "spo2"), RR = vital(FALSE, "resp_rate"), AVPU = avpu,
-    ShockIndex = si, SBP_Post = sbp_post, HR_Post = hr_post, MAP_Post = map_of(sbp_post, dbp_post), ShockIndex_Post = si_post, DeltaSI = si_post - si,
+    ShockIndex = si, InitialSI = initial_si, SBP_Post = sbp_post, HR_Post = hr_post, MAP_Post = map_of(sbp_post, dbp_post), ShockIndex_Post = si_post, DeltaSI = si_post - si,
     SceneZIP = zip, City = text_or(col("incident_city"), ""), County = text_or(col("incident_county"), ""),
     Lat = centroids$lat[where], Lon = centroids$lon[where],
     InjuryCause = injury_group, PrimarySymptom = text_or(col("impression"), "Not Specified"), CardiacArrest = arrest,

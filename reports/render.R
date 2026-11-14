@@ -2,7 +2,8 @@
 #   Rscript reports/render.R <report token> <output.pdf>
 #       the SEMSTAR core and expanded metrics report (PDF)
 #   Rscript reports/render.R <report token> <output.pdf> <audience> <scope name> <month|quarter|year> <year> [month or quarter] [short|full]
-#       a stakeholder report; audience is agency, hospital, supplier, state or system. "full" adds every chart of the
+#       a stakeholder report; audience is agency, hospital, supplier, state or system. The period "custom" takes the first
+#       month as YYYY-MM in place of the year and the last month as YYYY-MM in place of the month or quarter. "full" adds every chart of the
 #       dashboard to the short report. An output file that ends in
 #       .html gives the on-screen version (an HTML fragment, as the dashboard shows it); anything else gives the PDF.
 # The token comes from the web application (Reports page), so the report holds only the records that user can see.
@@ -24,7 +25,8 @@ if (length(args) >= 6) {
   if (is.null(scope)) stop("Scope not found: ", args[4])
   sections <- if (length(args) >= 8 && args[8] == "full") names(REPORT_SECTIONS) else character(0)
   n <- if (length(args) >= 7 && nzchar(args[7])) args[7] else 1
-  render_stakeholder_report(stakeholder_data(data, args[3], scope, report_period(args[5], args[6], n), sections), out, user,
+  period <- if (args[5] == "custom") report_period_range(substr(args[6], 1, 4), substr(args[6], 6, 7), substr(n, 1, 4), substr(n, 6, 7)) else report_period(args[5], args[6], n)
+  render_stakeholder_report(stakeholder_data(data, args[3], scope, period, sections), out, user,
                             file.path(reports_dir, "stakeholder_report.Rmd"), format = if (grepl("\\.html$", out)) "html" else "pdf")
 } else {
   data <- filter_data(data)

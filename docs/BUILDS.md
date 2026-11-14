@@ -3,6 +3,19 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261114.8
+
+- **A reporting period of any run of months** (for example March to October 2026) joins Month, Quarter and Year in the
+  stakeholder reports, on screen and as a PDF.
+- **The program measures table in the PDF is split in two** so it fits the page.
+- **Patient acuity is now the Shock Index**, not AVPU: a box plot by agency of the first set and the set just before blood,
+  with the SEMSTAR 1.0 line and a count of patients with no usable value. The key figure is the share at 1.0 or more
+  before blood. AVPU stays in the data.
+- **The geospatial map shows PHBT patients for each scene ZIP code**, not the Shock Index change: bubbles are sized and
+  coloured by the number of patients given blood from that ZIP code, on the dashboard and in the PDF report.
+- **The scene locations map in the PDF report has a street map behind it** (OpenStreetMap tiles, cached after the first
+  use, credited on the map). Without internet access the map is drawn as before.
+
 ## 0.0.1 build 20261114.7
 
 - **Program measures that are not SEMSTAR metrics**, on a new dashboard tab (and in the stakeholder PDF report for agency,

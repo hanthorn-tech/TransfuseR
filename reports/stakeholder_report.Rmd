@@ -155,7 +155,11 @@ if (nrow(rep$monthly) == 0 && nrow(rep$inventory) == 0) cat("*No monthly program
 
 ```{r results='asis', eval = !is.null(rep$measures) && nrow(rep$measures) > 0}
 cat("\n# Program measures (not SEMSTAR)\n\n")
-tab(measure_table(rep$measures), align = "lrrrrrrrrrr", small = TRUE)
+mt <- measure_table(rep$measures)
+tab(mt[, c("Agency", "Received", "Returned", "Administered", "Blood stewardship", "% administered")], align = "lrrrrr", small = TRUE)
+cat("\n\n**PHBT per 1,000** (patients given blood)\n\n")
+ph <- mt[, c("Agency", "Patients given blood", "PHBT per call", "PHBT per 911 call", "PHBT per transport", "PHBT per patient contact")]
+tab(stats::setNames(ph, c("Agency", "Patients", "Per call", "Per 911 call", "Per transport", "Per contact")), align = "lrrrrr", small = TRUE)
 note("Stewardship is (administered + returned) / received; % administered is administered / received. The PHBT rates are patients given blood per 1,000 EMS responses (calls), scene responses (911 calls), patient transports and patient contacts, from the monthly program reports of the period. A month without the figure a rate needs is left out of that rate.")
 ```
 
