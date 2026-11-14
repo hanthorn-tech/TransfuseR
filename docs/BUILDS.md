@@ -3,6 +3,16 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.1.1 build 20261114.16
+
+- **The 11 standard import files and a guide to map any ePCR to them.** A PCR import reads up to 11 CSV files (response, patient,
+  patient_impression, patient_history, patient_medication, patient_allergies, vitals, medications, treatment, airway, arrest) named by
+  NEMSIS element IDs, so any ePCR software that can export those tables can be imported, not only one product. A `column_map.csv`
+  in the export's folder maps an export's own headers to the elements, and `--source "Name"` records which software the PCR numbers
+  came from (`scripts/import.sh pcr`; `eso` still works). **Admin, Import** shows every file with every column, its element, where it is
+  stored, the format, an example and notes, with a template to download for each file (and for the column map). The guide is generated
+  from the importer's own tables (`docs/import-formats.md`), so it cannot drift from what the importer reads.
+
 ## 0.1.0 build 20261114.15
 
 - **An import leaves out PCRs from before the agency's PHBT start date** (the date on the agency's page), and says how many in its report. Before

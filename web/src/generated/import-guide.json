@@ -1,0 +1,1366 @@
+{
+ "files": [
+  {
+   "file": "response",
+   "title": "EMS response",
+   "one": "one row per PCR (one unit, one patient)",
+   "purpose": "The agency, the record ID, the incident and response numbers, every time of the call, dispatch, disposition and the destination. This file decides which PCRs are imported: the other files only add to PCRs listed here.",
+   "columns": [
+    {
+     "element": "dAgency.01",
+     "name": "EMS Agency Unique State ID",
+     "stored": "the agency (matched by its state ID)",
+     "type": "text",
+     "list": "",
+     "required": true,
+     "example": "011-03",
+     "notes": "The agency's state ID as in your state's agency list (load the list first: see Admin, Import)."
+    },
+    {
+     "element": "dAgency.04",
+     "name": "EMS Agency State (ANSI state code, e.g. 13)",
+     "stored": "the agency (matched by its state)",
+     "type": "text",
+     "list": "",
+     "required": true,
+     "example": "13",
+     "notes": "ANSI state code of the agency: 13 Georgia, 01 Alabama. When the PCR was mutual aid across a state line, the other state here is fine."
+    },
+    {
+     "element": "eRecord.01",
+     "name": "Patient Care Report Number (the record ID)",
+     "stored": "PCR number (PHI)",
+     "type": "text",
+     "list": "",
+     "required": true,
+     "example": "PCR-0001",
+     "notes": "The same value in every file: it is what ties the rows of the 11 files to one PCR. Keep the source system's own number. It must be unique within the agency."
+    },
+    {
+     "element": "eResponse.03",
+     "name": "Incident Number",
+     "stored": "incident number (PHI)",
+     "type": "text",
+     "list": "",
+     "required": false,
+     "example": "INC-1001",
+     "notes": ""
+    },
+    {
+     "element": "eResponse.04",
+     "name": "EMS Response Number",
+     "stored": "response number (PHI)",
+     "type": "text",
+     "list": "",
+     "required": false,
+     "example": "RUN-1001",
+     "notes": ""
+    },
+    {
+     "element": "eDisposition.02",
+     "name": "Destination/Transferred To, Code",
+     "stored": "destination hospital (matched by its state location code)",
+     "type": "text",
+     "list": "",
+     "required": false,
+     "example": "HOSPA0185",
+     "notes": "Optional. The state location code of the destination hospital (for example HOSPA0185). An export can add it later: importing again fills it in."
+    },
+    {
+     "element": "eDisposition.01",
+     "name": "Destination/Transferred To, Name",
+     "stored": "destination hospital (matched by its name, when there is no code)",
+     "type": "text",
+     "list": "",
+     "required": false,
+     "example": "Example Hospital",
+     "notes": "Optional. Used only when there is no code, and only when it matches a hospital name exactly."
+    },
+    {
+     "element": "eResponse.05",
+     "name": "Type of Service Requested",
+     "stored": "ems_response.service_requested",
+     "type": "code",
+     "list": "eResponse.05",
+     "required": false,
+     "example": "2205001",
+     "notes": ""
+    },
+    {
+     "element": "eResponse.07",
+     "name": "Unit Transport and Equipment Capability",
+     "stored": "ems_response.unit_capability",
+     "type": "code",
+     "list": "eResponse.07",
+     "required": false,
+     "example": "2207011",
+     "notes": ""
+    },
+    {
+     "element": "eResponse.14",
+     "name": "EMS Unit Call Sign",
+     "stored": "ems_response.unit_call_sign",
+     "type": "text",
+     "list": "",
+     "required": false,
+     "example": "text",
+     "notes": ""
+    },
+    {
+     "element": "eDispatch.01",
+     "name": "Dispatch Reason",
+     "stored": "ems_response.dispatch_reason",
+     "type": "code",
+     "list": "eDispatch.01",
+     "required": false,
+     "example": "2301001",
+     "notes": ""
+    },
+    {
+     "element": "eDispatch.02",
+     "name": "EMD Performed",
+     "stored": "ems_response.emd_performed",
+     "type": "code",
+     "list": "eDispatch.02",
+     "required": false,
+     "example": "2302001",
+     "notes": ""
+    },
+    {
+     "element": "eDispatch.03",
+     "name": "EMD Determinant Code",
+     "stored": "ems_response.emd_determinant_code",
+     "type": "text",
+     "list": "",
+     "required": false,
+     "example": "text",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.01",
+     "name": "PSAP Call Date/Time",
+     "stored": "ems_response.psap_call_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.02",
+     "name": "Dispatch Notified Date/Time",
+     "stored": "ems_response.dispatch_notified_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.03",
+     "name": "Unit Notified by Dispatch Date/Time",
+     "stored": "ems_response.unit_notified_at",
+     "type": "date and time",
+     "list": "",
+     "required": true,
+     "example": "2026-03-09 14:05:00",
+     "notes": "Required by the database. When it is blank, the dispatch time (eTimes.02), else the 911 call time (eTimes.01), else the en route time (eTimes.05) stands in, and the PCR is listed in the report."
+    },
+    {
+     "element": "eTimes.04",
+     "name": "Dispatch Acknowledged Date/Time",
+     "stored": "ems_response.dispatch_acknowledged_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.05",
+     "name": "Unit En Route Date/Time",
+     "stored": "ems_response.unit_enroute_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.06",
+     "name": "Unit Arrived on Scene Date/Time",
+     "stored": "ems_response.arrived_scene_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.07",
+     "name": "Arrived at Patient Date/Time",
+     "stored": "ems_response.arrived_patient_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.08",
+     "name": "Transfer of EMS Patient Care Date/Time",
+     "stored": "ems_response.ems_transfer_of_care_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.09",
+     "name": "Unit Left Scene Date/Time",
+     "stored": "ems_response.left_scene_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.10",
+     "name": "Arrival at Destination Landing Area Date/Time",
+     "stored": "ems_response.arrived_landing_area_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.11",
+     "name": "Patient Arrived at Destination Date/Time",
+     "stored": "ems_response.arrived_destination_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.12",
+     "name": "Destination Patient Transfer of Care Date/Time",
+     "stored": "ems_response.transfer_of_care_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.13",
+     "name": "Unit Back in Service Date/Time",
+     "stored": "ems_response.back_in_service_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.14",
+     "name": "Unit Canceled Date/Time",
+     "stored": "ems_response.unit_canceled_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.15",
+     "name": "Unit Back at Home Location Date/Time",
+     "stored": "ems_response.back_at_home_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.16",
+     "name": "EMS Call Completed Date/Time",
+     "stored": "ems_response.call_completed_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eTimes.17",
+     "name": "Unit Arrived at Staging Area Date/Time",
+     "stored": "ems_response.arrived_staging_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eDisposition.27",
+     "name": "Unit Disposition",
+     "stored": "ems_response.unit_disposition",
+     "type": "code",
+     "list": "eDisposition.27",
+     "required": false,
+     "example": "4227001",
+     "notes": ""
+    },
+    {
+     "element": "eDisposition.28",
+     "name": "Patient Evaluation/Care",
+     "stored": "ems_response.patient_evaluation_care",
+     "type": "code",
+     "list": "eDisposition.28",
+     "required": false,
+     "example": "4228001",
+     "notes": ""
+    },
+    {
+     "element": "eDisposition.29",
+     "name": "Crew Disposition",
+     "stored": "ems_response.crew_disposition",
+     "type": "code",
+     "list": "eDisposition.29",
+     "required": false,
+     "example": "4229001",
+     "notes": ""
+    },
+    {
+     "element": "eDisposition.30",
+     "name": "Transport Disposition",
+     "stored": "ems_response.transport_disposition",
+     "type": "code",
+     "list": "eDisposition.30",
+     "required": false,
+     "example": "4230001",
+     "notes": ""
+    },
+    {
+     "element": "eDisposition.32",
+     "name": "Level of Care Provided per Protocol",
+     "stored": "ems_response.level_of_care_provided",
+     "type": "code",
+     "list": "eDisposition.32",
+     "required": false,
+     "example": "4232001",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "file": "patient",
+   "title": "Patient and scene",
+   "one": "one row per PCR (repeated rows are fine)",
+   "purpose": "Age, sex, race, weight, the scene (ZIP, county, state, city) and the mechanism of injury.",
+   "columns": [
+    {
+     "element": "eRecord.01",
+     "name": "Patient Care Report Number (the record ID)",
+     "stored": "PCR number (PHI)",
+     "type": "text",
+     "list": "",
+     "required": true,
+     "example": "PCR-0001",
+     "notes": "The same value in every file: it is what ties the rows of the 11 files to one PCR. Keep the source system's own number. It must be unique within the agency."
+    },
+    {
+     "element": "eScene.09",
+     "name": "Incident Location Type",
+     "stored": "ems_response.incident_location_type",
+     "type": "code",
+     "list": "list.IncidentLocationType",
+     "required": false,
+     "example": "Y92.520",
+     "notes": ""
+    },
+    {
+     "element": "eScene.17",
+     "name": "Incident City",
+     "stored": "ems_response.incident_city",
+     "type": "text",
+     "list": "",
+     "required": false,
+     "example": "332301",
+     "notes": ""
+    },
+    {
+     "element": "eScene.18",
+     "name": "Incident State",
+     "stored": "ems_response.incident_state",
+     "type": "code",
+     "list": "ansi.state",
+     "required": false,
+     "example": "13",
+     "notes": ""
+    },
+    {
+     "element": "eScene.19",
+     "name": "Incident ZIP Code",
+     "stored": "ems_response.incident_zip",
+     "type": "text",
+     "list": "",
+     "required": false,
+     "example": "31201",
+     "notes": ""
+    },
+    {
+     "element": "eScene.21",
+     "name": "Incident County",
+     "stored": "ems_response.incident_county",
+     "type": "text",
+     "list": "",
+     "required": false,
+     "example": "13021",
+     "notes": ""
+    },
+    {
+     "element": "eInjury.02",
+     "name": "Mechanism of Injury",
+     "stored": "ems_response.injury_mechanism",
+     "type": "code (may repeat)",
+     "list": "eInjury.02",
+     "required": false,
+     "example": "2902001",
+     "notes": ""
+    },
+    {
+     "element": "ePatient.15",
+     "name": "Age",
+     "stored": "ems_response.age",
+     "type": "whole number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": ""
+    },
+    {
+     "element": "ePatient.16",
+     "name": "Age Units",
+     "stored": "ems_response.age_units",
+     "type": "code",
+     "list": "ePatient.16",
+     "required": false,
+     "example": "2516001",
+     "notes": ""
+    },
+    {
+     "element": "ePatient.25",
+     "name": "Sex",
+     "stored": "ems_response.sex",
+     "type": "code",
+     "list": "ePatient.25",
+     "required": false,
+     "example": "9919001",
+     "notes": ""
+    },
+    {
+     "element": "ePatient.13",
+     "name": "Gender (DEPRECATED)",
+     "stored": "ems_response.gender",
+     "type": "code",
+     "list": "ePatient.13",
+     "required": false,
+     "example": "",
+     "notes": ""
+    },
+    {
+     "element": "ePatient.14",
+     "name": "Race",
+     "stored": "ems_response.race",
+     "type": "code (may repeat)",
+     "list": "ePatient.14",
+     "required": false,
+     "example": "2514001",
+     "notes": ""
+    },
+    {
+     "element": "eExam.01",
+     "name": "Estimated Body Weight in Kilograms",
+     "stored": "ems_response.weight_kg",
+     "type": "number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "file": "patient_impression",
+   "title": "Provider impressions",
+   "one": "one row per PCR",
+   "purpose": "The primary and secondary impression (ICD-10 codes).",
+   "columns": [
+    {
+     "element": "eRecord.01",
+     "name": "Patient Care Report Number (the record ID)",
+     "stored": "PCR number (PHI)",
+     "type": "text",
+     "list": "",
+     "required": true,
+     "example": "PCR-0001",
+     "notes": "The same value in every file: it is what ties the rows of the 11 files to one PCR. Keep the source system's own number. It must be unique within the agency."
+    },
+    {
+     "element": "eSituation.11",
+     "name": "Provider's Primary Impression",
+     "stored": "ems_response.primary_impression",
+     "type": "code",
+     "list": "list.Impression",
+     "required": false,
+     "example": "R10.0",
+     "notes": ""
+    },
+    {
+     "element": "eSituation.12",
+     "name": "Provider's Secondary Impressions",
+     "stored": "ems_response.secondary_impression",
+     "type": "code",
+     "list": "list.Impression",
+     "required": false,
+     "example": "R10.0",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "file": "patient_history",
+   "title": "Medical history",
+   "one": "one row for each condition",
+   "purpose": "The patient's medical and surgical history (ICD-10 codes).",
+   "columns": [
+    {
+     "element": "eRecord.01",
+     "name": "Patient Care Report Number (the record ID)",
+     "stored": "PCR number (PHI)",
+     "type": "text",
+     "list": "",
+     "required": true,
+     "example": "PCR-0001",
+     "notes": "The same value in every file: it is what ties the rows of the 11 files to one PCR. Keep the source system's own number. It must be unique within the agency."
+    },
+    {
+     "element": "eHistory.08",
+     "name": "Medical/Surgical History",
+     "stored": "ems_response.medical_history",
+     "type": "code (may repeat)",
+     "list": "list.MedicalSurgicalHistory",
+     "required": false,
+     "example": "F90.9",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "file": "patient_medication",
+   "title": "Current medications",
+   "one": "one row for each medication",
+   "purpose": "The medications the patient takes now (RxNorm codes). Anticoagulant and antiplatelet use is worked out from them when it is not given.",
+   "columns": [
+    {
+     "element": "eRecord.01",
+     "name": "Patient Care Report Number (the record ID)",
+     "stored": "PCR number (PHI)",
+     "type": "text",
+     "list": "",
+     "required": true,
+     "example": "PCR-0001",
+     "notes": "The same value in every file: it is what ties the rows of the 11 files to one PCR. Keep the source system's own number. It must be unique within the agency."
+    },
+    {
+     "element": "eHistory.12",
+     "name": "Current Medications",
+     "stored": "ems_response.current_medications",
+     "type": "code (may repeat)",
+     "list": "list.Medication",
+     "required": false,
+     "example": "161",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "file": "patient_allergies",
+   "title": "Medication allergies",
+   "one": "one row for each allergy",
+   "purpose": "Medication allergies (RxNorm codes).",
+   "columns": [
+    {
+     "element": "eRecord.01",
+     "name": "Patient Care Report Number (the record ID)",
+     "stored": "PCR number (PHI)",
+     "type": "text",
+     "list": "",
+     "required": true,
+     "example": "PCR-0001",
+     "notes": "The same value in every file: it is what ties the rows of the 11 files to one PCR. Keep the source system's own number. It must be unique within the agency."
+    },
+    {
+     "element": "eHistory.06",
+     "name": "Medication Allergies",
+     "stored": "ems_response.medication_allergies",
+     "type": "code (may repeat)",
+     "list": "list.Medication",
+     "required": false,
+     "example": "161",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "file": "vitals",
+   "title": "Vital signs",
+   "one": "one row for each set of vital signs",
+   "purpose": "Each set with its time: blood pressure, heart rate, oxygen saturation, respiratory rate, end-tidal CO2, Glasgow Coma Score and the rest.",
+   "columns": [
+    {
+     "element": "eRecord.01",
+     "name": "Patient Care Report Number (the record ID)",
+     "stored": "PCR number (PHI)",
+     "type": "text",
+     "list": "",
+     "required": true,
+     "example": "PCR-0001",
+     "notes": "The same value in every file: it is what ties the rows of the 11 files to one PCR. Keep the source system's own number. It must be unique within the agency."
+    },
+    {
+     "element": "eVitals.01",
+     "name": "Date/Time Vital Signs Taken",
+     "stored": "vital_sign.taken_at",
+     "type": "date and time",
+     "list": "",
+     "required": true,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.02",
+     "name": "Obtained Prior to this Unit's EMS Care",
+     "stored": "vital_sign.prior_to_ems_care",
+     "type": "code",
+     "list": "eVitals.02",
+     "required": false,
+     "example": "9923001",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.03",
+     "name": "Cardiac Rhythm / Electrocardiography (ECG)",
+     "stored": "vital_sign.cardiac_rhythm",
+     "type": "code",
+     "list": "eVitals.03",
+     "required": false,
+     "example": "9901001",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.04",
+     "name": "ECG Type",
+     "stored": "vital_sign.ecg_type",
+     "type": "code",
+     "list": "eVitals.04",
+     "required": false,
+     "example": "3304000",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.06",
+     "name": "SBP (Systolic Blood Pressure)",
+     "stored": "vital_sign.sbp",
+     "type": "whole number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.07",
+     "name": "DBP (Diastolic Blood Pressure)",
+     "stored": "vital_sign.dbp",
+     "type": "whole number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": "A diastolic of P (palpated) is left empty."
+    },
+    {
+     "element": "eVitals.08",
+     "name": "Method of Blood Pressure Measurement",
+     "stored": "vital_sign.bp_method",
+     "type": "code",
+     "list": "eVitals.08",
+     "required": false,
+     "example": "3308001",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.10",
+     "name": "Heart Rate",
+     "stored": "vital_sign.heart_rate",
+     "type": "whole number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.11",
+     "name": "Method of Heart Rate Measurement",
+     "stored": "vital_sign.heart_rate_method",
+     "type": "code",
+     "list": "eVitals.11",
+     "required": false,
+     "example": "3311001",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.12",
+     "name": "Pulse Oximetry",
+     "stored": "vital_sign.spo2",
+     "type": "whole number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.14",
+     "name": "Respiratory Rate",
+     "stored": "vital_sign.resp_rate",
+     "type": "whole number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.16",
+     "name": "End Tidal Carbon Dioxide (ETCO2)",
+     "stored": "vital_sign.etco2",
+     "type": "whole number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.19",
+     "name": "Glasgow Coma Score-Eye",
+     "stored": "vital_sign.gcs_eye",
+     "type": "whole number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.20",
+     "name": "Glasgow Coma Score-Verbal",
+     "stored": "vital_sign.gcs_verbal",
+     "type": "whole number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.21",
+     "name": "Glasgow Coma Score-Motor",
+     "stored": "vital_sign.gcs_motor",
+     "type": "whole number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.23",
+     "name": "Total Glasgow Coma Score",
+     "stored": "vital_sign.gcs_total",
+     "type": "whole number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": ""
+    },
+    {
+     "element": "eVitals.26",
+     "name": "Level of Responsiveness (AVPU)",
+     "stored": "vital_sign.avpu",
+     "type": "code",
+     "list": "eVitals.26",
+     "required": false,
+     "example": "3326001",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "file": "medications",
+   "title": "Medications and blood products",
+   "one": "one row for each medication or blood product unit given",
+   "purpose": "Everything given by medication route. A row whose code (eMedications.03) is a blood product (SNOMED CT: whole blood 33389009, red cells 71493000, plasma 116861002, platelets 180208003, cryoprecipitate 116795008) becomes a blood unit; every other row is a medication. The unit number, donor type and Rh, stop time and supplier FIN are the Georgia custom elements eMedications.905 to .909.",
+   "columns": [
+    {
+     "element": "eRecord.01",
+     "name": "Patient Care Report Number (the record ID)",
+     "stored": "PCR number (PHI)",
+     "type": "text",
+     "list": "",
+     "required": true,
+     "example": "PCR-0001",
+     "notes": "The same value in every file: it is what ties the rows of the 11 files to one PCR. Keep the source system's own number. It must be unique within the agency."
+    },
+    {
+     "element": "eMedications.01",
+     "name": "Date/Time Medication Administered",
+     "stored": "medication_administered.administered_at, transfusion.started_at",
+     "type": "date and time",
+     "list": "",
+     "required": true,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eMedications.02",
+     "name": "Medication Administered Prior to this Unit's EMS Care",
+     "stored": "medication_administered.prior_to_ems_care",
+     "type": "code",
+     "list": "eMedications.02",
+     "required": false,
+     "example": "9923001",
+     "notes": ""
+    },
+    {
+     "element": "eMedications.03",
+     "name": "Medication Administered",
+     "stored": "medication_administered.medication_code, transfusion.product_code",
+     "type": "code",
+     "list": "list.Medication",
+     "required": true,
+     "example": "33389009",
+     "notes": ""
+    },
+    {
+     "element": "eMedications.04",
+     "name": "Medication Administered Route",
+     "stored": "medication_administered.route, transfusion.route",
+     "type": "code",
+     "list": "eMedications.04",
+     "required": false,
+     "example": "9927001",
+     "notes": ""
+    },
+    {
+     "element": "eMedications.05",
+     "name": "Medication Dosage",
+     "stored": "medication_administered.dose, transfusion.volume",
+     "type": "number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": ""
+    },
+    {
+     "element": "eMedications.06",
+     "name": "Medication Dosage Units",
+     "stored": "medication_administered.dose_units, transfusion.volume_units",
+     "type": "code",
+     "list": "eMedications.06",
+     "required": false,
+     "example": "3706001",
+     "notes": ""
+    },
+    {
+     "element": "eMedications.07",
+     "name": "Response to Medication",
+     "stored": "medication_administered.response",
+     "type": "code",
+     "list": "eMedications.07",
+     "required": false,
+     "example": "9916001",
+     "notes": ""
+    },
+    {
+     "element": "eMedications.08",
+     "name": "Medication Complication",
+     "stored": "medication_administered.complication, transfusion.complication",
+     "type": "code (may repeat)",
+     "list": "eMedications.08",
+     "required": false,
+     "example": "3708001",
+     "notes": ""
+    },
+    {
+     "element": "eMedications.10",
+     "name": "Role/Type of Person Administering Medication",
+     "stored": "medication_administered.performed_by_role",
+     "type": "code",
+     "list": "eMedications.10",
+     "required": false,
+     "example": "9905001",
+     "notes": ""
+    },
+    {
+     "element": "eMedications.13",
+     "name": "Medication Administered by Another Unit",
+     "stored": "medication_administered.given_by_other_unit",
+     "type": "code",
+     "list": "eMedications.13",
+     "required": false,
+     "example": "9923001",
+     "notes": ""
+    },
+    {
+     "element": "eMedications.905",
+     "name": "Blood Product Unit Number (DIN)",
+     "stored": "transfusion.unit_number",
+     "type": "text",
+     "list": "",
+     "required": false,
+     "example": "W000000000000",
+     "notes": ""
+    },
+    {
+     "element": "eMedications.906",
+     "name": "Blood Donor Type (ABO)",
+     "stored": "transfusion.donor_abo",
+     "type": "code",
+     "list": "local.abo",
+     "required": false,
+     "example": "37906007",
+     "notes": "ESO's coded values 37906001/3/5/7 mean A/B/AB/O."
+    },
+    {
+     "element": "eMedications.907",
+     "name": "Blood Donor Rh Factor",
+     "stored": "transfusion.donor_rh",
+     "type": "code",
+     "list": "local.rh",
+     "required": false,
+     "example": "37907003",
+     "notes": "37907001 = negative, 37907003 = positive."
+    },
+    {
+     "element": "eMedications.908",
+     "name": "Date/Time Medication Stopped",
+     "stored": "transfusion.stopped_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eMedications.909",
+     "name": "Blood Facility ID Number (FIN)",
+     "stored": "transfusion.supplier_fin",
+     "type": "text",
+     "list": "",
+     "required": false,
+     "example": "W0000",
+     "notes": "Five characters. When a listed supplier has this FIN, the unit is linked to it."
+    }
+   ]
+  },
+  {
+   "file": "treatment",
+   "title": "Procedures",
+   "one": "one row for each procedure",
+   "purpose": "Procedures with their time and result (SNOMED CT codes). The procedure \"Transfusion of blood product\" (116859006) must go with at least one blood unit in medications.csv, and a blood unit with that procedure.",
+   "columns": [
+    {
+     "element": "eRecord.01",
+     "name": "Patient Care Report Number (the record ID)",
+     "stored": "PCR number (PHI)",
+     "type": "text",
+     "list": "",
+     "required": true,
+     "example": "PCR-0001",
+     "notes": "The same value in every file: it is what ties the rows of the 11 files to one PCR. Keep the source system's own number. It must be unique within the agency."
+    },
+    {
+     "element": "eProcedures.01",
+     "name": "Date/Time Procedure Performed",
+     "stored": "procedure_performed.performed_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eProcedures.02",
+     "name": "Procedure Performed Prior to this Unit's EMS Care",
+     "stored": "procedure_performed.prior_to_ems_care",
+     "type": "code",
+     "list": "eProcedures.02",
+     "required": false,
+     "example": "9923001",
+     "notes": ""
+    },
+    {
+     "element": "eProcedures.03",
+     "name": "Procedure",
+     "stored": "procedure_performed.procedure_code",
+     "type": "code",
+     "list": "list.Procedure",
+     "required": true,
+     "example": "116859006",
+     "notes": ""
+    },
+    {
+     "element": "eProcedures.04",
+     "name": "Size of Procedure Equipment",
+     "stored": "procedure_performed.equipment_size",
+     "type": "text",
+     "list": "",
+     "required": false,
+     "example": "text",
+     "notes": ""
+    },
+    {
+     "element": "eProcedures.05",
+     "name": "Number of Procedure Attempts",
+     "stored": "procedure_performed.attempts",
+     "type": "whole number",
+     "list": "",
+     "required": false,
+     "example": "1",
+     "notes": ""
+    },
+    {
+     "element": "eProcedures.06",
+     "name": "Procedure Successful",
+     "stored": "procedure_performed.successful",
+     "type": "code",
+     "list": "eProcedures.06",
+     "required": false,
+     "example": "9923001",
+     "notes": ""
+    },
+    {
+     "element": "eProcedures.07",
+     "name": "Procedure Complication",
+     "stored": "procedure_performed.complication",
+     "type": "code (may repeat)",
+     "list": "eProcedures.07",
+     "required": false,
+     "example": "3907001",
+     "notes": ""
+    },
+    {
+     "element": "eProcedures.08",
+     "name": "Response to Procedure",
+     "stored": "procedure_performed.patient_response",
+     "type": "code",
+     "list": "eProcedures.08",
+     "required": false,
+     "example": "9916001",
+     "notes": ""
+    },
+    {
+     "element": "eProcedures.10",
+     "name": "Role/Type of Person Performing the Procedure",
+     "stored": "procedure_performed.performed_by_role",
+     "type": "code",
+     "list": "eProcedures.10",
+     "required": false,
+     "example": "9905001",
+     "notes": ""
+    },
+    {
+     "element": "eProcedures.13",
+     "name": "Vascular Access Location",
+     "stored": "procedure_performed.vascular_access_location",
+     "type": "code",
+     "list": "eProcedures.13",
+     "required": false,
+     "example": "3913001",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "file": "airway",
+   "title": "Airway management",
+   "one": "one row for each airway placement",
+   "purpose": "Invasive airway indications, device, confirmation and complications.",
+   "columns": [
+    {
+     "element": "eRecord.01",
+     "name": "Patient Care Report Number (the record ID)",
+     "stored": "PCR number (PHI)",
+     "type": "text",
+     "list": "",
+     "required": true,
+     "example": "PCR-0001",
+     "notes": "The same value in every file: it is what ties the rows of the 11 files to one PCR. Keep the source system's own number. It must be unique within the agency."
+    },
+    {
+     "element": "eAirway.01",
+     "name": "Indications for Invasive Airway",
+     "stored": "airway_management.indications",
+     "type": "code (may repeat)",
+     "list": "eAirway.01",
+     "required": false,
+     "example": "4001001",
+     "notes": ""
+    },
+    {
+     "element": "eAirway.02",
+     "name": "Date/Time Airway Device Placement Confirmation",
+     "stored": "airway_management.confirmed_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eAirway.03",
+     "name": "Airway Device Being Confirmed",
+     "stored": "airway_management.device",
+     "type": "code",
+     "list": "eAirway.03",
+     "required": false,
+     "example": "4003001",
+     "notes": ""
+    },
+    {
+     "element": "eAirway.04",
+     "name": "Airway Device Placement Confirmed Method",
+     "stored": "airway_management.confirmation_methods",
+     "type": "code (may repeat)",
+     "list": "eAirway.04",
+     "required": false,
+     "example": "4004001",
+     "notes": ""
+    },
+    {
+     "element": "eAirway.05",
+     "name": "Tube Depth",
+     "stored": "airway_management.tube_depth",
+     "type": "text",
+     "list": "",
+     "required": false,
+     "example": "text",
+     "notes": ""
+    },
+    {
+     "element": "eAirway.06",
+     "name": "Type of Individual Confirming Airway Device Placement",
+     "stored": "airway_management.confirmed_by_role",
+     "type": "code",
+     "list": "eAirway.06",
+     "required": false,
+     "example": "4006001",
+     "notes": ""
+    },
+    {
+     "element": "eAirway.08",
+     "name": "Airway Complications Encountered",
+     "stored": "airway_management.complications",
+     "type": "code (may repeat)",
+     "list": "eAirway.08",
+     "required": false,
+     "example": "4008001",
+     "notes": ""
+    },
+    {
+     "element": "eAirway.09",
+     "name": "Suspected Reasons for Failed Airway Management",
+     "stored": "airway_management.failure_reasons",
+     "type": "code (may repeat)",
+     "list": "eAirway.09",
+     "required": false,
+     "example": "4009001",
+     "notes": ""
+    },
+    {
+     "element": "eAirway.10",
+     "name": "Date/Time Decision to Manage the Patient with an Invasive Airway",
+     "stored": "airway_management.decision_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eAirway.11",
+     "name": "Date/Time Invasive Airway Placement Attempts Abandoned",
+     "stored": "airway_management.abandoned_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "file": "arrest",
+   "title": "Cardiac arrest",
+   "one": "one row per PCR",
+   "purpose": "Cardiac arrest and its details. Give \"No\" (3001001) in eArrest.01 when there was none, or leave the file without that PCR.",
+   "columns": [
+    {
+     "element": "eRecord.01",
+     "name": "Patient Care Report Number (the record ID)",
+     "stored": "PCR number (PHI)",
+     "type": "text",
+     "list": "",
+     "required": true,
+     "example": "PCR-0001",
+     "notes": "The same value in every file: it is what ties the rows of the 11 files to one PCR. Keep the source system's own number. It must be unique within the agency."
+    },
+    {
+     "element": "eArrest.01",
+     "name": "Cardiac Arrest",
+     "stored": "cardiac_arrest.cardiac_arrest",
+     "type": "code",
+     "list": "eArrest.01",
+     "required": true,
+     "example": "3001001",
+     "notes": ""
+    },
+    {
+     "element": "eArrest.02",
+     "name": "Cardiac Arrest Etiology",
+     "stored": "cardiac_arrest.etiology",
+     "type": "code",
+     "list": "eArrest.02",
+     "required": false,
+     "example": "3002001",
+     "notes": ""
+    },
+    {
+     "element": "eArrest.03",
+     "name": "Resuscitation Attempted By EMS",
+     "stored": "cardiac_arrest.resuscitation_attempted",
+     "type": "code (may repeat)",
+     "list": "eArrest.03",
+     "required": false,
+     "example": "3003001",
+     "notes": ""
+    },
+    {
+     "element": "eArrest.04",
+     "name": "Arrest Witnessed By",
+     "stored": "cardiac_arrest.witnessed_by",
+     "type": "code (may repeat)",
+     "list": "eArrest.04",
+     "required": false,
+     "example": "3004001",
+     "notes": ""
+    },
+    {
+     "element": "eArrest.07",
+     "name": "AED Use Prior to EMS Arrival",
+     "stored": "cardiac_arrest.aed_before_ems",
+     "type": "code",
+     "list": "eArrest.07",
+     "required": false,
+     "example": "3007001",
+     "notes": ""
+    },
+    {
+     "element": "eArrest.09",
+     "name": "Type of CPR Provided",
+     "stored": "cardiac_arrest.cpr_type",
+     "type": "code (may repeat)",
+     "list": "eArrest.09",
+     "required": false,
+     "example": "3009001",
+     "notes": ""
+    },
+    {
+     "element": "eArrest.11",
+     "name": "First Monitored Arrest Rhythm of the Patient",
+     "stored": "cardiac_arrest.first_monitored_rhythm",
+     "type": "code",
+     "list": "eArrest.11",
+     "required": false,
+     "example": "3011001",
+     "notes": ""
+    },
+    {
+     "element": "eArrest.12",
+     "name": "Any Return of Spontaneous Circulation",
+     "stored": "cardiac_arrest.rosc",
+     "type": "code (may repeat)",
+     "list": "eArrest.12",
+     "required": false,
+     "example": "3012001",
+     "notes": ""
+    },
+    {
+     "element": "eArrest.14",
+     "name": "Date/Time of Cardiac Arrest",
+     "stored": "cardiac_arrest.arrest_at",
+     "type": "date and time",
+     "list": "",
+     "required": false,
+     "example": "2026-03-09 14:05:00",
+     "notes": ""
+    },
+    {
+     "element": "eArrest.17",
+     "name": "Cardiac Rhythm on Arrival at Destination",
+     "stored": "cardiac_arrest.rhythm_at_destination",
+     "type": "code (may repeat)",
+     "list": "eArrest.17",
+     "required": false,
+     "example": "9901001",
+     "notes": ""
+    },
+    {
+     "element": "eArrest.18",
+     "name": "End of EMS Cardiac Arrest Event",
+     "stored": "cardiac_arrest.end_of_event",
+     "type": "code",
+     "list": "eArrest.18",
+     "required": false,
+     "example": "3018001",
+     "notes": ""
+    },
+    {
+     "element": "eArrest.20",
+     "name": "Who First Initiated CPR",
+     "stored": "cardiac_arrest.who_initiated_cpr",
+     "type": "code",
+     "list": "eArrest.20",
+     "required": false,
+     "example": "3020001",
+     "notes": ""
+    }
+   ]
+  }
+ ],
+ "formats": {
+  "times": [
+   "03/09/2026 14:05:00",
+   "03/09/2026 14:05",
+   "2026-03-09 14:05:00 (a trailing .0 is fine)",
+   "2026-03-09T14:05:00",
+   "3/9/2026 2:05 PM",
+   "03/09/26 14:05"
+  ],
+  "timeNote": "Times are local time. They are read in the time zone of the record's agency (set on the agency's page), so an agency in another state is read in its own zone. A value that ends in Z or an offset (+00:00) is read as written.",
+  "codeNote": "Codes are the NEMSIS code values (for example 9923001) or, for the lists that use them, ICD-10 (history, impressions, incident location), RxNorm (medications) and SNOMED CT (procedures, blood products). Thousands separators that a spreadsheet adds (2,516,009) and a trailing .0 are removed. A code that is not in our lists is kept: it joins the list as \"not in the list\", is counted as Other in the reports, and an Admin can name it later (Admin, Codes outside the lists).",
+  "repeatNote": "A value that may repeat (race, complications, CPR types, history, medications, allergies) goes on several rows with the same eRecord.01, or the rows of a join may repeat: repeated rows are collapsed, and a column that holds two different values for one item keeps the first and is counted in the report.",
+  "emptyNote": "Leave a cell empty when there is no value. NA, NULL and N/A are read as empty."
+ }
+}

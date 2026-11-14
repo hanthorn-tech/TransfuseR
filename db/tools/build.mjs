@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildImportGuide } from './import-guide.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const p = (...parts) => path.join(ROOT, ...parts);
@@ -374,6 +375,9 @@ delete from transfuser.choice_option o where not exists (select 1 from choice_lo
     write('docs/semstar-mapping.md', doc);
     console.log(`SEMSTAR mapping: ${rows.length} metrics, ${rows.filter(r => r['Stored in TransfuseR'] === 'Not collected').length} not collected`);
   }
+
+  // ---- the guide to the 11 import files
+  buildImportGuide({ readCsv, write, choices });
 
   // ---- purge order: children before parents
   const depth = t => { let d = 0, cur = t; while (cur.parent) { cur = byName[cur.columns.find(c => c.column === cur.parent).ref]; d++; } return d; };

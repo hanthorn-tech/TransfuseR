@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run an importer inside the dashboard container (plain R, no AI). The files are copied in for the run and removed after.
-#   scripts/import.sh eso   <folder> --user <username> [--dry-run]
+#   scripts/import.sh pcr   <folder> --user <username> [--source "Name of the ePCR"] [--dry-run]   (eso: the same, source ESO)
 #   scripts/import.sh lists <agencies.csv> <facilities.csv> --user <username> [--state GA] [--dry-run]
 # --demo marks what is imported as demo data (used by the tests). Add --dry-run first: it reports and changes nothing.
 set -euo pipefail

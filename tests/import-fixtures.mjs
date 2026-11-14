@@ -69,4 +69,13 @@ fs.writeFileSync(path.join(out, 'movement.csv'), '\ufeffBlood Incident Reports\r
   mv('O Pos Whole Blood 500 mL (O+)', '3/3/2026 1:00 AM', 'T-2', 'Cooler - Administer', '', 'AHN1'),
   mv('Liquid Plasma 250 mL (A)', '3/3/2026 1:00 AM', 'T-9', 'Blood Control Numbers - Receive', 'AHF1', ''),
 ].map(r => r.map(q).join(',')).join('\r\n') + '\r\n');
+
+// An export from another ePCR: its own headers and a column_map.csv that names the NEMSIS element of each (docs/import-formats.md).
+fs.mkdirSync(path.join(out, 'other'), { recursive: true });
+csv('other/response.csv', ['Agency', 'AgencyState', 'ChartID', 'IncidentNo', 'RunNo', 'Notified', 'Enroute'], [['T-001', '13', 'VENDORX-0001', 'INC-77', 'RUN-77', '2026-07-04 09:15:00', '2026-07-04 09:18:00']]);
+csv('other/vitals.csv', ['ChartID', 'When', 'Pulse', 'SystolicBP'], [['VENDORX-0001', '2026-07-04 09:40:00', '118', '86']]);
+csv('other/column_map.csv', ['file', 'column', 'element'], [
+  ['response', 'Agency', 'dAgency.01'], ['response', 'AgencyState', 'dAgency.04'], ['response', 'ChartID', 'eRecord.01'], ['response', 'IncidentNo', 'eResponse.03'],
+  ['response', 'RunNo', 'eResponse.04'], ['response', 'Notified', 'eTimes.03'], ['response', 'Enroute', 'eTimes.05'],
+  ['vitals.csv', 'ChartID', 'eRecord.01'], ['vitals', 'When', 'eVitals.01'], ['vitals', 'Pulse', 'eVitals.10'], ['vitals', 'SystolicBP', 'eVitals.06']]);
 console.log('fixtures in', out);

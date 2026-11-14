@@ -1,6 +1,11 @@
-# Import of an ESO export (CSV files, NEMSIS element names). No AI is involved: this is plain R.
+# Import of PCRs from CSV files, from any ePCR software that can export the 11 standard files (docs/import-formats.md; in the web
+# application under Admin, Import). No AI is involved: this is plain R.
 #
-#   Rscript r/import/run.R eso <folder> --user <username> [--dry-run] [--demo]
+#   Rscript r/import/run.R pcr <folder> --user <username> [--source "Name of the ePCR"] [--dry-run] [--demo]
+# (`eso` is the same command, from when the first export was an ESO export.)
+#
+# Column headers are NEMSIS element IDs (eVitals.10). An export with other headers brings a column_map.csv in the folder (file,column,element);
+# without one, the headers of an ESO export (response_03, treatment_05, ...) are mapped by r/import/eso_columns.csv.
 #
 # What it does, in order:
 #   1. reads the CSV files in the folder and gives the placeholder column names (response_03, treatment_05, ...)
@@ -22,6 +27,16 @@ TF_IMPORT_DIR <- local({
 
 eso_targets <- function(dir = TF_IMPORT_DIR) utils::read.csv(file.path(dir, "eso_targets.csv"), colClasses = "character")
 eso_columns <- function(dir = TF_IMPORT_DIR) utils::read.csv(file.path(dir, "eso_columns.csv"), colClasses = "character")
+#' The map from the headers of the export to NEMSIS element IDs: the column_map.csv in the export's folder when there is one, else the ESO headers.
+export_column_map <- function(folder) {
+  own <- file.path(folder, "column_map.csv")
+  if (!file.exists(own)) return(eso_columns())
+  m <- utils::read.csv(own, colClasses = "character", fileEncoding = "UTF-8-BOM", strip.white = TRUE)
+  names(m) <- tolower(trimws(names(m)))
+  if (!all(c("file", "column", "element") %in% names(m))) stop("column_map.csv needs the columns file, column and element.")
+  m$file <- sub("\\.csv$", "", trimws(m$file), ignore.case = TRUE)
+  m[nzchar(m$column) & nzchar(m$element), c("file", "column", "element")]
+}
 
 # The file that holds each kind of data.
 ESO_FILES <- c(response = "response", patient = "patient", impression = "patient_impression", conditions = "patient_history",
@@ -39,14 +54,14 @@ ESO_KEYS <- list(response = "eRecord.01", patient = "eRecord.01", impression = "
 
 #' Read the files of an export. Everything is read as text: cleaning decides what each value is.
 eso_read <- function(dir) {
-  cols <- eso_columns()
+  cols <- export_column_map(dir)
   out <- list(); notes <- character()
   for (kind in names(ESO_FILES)) {
     f <- file.path(dir, paste0(ESO_FILES[[kind]], ".csv"))
     if (!file.exists(f)) { notes <- c(notes, sprintf("%s.csv is not in the folder", ESO_FILES[[kind]])); next }
     df <- utils::read.csv(f, colClasses = "character", check.names = FALSE, fileEncoding = "UTF-8-BOM", na.strings = character(), strip.white = TRUE)
     names(df) <- sub("^\\xef\\xbb\\xbf", "", names(df), useBytes = TRUE)
-    m <- cols[cols$file == kind, ]
+    m <- cols[cols$file %in% c(kind, ESO_FILES[[kind]]), ]
     hit <- match(names(df), m$column)
     names(df)[!is.na(hit)] <- m$element[hit[!is.na(hit)]]
     df[] <- lapply(df, tf_blank)
@@ -136,7 +151,7 @@ eso_register_unlisted <- function(con, prepared, targets) {
 
 #' Import. `user` is the signed-in person recorded as the author; `demo` marks everything as demo data (for tests).
 #' A dry run does everything and then undoes it, so the report shows exactly what a real run would do.
-eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log = message) {
+eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, source = "CSV import", log = message) {
   started <- Sys.time()
   raw <- eso_read(dir)
   if (!"response" %in% names(raw$data)) stop("response.csv is needed: it holds the agency, the times and the PCR number.")
@@ -242,8 +257,8 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log
       } else {
         vals$agency_id <- ag$id; vals$is_demo <- dflag
         id <- eso_insert(con, "ems_response", vals, types$ems_response)
-        DBI::dbExecute(con, "insert into transfuser_phi.response_identifier (response_id, pcr_number, pcr_number_source, incident_number, response_number) values ($1::uuid, $2, 'ESO', $3, $4)",
-                       params = list(id, rec, row[["eResponse.03"]], row[["eResponse.04"]]))
+        DBI::dbExecute(con, "insert into transfuser_phi.response_identifier (response_id, pcr_number, pcr_number_source, incident_number, response_number) values ($1::uuid, $2, $5, $3, $4)",
+                       params = list(id, rec, row[["eResponse.03"]], row[["eResponse.04"]], source))
         DBI::dbExecute(con, "insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_demo) values ($1::uuid, 'write', 'response_identifier', $2::uuid, 'pcr_number,incident_number,response_number (import)', $3::boolean)",
                        params = list(uid, id, dflag))
         rec_state <- "added"
@@ -304,8 +319,8 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, log
     problems = as.list(problems), dry_run = dry_run, seconds = round(as.numeric(difftime(Sys.time(), started, units = "secs")), 1))
   if (!dry_run) {
     DBI::dbBegin(con); as_user()
-    DBI::dbExecute(con, "insert into transfuser.data_import (source_system, directory, dry_run, summary, is_demo) values ('ESO', $1, false, $2::jsonb, $3::boolean)",
-                   params = list(basename(dir), as.character(jsonlite::toJSON(summary, auto_unbox = TRUE, null = "null")), dflag))
+    DBI::dbExecute(con, "insert into transfuser.data_import (source_system, directory, dry_run, summary, is_demo) values ($4, $1, false, $2::jsonb, $3::boolean)",
+                   params = list(basename(dir), as.character(jsonlite::toJSON(summary, auto_unbox = TRUE, null = "null")), dflag, source))
     DBI::dbCommit(con)
   }
   summary

@@ -103,14 +103,21 @@ sql "update transfuser.agency_monthly_report m set service_area_size = 130 where
 check "figures a later report already has are not overwritten" "$(sql "select m.service_area_size from transfuser.agency_monthly_report m join transfuser.agency a on a.id = m.agency_id where a.state_agency_id = 'T-001' and m.report_month = 3")" "120.5"
 check "the carry-over offers the latest earlier figures" "$(sql "select (transfuser.monthly_carry_over(a.id, 2026, 4) -> 'service_area' ->> 'population') from transfuser.agency a where a.state_agency_id = 'T-001'")" 45000
 
+echo "an export with its own headers"
+out=$(scripts/import.sh pcr "$tmp/other" --demo --source "Vendor X" 2>&1)
+check "a column_map.csv names the element of each header" "$(echo "$out" | json "(j['records']['added'], j['records']['failed'])")" "(1, 0)"
+check "the source of the PCR number is the name given" "$(sql "select i.pcr_number_source || ':' || i.incident_number from transfuser_phi.response_identifier i where i.pcr_number = 'VENDORX-0001'")" "Vendor X:INC-77"
+check "the mapped columns are read (a heart rate, a pressure, in the agency's time zone)" "$(sql "select v.heart_rate || ':' || v.sbp || ':' || to_char(v.taken_at at time zone 'UTC', 'HH24:MI') from transfuser.vital_sign v join transfuser_phi.response_identifier i on i.response_id = v.response_id where i.pcr_number = 'VENDORX-0001'")" "118:86:13:40"
+check "and the import is logged under that name" "$(sql "select count(*) from transfuser.data_import where is_demo and source_system = 'Vendor X'")" 1
+
 echo "demo and real data stay apart"
 real=$(sql "select id from transfuser.app_user where not is_demo and exists (select 1 from transfuser.user_grant g where g.user_id = app_user.id and g.role = 'admin') order by created_at limit 1")
 as_user() { $DOCKER compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "set role transfuser_app; select set_config('app.user_id', '$1', false); $2" | grep -v -e '^SET$' -e '^INSERT' | tail -1; }
 demo=$(sql "select id from transfuser.app_user where username = 'demo-admin'")
 check "a real Admin sees no imported demo PCR" "$(as_user "$real" "select count(*) from transfuser.ems_response where is_demo")" 0
 check "a real Admin does not see the demo agencies" "$(as_user "$real" "select count(*) from transfuser.agency where state_agency_id like 'T-%'")" 0
-check "a demo Admin sees them" "$(as_user "$demo" "select count(*) from transfuser.ems_response r join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'T-001'")" 3
-check "a demo Admin cannot read PCR numbers of other agencies" "$(as_user "$demo" "select count(*) from transfuser_phi.get_response_identifiers(array(select id from transfuser.ems_response where is_demo and agency_id in (select id from transfuser.agency where state_agency_id = 'T-001')))")" 3
+check "a demo Admin sees them" "$(as_user "$demo" "select count(*) from transfuser.ems_response r join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'T-001'")" 4
+check "a demo Admin cannot read PCR numbers of other agencies" "$(as_user "$demo" "select count(*) from transfuser_phi.get_response_identifiers(array(select id from transfuser.ems_response where is_demo and agency_id in (select id from transfuser.agency where state_agency_id = 'T-001')))")" 4
 check "a demo account's new record is demo, whatever the form sends" "$(as_user "$demo" "insert into transfuser.agency (state, state_agency_id, name, time_zone, is_demo) values ('13', 'T-999', 'Test Made By Demo', '1027005', false) returning is_demo")" t
 check "an Admin names a code outside the list and puts it on the list" "$(as_user "$demo" "select transfuser.set_unlisted_code('list.Medication', '99999999', 'Test drug', true)" >/dev/null; sql "select label || ':' || category || ':' || active from transfuser.choice_option where set_code = 'list.Medication' and code = '99999999'")" "Test drug:added:true"
 check "a code that is on the list can no longer be renamed this way" "$(as_user "$demo" "select transfuser.set_unlisted_code('list.Medication', '6960', 'x', true)" 2>&1 | grep -c 'not waiting')" 1

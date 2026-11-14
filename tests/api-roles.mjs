@@ -445,6 +445,15 @@ check('Admin: reads the codes outside the lists and the import log', codesList.s
 check('Data Entry: cannot read the codes outside the lists', (await get(entry, '/api/admin/codes')).status === 403);
 check('Admin: cannot rename a code that is not waiting to be listed', (await call(admin, 'PUT', '/api/admin/codes', { set_code: 'list.Medication', code: '6960', label: 'x', listed: true })).status >= 400);
 
+// 7f. The import guide: a template for each of the 11 files, for an Admin only.
+const tpl = await get(admin, '/api/import/template/vitals');
+check('Admin: downloads the vitals import template (element IDs as headers and an example row)', tpl.status === 200 && /^\ufeff?eRecord\.01,eVitals\.01,/.test(tpl.text) && tpl.text.trim().split(/\r?\n/).length === 2, tpl.text);
+check('Admin: downloads the column map template', (await get(admin, '/api/import/template/column_map')).text.includes('file,column,element'));
+check('Every one of the 11 import files has a template', (await Promise.all(['response', 'patient', 'patient_impression', 'patient_history', 'patient_medication', 'patient_allergies', 'vitals', 'medications', 'treatment', 'airway', 'arrest']
+  .map(f => get(admin, `/api/import/template/${f}`)))).every(r => r.status === 200));
+check('An unknown import file is not found', (await get(admin, '/api/import/template/nothing')).status === 404);
+check('Data Entry cannot download the import templates', (await get(entry, '/api/import/template/response')).status === 403);
+
 // 8. The user portal and sign-in accounts.
 const kcAdmin = await (await fetch(`${ISSUER.replace('/realms/transfuser', '/realms/master')}/protocol/openid-connect/token`, { method: 'POST', body: new URLSearchParams({
   grant_type: 'password', client_id: 'admin-cli', username: env.KEYCLOAK_ADMIN, password: env.KEYCLOAK_ADMIN_PASSWORD }) })).json();
