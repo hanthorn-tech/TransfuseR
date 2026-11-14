@@ -45,7 +45,7 @@ tf_time <- function(x, zone = "America/New_York") {
     i <- which(zone == z & !is.na(x2) & !utc)
     for (f in TF_TIME_FORMATS) {
       todo <- i[is.na(out[i]) & ampm[i] == grepl("%p", f, fixed = TRUE)]
-      if (!length(todo)) break
+      if (!length(todo)) next
       p <- as.POSIXct(strptime(x2[todo], f, tz = z))
       out[todo] <- ifelse(ok_year(p), as.numeric(p), NA_real_)
     }

@@ -22,6 +22,10 @@ test_that("times are read in the agency's time zone, in every format the export 
   expect_equal(format(tf_time("2026-06-04T22:49:42Z", "America/New_York"), "%H:%M", tz = "UTC"), "22:49")     # a stated zone wins
 })
 
+test_that("a 12-hour time is read when every value in the column has AM or PM", {
+  expect_equal(format(tf_time(c("3/9/2026 9:38 AM", "10/12/2026 5:36 PM"), "America/New_York"), "%Y-%m-%d %H:%M", tz = "UTC"), c("2026-03-09 13:38", "2026-10-12 21:36"))
+})
+
 test_that("two-digit years are not read as year 26", {
   expect_equal(format(tf_time("06/01/26 08:30", "UTC"), "%Y"), "2026")
   expect_equal(as.character(tf_date("6/1/26")), "2026-06-01")

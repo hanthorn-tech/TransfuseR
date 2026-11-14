@@ -73,6 +73,16 @@ out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
 check "a destination that was empty is filled by a later export" "$(sql "select f.name from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id join transfuser.facility f on f.id = r.destination_facility_id where i.pcr_number like 'bbbbbbbb%'")" "Test Mercy Hospital"
 check "a destination already set is not overwritten" "$(sql "select f.name from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id join transfuser.facility f on f.id = r.destination_facility_id where i.pcr_number like 'aaaaaaaa%'")" "Test General Hospital"
 
+echo "blood movement log"
+out=$(scripts/import.sh movement "$tmp/movement.csv" --agency T-001 --prefix AHN --demo 2>&1)
+check "only the cooler prefix counts: 2 months of reports" "$(echo "$out" | json "j['reports_made']")" 2
+check "units are counted by the month they happened in the agency's time zone (a late evening of the 2nd)" "$(sql "select m.report_month || ':' || i.units_on_hand || ':' || i.units_received || ':' || coalesce(i.units_returned, 0) from transfuser.agency_monthly_report m join transfuser.agency_monthly_inventory i on i.monthly_id = m.id join transfuser.agency a on a.id = m.agency_id where a.state_agency_id = 'T-001' and m.report_month = 3")" "3:2:0:1"
+check "the first month receives both units" "$(sql "select i.units_received from transfuser.agency_monthly_report m join transfuser.agency_monthly_inventory i on i.monthly_id = m.id join transfuser.agency a on a.id = m.agency_id where a.state_agency_id = 'T-001' and m.report_month = 2")" 2
+check "reports are drafts" "$(sql "select string_agg(distinct m.status, ',') from transfuser.agency_monthly_report m join transfuser.agency a on a.id = m.agency_id where a.state_agency_id = 'T-001'")" draft
+check "the log and the PCRs are compared" "$(echo "$out" | json "len(j['months_where_the_log_and_the_pcrs_differ'])")" 1
+out=$(scripts/import.sh movement "$tmp/movement.csv" --agency T-001 --prefix AHN --demo 2>&1)
+check "running it again makes no second report" "$(echo "$out" | json "(j['reports_made'], j['reports_already_there'])")" "(0, 2)"
+
 echo "demo and real data stay apart"
 real=$(sql "select id from transfuser.app_user where not is_demo and exists (select 1 from transfuser.user_grant g where g.user_id = app_user.id and g.role = 'admin') order by created_at limit 1")
 as_user() { $DOCKER compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "set role transfuser_app; select set_config('app.user_id', '$1', false); $2" | grep -v -e '^SET$' -e '^INSERT' | tail -1; }

@@ -8,7 +8,11 @@ scripts/import.sh lists <agencies.csv> <facilities.csv> --user <username> [--sta
 scripts/import.sh eso   <folder of CSV files>           --user <username>
 ```
 
-Add `--dry-run` to either one first: it does everything, reports what it would do, and changes nothing. `--user` is the
+```
+scripts/import.sh movement <log.csv> --agency <state agency ID> --prefix <cooler prefix> --user <username> [--state GA]
+```
+
+Add `--dry-run` to any of them first: it does everything, reports what it would do, and changes nothing. `--user` is the
 person who is importing; they must be a real (not demo) user and are recorded as the author. An Admin sees the latest
 imports and their results under **Admin, Codes outside the lists**.
 
@@ -63,6 +67,20 @@ time, supplier FIN) are read from the custom elements `eMedications.905` to `eMe
   changes nothing, and a later export that adds the destination fills it in.
 - **One PCR at a time.** Each PCR is saved on its own; one that cannot be saved (for example, no time at all) is reported
   and the others go ahead.
+
+## Monthly reports from a blood movement log
+
+A blood movement log (the incident report log of units received into, returned from and given from coolers) can build
+the monthly program reports. Only rows whose cooler starts with `--prefix` count, so one log can serve several
+coolers. For each month in the log, in the agency's time zone:
+
+- **Received** is the number of "Receive" events, and **returned** the "Return to Blood Bank" events.
+- **On hand at the start of the month** is the units received before the month and not yet returned or given.
+- **Units given** are not entered: TransfuseR counts them from the PCRs. The report lists every month where the
+  log and the PCRs disagree, so a PCR or a log entry that is missing can be found.
+- **Expired and wasted** are not in a log and stay empty. The units received but never returned or given are listed.
+- Reports are made as drafts. A report or a figure that is already there is never overwritten, so the same log (or a
+  longer one later) can be imported again.
 
 ## Demo and real data
 

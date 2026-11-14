@@ -3,6 +3,14 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261114.4
+
+- **Monthly reports from a blood movement log** (`scripts/import.sh movement`, `docs/importing.md`): received, returned
+  and on hand at the start of each month from the cooler log, as draft reports, compared with the units counted from
+  the PCRs.
+- **Fixed:** a column of times written with AM and PM (such as `3/9/2026 9:38 AM`) was not read when every value had
+  AM or PM.
+
 ## 0.0.1 build 20261114.3
 
 - **Fixed (tests):** the importer test removed real codes that its made-up files shared with real data (they were
