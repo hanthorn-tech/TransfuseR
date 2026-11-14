@@ -36,8 +36,8 @@ csv('eso/response.csv', resp, [
 ]);
 const pat = ['eRecord.01', 'eTimes.07', 'eScene.09', 'eScene.17', 'eScene.18', 'eScene.19', 'eScene.21', 'eScene.22', 'eInjury.02', 'ePatient.15', 'ePatient.16', 'ePatient.25', 'ePatient.13', 'ePatient.14', 'eExam.01'];
 csv('eso/patient.csv', pat, R.flatMap((r, i) => [1, 2, 3].map(() => [r, '6/1/26', 'Y92.4', '332301', '13', '31217', '13021', 'US', '2,902,007', `${50 + i}`, '2,516,009', '9,919,003', '9,906,003', '2,514,005', '85'])));
-csv('eso/patient_impression.csv', ['eRecord.01', 'eSituation.11', 'eSituation.12'], [[R[0], 'S27.0', ''], [R[1], 'R57.1', 'T14.8'], [R[2], '', '']]);
-csv('eso/patient_history.csv', ['eRecord.01', 'patient_history_02'], [[R[0], 'I48.91'], [R[0], 'E13'], [R[1], '']]);
+csv('eso/patient_impression.csv', ['eRecord.01', 'eSituation.11', 'eSituation.12'], [[R[0], 'X98.1', ''], [R[1], 'X98.2', 'X98.3'], [R[2], '', '']]);
+csv('eso/patient_history.csv', ['eRecord.01', 'patient_history_02'], [[R[0], 'X99.1'], [R[0], 'X99.2'], [R[1], '']]);
 csv('eso/patient_medication.csv', ['eRecord.01', 'patient_medication_02'], [[R[0], '11289'], [R[0], '4603'], [R[1], '4603'], [R[2], '']]);
 csv('eso/patient_allergies.csv', ['eRecord.01', 'patient_allergies_02'], [[R[0], '7052'], [R[1], '']]);
 const vit = ['eRecord.01', 'eVitals.01', 'eVitals.02', 'eVitals.03', 'eVitals.04', 'eVitals.06', 'eVitals.07', 'eVitals.08', 'eVitals.10', 'eVitals.11', 'eVitals.12', 'eVitals.14', 'eVitals.16', 'eVitals.26'];

@@ -3,6 +3,11 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261114.3
+
+- **Fixed (tests):** the importer test removed real codes that its made-up files shared with real data (they were
+  deleted from the lists although records used them). The test now removes only its own made-up codes.
+
 ## 0.0.1 build 20261114.2
 
 - **Free-standing emergency departments are loaded with the state hospital list**, because patients are taken to them

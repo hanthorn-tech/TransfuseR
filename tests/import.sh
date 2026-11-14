@@ -10,7 +10,8 @@ pass=0; fail=0
 check() { if [ "$2" = "$3" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL  $1: expected '$3', got '$2'"; fi; }
 sql() { $DOCKER compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "$1"; }
 json() { python3 -c "import sys,json; t=sys.stdin.read(); j,_=json.JSONDecoder().raw_decode(t[t.index('{\n'):]); print(eval(sys.argv[1], {'j': j}))" "$1"; }
-cleanup() { sql "delete from transfuser.agency where is_demo and state_agency_id like 'T-%'; delete from transfuser.facility where is_demo and name like 'Test %' or name = 'Other Hospital Alabama' and is_demo; delete from transfuser.choice_option where category in ('unlisted', 'added') and code in ('99999999','S27.0','I48.91','E13','R57.1','T14.8','9863','11289','4603','7052')" >/dev/null; sql "delete from transfuser.data_import where is_demo" >/dev/null; }
+# Only the made-up codes of the fixtures are removed: real codes in the same lists may be in use.
+cleanup() { sql "delete from transfuser.agency where is_demo and state_agency_id like 'T-%'; delete from transfuser.facility where is_demo and name like 'Test %' or name = 'Other Hospital Alabama' and is_demo; delete from transfuser.choice_option where category in ('unlisted', 'added') and code in ('99999999', 'X98.1', 'X98.2', 'X98.3', 'X99.1', 'X99.2')" >/dev/null; sql "delete from transfuser.data_import where is_demo" >/dev/null; }
 cleanup
 node tests/import-fixtures.mjs "$tmp" >/dev/null
 
