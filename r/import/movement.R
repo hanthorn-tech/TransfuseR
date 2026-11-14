@@ -1,14 +1,15 @@
 # Monthly PHBT inventory from a blood movement log (an incident report log of units received into, returned from and
 # given from coolers). Plain R, no AI:
 #
-#   scripts/import.sh movement <log.csv> --agency <state agency ID> --prefix AHN --user <username> [--state GA] [--dry-run]
+#   scripts/import.sh movement <log.csv> --agency <state agency ID> --prefix AHN --user <username> [--supplier <name>] [--state GA] [--dry-run]
 #
 # Only rows whose cooler starts with --prefix count (a hospital's coolers can share one log). For each month of the log:
 #   received = "Receive" events, returned = "Return to Blood Bank" events, on hand at the start of the month = units
 #   received before the month and not yet returned or given. Units given are NOT entered: TransfuseR counts them from the
 #   PCRs, and the report lists every month where the log and the PCRs disagree. Expired and wasted are not in a log: they
 #   stay empty, and units received but never returned or given are listed so they can be accounted for.
-# Reports are made as drafts. A report or a figure that is already there is never overwritten.
+# With --supplier every row is for that blood supplier (the name must match a supplier already listed); rows that were made
+# without one take it. Reports are made as drafts. A report or a figure that is already there is never overwritten.
 
 tf_product_of <- function(description) {
   d <- tolower(description)
@@ -26,11 +27,16 @@ read_movement_log <- function(path) {
   df[!is.na(df$Description), , drop = FALSE]
 }
 
-import_movement <- function(con, path, agency_id, state = "GA", prefix = "AHN", user = NULL, demo = FALSE, dry_run = FALSE) {
+import_movement <- function(con, path, agency_id, state = "GA", prefix = "AHN", supplier = NULL, user = NULL, demo = FALSE, dry_run = FALSE) {
   dflag <- if (demo) "true" else "false"
   st <- DBI::dbGetQuery(con, "select code from transfuser.choice_option where set_code = 'ansi.state' and source_label = $1", params = list(state))$code
   ag <- DBI::dbGetQuery(con, "select id, name, transfuser.agency_zone(id) as zone from transfuser.agency where state = $1 and state_agency_id = $2 and is_demo = $3::boolean", params = list(st, agency_id, dflag))
   if (!nrow(ag)) stop(sprintf("Agency %s %s is not in TransfuseR.", state, agency_id))
+  sup_id <- NA_character_
+  if (!is.null(supplier)) {
+    sp <- DBI::dbGetQuery(con, "select id from transfuser.blood_supplier where lower(name) = lower($1) and status = 'approved' and is_demo = $2::boolean", params = list(supplier, dflag))
+    if (nrow(sp) != 1) stop(sprintf("There is no approved supplier named '%s'.", supplier)); sup_id <- sp$id
+  }
   uid <- NA_character_
   if (!is.null(user)) {
     u <- DBI::dbGetQuery(con, "select id, is_demo from transfuser.app_user where lower(username) = lower($1)", params = list(user))
@@ -73,13 +79,13 @@ import_movement <- function(con, path, agency_id, state = "GA", prefix = "AHN", 
         on_hand <- sum(units$product == p & !is.na(units$came) & units$came < ms & (is.na(units$left) | units$left >= ms))
         row <- list(on_hand = on_hand, received = sum(inm$kind == "receive"), returned = sum(inm$kind == "return"))
         given_log <- sum(inm$kind == "given"); given_pcr <- sum(pcr$n[pcr$y == y & pcr$m == m & pcr$product == p])
-        have <- DBI::dbGetQuery(con, "select id, units_on_hand, units_received, units_returned from transfuser.agency_monthly_inventory where monthly_id = $1::uuid and product_category = $2 and supplier_id is null", params = list(rid, p))
+        have <- DBI::dbGetQuery(con, "select id, units_on_hand, units_received, units_returned from transfuser.agency_monthly_inventory where monthly_id = $1::uuid and product_category = $2 and (supplier_id is not distinct from $3::uuid or ($3::uuid is not null and supplier_id is null))", params = list(rid, p, sup_id))
         if (!nrow(have)) {
-          DBI::dbExecute(con, "insert into transfuser.agency_monthly_inventory (monthly_id, product_category, units_on_hand, units_received, units_returned, is_demo) values ($1::uuid, $2, $3, $4, $5, $6::boolean)",
-                         params = list(rid, p, row$on_hand, row$received, row$returned, dflag))
+          DBI::dbExecute(con, "insert into transfuser.agency_monthly_inventory (monthly_id, product_category, supplier_id, units_on_hand, units_received, units_returned, is_demo) values ($1::uuid, $2, $7::uuid, $3, $4, $5, $6::boolean)",
+                         params = list(rid, p, row$on_hand, row$received, row$returned, dflag, sup_id))
         } else {
-          DBI::dbExecute(con, "update transfuser.agency_monthly_inventory set units_on_hand = coalesce(units_on_hand, $2), units_received = coalesce(units_received, $3), units_returned = coalesce(units_returned, $4) where id = $1::uuid",
-                         params = list(have$id, row$on_hand, row$received, row$returned)); filled <- filled + 1L
+          DBI::dbExecute(con, "update transfuser.agency_monthly_inventory set supplier_id = coalesce(supplier_id, $5::uuid), units_on_hand = coalesce(units_on_hand, $2), units_received = coalesce(units_received, $3), units_returned = coalesce(units_returned, $4) where id = $1::uuid",
+                         params = list(have$id, row$on_hand, row$received, row$returned, sup_id)); filled <- filled + 1L
         }
         out[[length(out) + 1]] <- data.frame(month = sprintf("%04d-%02d", y, m), product = p, on_hand_at_start = row$on_hand, received = row$received, returned = row$returned,
                                              given_in_log = given_log, transfused_in_pcrs = given_pcr, on_hand_at_end = row$on_hand + row$received - row$returned - given_log, stringsAsFactors = FALSE)

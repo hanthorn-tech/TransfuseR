@@ -3,6 +3,11 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.0.1 build 20261114.5
+
+- **The movement-log import takes a supplier** (`--supplier <name>`): the monthly inventory rows are for that supplier, and
+  rows made earlier without one take it.
+
 ## 0.0.1 build 20261114.4
 
 - **Monthly reports from a blood movement log** (`scripts/import.sh movement`, `docs/importing.md`): received, returned
