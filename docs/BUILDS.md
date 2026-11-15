@@ -3,6 +3,11 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.1.1 build 20261115.1
+
+- **License metadata.** The web application's `package.json` and the R package's `DESCRIPTION` now name the MIT License, and the R package
+  carries its own copy of `LICENSE`, as R packages require. No change to the running application.
+
 ## 0.1.1 build 20261114.16
 
 - **The 11 standard import files and a guide to map any ePCR to them.** A PCR import reads up to 11 CSV files (response, patient,
