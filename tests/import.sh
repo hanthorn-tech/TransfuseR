@@ -97,11 +97,25 @@ out=$(scripts/import.sh movement "$tmp/movement.csv" --agency T-001 --prefix AHN
 check "running it again makes no second report" "$(echo "$out" | json "(j['reports_made'], j['reports_already_there'])")" "(0, 2)"
 
 echo "service area figures"
-sql "update transfuser.agency_monthly_report m set service_area_size = 120.5, service_area_population = 45000 from transfuser.agency a where a.id = m.agency_id and a.state_agency_id = 'T-001' and m.report_month = 2" >/dev/null
-check "a later draft takes the service area figures entered on an earlier report" "$(sql "select m.service_area_size || ':' || m.service_area_population from transfuser.agency_monthly_report m join transfuser.agency a on a.id = m.agency_id where a.state_agency_id = 'T-001' and m.report_month = 3")" "120.5:45000"
-sql "update transfuser.agency_monthly_report m set service_area_size = 130 where m.id = (select m2.id from transfuser.agency_monthly_report m2 join transfuser.agency a on a.id = m2.agency_id where a.state_agency_id = 'T-001' and m2.report_month = 2)" >/dev/null
-check "figures a later report already has are not overwritten" "$(sql "select m.service_area_size from transfuser.agency_monthly_report m join transfuser.agency a on a.id = m.agency_id where a.state_agency_id = 'T-001' and m.report_month = 3")" "120.5"
-check "the carry-over offers the latest earlier figures" "$(sql "select (transfuser.monthly_carry_over(a.id, 2026, 4) -> 'service_area' ->> 'population') from transfuser.agency a where a.state_agency_id = 'T-001'")" 45000
+T1="(select id from transfuser.agency where state_agency_id = 'T-001')"
+area() { sql "select coalesce(jsonb_pretty(transfuser.latest_service_area($T1, $1, $2)), 'none')"; }
+sql "update transfuser.agency_monthly_report m set service_area_size = 120.5, service_area_population = 45000 where m.agency_id = $T1 and m.report_month = 2" >/dev/null
+check "a draft is never the source of service area figures" "$(sql "select coalesce(transfuser.monthly_carry_over($T1, 2026, 4) -> 'service_area' ->> 'population', 'none') || ':' || coalesce((select m.service_area_size::text from transfuser.agency_monthly_report m where m.agency_id = $T1 and m.report_month = 3), 'empty')")" "none:empty"
+sql "update transfuser.agency_monthly_report m set status = 'submitted' where m.agency_id = $T1 and m.report_month = 2" >/dev/null
+check "once submitted, a later draft takes its service area figures" "$(sql "select m.service_area_size || ':' || m.service_area_population from transfuser.agency_monthly_report m where m.agency_id = $T1 and m.report_month = 3")" "120.5:45000"
+sql "update transfuser.agency_monthly_report m set service_area_size = 130 where m.agency_id = $T1 and m.report_month = 2" >/dev/null
+check "figures a later report already has are not overwritten" "$(sql "select m.service_area_size from transfuser.agency_monthly_report m where m.agency_id = $T1 and m.report_month = 3")" "120.5"
+check "the carry-over offers the most recent submitted report" "$(sql "select (transfuser.monthly_carry_over($T1, 2026, 4) -> 'service_area' ->> 'population') || ':' || (transfuser.monthly_carry_over($T1, 2026, 4) -> 'service_area' ->> 'kind')")" "45000:monthly"
+sql "insert into transfuser.agency_annual_statistic (agency_id, stat_year, status, service_area_size, service_area_population, is_demo) values ($T1, 2025, 'submitted', 99, 40000, true)" >/dev/null
+check "an older annual report does not win over a newer monthly one" "$(area 2026 4 | json "(j['kind'], j['population'])")" "('monthly', 45000)"
+check "a month before every submitted monthly report takes the annual one" "$(area 2026 1 | json "(j['kind'], j['year'], j['population'])")" "('annual', 2025, 40000)"
+check "a new annual form takes the most recent submitted month of its year" "$(area 2026 null | json "(j['kind'], j['month'])")" "('monthly', 2)"
+sql "insert into transfuser.agency_annual_statistic (agency_id, stat_year, status, service_area_size, service_area_population, is_demo) values ($T1, 2026, 'submitted', 140, 50000, true)" >/dev/null
+check "an annual form never takes its own figures" "$(area 2026 null | json "(j['kind'], j['month'])")" "('monthly', 2)"
+check "a later month takes the newer annual report" "$(area 2027 1 | json "(j['kind'], j['year'], j['population'])")" "('annual', 2026, 50000)"
+sql "insert into transfuser.agency_monthly_report (agency_id, report_year, report_month, status, service_area_size, service_area_population, is_demo) values ($T1, 2026, 12, 'submitted', 141, 51000, true)" >/dev/null
+check "a December monthly and the annual report of the same year: the annual one is used" "$(area 2027 1 | json "(j['kind'], j['population'])")" "('annual', 50000)"
+check "a draft annual report is never the source" "$(sql "update transfuser.agency_annual_statistic set status = 'draft' where agency_id = $T1 and stat_year = 2026" >/dev/null; area 2027 1 | json "(j['kind'], j['month'])")" "('monthly', 12)"
 
 echo "an export with its own headers"
 out=$(scripts/import.sh pcr "$tmp/other" --demo --source "Vendor X" 2>&1)

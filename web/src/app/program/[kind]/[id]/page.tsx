@@ -43,7 +43,7 @@ export default async function ProgramFormPage({ params }: { params: Promise<{ ki
         </div>
       )}
       <DocForm rootTable={root} childTables={children} initial={record?.doc ?? (kind === 'monthly' ? MONTHLY_START : {})} lists={lists}
-        refs={canWrite ? writableRefs(user, refs) : refs} readOnly={!canWrite} statusButtons annualCalc={kind === 'annual'} carryOver={kind === 'monthly'}
+        refs={canWrite ? writableRefs(user, refs) : refs} readOnly={!canWrite} statusButtons annualCalc={kind === 'annual'} carryOver={kind}
         saveUrl={isNew ? `/api/program/${kind}` : `/api/program/${kind}/${id}`} method={isNew ? 'POST' : 'PUT'}
         listPath={`/program/${kind}`} deleteUrl={!isNew && canWrite ? `/api/program/${kind}/${id}` : undefined} />
       {record && record.log.length > 0 && (

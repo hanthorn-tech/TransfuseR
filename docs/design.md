@@ -154,6 +154,12 @@
   - wasted); the form shows it beside the entry and flags a difference. The entry is never overwritten.
 - `transfuser.annual_from_monthly()` works out the annual statistics from the twelve monthly reports of a year, only
   when all twelve are submitted: counts are summed, and service area size and population come from the latest month.
+- A new monthly or annual form starts with the service area size and population of the agency's most recent
+  **submitted** report, monthly or annual (`transfuser.latest_service_area()`): the one whose period ends last, no later
+  than the end of the new form's period, and not the form itself. When a December report and the annual report of the
+  same year both qualify, the annual one is used. A draft is never a source. The form says which report the figures came
+  from, fills only empty fields, and can be changed. When a monthly report is submitted, later drafts that have no
+  figures yet take its figures.
 - Forms are draft or submitted. A change to a submitted form, or to its inventory rows, is written to
   `transfuser.audit_log` and listed on the form.
 

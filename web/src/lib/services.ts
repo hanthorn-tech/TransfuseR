@@ -338,6 +338,14 @@ export async function carryOver(user: CurrentUser, agencyId: string, year: numbe
   return withUser(user.id, async db => (await db.query('select transfuser.monthly_carry_over($1, $2, $3) as c', [agencyId, year, month])).rows[0].c);
 }
 
+/** For a new annual form: the service area figures of the most recent submitted monthly or annual report up to that year. */
+export async function annualCarryOver(user: CurrentUser, agencyId: string, year: number) {
+  if (!canReadAgency(user, agencyId)) throw forbidden();
+  if (!Number.isInteger(year)) throw badRequest('Enter the year first.');
+  return withUser(user.id, async db => ({ previous_report: false, rows: [],
+    service_area: (await db.query('select transfuser.latest_service_area($1, $2) as a', [agencyId, year])).rows[0].a }));
+}
+
 export async function saveProgram(user: CurrentUser, kind: ProgramKind, id: string | null, input: Row): Promise<string> {
   if (!canWriteAgency(user, str(input.agency_id))) throw forbidden('You cannot enter program data for this agency.');
   const status = input.status === 'submitted' ? 'submitted' : 'draft';

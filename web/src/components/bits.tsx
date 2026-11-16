@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { currentUi } from '@/lib/theme';
 import { browserZone, formatZoned, zoneAbbreviation } from '@/lib/time';
 
 /** A timestamp on a 24-hour clock, in the record's time zone (or the browser's when none is given). */
@@ -22,7 +23,7 @@ export function ReportButton({ label = 'Open the dashboard', tab, secondary }: {
     const data = await res.json();
     if (!res.ok) return setError(data.error ?? 'Could not open the dashboard.');
     const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-    const ui = document.documentElement.dataset.ui;
+    const ui = currentUi(document.documentElement);
     window.open(`${data.url}&theme=${theme}${ui ? `&ui=${ui}` : ''}${tab ? `&tab=${tab}` : ''}`, '_blank', 'noopener');
   }
   return <><button className={secondary ? 'secondary' : undefined} onClick={open}>{label}</button>{error && <p className="message error">{error}</p>}</>;

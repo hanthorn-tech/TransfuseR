@@ -33,10 +33,14 @@ type Props = {
   zone?: string;
   /** Annual statistics: offer to fill the form from the twelve monthly reports. */
   annualCalc?: boolean;
-  /** Monthly report: show the inventory carried over from the month before beside the figure entered by hand. */
-  carryOver?: boolean;
+  /** Program forms. Both start with the service area figures of the agency's most recent submitted report; a monthly
+   *  report also shows the inventory carried over from the month before beside the figure entered by hand. */
+  carryOver?: 'monthly' | 'annual';
 };
-type ServiceArea = { size: number | null; population: number | null; year: number; month: number };
+type ServiceArea = { size: number | null; population: number | null; kind: 'monthly' | 'annual'; year: number; month: number | null };
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "the March 2026 monthly report" or "the 2025 annual report". */
+const reportName = (a: ServiceArea) => (a.kind === 'annual' || !a.month ? `the ${a.year} annual report` : `the ${MONTH_NAMES[a.month - 1]} ${a.year} monthly report`);
 type Carry = { previous_report: boolean; service_area?: ServiceArea | null; rows: { product_category: string; supplier_id: string | null; expected: number }[] };
 
 const TRANSFUSION_PROCEDURE = '116859006';
@@ -174,7 +178,8 @@ export default function DocForm(props: Props) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const [carry, setCarry] = useState<Carry | null>(null);
-  const carryKey = props.carryOver && doc.agency_id && doc.report_year && doc.report_month ? `agency_id=${doc.agency_id}&year=${doc.report_year}&month=${doc.report_month}` : '';
+  const carryKey = props.carryOver === 'monthly' && doc.agency_id && doc.report_year && doc.report_month ? `agency_id=${doc.agency_id}&year=${doc.report_year}&month=${doc.report_month}`
+    : props.carryOver === 'annual' && doc.agency_id && doc.stat_year ? `agency_id=${doc.agency_id}&year=${doc.stat_year}` : '';
   useEffect(() => {
     setCarry(null);
     if (!carryKey) return;
@@ -182,7 +187,7 @@ export default function DocForm(props: Props) {
     fetch(`/api/program-carry?${carryKey}`).then(r => (r.ok ? r.json() : null)).then(d => { if (current) setCarry(d); }).catch(() => undefined);
     return () => { current = false; };
   }, [carryKey]);
-  // A new monthly report starts with the service area figures of the latest earlier report; they rarely change.
+  // A new program form starts with the service area figures of the most recent submitted report; they rarely change.
   const [areaFrom, setAreaFrom] = useState<ServiceArea | null>(null);
   const isNewDoc = !props.initial.id;
   useEffect(() => {
@@ -192,7 +197,6 @@ export default function DocForm(props: Props) {
     setAreaFrom(a);
   }, [carry, isNewDoc, areaFrom]);
   const areaEmpty = !doc.service_area_size && !doc.service_area_population;
-  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   /** The carry-over note under one inventory row: the figure worked out from last month, and whether the entry agrees. */
   function carryNote(row: Row) {
     if (!carry?.previous_report || !row.product_category) return null;
@@ -304,8 +308,8 @@ export default function DocForm(props: Props) {
           </div>
           {props.carryOver && section === 'Service area' && carry?.service_area && (
             <p className="small muted" data-testid="service-area-source">
-              {areaFrom && !areaEmpty ? <>Filled in from the {MONTHS[carry.service_area.month - 1]} {carry.service_area.year} report. Change it if it is different now.</>
-                : <>The {MONTHS[carry.service_area.month - 1]} {carry.service_area.year} report has {carry.service_area.size ?? '—'} square miles and a population of {carry.service_area.population ?? '—'}.</>}
+              {areaFrom && !areaEmpty ? <>Filled in from {reportName(carry.service_area)} (submitted). Change it if it is different now.</>
+                : <>The most recent submitted report, {reportName(carry.service_area)}, has {carry.service_area.size ?? '—'} square miles and a population of {carry.service_area.population ?? '—'}.</>}
               {!readOnly && (areaEmpty || (doc.service_area_size !== carry.service_area.size || doc.service_area_population !== carry.service_area.population)) && (
                 <> <button type="button" className="link" onClick={() => { const a = carry.service_area!; setDoc(d => ({ ...d, service_area_size: a.size, service_area_population: a.population })); setAreaFrom(a); }}>Copy from last report</button></>
               )}

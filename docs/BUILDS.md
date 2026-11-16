@@ -3,6 +3,15 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.1.1 build 20261116.1
+
+- **Service area figures come from the most recent submitted report, monthly or annual.** A new monthly or annual form
+  starts with the service area size and population of the agency's latest submitted report of either kind, up to the
+  form's own period; when a December report and the annual report of the same year both qualify, the annual one is used.
+  Drafts are no longer a source, and figures are passed on to later drafts only once the report that holds them is
+  submitted. The annual form now fills in too, and both forms name the report the figures came from.
+- **Display styles.** A further palette for the alternate display.
+
 ## 0.1.1 build 20261115.1
 
 - **License metadata.** The web application's `package.json` and the R package's `DESCRIPTION` now name the MIT License, and the R package

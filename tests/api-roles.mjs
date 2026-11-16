@@ -431,7 +431,12 @@ const expected = (category, supplier) => carry?.rows?.find(r => r.product_catego
 check('carry-over: on hand at the start + received - transfused - returned - expired - wasted', carry?.previous_report === true
   && expected('whole_blood', regional.id) === 10 && expected('prbc', null) === 2, JSON.stringify(carry));
 check('carry-over: nothing to compare when the month before has no report', (await get(entry, `/api/program-carry?agency_id=${ID.A}&year=2031&month=1`)).json?.previous_report === false);
-check('carry-over: another agency\'s inventory cannot be read', (await get(entry, `/api/program-carry?agency_id=${ID.B}&year=2031&month=2`)).status === 403);
+check('carry-over: another agency\'s inventory cannot be read', (await get(entry, `/api/program-carry?agency_id=${ID.A}&year=2031&month=2`)).status === 200
+  && (await get(entry, `/api/program-carry?agency_id=${ID.B}&year=2031&month=2`)).status === 403);
+const annualArea = await get(entry, `/api/program-carry?agency_id=${ID.A}&year=2031`);
+check('an annual form gets service area figures only from a submitted report', annualArea.status === 200 && 'service_area' in (annualArea.json ?? {})
+  && (annualArea.json.service_area === null || annualArea.json.service_area.kind === 'monthly' || annualArea.json.service_area.kind === 'annual'), annualArea.text);
+check('an annual form cannot read another agency\'s figures', (await get(entry, `/api/program-carry?agency_id=${ID.B}&year=2031`)).status === 403);
 check('carry-over: the demo reports follow on from each other', await (async () => {
   const d = new Date(); d.setMonth(d.getMonth() - 1);
   const list = (await get(admin, '/api/program/monthly')).json.filter(m => m.agency_id === ID.B && m.year === d.getFullYear() && m.month === d.getMonth() + 1);

@@ -28,8 +28,8 @@ theme_for <- function(dark) {
   if (dark) bs_theme(version = 5, bg = "#073642", fg = "#eee8d5", primary = "#2aa198", secondary = "#586e75", "border-radius" = "12px")
   else bs_theme(version = 5, bg = "#fdf6e3", fg = "#073642", primary = "#1f8a82", secondary = "#93a1a1", "border-radius" = "12px")
 }
-css_for <- function(dark, alt = FALSE) {
-  v <- if (alt) ALT_PALETTE else if (dark) list(page = "linear-gradient(160deg,#002b36 0%,#073642 55%,#001f28 130%)", glass = "rgba(7,54,66,.62)", solid = "#06303b",
+css_for <- function(dark, alt = FALSE, red = FALSE) {
+  v <- if (alt && red) ALT_PALETTE_RED else if (alt) ALT_PALETTE else if (dark) list(page = "linear-gradient(160deg,#002b36 0%,#073642 55%,#001f28 130%)", glass = "rgba(7,54,66,.62)", solid = "#06303b",
                       line = "rgba(255,255,255,.1)", top = "rgba(0,43,54,.78)", ink = "#eee8d5", muted = "#93a1a1", accent = "#2aa198", soft = "rgba(42,161,152,.18)")
        else list(page = "linear-gradient(160deg,#fdf6e3 0%,#f3ecd8 55%,#eee8d5 130%)", glass = "rgba(255,255,255,.74)", solid = "#fdf6e3",
                  line = "rgba(0,43,54,.13)", top = "rgba(253,246,227,.85)", ink = "#073642", muted = "#586e75", accent = "#1f8a82", soft = "rgba(42,161,152,.14)")
@@ -114,7 +114,7 @@ css_for <- function(dark, alt = FALSE) {
     .launcher-card[data-full-screen='true'] .report-content{position:relative !important;left:0 !important;top:0 !important;width:100%% !important;height:100%% !important;min-height:0 !important;display:flex !important;flex-direction:column !important;flex:1 1 auto !important;padding:16px 20px !important;box-sizing:border-box !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;z-index:1 !important}
     .launcher-card[data-full-screen='true'] .report-content .plotly{width:100%% !important;height:100%% !important;min-height:520px !important;flex:1 1 auto !important}
     .launcher-card[data-full-screen='true'] .report-content .datatables{width:100%% !important}"
-  paste0(sprintf(css, v$page, v$glass, v$solid, v$line, v$top, v$ink, v$muted, v$accent, v$soft), gsub("%%", "%", css2, fixed = TRUE), COMPACT_CSS, if (alt) ALT_CSS else "")
+  paste0(sprintf(css, v$page, v$glass, v$solid, v$line, v$top, v$ink, v$muted, v$accent, v$soft), gsub("%%", "%", css2, fixed = TRUE), COMPACT_CSS, if (alt && red) ALT_CSS_RED else if (alt) ALT_CSS else "")
 }
 # Compact tiles; written after the rules above so that they win.
 COMPACT_CSS <- "
@@ -137,6 +137,7 @@ COMPACT_CSS <- "
 "
 
 # Alternate display, chosen in the web application.
+ALT_RED_SWAP <- c("#8899ff" = "#dfdfdf", "#baa4e5" = "#cc2233", "#eb943a" = "#ff0000", "#ea9c72" = "#d66a60", "#d29b7f" = "#9d361e")
 ALT_PALETTE <- list(page = "#000", glass = "#000", solid = "#000", line = "rgba(186,164,229,.4)", top = "#000", ink = "#fcc19f", muted = "#d29b7f",
                     accent = "#eb943a", soft = "rgba(136,153,255,.22)")
 ALT_CSS <- "
@@ -155,6 +156,15 @@ ALT_CSS <- "
     .btn,.btn-launch-report{border:none !important;border-radius:999px !important;background:#baa4e5 !important;color:#000 !important}
     .bslib-sidebar-layout>.sidebar{border-right:12px solid #d29b7f !important}
     .value-box-value{color:#eb943a !important}"
+
+# The second palette: the same frame in red alert colours (colour values from the ha-lcars "LCARS Red Alert" theme,
+# MIT License, Copyright (c) 2024 Jesse Wisener). Dark red panels carry white text.
+ALT_PALETTE_RED <- list(page = "#000", glass = "#000", solid = "#000", line = "rgba(204,34,51,.4)", top = "#000", ink = "#dfdfdf", muted = "#d66a60",
+                        accent = "#ff0000", soft = "rgba(204,34,51,.22)")
+ALT_CSS_RED <- paste0(Reduce(function(css, k) gsub(k, ALT_RED_SWAP[[k]], css, fixed = TRUE), names(ALT_RED_SWAP), ALT_CSS), "
+    .navbar .nav-link.active,.btn,.btn-launch-report{color:#fff !important}
+    @media (prefers-reduced-motion:no-preference){.navbar{animation:tf-red-alert 2.4s ease-in-out infinite}}
+    @keyframes tf-red-alert{50%{border-bottom-color:#5a0d14}}")
 
 launcher_js <- "
   $(document).on('click', '.launcher-card', function(e) {
@@ -205,14 +215,15 @@ kpi <- function(title, id, icon_name, note) value_box(title = title, value = tex
 
 # -------------------------------------------------------------------- UI
 ui <- function(request) {
-  alt <- identical(parseQueryString(request$QUERY_STRING)$ui, "lcars")
+  ui_q <- parseQueryString(request$QUERY_STRING)$ui
+  alt <- isTRUE(ui_q %in% c("lcars", "lcars-red")); red <- identical(ui_q, "lcars-red")
   dark <- alt || !identical(parseQueryString(request$QUERY_STRING)$theme, "light")
   page_navbar(
     title = "Prehospital Blood Program Performance (SEMSTAR)",
     id = "tabs",
     window_title = "TransfuseR dashboard",
     theme = theme_for(dark),
-    header = tagList(tags$head(tags$style(HTML(css_for(dark, alt))), tags$script(HTML(launcher_js))), uiOutput("gate")),
+    header = tagList(tags$head(tags$style(HTML(css_for(dark, alt, red))), tags$script(HTML(launcher_js))), uiOutput("gate")),
     footer = p(class = "text-center small text-muted my-2", paste("TransfuseR version", build)),
     sidebar = sidebar(title = "Dashboard Filters", width = 300, uiOutput("filters")),
 
@@ -404,7 +415,7 @@ server <- function(input, output, session) {
 
   observeEvent(session$clientData$url_search, {
     query <- parseQueryString(session$clientData$url_search)
-    dark(identical(query$ui, "lcars") || !identical(query$theme, "light"))
+    dark(isTRUE(query$ui %in% c("lcars", "lcars-red")) || !identical(query$theme, "light"))
     name <- tf_login(con, query$token)
     if (!is.null(name)) { user(name); raw(tf_load(con, name)) }
     if (identical(query$tab, "reports")) nav_select("tabs", "Stakeholder Reports")

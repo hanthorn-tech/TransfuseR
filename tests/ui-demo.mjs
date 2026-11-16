@@ -504,7 +504,14 @@ let temporaryPassword = '';
   await page.screenshot({ path: `${OUT}/7-display.png` });
   check('The display is remembered', await page.evaluate(() => document.documentElement.dataset.ui === 'lcars'));
   await page.locator('footer button').click();
-  check('The mark changes it back', await page.evaluate(() => !document.documentElement.dataset.ui));
+  check('A second click gives the second palette', await page.evaluate(() => document.documentElement.dataset.ui === 'lcars' && document.documentElement.dataset.alert === 'red'
+    && getComputedStyle(document.querySelector('table.list th')).backgroundColor === 'rgb(204, 34, 51)'));
+  await page.reload();
+  await page.locator('table.list tbody tr').first().waitFor();
+  check('The second palette is remembered', await page.evaluate(() => document.documentElement.dataset.alert === 'red'));
+  await page.screenshot({ path: `${OUT}/7-display-2.png` });
+  await page.locator('footer button').click();
+  check('The mark changes it back', await page.evaluate(() => !document.documentElement.dataset.ui && !document.documentElement.dataset.alert));
   await context.close();
 }
 {
