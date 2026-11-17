@@ -3,6 +3,15 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.1.1 build 20261117.3
+
+- **TransfuseR for Windows, stand-alone.** One package runs TransfuseR on a Windows computer for one Windows user, with no
+  Docker and no administrator rights: PostgreSQL, the sign-in service (Keycloak on a bundled Java), the web application
+  (a bundled Node.js) and the dashboard, reports and import service on the computer's own R. Every service listens on
+  127.0.0.1 only; secrets are kept with Windows DPAPI. The data comes in a separate encrypted file made from the server's
+  live data without the demo data (`scripts/windows-data.sh`); `scripts/package-windows.sh` builds the package.
+  See `docs/windows.md`.
+
 ## 0.1.1 build 20261117.2
 
 - **Import PCRs in the web application.** Data Entry and Admin users upload the CSV files of an export under **Import PCRs**:

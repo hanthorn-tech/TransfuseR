@@ -85,6 +85,13 @@ TransfuseR is released under the MIT License (`LICENSE`). Notices that third-par
 | | testthat (tests) | 3.2 | MIT |
 | | Rocker `shiny-verse` container image | 4.4.2 | GPL-2 or later |
 | | TinyTeX (TeX Live 2026), for the PDF reports | 2026 | GPL-2 (TinyTeX); TeX Live components under their own free software licenses |
+| Windows edition (bundled) | PostgreSQL Windows binaries (EnterpriseDB) | 16.16 | PostgreSQL License |
+| | Keycloak | 26.0.8 | Apache-2.0 |
+| | Eclipse Temurin JRE (Java for Keycloak) | 21.0.13 | GPL-2.0 with Classpath Exception |
+| | Node.js for Windows | 22.23 | MIT |
+| | pandoc | 3.14 | GPL-2 or later |
+| | TinyTeX for Windows | 2026.11 | GPL-2 (TinyTeX); TeX Live components under their own free software licenses |
+| | R packages installed from CRAN at setup: shiny, bslib, ggplot2, plotly, DT, DBI, RPostgres, jsonlite, openssl, httpuv, htmltools, knitr, rmarkdown, png, curl, tinytex | current CRAN | as listed by each package |
 | Tooling | Docker Engine and Docker Compose | | Apache-2.0 |
 | | Playwright (browser tests) | 1.65 | Apache-2.0 |
 
