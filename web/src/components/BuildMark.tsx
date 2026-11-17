@@ -1,10 +1,10 @@
 'use client';
-import { UI_KEY, UI_STEPS, applyUi, currentUi } from '@/lib/theme';
+import { UI_ALT, UI_KEY, applyUi, currentUi } from '@/lib/theme';
 
 export default function BuildMark() {
   function swap() {
     const root = document.documentElement;
-    const next = UI_STEPS[(UI_STEPS.indexOf(currentUi(root) as (typeof UI_STEPS)[number]) + 1) % UI_STEPS.length];
+    const next = currentUi(root) ? '' : UI_ALT;
     applyUi(root, next);
     try { if (next) localStorage.setItem(UI_KEY, next); else localStorage.removeItem(UI_KEY); } catch { /* private mode */ }
   }

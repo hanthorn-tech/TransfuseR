@@ -3,6 +3,10 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.1.1 build 20261117.1
+
+- **Display styles.** The alternate display has one palette.
+
 ## 0.1.1 build 20261116.1
 
 - **Service area figures come from the most recent submitted report, monthly or annual.** A new monthly or annual form

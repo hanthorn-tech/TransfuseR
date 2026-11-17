@@ -497,19 +497,13 @@ let temporaryPassword = '';
     && await page.locator('header nav').getByRole('link', { name: 'Users' }).count() === 0);
   // the mark after the build number
   await page.locator('footer button').click();
-  check('The mark after the build number changes the display', await page.evaluate(() => document.documentElement.dataset.ui === 'lcars' && getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)'));
+  check('The mark after the build number changes the display', await page.evaluate(() => document.documentElement.dataset.ui === 'lcars' && document.documentElement.dataset.alert === 'red' && getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)'));
   check('The display uses its own typeface', await page.evaluate(async () => { await document.fonts.load('20px Antonio'); return document.fonts.check('20px Antonio') && /^"?Antonio/.test(getComputedStyle(document.body).fontFamily); }));
   await page.goto(`${WEB}/responses`);
   await page.locator('table.list tbody tr').first().waitFor();
   await page.screenshot({ path: `${OUT}/7-display.png` });
   check('The display is remembered', await page.evaluate(() => document.documentElement.dataset.ui === 'lcars'));
-  await page.locator('footer button').click();
-  check('A second click gives the second palette', await page.evaluate(() => document.documentElement.dataset.ui === 'lcars' && document.documentElement.dataset.alert === 'red'
-    && getComputedStyle(document.querySelector('table.list th')).backgroundColor === 'rgb(204, 34, 51)'));
-  await page.reload();
-  await page.locator('table.list tbody tr').first().waitFor();
-  check('The second palette is remembered', await page.evaluate(() => document.documentElement.dataset.alert === 'red'));
-  await page.screenshot({ path: `${OUT}/7-display-2.png` });
+  check('The display uses its palette', await page.evaluate(() => getComputedStyle(document.querySelector('table.list th')).backgroundColor === 'rgb(204, 34, 51)'));
   await page.locator('footer button').click();
   check('The mark changes it back', await page.evaluate(() => !document.documentElement.dataset.ui && !document.documentElement.dataset.alert));
   await context.close();

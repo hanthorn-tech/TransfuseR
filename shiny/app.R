@@ -216,7 +216,7 @@ kpi <- function(title, id, icon_name, note) value_box(title = title, value = tex
 # -------------------------------------------------------------------- UI
 ui <- function(request) {
   ui_q <- parseQueryString(request$QUERY_STRING)$ui
-  alt <- isTRUE(ui_q %in% c("lcars", "lcars-red")); red <- identical(ui_q, "lcars-red")
+  alt <- isTRUE(ui_q %in% c("lcars", "lcars-red")); red <- alt
   dark <- alt || !identical(parseQueryString(request$QUERY_STRING)$theme, "light")
   page_navbar(
     title = "Prehospital Blood Program Performance (SEMSTAR)",
