@@ -27,6 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <nav>
                 {can.emsRead && <Link href="/responses">EMS responses</Link>}
                 {can.emsWrite && <Link href="/link">Link PCRs</Link>}
+                {can.emsWrite && <Link href="/import">Import PCRs</Link>}
                 {can.hospitalRead && <Link href="/followups">Hospital follow-up</Link>}
                 {can.emsRead && <Link href="/program">Program data</Link>}
                 {(can.emsRead || can.hospitalRead) && <Link href="/reports">Reports</Link>}

@@ -60,6 +60,9 @@ services:
       IDP_MANAGEMENT: ${IDP_MANAGEMENT:-keycloak}
       IDP_ADMIN_URL: ${IDP_ADMIN_URL:-}
       TRANSFUSER_BUILD: ${TRANSFUSER_BUILD:-development}
+      # The import service (below): reached on this machine only, with a shared secret.
+      IMPORT_URL: http://127.0.0.1:${IMPORT_PORT:-3840}
+      IMPORT_TOKEN: ${IMPORT_TOKEN}
     depends_on: [db, keycloak]
 
   shiny:
@@ -83,5 +86,28 @@ services:
       - ./reports:/srv/transfuser/reports:ro
     depends_on: [db]
 
+  # Imports uploaded PCR files (r/import/service.R). The only service with the owner role, published on 127.0.0.1 only;
+  # it answers only the web application (IMPORT_TOKEN). Uploads are kept in a private volume until imported or cancelled.
+  importer:
+    build: ./shiny
+    command: ["Rscript", "/srv/transfuser/r/import/service.R"]
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      IMPORT_TOKEN: ${IMPORT_TOKEN}
+      IMPORT_HOST: 0.0.0.0
+      IMPORT_PORT: "8090"
+      TRANSFUSER_UPLOAD_DIR: /var/lib/transfuser/uploads
+    ports:
+      - "127.0.0.1:${IMPORT_PORT:-3840}:8090"
+    volumes:
+      - ./r:/srv/transfuser/r:ro
+      - uploads:/var/lib/transfuser/uploads
+    depends_on: [db]
+
 volumes:
   dbdata:
+  uploads:

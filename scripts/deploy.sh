@@ -6,6 +6,6 @@ cd "$(dirname "$0")/.."
 DOCKER=${DOCKER:-docker}
 sed -i '/^TRANSFUSER_BUILD=/d' .env
 echo "TRANSFUSER_BUILD=\"$(cat VERSION)\"" >> .env
-$DOCKER compose up -d --build web shiny
+$DOCKER compose up -d --build web shiny importer
 ./scripts/wait.sh
 echo "running build: $(cat VERSION)"

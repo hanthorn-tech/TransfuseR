@@ -1,6 +1,6 @@
 import guide from '@/generated/import-guide.json';
 import { getCurrentUser } from '@/lib/session';
-import { isAdmin } from '@/lib/perms';
+import { capabilities } from '@/lib/perms';
 
 type Col = { element: string; example: string };
 const q = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
@@ -9,7 +9,7 @@ const q = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 export async function GET(request: Request, ctx: { params: Promise<{ file: string }> }) {
   const user = await getCurrentUser(request);
   if (!user) return new Response('Sign in first.', { status: 401 });
-  if (!isAdmin(user)) return new Response('Only an Admin can import.', { status: 403 });
+  if (!capabilities(user).emsWrite) return new Response('Importing PCRs needs Data Entry or Admin access.', { status: 403 });
   const name = (await ctx.params).file.replace(/\.csv$/, '');
   let body: string;
   if (name === 'column_map') {

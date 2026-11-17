@@ -13,8 +13,11 @@
 #   2. cleans them: blanks, thousands separators in codes, date formats, and rows repeated by a join;
 #   3. keeps every code, even one that is not in the lists: the code is added to the list as "not in the list"
 #      (category unlisted) so it can be counted, trended and later added to the list for good;
-#   4. adds the records. A PCR already in the database is not overwritten: only its empty fields are filled and child
-#      rows (vitals, medications, ...) that are not there yet are added. Importing the same files again changes nothing.
+#   4. adds the records. A PCR already in the database is corrected from the files: a value the files hold that differs from the
+#      stored one replaces it (a destination given later, a corrected time), an empty value in the files never erases one, and
+#      child rows (vitals, medications, blood units, ...) are matched by their time and code, then corrected or added. Nothing is
+#      ever deleted. Every change is listed, old and new value, so a dry run shows exactly what a real run would change.
+#      Importing the same files again changes nothing.
 #   5. writes what happened to Data import (an Admin can read it) and prints the same report.
 #
 # Times in a file carry no time zone; they are read as local time in the time zone of the record's agency.
@@ -37,6 +40,14 @@ export_column_map <- function(folder) {
   m$file <- sub("\\.csv$", "", trimws(m$file), ignore.case = TRUE)
   m[nzchar(m$column) & nzchar(m$element), c("file", "column", "element")]
 }
+
+# How a child row in the files finds the row it corrects in the database: the first key whose columns the row has.
+# No key (cardiac arrest): the PCR's one row. A row that finds nothing is added.
+TF_MATCH <- list(vital_sign = list("taken_at"), procedure_performed = list(c("performed_at", "procedure_code"), "procedure_code"),
+                 medication_administered = list(c("administered_at", "medication_code"), "medication_code"), transfusion = list("unit_number", "started_at"),
+                 airway_management = list("decision_at", "confirmed_at", character(0)), cardiac_arrest = list(character(0)))
+# Changes listed in a summary, at most.
+TF_MAX_CHANGES <- 500L
 
 # The file that holds each kind of data.
 ESO_FILES <- c(response = "response", patient = "patient", impression = "patient_impression", conditions = "patient_history",
@@ -151,7 +162,7 @@ eso_register_unlisted <- function(con, prepared, targets) {
 
 #' Import. `user` is the signed-in person recorded as the author; `demo` marks everything as demo data (for tests).
 #' A dry run does everything and then undoes it, so the report shows exactly what a real run would do.
-eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, source = "CSV import", log = message) {
+eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, source = "CSV import", files = NULL, log = message) {
   started <- Sys.time()
   raw <- eso_read(dir)
   if (!"response" %in% names(raw$data)) stop("response.csv is needed: it holds the agency, the times and the PCR number.")
@@ -188,8 +199,9 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, sou
   drugs <- utils::read.csv(file.path(TF_IMPORT_DIR, "anticoagulants.csv"), colClasses = "character")
 
   res <- P$response
-  stats <- c(records = nrow(res), added = 0L, existing = 0L, failed = 0L)
+  stats <- c(records = nrow(res), added = 0L, existing = 0L, changed = 0L, unchanged = 0L, failed = 0L)
   problems <- character(); no_agency <- character(); unplaced <- 0L; filled <- character(); other_state <- character(); skipped_start <- 0L
+  not_yours <- 0L; changes <- list(); fields_changed <- 0L
   split_by <- function(kind) { d <- P[[kind]]; if (is.null(d)) NULL else split(d, d[["eRecord.01"]]) }
   kinds <- c("patient", "impression", "conditions", "current_medications", "allergies", "vitals", "medications", "treatment", "airway", "arrest")
   kid <- stats::setNames(lapply(kinds, split_by), kinds)
@@ -199,7 +211,7 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, sou
 
   for (r in seq_len(nrow(res))) {
     row <- res[r, , drop = FALSE]; rec <- row[["eRecord.01"]]
-    rec_added <- added * 0L; rec_state <- ""
+    rec_added <- added * 0L; rec_state <- ""; rec_changes <- list(); stand_in_used <- FALSE
     begin()
     ok <- tryCatch({
       st <- tf_code(row[["dAgency.04"]]); if (!is.na(st) && grepl("^[0-9]$", st)) st <- paste0("0", st); sid <- row[["dAgency.01"]]
@@ -210,6 +222,9 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, sou
         if (nrow(ag) == 1) other_state <- c(other_state, sprintf("%s (state %s on the record)", substr(rec, 1, 8), st)) else ag <- ag[0, ]
       }
       if (!nrow(ag)) { no_agency <- union(no_agency, paste(st, sid)); stop("the agency is not in TransfuseR: load the state agency list first") }
+      # The person importing must be allowed to enter data for the agency (Data Entry or Admin, for that agency or for all).
+      if (!is.na(uid) && !isTRUE(DBI::dbGetQuery(con, "select transfuser.can_write_agency($1::uuid) as ok", params = list(ag$id))$ok))
+        stop(structure(class = c("tf_not_yours", "error", "condition"), list(message = "not an agency the user enters data for", call = NULL)))
       zone <- ag$zone
 
       vals <- vals_of(row, "response", "ems_response", zone)
@@ -236,7 +251,7 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, sou
       if (is.null(vals$unit_notified_at)) {
         stand_in <- intersect(c("dispatch_notified_at", "psap_call_at", "unit_enroute_at"), names(vals))
         if (!length(stand_in)) stop("no unit notified time and no time to stand in for it")
-        vals$unit_notified_at <- vals[[stand_in[1]]]; filled <- c(filled, sprintf("%s (%s)", substr(rec, 1, 8), stand_in[1]))
+        vals$unit_notified_at <- vals[[stand_in[1]]]; filled <- c(filled, sprintf("%s (%s)", substr(rec, 1, 8), stand_in[1])); stand_in_used <- TRUE
       }
 
       # Before the agency's PHBT program started there is nothing to report: a PCR of that time (a transfer between hospitals, for
@@ -248,11 +263,30 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, sou
       have <- DBI::dbGetQuery(con, "select r.id from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id where r.agency_id = $1::uuid and i.pcr_number = $2 and r.is_demo = $3::boolean",
                               params = list(ag$id, rec, dflag))
       existing <- nrow(have) > 0
+      # Correct one stored row from the files: every value that differs replaces the stored one, and is listed.
+      correct <- function(table, row_id, values) {
+        for (col in names(values)) {
+          if (is.null(types[[table]][[col]]) || col %in% c("id", "response_id", "agency_id", "is_demo")) next
+          cur <- DBI::dbGetQuery(con, sprintf("select %s::text as old, (%s is distinct from $1::%s) as differs from transfuser.%s where id = $2::uuid",
+                                              col, col, cast_of(table, col), table), params = list(values[[col]], row_id))
+          if (!isTRUE(cur$differs)) next
+          DBI::dbExecute(con, sprintf("update transfuser.%s set %s = $1::%s where id = $2::uuid", table, col, cast_of(table, col)), params = list(values[[col]], row_id))
+          rec_changes[[length(rec_changes) + 1]] <<- list(table = table, field = col, old = cur$old, new = values[[col]])
+        }
+      }
       if (existing) {
         id <- have$id; rec_state <- "existing"
-        for (col in names(vals)) {   # fill what is empty; never overwrite
-          if (is.null(types$ems_response[[col]])) next
-          DBI::dbExecute(con, sprintf("update transfuser.ems_response set %s = $1::%s where id = $2::uuid and %s is null", col, cast_of("ems_response", col), col), params = list(vals[[col]], id))
+        if (stand_in_used) vals$unit_notified_at <- NULL   # a stand-in time never replaces a stored one
+        correct("ems_response", id, vals)
+        ids <- DBI::dbGetQuery(con, "select incident_number, response_number from transfuser_phi.response_identifier where response_id = $1::uuid", params = list(id))
+        id_cols <- c(incident_number = "eResponse.03", response_number = "eResponse.04")
+        for (col in names(id_cols)) {
+          new <- if (id_cols[[col]] %in% names(row)) row[[id_cols[[col]]]] else NA_character_
+          if (is.na(new) || identical(ids[[col]], new)) next
+          DBI::dbExecute(con, sprintf("update transfuser_phi.response_identifier set %s = $1 where response_id = $2::uuid", col), params = list(new, id))
+          DBI::dbExecute(con, "insert into transfuser_phi.phi_access_log (user_id, action, table_name, record_id, fields, is_demo) values ($1::uuid, 'write', 'response_identifier', $2::uuid, $3, $4::boolean)",
+                         params = list(uid, id, paste(col, "(import correction)"), dflag))
+          rec_changes[[length(rec_changes) + 1]] <- list(table = "response_identifier", field = col, old = "(identifier)", new = "(identifier)")
         }
       } else {
         vals$agency_id <- ag$id; vals$is_demo <- dflag
@@ -264,16 +298,21 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, sou
         rec_state <- "added"
       }
 
-      # A PCR that is already there keeps what it has: rows of vitals, medications, blood units and the rest are added only to a table
-      # that has none for this PCR yet. A row that someone corrected in TransfuseR is never added again from the export.
-      has_rows <- list()
+      # For a PCR that is already there, each child row finds the row it corrects (TF_MATCH); one that finds none is added.
       add_child <- function(table, values) {
         values$response_id <- id
         if (existing) {
-          if (is.null(has_rows[[table]])) has_rows[[table]] <<- DBI::dbGetQuery(con, sprintf("select count(*) n from transfuser.%s where response_id = $1::uuid", table), params = list(id))$n > 0
-          if (isTRUE(has_rows[[table]])) return(invisible())
+          for (key in TF_MATCH[[table]]) {
+            if (!all(key %in% names(values))) next
+            where <- c("response_id = $1::uuid", sprintf("%s = $%d::%s", key, seq_along(key) + 1L, vapply(key, function(k) cast_of(table, k), "")))
+            hit <- DBI::dbGetQuery(con, sprintf("select id from transfuser.%s where %s order by created_at limit 1", table, paste(where, collapse = " and ")),
+                                   params = c(list(id), unname(values[key])))
+            if (nrow(hit)) { correct(table, hit$id, values); return(invisible()) }
+            break
+          }
         }
         eso_insert(con, table, values, types[[table]]); rec_added[[table]] <<- rec_added[[table]] + 1L
+        if (existing) rec_changes[[length(rec_changes) + 1]] <<- list(table = table, field = "(row added)", old = NA, new = NA)
       }
       each <- function(kind, table, keep) {
         d <- kid[[kind]][[rec]]; if (is.null(d)) return()
@@ -282,8 +321,7 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, sou
       each("vitals", "vital_sign", function(v) !is.null(v$taken_at))
       each("treatment", "procedure_performed", function(v) !is.null(v$procedure_code))
       each("airway", "airway_management", function(v) length(v) > 0)
-      if (!existing || DBI::dbGetQuery(con, "select count(*) n from transfuser.cardiac_arrest where response_id = $1::uuid", params = list(id))$n == 0)
-        each("arrest", "cardiac_arrest", function(v) !is.null(v$cardiac_arrest))
+      each("arrest", "cardiac_arrest", function(v) !is.null(v$cardiac_arrest))
       m <- kid$medications[[rec]]
       if (!is.null(m)) for (j in seq_len(nrow(m))) {
         mr <- m[j, , drop = FALSE]; code <- mr[["eMedications.03"]]
@@ -303,20 +341,32 @@ eso_import <- function(con, dir, user = NULL, demo = FALSE, dry_run = FALSE, sou
     }, error = function(e) {
       undo()
       if (inherits(e, "tf_skip")) { skipped_start <<- skipped_start + 1L; return(FALSE) }
+      if (inherits(e, "tf_not_yours")) { not_yours <<- not_yours + 1L; return(FALSE) }
       stats[["failed"]] <<- stats[["failed"]] + 1L
       problems <<- c(problems, sprintf("%s: %s", substr(rec, 1, 8), gsub("\\s+", " ", sub("\n.*", "", conditionMessage(e)))))
       FALSE
     })
-    if (isTRUE(ok)) { finish(); added <- added + rec_added; if (nzchar(rec_state)) stats[[rec_state]] <- stats[[rec_state]] + 1L }
+    if (isTRUE(ok)) {
+      finish(); added <- added + rec_added
+      if (nzchar(rec_state)) stats[[rec_state]] <- stats[[rec_state]] + 1L
+      if (identical(rec_state, "existing")) {
+        if (length(rec_changes)) {
+          stats[["changed"]] <- stats[["changed"]] + 1L; fields_changed <- fields_changed + length(rec_changes)
+          for (ch in rec_changes) if (length(changes) < TF_MAX_CHANGES) changes[[length(changes) + 1]] <- c(list(pcr = substr(rec, 1, 8)), ch)
+        } else stats[["unchanged"]] <- stats[["unchanged"]] + 1L
+      }
+    }
   }
 
   summary <- list(
     records = as.list(stats), rows_read = prep$report$rows_read, items_after_cleaning = prep$report$items,
     child_rows_added = as.list(added), conflicts = prep$report$conflicts,
     ignored_columns = prep$report$ignored_columns[vapply(prep$report$ignored_columns, length, 1L) > 0],
+    changes = changes, values_changed = fields_changed, changes_listed = length(changes),
+    left_out_not_your_agency = not_yours,
     missing_files = as.list(raw$notes), unit_notified_taken_from_another_time = as.list(filled), left_out_before_the_program_start = skipped_start, agency_found_by_state_id_only = as.list(other_state), agencies_not_found = as.list(no_agency), destinations_not_matched = unplaced,
     codes_not_in_list = if (nrow(unlisted)) lapply(split(unlisted, unlisted$set), function(d) stats::setNames(as.list(d$uses), d$code)) else list(),
-    problems = as.list(problems), dry_run = dry_run, seconds = round(as.numeric(difftime(Sys.time(), started, units = "secs")), 1))
+    problems = as.list(problems), files = files, dry_run = dry_run, seconds = round(as.numeric(difftime(Sys.time(), started, units = "secs")), 1))
   if (!dry_run) {
     DBI::dbBegin(con); as_user()
     DBI::dbExecute(con, "insert into transfuser.data_import (source_system, directory, dry_run, summary, is_demo) values ($4, $1, false, $2::jsonb, $3::boolean)",

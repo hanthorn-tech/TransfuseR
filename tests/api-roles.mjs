@@ -450,14 +450,22 @@ check('Admin: reads the codes outside the lists and the import log', codesList.s
 check('Data Entry: cannot read the codes outside the lists', (await get(entry, '/api/admin/codes')).status === 403);
 check('Admin: cannot rename a code that is not waiting to be listed', (await call(admin, 'PUT', '/api/admin/codes', { set_code: 'list.Medication', code: '6960', label: 'x', listed: true })).status >= 400);
 
-// 7f. The import guide: a template for each of the 11 files, for an Admin only.
+// 7f. The import guide: a template for each of the 11 files, for Data Entry and Admin.
 const tpl = await get(admin, '/api/import/template/vitals');
 check('Admin: downloads the vitals import template (element IDs as headers and an example row)', tpl.status === 200 && /^\ufeff?eRecord\.01,eVitals\.01,/.test(tpl.text) && tpl.text.trim().split(/\r?\n/).length === 2, tpl.text);
 check('Admin: downloads the column map template', (await get(admin, '/api/import/template/column_map')).text.includes('file,column,element'));
 check('Every one of the 11 import files has a template', (await Promise.all(['response', 'patient', 'patient_impression', 'patient_history', 'patient_medication', 'patient_allergies', 'vitals', 'medications', 'treatment', 'airway', 'arrest']
   .map(f => get(admin, `/api/import/template/${f}`)))).every(r => r.status === 200));
 check('An unknown import file is not found', (await get(admin, '/api/import/template/nothing')).status === 404);
-check('Data Entry cannot download the import templates', (await get(entry, '/api/import/template/response')).status === 403);
+check('Data Entry downloads the import templates too', (await get(entry, '/api/import/template/response')).status === 200);
+check('Read Only cannot download the import templates', (await get('demo-ems-read', '/api/import/template/response')).status === 403);
+// 7g. Import PCRs: Data Entry and Admin only; the files go to the import service as a form upload.
+check('Read Only cannot import PCRs', (await call('demo-ems-read', 'POST', '/api/import/check', {})).status === 403);
+check('Hospital Data Entry cannot import PCRs', (await call('demo-hosp-entry', 'POST', '/api/import/check', {})).status === 403);
+check('Data Entry may import: a request without files is refused as such', (await call(entry, 'POST', '/api/import/check', {})).status === 400);
+check('Read Only cannot run or cancel an import', (await call('demo-ems-read', 'POST', '/api/import/run', { upload_id: '0'.repeat(32) })).status === 403
+  && (await call('demo-ems-read', 'POST', '/api/import/cancel', { upload_id: '0'.repeat(32) })).status === 403);
+check('An unknown upload cannot be imported', (await call(admin, 'POST', '/api/import/run', { upload_id: '0'.repeat(32) })).status === 404);
 
 // 8. The user portal and sign-in accounts.
 const kcAdmin = await (await fetch(`${ISSUER.replace('/realms/transfuser', '/realms/master')}/protocol/openid-connect/token`, { method: 'POST', body: new URLSearchParams({

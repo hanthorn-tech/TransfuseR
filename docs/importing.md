@@ -1,7 +1,12 @@
 # Importing data
 
 TransfuseR can load the EMS agency and hospital lists of a state and the PCRs of an export from another EMS record
-system. The importers are plain R (`r/import/`), run from the command line, and need no network and no AI:
+system. The importers are plain R (`r/import/`) and need no network and no AI.
+
+**PCRs are imported in the web application** under **Import PCRs** (Data Entry and Admin): choose the CSV files, say
+which of the standard files each one is (`response.csv` is needed every time; add only the others you have), check them,
+read what the import would add and every value it would change, then import. See [Import PCRs](#import-pcrs-in-the-web-application).
+The command line does the same and also loads the state lists and the blood movement log:
 
 ```
 scripts/import.sh lists <agencies.csv> <facilities.csv> --user <username> [--state GA]
@@ -65,11 +70,16 @@ time, supplier FIN) are read from the custom elements `eMedications.905` to `eMe
   reports, and can be trended by code. An Admin can name it and put it on the list under **Admin, Codes outside the
   lists**; every record that used it is then counted on its own.
 - **Before the program started.** A PCR dated before the agency's PHBT start date (set on the agency page) is left out and counted in the report: a transfer between hospitals before the program began has nothing to report.
-- **Never overwrites.** A PCR that is already there (same agency, same PCR number) keeps what it has: only empty fields
-  are filled, and vitals, medications, blood units and the rest are added only to a table that has none for that PCR yet, so a
-  correction made in TransfuseR is never undone or doubled by importing again. To correct a PCR that was imported, change it in
-  TransfuseR. Importing the same files again
-  changes nothing, and a later export that adds the destination fills it in.
+- **Corrections.** A PCR that is already there (same agency, same PCR number) is corrected from the files: a value the
+  files hold that differs from the stored one replaces it (a destination given later, a corrected time), and an empty value
+  in the files never erases one. Vitals, procedures, medications, blood units, airway and arrest rows are matched to the
+  stored row by their time and code (a blood unit by its unit number, else its start time) and corrected, or added when no
+  row matches. Nothing is ever deleted. Every changed value is listed with the old and the new value, and a dry run or
+  the check on the web page lists them before anything is written. The files win: a value changed by hand in TransfuseR
+  is changed back if the export still has the old value, so read the list before you import. Importing the same files
+  again changes nothing.
+- **Your agencies only.** A Data Entry user imports the PCRs of the agencies they enter data for; PCRs of other agencies
+  in the files are left out and counted.
 - **One PCR at a time.** Each PCR is saved on its own; one that cannot be saved (for example, no time at all) is reported
   and the others go ahead.
 
@@ -93,3 +103,23 @@ coolers. For each month in the log, in the agency's time zone:
 
 Records made by a demo account are demo records. A demo account sees only demo records, and no other account ever sees
 them (the database enforces this, not only the screens). A real account that imports data makes real records.
+
+## Import PCRs in the web application
+
+1. **Choose the files.** CSV only, up to 25 MB each. `response.csv` is needed in every import; the other ten files are
+   optional, so an export with only responses and vitals is fine. Each file is given the standard name it is (the page
+   guesses from the file name). A `column_map.csv` maps an export's own column names (see the import guide).
+2. **Name the ePCR software.** It is recorded as the source of the PCR numbers.
+3. **Check the files.** The import is tried and undone. The page shows how many PCRs would be added, corrected or left
+   out, and every value that would change, old and new.
+4. **Import**, after a confirmation. The uploaded files are deleted after the import; files that were checked but never
+   imported are deleted after 24 hours, or at once with **Cancel**. The same set of files cannot be imported twice
+   (their SHA-256 checksums are kept in the import log); corrected files go ahead.
+
+**How it is built.** The web application never writes imported PCRs. It checks that the person has Data Entry or Admin
+access, reads the files, and hands them to the import service (`r/import/service.R`, the `importer` service of
+`compose.yaml`). That service is the only part of TransfuseR with the database owner role; it listens on 127.0.0.1 only,
+answers only requests that carry the shared secret `IMPORT_TOKEN`, checks the person's access again itself, imports only
+the PCRs of agencies that person enters data for, and keeps uploads in a private volume (`TRANSFUSER_UPLOAD_DIR`, folders
+readable by the service only) between the check and the import. Each import is logged (who, when, the checksums of the
+files, and the result).

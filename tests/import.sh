@@ -64,13 +64,17 @@ check "the import is logged for an Admin" "$(sql "select count(*) from transfuse
 echo "importing the same files again"
 before=$(sql "select (select count(*) from transfuser.ems_response where is_demo) || ',' || (select count(*) from transfuser.vital_sign where is_demo) || ',' || (select count(*) from transfuser.transfusion where is_demo) || ',' || (select count(*) from transfuser.medication_administered where is_demo) || ',' || (select count(*) from transfuser.procedure_performed where is_demo)")
 out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
-check "nothing is added" "$(echo "$out" | json "(j['records']['added'], j['records']['existing'])")" "(0, 3)"
+check "nothing is added or changed" "$(echo "$out" | json "(j['records']['added'], j['records']['existing'], j['records']['changed'], j['records']['unchanged'])")" "(0, 3, 0, 3)"
 check "and no child row either" "$(echo "$out" | json "sum(j['child_rows_added'].values())")" 0
 check "counts are the same" "$(sql "select (select count(*) from transfuser.ems_response where is_demo) || ',' || (select count(*) from transfuser.vital_sign where is_demo) || ',' || (select count(*) from transfuser.transfusion where is_demo) || ',' || (select count(*) from transfuser.medication_administered where is_demo) || ',' || (select count(*) from transfuser.procedure_performed where is_demo)")" "$before"
-# A unit that was corrected in TransfuseR is not added again from the export (the product is part of what was corrected).
+# A unit that differs from the export is matched to its row (unit number, else start time) and takes the export's values: it is
+# corrected, never added a second time. The change is listed with the old and the new value.
 sql "update transfuser.transfusion t set product_code = '116861002' from transfuser.ems_response r join transfuser.agency a on a.id = r.agency_id where t.response_id = r.id and a.state_agency_id = 'T-001' and t.product_code = '33389009'" >/dev/null
+out=$(scripts/import.sh eso "$tmp/eso" --demo --dry-run 2>&1)
+check "a dry run lists the value it would change, old and new" "$(echo "$out" | json "[(c['table'], c['field'], c['old'], c['new']) for c in j['changes']]")" "[('transfusion', 'product_code', '116861002', '33389009')]"
 out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
-check "a corrected unit is not added again" "$(sql "select count(*) from transfuser.transfusion t join transfuser.ems_response r on r.id = t.response_id join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'T-001'")" 2
+check "a unit that differs is corrected, not added again" "$(sql "select count(*) || ':' || count(*) filter (where t.product_code = '33389009') from transfuser.transfusion t join transfuser.ems_response r on r.id = t.response_id join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'T-001'")" "2:1"
+check "the PCR is counted as changed" "$(echo "$out" | json "(j['records']['changed'], j['values_changed'])")" "(1, 1)"
 # PCRs before the agency's PHBT start date are left out of an import.
 sql "update transfuser.agency set phbt_start_date = '2026-03-01' where state_agency_id = 'T-001'" >/dev/null
 sql "delete from transfuser.ems_response r using transfuser.agency a where a.id = r.agency_id and a.state_agency_id = 'T-001' and r.unit_notified_at < '2025-01-01'" >/dev/null
@@ -80,11 +84,69 @@ check "and is not in the data" "$(sql "select count(*) from transfuser.ems_respo
 sql "update transfuser.agency set phbt_start_date = null where state_agency_id = 'T-001'" >/dev/null
 out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
 check "without a start date it is imported again" "$(echo "$out" | json "j['records']['added']")" 1
-# A later export brings the destination: it fills the empty field and never overwrites the one already there.
-sed -i 's/NOT-A-HOSPITAL/TESTH0002/; s/,TESTH0001$/,TESTH0002/' "$tmp/eso/response.csv"
+# A later export brings a destination that was empty, and a corrected one: both are taken.
+sed -i 's/NOT-A-HOSPITAL/TESTH0002/; s/"TESTH0001"/"TESTH0002"/' "$tmp/eso/response.csv"
 out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
-check "a destination that was empty is filled by a later export" "$(sql "select f.name from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id join transfuser.facility f on f.id = r.destination_facility_id where i.pcr_number like 'bbbbbbbb%'")" "Test Mercy Hospital"
-check "a destination already set is not overwritten" "$(sql "select f.name from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id join transfuser.facility f on f.id = r.destination_facility_id where i.pcr_number like 'aaaaaaaa%'")" "Test General Hospital"
+dest() { sql "select coalesce(f.name, 'none') from transfuser.ems_response r join transfuser_phi.response_identifier i on i.response_id = r.id left join transfuser.facility f on f.id = r.destination_facility_id where i.pcr_number like '$1%'"; }
+check "a destination that was empty is filled by a later export" "$(dest bbbbbbbb)" "Test Mercy Hospital"
+check "a destination that changed in the export replaces the stored one" "$(dest aaaaaaaa)" "Test Mercy Hospital"
+# An empty value in the export never erases a stored one.
+python3 - "$tmp/eso/response.csv" <<'PY'
+import csv, sys
+p = sys.argv[1]; rows = list(csv.reader(open(p, encoding='utf-8-sig')))
+col = [i for i, h in enumerate(rows[0]) if any(r[i] == 'TESTH0002' for r in rows[1:])]
+for r in rows[1:]:
+    for i in col: r[i] = ''
+csv.writer(open(p, 'w', encoding='utf-8', newline='')).writerows(rows)
+PY
+out=$(scripts/import.sh eso "$tmp/eso" --demo 2>&1)
+check "an empty value in the export never erases a stored one" "$(dest aaaaaaaa):$(echo "$out" | json "j['records']['changed']")" "Test Mercy Hospital:0"
+
+echo "the import service"
+svc() { curl -s -o "$tmp/svc.out" -w '%{http_code}' -H "x-import-token: ${3:-$IMPORT_TOKEN}" -H 'content-type: application/json' --data-binary @"$2" "http://127.0.0.1:${IMPORT_PORT:-3840}$1"; }
+body() { python3 -c 'import json,sys
+a=sys.argv[2:]; d={"user": a[0], "source": "Test ePCR", "files": {}}
+for x in a[1:]:
+    k, v = x.split("=", 1)
+    if k == "upload_id": d["upload_id"] = v
+    elif k == "column_map": d["column_map"] = open(v, encoding="utf-8-sig").read()
+    else: d["files"][k] = open(v, encoding="utf-8-sig").read()
+json.dump(d, open(sys.argv[1], "w"))' "$tmp/body.json" "$@"; }
+out() { python3 -m json.tool "$tmp/svc.out" 2>/dev/null || cat "$tmp/svc.out"; }
+mkdir -p "$tmp/svc"; cp "$tmp/eso/response.csv" "$tmp/eso/vitals.csv" "$tmp/svc/"
+python3 - "$tmp/svc/vitals.csv" <<'PY'
+import csv, sys
+p = sys.argv[1]; rows = list(csv.reader(open(p, encoding='utf-8-sig'))); h = rows[0]
+for r in rows[1:]:
+    if r[h.index('eVitals.01')] == '02/02/2024 19:45:00': r[h.index('eVitals.06')] = '88'
+csv.writer(open(p, 'w', encoding='utf-8', newline='')).writerows(rows)
+PY
+body demo-admin response="$tmp/svc/response.csv" vitals="$tmp/svc/vitals.csv"
+check "without the shared secret the service answers nothing" "$(svc /check "$tmp/body.json" not-the-token)" 401
+body demo-ems-read response="$tmp/svc/response.csv" vitals="$tmp/svc/vitals.csv"
+check "Read Only cannot import" "$(svc /check "$tmp/body.json")" 403
+body demo-admin vitals="$tmp/svc/vitals.csv"
+check "response.csv is needed" "$(svc /check "$tmp/body.json"):$(out | json "'response.csv is needed' in j['error']")" "400:True"
+body demo-admin response="$tmp/svc/response.csv" vitals="$tmp/svc/vitals.csv"
+check "response.csv and only the files wanted: checked" "$(svc /check "$tmp/body.json")" 200
+up=$(out | json "j['upload_id']")
+check "the check lists the corrected vital, old and new" "$(out | json "[(c['table'], c['field'], c['old'], c['new']) for c in j['preview']['changes']]")" "[('vital_sign', 'sbp', '90', '88')]"
+check "the check writes nothing" "$(sql "select count(*) from transfuser.vital_sign v join transfuser.ems_response r on r.id = v.response_id join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'T-001' and v.sbp = 88")" 0
+check "the files wait in a private folder" "$($DOCKER compose exec -T importer sh -c "test -d /var/lib/transfuser/uploads/$up && stat -c %a /var/lib/transfuser/uploads/$up")" 700
+body demo-all-entry upload_id="$up"
+check "only the person who checked the files can import them" "$(svc /run "$tmp/body.json")" 403
+body demo-admin upload_id="$up"
+check "the import runs" "$(svc /run "$tmp/body.json"):$(out | json "(j['records']['changed'], j['values_changed'], j['records']['added'])")" "200:(1, 1, 0)"
+check "the vital is corrected" "$(sql "select count(*) from transfuser.vital_sign v join transfuser.ems_response r on r.id = v.response_id join transfuser.agency a on a.id = r.agency_id where a.state_agency_id = 'T-001' and v.sbp = 88")" 1
+check "the uploaded files are deleted after the import" "$($DOCKER compose exec -T importer sh -c "test -e /var/lib/transfuser/uploads/$up && echo there || echo gone")" gone
+check "the import is logged with the files' checksums" "$(sql "select count(*) from transfuser.data_import where is_demo and source_system = 'Test ePCR' and summary -> 'files' ? 'vitals'")" 1
+body demo-admin response="$tmp/svc/response.csv" vitals="$tmp/svc/vitals.csv"
+check "the same files cannot be imported twice" "$(svc /check "$tmp/body.json"):$(out | json "'already imported' in j['error']")" "409:True"
+body demo-ems-entry response="$tmp/eso/response.csv"
+check "Data Entry imports only the agencies it enters data for" "$(svc /check "$tmp/body.json"):$(out | json "(j['preview']['left_out_not_your_agency'], j['preview']['records']['added'])")" "200:(3, 0)"
+up=$(out | json "j['upload_id']")
+body demo-ems-entry upload_id="$up"
+check "a checked upload can be cancelled, and its files are deleted" "$(svc /cancel "$tmp/body.json"):$($DOCKER compose exec -T importer sh -c "test -e /var/lib/transfuser/uploads/$up && echo there || echo gone")" "200:gone"
 
 echo "blood movement log"
 out=$(scripts/import.sh movement "$tmp/movement.csv" --agency T-001 --prefix AHN --demo 2>&1)

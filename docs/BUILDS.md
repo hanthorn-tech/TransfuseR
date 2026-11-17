@@ -3,6 +3,23 @@
 Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
 and is shown in the footer of the web application and on the dashboard.
 
+## 0.1.1 build 20261117.2
+
+- **Import PCRs in the web application.** Data Entry and Admin users upload the CSV files of an export under **Import PCRs**:
+  `response.csv` is needed every time, and only the other files the person has are added. Each file is given its standard
+  name (the page guesses it from the file name). **Check the files** tries the import and undoes it, and shows what would
+  be added, corrected and left out, with every value that would change, old and new; **Import** runs it after a
+  confirmation. The uploaded files are deleted after the import (unused uploads after 24 hours, or at once with Cancel),
+  and the same set of files cannot be imported twice.
+- **Corrected exports correct PCRs.** A PCR already in TransfuseR takes the values of the files that differ (a destination,
+  a time); an empty value never erases one. Child rows are matched by time and code (a blood unit by its unit number, else
+  its start time) and corrected, or added. Nothing is deleted.
+- **A Data Entry user imports only the PCRs of the agencies they enter data for.** The import guide and the templates are
+  open to Data Entry too.
+- **Import service.** The web application hands the files to a new internal service (`r/import/service.R`, the `importer`
+  service), the only part with the database owner role: it listens on 127.0.0.1 only, answers only the web application
+  (`IMPORT_TOKEN`, generated in `.env`), checks access again, and logs each import with the checksums of its files.
+
 ## 0.1.1 build 20261117.1
 
 - **Display styles.** The alternate display has one palette.

@@ -17,6 +17,10 @@ security review or a clinical validation.
 - The identifiers (MRN, chart number, PCR, incident and response numbers) are kept in a separate schema, reached only through
   functions that check the user's grants and log every read and write. Read the access log (`transfuser_phi.phi_access_log`)
   as part of your review.
+- Uploaded PCR files go to the import service, the only part with the database owner role. It listens on 127.0.0.1 only,
+  answers only the web application (shared secret `IMPORT_TOKEN`), checks the person's access again, and deletes the files
+  after the import (unused uploads after 24 hours). Keep its port off the network. See "Import PCRs in the web
+  application" in `docs/importing.md`.
 - Nothing in TransfuseR is a clinical decision tool. The reports and measures are for program evaluation.
 
 ## Reporting a vulnerability

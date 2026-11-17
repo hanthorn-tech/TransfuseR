@@ -8,3 +8,6 @@ services:
   shiny:
     image: ghcr.io/ghanthorn/transfuser-shiny:${TRANSFUSER_VERSION:-latest}
     pull_policy: always
+  importer:
+    image: ghcr.io/ghanthorn/transfuser-shiny:${TRANSFUSER_VERSION:-latest}
+    pull_policy: always

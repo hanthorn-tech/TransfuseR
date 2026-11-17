@@ -1,16 +1,16 @@
 import Link from 'next/link';
 import guide from '@/generated/import-guide.json';
 import { NoAccess } from '@/components/tags';
-import { isAdmin } from '@/lib/perms';
+import { capabilities } from '@/lib/perms';
 import { requireUser } from '@/lib/session';
 
 export default async function ImportGuidePage() {
   const user = await requireUser();
-  if (!isAdmin(user)) return <NoAccess what="importing" />;
+  if (!capabilities(user).emsWrite) return <NoAccess what="importing" />;
   const { files, formats } = guide;
   return (
     <>
-      <p><Link href="/admin">← Admin</Link></p>
+      <p><Link href="/import">← Import PCRs</Link></p>
       <h1>Importing PCRs</h1>
       <p className="muted">TransfuseR reads PCRs from up to <strong>11 CSV files</strong>. Any ePCR software that can export these tables can be imported, not only one product:
         name the columns by the NEMSIS element IDs below, or give a map from your own column names.</p>
@@ -22,8 +22,9 @@ export default async function ImportGuidePage() {
           <li><strong>Export the tables</strong> from your ePCR as CSV, one file per table below. <code>response.csv</code> is the only one needed; the others add to its PCRs.</li>
           <li><strong>Name the columns.</strong> Use the element IDs (for example <code>eVitals.10</code>), or add a <code>column_map.csv</code> that says which of your columns is which element.
             <a href="/api/import/template/column_map"> Download a column map template</a>.</li>
-          <li><strong>Try it:</strong> <code>scripts/import.sh pcr &lt;folder&gt; --user &lt;you&gt; --source &quot;Name of your ePCR&quot; --dry-run</code> reports what it would do and changes nothing.</li>
-          <li><strong>Run it</strong> without <code>--dry-run</code>. Importing the same files again changes nothing, and a PCR that is already there is never overwritten. PCRs from before an agency&apos;s PHBT start date are left out.</li>
+          <li><strong>Upload them</strong> on <Link href="/import">Import PCRs</Link> (Data Entry and Admin). <code>response.csv</code> is needed every time; add only the other files you have, and say which standard file each one is.</li>
+          <li><strong>Check them:</strong> the import is tried and undone, and you see what would be added and every value that would change, old and new.</li>
+          <li><strong>Import.</strong> New PCRs are added. A PCR already in TransfuseR is corrected from the files: values that changed are replaced, an empty value never erases one, and nothing is deleted. The same files cannot be imported twice. PCRs from before an agency&apos;s PHBT start date, and PCRs of agencies you do not enter data for, are left out. The uploaded files are deleted after the import.</li>
           <li><strong>Check the result</strong> under <Link href="/admin/codes">Codes outside the lists</Link>: the import log, and every code TransfuseR does not list yet.</li>
         </ol>
       </div>

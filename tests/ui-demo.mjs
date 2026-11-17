@@ -563,6 +563,34 @@ let temporaryPassword = '';
   }
 }
 
+{
+  // Import PCRs: Data Entry uploads its own export, checks it, and imports it.
+  const { context, page } = await signIn('demo-ems-entry');
+  await page.goto(`${WEB}/import`);
+  check('Data Entry: Import PCRs is in the menu', await page.locator('header nav').getByRole('link', { name: 'Import PCRs' }).count() === 1);
+  const d = new Date(Date.now() - 86400000), p2 = n => String(n).padStart(2, '0');
+  const t = `${p2(d.getMonth() + 1)}/${p2(d.getDate())}/${d.getFullYear()} 10:15:00`;
+  const rec = `uitest${Date.now()}`;
+  const response = `dAgency.01,dAgency.04,eRecord.01,eResponse.03,eResponse.04,eTimes.03\r\nDEMO-001,13,${rec},UI-INC-1,UI-RESP-1,${t}\r\n`;
+  const vitals = `eRecord.01,eVitals.01,eVitals.06,eVitals.07,eVitals.10\r\n${rec},${t},92,60,118\r\n`;
+  await page.locator('input[type=file]').setInputFiles([{ name: 'Export response.csv', mimeType: 'text/csv', buffer: Buffer.from(response) },
+    { name: 'vitals export.csv', mimeType: 'text/csv', buffer: Buffer.from(vitals) }]);
+  check('Each file is matched to its standard file by its name', await page.locator('select[aria-label="Import Export response.csv as"]').inputValue() === 'response'
+    && await page.locator('select[aria-label="Import vitals export.csv as"]').inputValue() === 'vitals');
+  await page.getByLabel('ePCR software (recorded with the PCR numbers)').fill('UI test ePCR');
+  await page.getByRole('button', { name: '3. Check the files' }).click();
+  await page.locator('[data-testid=import-preview]').waitFor({ timeout: 60000 });
+  const preview = await page.locator('[data-testid=import-preview]').innerText();
+  check('The check shows what the import would do', /1 new PCR would be added/.test(preview) && /1 Vitals/.test(preview), preview);
+  await page.screenshot({ path: `${OUT}/9-import-preview.png`, fullPage: true });
+  page.once('dialog', dlg => dlg.accept());
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await page.locator('[data-testid=import-done]').waitFor({ timeout: 60000 });
+  const done = await page.locator('[data-testid=import-done]').innerText();
+  check('The import runs, and the uploaded files are deleted', /1 new PCR was added/.test(done) && /files have been deleted/.test(done), done);
+  await context.close();
+}
+
 check('No JavaScript errors in the browser', errors.length === 0);
 if (errors.length) console.log(errors.join('\n'));
 await browser.close();
