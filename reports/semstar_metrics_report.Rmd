@@ -1,0 +1,132 @@
+---
+title: "SEMSTAR core and expanded metrics"
+subtitle: "Prehospital blood program · `r tex(params$agency)` · `r params$from` to `r params$to`"
+output:
+  pdf_document:
+    toc: false
+    number_sections: false
+    latex_engine: pdflatex
+    fig_caption: false
+geometry: margin=0.85in
+fontsize: 10pt
+header-includes:
+  - \usepackage{booktabs}
+  - \usepackage{longtable}
+  - \usepackage{array}
+  - \usepackage{fancyhdr}
+  - \usepackage{lastpage}
+  - \usepackage{float}
+  - \usepackage[scaled]{helvet}
+  - \renewcommand{\familydefault}{\sfdefault}
+  - \pagestyle{fancy}
+  - \fancyhf{}
+  - \renewcommand{\headrulewidth}{0.3pt}
+  - \fancyhead[L]{\small TransfuseR}
+  - \fancyhead[R]{\small SEMSTAR core and expanded metrics}
+  - \fancyfoot[L]{\small No patient identifiers. Generated `r params$generated`.}
+  - \fancyfoot[R]{\small Page \thepage\ of \pageref{LastPage}}
+params:
+  data: NULL
+  user: ""
+  agency: "All agencies you can see"
+  from: ""
+  to: ""
+  generated: ""
+  build: ""
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 6.6, fig.height = 2.9, fig.align = "center", fig.pos = "H", dpi = 200)
+options(transfuser.dark = FALSE, knitr.kable.NA = "")
+if (!exists("core_metrics")) {
+  for (f in list.files(Sys.getenv("TRANSFUSER_R_DIR", "/srv/transfuser/r/R"), full.names = TRUE)) source(f)
+}
+d <- params$data
+stopifnot(!is.null(d))
+r <- prepare_responses(d)
+m <- core_metrics(d, r)
+x <- expanded_metrics(d, r)
+show <- function(plot, empty = "No records to show.") {
+  if (is.null(plot)) { if (nzchar(empty)) cat("\n*", empty, "*\n", sep = ""); return(invisible()) }
+  print(plot + ggplot2::theme(text = ggplot2::element_text(size = 9), plot.title = ggplot2::element_text(size = 10)))
+}
+# A table of metrics: the metric, its value, and the data elements it comes from.
+metrics_table <- function(rows) {
+  if (!nrow(rows)) return(cat("\n*No metrics in this section.*\n"))
+  cat("\n\\small\n")
+  print(knitr::kable(rows[, c("Metric", "Value", "Source")], format = "latex", booktabs = TRUE, longtable = TRUE, linesep = "", row.names = FALSE,
+                     align = c(">{\\raggedright\\arraybackslash}p{6.2cm}", ">{\\raggedright\\arraybackslash}p{4.2cm}", ">{\\raggedright\\arraybackslash}p{5cm}")))
+  cat("\n\\normalsize\n")
+}
+section <- function(names) metrics_table(m[m$Section %in% names, , drop = FALSE])
+```
+
+| | |
+|:--|:--|
+| **Prepared for** | `r tex(params$agency)` |
+| **Period** | `r params$from` to `r params$to` |
+| **Prepared by** | `r tex(params$user)`, `r params$generated` |
+
+This report covers the records the named user can see: `r nrow(r)` patients (`r sum(r$pcr_count)` PCRs; linked PCRs count as one patient) and `r nrow(d$encounters)` hospital follow-up records.
+It contains no patient identifiers. Intervals are derived from the stored times. Each metric names its source elements
+(NEMSIS, NTDS or SEMSTAR manual entry). The first part holds the SEMSTAR core metrics, the second the expanded metrics.
+
+# Core metrics
+
+## Volume and blood products
+
+```{r results='asis'}
+section(c("Volume", "Blood product given"))
+show(plot_products(d))
+show(plot_monthly(r))
+```
+
+## Timing
+
+```{r results='asis'}
+section("Timing")
+show(plot_time_to_blood(r))
+show(plot_scene_time(r))
+```
+
+## Vital signs and Shock Index
+
+```{r results='asis'}
+section("Vital signs")
+show(plot_shock_index(r), "No vital signs to show.")
+```
+
+## Cause of bleeding, cardiac arrest and medications
+
+```{r results='asis'}
+section(c("Cause of bleeding", "Cardiac arrest", "Additional medications"))
+show(plot_causes(r))
+```
+
+## Hospital outcomes
+
+```{r results='asis'}
+section(c("Hospital outcome", "ED disposition"))
+show(plot_survival(d), "No hospital follow-up records that this user can see.")
+show(plot_ed_disposition(d), "")
+```
+
+```{r results='asis'}
+other <- setdiff(unique(m$Section), c("Volume", "Blood product given", "Timing", "Vital signs", "Cause of bleeding", "Cardiac arrest", "Additional medications", "Hospital outcome", "ED disposition"))
+for (s in other) { cat("\n## ", s, "\n\n", sep = ""); section(s) }
+```
+
+# Expanded metrics
+
+Expanded metrics that this build has no field for are listed as "Not collected".
+
+```{r results='asis'}
+for (s in unique(x$Section)) { cat("\n## ", s, "\n\n", sep = ""); metrics_table(x[x$Section == s, , drop = FALSE]) }
+```
+
+# About this report
+
+- **Source.** TransfuseR records: patient care reports entered by EMS agencies and hospital follow-up records. The report holds the records its preparer may see.
+- **Standards.** The metrics are the core and expanded metrics of the SEMSTAR project (Levy MJ, et al. *Trauma Surg Acute Care Open* 2026;11:e002217). Data elements follow NEMSIS 3.5.1, with NTDS and ITDX elements for hospital follow-up.
+- **Counts.** One patient is counted once: PCRs from more than one unit or agency for the same patient are combined. Counts are shown as they are; small numbers are not suppressed.
+- **Version.** TransfuseR `r params$build`.

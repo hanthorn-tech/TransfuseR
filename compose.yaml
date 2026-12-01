@@ -1,0 +1,115 @@
+# Development stack: PostgreSQL, Keycloak (OIDC), the web application and the Shiny dashboard.
+# Settings come from .env (created by scripts/init-env.sh).
+name: transfuser
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${DB_PORT}:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      # The address the browser uses. Behind a reverse proxy: PUBLIC_AUTH_URL, and KEYCLOAK_PATH when it is served under a path.
+      KC_HOSTNAME: ${PUBLIC_AUTH_URL:-http://${PUBLIC_HOST}:${KEYCLOAK_PORT}}
+      KC_HTTP_RELATIVE_PATH: ${KEYCLOAK_PATH:-/}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      # Keycloak keeps its data in its own database on the PostgreSQL service (created by scripts/up.sh).
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      # Placeholders used by keycloak/realm-transfuser.json
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      TRANSFUSER_WEB_URL: ${PUBLIC_WEB_URL:-http://${PUBLIC_HOST}:${WEB_PORT}}
+    ports:
+      - "${KEYCLOAK_PORT}:8080"
+    volumes:
+      - ./keycloak/realm-transfuser.json:/opt/keycloak/data/import/realm-transfuser.json:ro
+    depends_on: [db]
+
+  web:
+    build: ./web
+    # Host networking, so the application reaches the sign-in service on this machine's own port. The service answers
+    # with the public address for the browser and the local address for server-to-server calls.
+    network_mode: host
+    environment:
+      PORT: ${WEB_PORT}
+      HOSTNAME: 0.0.0.0
+      DATABASE_URL: postgres://transfuser_app:${APP_DB_PASSWORD}@127.0.0.1:${DB_PORT}/${POSTGRES_DB}
+      OIDC_ISSUER: ${OIDC_ISSUER:-http://127.0.0.1:${KEYCLOAK_PORT}${KEYCLOAK_PATH:-}/realms/transfuser}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      NEXTAUTH_URL: ${PUBLIC_WEB_URL:-http://${PUBLIC_HOST}:${WEB_PORT}}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      DASHBOARD_URL: ${PUBLIC_DASHBOARD_URL:-http://${PUBLIC_HOST}:${SHINY_PORT}}
+      BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME}
+      # The one password of every demo account; a user added in the demo gets it too (the demo has no password tools).
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      # "keycloak": the user portal also manages sign-in accounts in the bundled Keycloak. "none": another provider owns them.
+      IDP_MANAGEMENT: ${IDP_MANAGEMENT:-keycloak}
+      IDP_ADMIN_URL: ${IDP_ADMIN_URL:-}
+      TRANSFUSER_BUILD: ${TRANSFUSER_BUILD:-development}
+      # The import service (below): reached on this machine only, with a shared secret.
+      IMPORT_URL: http://127.0.0.1:${IMPORT_PORT:-3840}
+      IMPORT_TOKEN: ${IMPORT_TOKEN}
+    depends_on: [db, keycloak]
+
+  shiny:
+    build: ./shiny
+    command: ["Rscript", "-e", "shiny::runApp('/srv/transfuser/shiny', host = '0.0.0.0', port = 3838)"]
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: transfuser_report
+      PGPASSWORD: ${REPORT_DB_PASSWORD}
+      TRANSFUSER_WEB_URL: ${PUBLIC_WEB_URL:-http://${PUBLIC_HOST}:${WEB_PORT}}
+      TRANSFUSER_BUILD: ${TRANSFUSER_BUILD:-development}
+      # Time zone for the "generated at" stamp on reports. Record times use each agency's or hospital's own time zone.
+      TRANSFUSER_TIME_ZONE: ${TRANSFUSER_TIME_ZONE:-America/New_York}
+    ports:
+      - "${SHINY_PORT}:3838"
+    volumes:
+      - ./r:/srv/transfuser/r:ro
+      - ./shiny:/srv/transfuser/shiny:ro
+      - ./reports:/srv/transfuser/reports:ro
+    depends_on: [db]
+
+  # Imports uploaded PCR files (r/import/service.R). The only service with the owner role, published on 127.0.0.1 only;
+  # it answers only the web application (IMPORT_TOKEN). Uploads are kept in a private volume until imported or cancelled.
+  importer:
+    build: ./shiny
+    command: ["Rscript", "/srv/transfuser/r/import/service.R"]
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      IMPORT_TOKEN: ${IMPORT_TOKEN}
+      IMPORT_HOST: 0.0.0.0
+      IMPORT_PORT: "8090"
+      TRANSFUSER_UPLOAD_DIR: /var/lib/transfuser/uploads
+    ports:
+      - "127.0.0.1:${IMPORT_PORT:-3840}:8090"
+    volumes:
+      - ./r:/srv/transfuser/r:ro
+      - uploads:/var/lib/transfuser/uploads
+    depends_on: [db]
+
+volumes:
+  dbdata:
+  uploads:

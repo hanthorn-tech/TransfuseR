@@ -1,0 +1,169 @@
+Set,Number,Metric,Source,Data element,Stored in TransfuseR
+Core,1,Patient weight (kg),NEMSIS/NTDS,eExam.01 / Initial ED/Hospital Weight,"ems_response.weight_kg, hospital_encounter.initial_weight_kg"
+Core,2,Incident date,NEMSIS/ITDX,eTimes.03 / Injury Incident Date,ems_response.unit_notified_at
+Core,3,Incident time (NEMSIS categories),NEMSIS,eTimes.,ems_response.unit_notified_at
+Core,4,Duration of on-scene time,NEMSIS,eTimes.09 − eTimes.06,"ems_response.left_scene_at, ems_response.arrived_scene_at"
+Core,5,Time blood product transfusion started,NEMSIS,eMedications.01 or eProcedures.01,transfusion.started_at
+Core,6,Time blood product transfusion completed,Manual Entry,Manual entry,transfusion.stopped_at
+Core,7,Incident location (NEMSIS categories),NEMSIS,eScene.09,ems_response.incident_location_type
+Core,8,Patient comorbidities - Acute alcohol use,NEMSIS/NTDS,eHistory.17 / Alcohol Screen Results,ems_response.alcohol_drug_indicators
+Core,9,Cause of bleeding - GI bleed,NEMSIS,"eSituation.11, eSituation.12",ems_response.bleeding_cause
+Core,10,Cause of bleeding - Vaginal bleed NOS,NEMSIS,"eSituation.11, eSituation.12",ems_response.bleeding_cause
+Core,11,Cause of bleeding - Peripartum hemorrhage,NEMSIS,"eSituation.11, eSituation.12",ems_response.bleeding_cause
+Core,12,Cause of bleeding - Vascular access device (e.g. fistula),NEMSIS,"eSituation.11, eSituation.12",ems_response.bleeding_cause
+Core,13,Cause of bleeding - Other medical cause,NEMSIS,"eSituation.11, eSituation.12",ems_response.bleeding_cause
+Core,14,Cause of bleeding - Shooting victim,NEMSIS,eInjury.01,ems_response.bleeding_cause
+Core,15,Cause of bleeding - Stabbing or slashing victim,NEMSIS,eInjury.01,ems_response.bleeding_cause
+Core,16,Cause of bleeding - Blast or shrapnel,NEMSIS,eInjury.01,ems_response.bleeding_cause
+Core,17,Cause of bleeding - MVC victim,NEMSIS,eInjury.01,ems_response.bleeding_cause
+Core,18,Cause of bleeding - Fall,NEMSIS,eInjury.01,ems_response.bleeding_cause
+Core,19,Cause of bleeding - Assault,NEMSIS,eInjury.01,ems_response.bleeding_cause
+Core,20,Cause of bleeding - Pedestrian struck by auto,NEMSIS,eInjury.01,ems_response.bleeding_cause
+Core,21,Cardiac arrest - Witnessed or unwitnessed,NEMSIS,eArrest.04,cardiac_arrest.witnessed_by
+Core,22,Cardiac arrest - Witnessed by EMS personnel,NEMSIS,"eArrest.01, eArrest.04","cardiac_arrest.cardiac_arrest, cardiac_arrest.witnessed_by"
+Core,23,Prehospital interventions - Extremity TQ,NEMSIS,eProcedures.03,procedure_performed.procedure_code
+Core,24,Prehospital interventions - Junctional TQ,NEMSIS,eProcedures.03,procedure_performed.procedure_code
+Core,25,Prehospital interventions - Pressure dressing,NEMSIS,eProcedures.03,procedure_performed.procedure_code
+Core,26,Prehospital interventions - Hemostatic dressing,NEMSIS,eProcedures.03,procedure_performed.procedure_code
+Core,27,Prehospital interventions - Pelvic binder,NEMSIS,eProcedures.03,procedure_performed.procedure_code
+Core,28,Prehospital interventions - Supplemental oxygen,NEMSIS,eProcedures.03 or eMedications.03,"procedure_performed.procedure_code, medication_administered.medication_code, transfusion.product_code"
+Core,29,Prehospital interventions - Open or finger thoracostomy,NEMSIS,eProcedures.03,procedure_performed.procedure_code
+Core,30,Airway management - Patient protecting own airway,Manual Entry,Manual entry,ems_response.airway_self_protected
+Core,31,Airway management - Endotracheal intubation,NEMSIS,eProcedures.03,procedure_performed.procedure_code
+Core,32,Pre-treatment vital signs - Initial heart rate,NEMSIS,"eVitals.10, eVitals.01, eVitals.02","vital_sign.heart_rate, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,33,Pre-treatment vital signs - Proximate heart rate (immediately before blood product given),NEMSIS,"eVitals.10, eVitals.01, eVitals.02","vital_sign.heart_rate, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,34,Pre-treatment vital signs - Initial blood pressure,NEMSIS,"eVitals.06, eVitals.07, eVitals.01, eVitals.02","vital_sign.sbp, vital_sign.bp_unable, vital_sign.dbp, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,35,Pre-treatment vital signs - Proximate blood pressure (immediately before blood product given),NEMSIS,"eVitals.06, eVitals.07, eVitals.01, eVitals.02","vital_sign.sbp, vital_sign.bp_unable, vital_sign.dbp, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,36,Pre-treatment vital signs - Unable to obtain blood pressure,NEMSIS,"eVitals.06, eVitals.07, eVitals.01, eVitals.02","vital_sign.sbp, vital_sign.bp_unable, vital_sign.dbp, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,37,Pre-treatment vital signs - BP obtained manually,NEMSIS,"eVitals.08, eVitals.01, eVitals.02","vital_sign.bp_method, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,38,Pre-treatment vital signs - Initial Shock Index,NEMSIS,"eVitals.10 ÷ eVitals.06, eVitals.01, eVitals.02","vital_sign.heart_rate, vital_sign.sbp, vital_sign.bp_unable, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,39,Pre-treatment vital signs - Proximate Shock Index (immediately before blood product given),NEMSIS,"eVitals.10 ÷ eVitals.06, eVitals.01, eVitals.02","vital_sign.heart_rate, vital_sign.sbp, vital_sign.bp_unable, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,40,Pre-treatment vital signs - Respiratory rate,NEMSIS,"eVitals.14, eVitals.01, eVitals.02","vital_sign.resp_rate, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,41,Pre-treatment vital signs - Pulse oximetry,NEMSIS,"eVitals.12, eVitals.01, eVitals.02","vital_sign.spo2, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,42,Pre-treatment vital signs - End tidal CO2,NEMSIS,"eVitals.16, eVitals.01, eVitals.02","vital_sign.etco2, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,43,Post-treatment vital signs - Proximate heart rate (first set of VS obtained after blood given),NEMSIS,"eVitals.10, eVitals.01, eVitals.02","vital_sign.heart_rate, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,44,Post-treatment vital signs - Final heart rate at hospital hand-off,NEMSIS,"eVitals.10, eVitals.01, eVitals.02","vital_sign.heart_rate, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,45,Post-treatment vital signs - Proximate blood pressure (first set of VS obtained after blood given),NEMSIS,"eVitals.06, eVitals.07, eVitals.01, eVitals.02","vital_sign.sbp, vital_sign.bp_unable, vital_sign.dbp, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,46,Post-treatment vital signs - Unable to obtain blood pressure,NEMSIS,"eVitals.06, eVitals.07, eVitals.01, eVitals.02","vital_sign.sbp, vital_sign.bp_unable, vital_sign.dbp, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,47,Post-treatment vital signs - BP obtained manually,NEMSIS,"eVitals.08, eVitals.01, eVitals.02","vital_sign.bp_method, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,48,Post-treatment vital signs - BP obtained using automated cuff,NEMSIS,"eVitals.08, eVitals.01, eVitals.02","vital_sign.bp_method, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,49,Post-treatment vital signs - Final blood pressure at hospital hand-off,NEMSIS,"eVitals.06, eVitals.07, eVitals.01, eVitals.02","vital_sign.sbp, vital_sign.bp_unable, vital_sign.dbp, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,50,Post-treatment vital signs - Shock Index at hospital hand-off,NEMSIS,"eVitals.10 ÷ eVitals.06, eVitals.01, eVitals.02","vital_sign.heart_rate, vital_sign.sbp, vital_sign.bp_unable, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,51,Post-treatment vital signs - Pulse oximetry,NEMSIS,"eVitals.12, eVitals.01, eVitals.02","vital_sign.spo2, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Core,52,Blood product given - LTOWB,NEMSIS,eMedications.03 + Manual Entry (product subtype),transfusion.product_subtype
+Core,53,Blood product given - O neg whole blood,NEMSIS,eMedications.03 + Manual Entry (product subtype),transfusion.product_subtype
+Core,54,Blood product given - pRBC,NEMSIS,eMedications.03,transfusion.product_subtype
+Core,55,Blood product given - Liquid plasma,NEMSIS,eMedications.03 + Manual Entry (product subtype),transfusion.product_subtype
+Core,56,Blood product given - Dried plasma,NEMSIS,eMedications.03 + Manual Entry (product subtype),transfusion.product_subtype
+Core,57,Blood product given - Cryoprecipitate,NEMSIS,eMedications.03,"medication_administered.medication_code, transfusion.product_code"
+Core,58,Blood product given - Platelets,NEMSIS,eMedications.03,"medication_administered.medication_code, transfusion.product_code"
+Core,59,"Route of administration, quantity administered - IV <18 g",NEMSIS,"eMedications.04, eMedications.05, eMedications.06, eProcedures.03, eProcedures.04",procedure_performed.equipment_size
+Core,60,"Route of administration, quantity administered - IV ≥18 g",NEMSIS,"eMedications.04, eMedications.05, eMedications.06, eProcedures.03, eProcedures.04",procedure_performed.equipment_size
+Core,61,Additional medications given - TXA,NEMSIS,eMedications.03,"medication_administered.medication_code, transfusion.product_code"
+Core,62,Additional medications given - Calcium gluconate,NEMSIS,eMedications.03,"medication_administered.medication_code, transfusion.product_code"
+Core,63,Additional medications given - Calcium chloride,NEMSIS,eMedications.03,"medication_administered.medication_code, transfusion.product_code"
+Core,64,Hospital clinical metrics - hCG quantitative,Manual Entry,Manual entry,hospital_lab.lab_type
+Core,65,Hospital clinical metrics - Additional blood products received in first 4 hours,NTDS,"Packed Red Blood Cells, Whole Blood, Plasma, Platelets, Cryoprecipitate","hospital_encounter.prbc_4h_ml, hospital_encounter.whole_blood_4h_ml, hospital_encounter.plasma_4h_ml, hospital_encounter.platelets_4h_ml, hospital_encounter.cryo_4h_ml"
+Core,66,Hospital interventions - Operative intervention for hemorrhage control,NTDS,Surgery for Hemorrhage Control Type,hospital_encounter.surgery_hemorrhage_control
+Core,67,Outcome - Alive at hospital arrival,NEMSIS/NTDS,"eOutcome.01, eOutcome.02 / ED Discharge Disposition","hospital_encounter.ed_disposition, hospital_encounter.alive_at_arrival"
+Core,68,Outcome - Alive at 6 hours after hospital arrival,Manual Entry,Manual entry,hospital_encounter.alive_6h
+Core,69,Outcome - Alive at 12 hours after hospital arrival,Manual Entry,Manual entry,hospital_encounter.alive_12h
+Core,70,Outcome - Alive at 72 hours after hospital arrival,Manual Entry,Manual entry,hospital_encounter.alive_72h
+Core,71,Outcome - Alive at 30 days after hospital arrival,Manual Entry,Manual entry,hospital_encounter.alive_30d
+Core,72,Outcome - Patient neurological outcome,Manual Entry,Manual entry,hospital_encounter.neuro_outcome
+Core,73,ED disposition - OR,NTDS,ED Discharge Disposition,hospital_encounter.ed_disposition
+Core,74,ED disposition - ICU,NTDS,ED Discharge Disposition,hospital_encounter.ed_disposition
+Core,75,ED disposition - Stepdown unit,NTDS,ED Discharge Disposition,hospital_encounter.ed_disposition
+Core,76,ED disposition - Floor,NTDS,ED Discharge Disposition,hospital_encounter.ed_disposition
+Core,77,ED disposition - Transferred,NTDS,ED Discharge Disposition,hospital_encounter.ed_disposition
+Core,78,Hospital disposition - Home,NTDS,"ED Discharge Disposition, Hospital Discharge Disposition","hospital_encounter.ed_disposition, hospital_encounter.hospital_disposition"
+Core,79,Hospital disposition - Morgue,NTDS,"ED Discharge Disposition, Hospital Discharge Disposition","hospital_encounter.ed_disposition, hospital_encounter.hospital_disposition"
+Core,80,Cause of death - Date/time of death,Manual Entry,Manual entry,hospital_encounter.death_at
+Core,81,Cause of death attributed to hemorrhage,Manual Entry,Manual entry,hospital_encounter.death_from_hemorrhage
+Core,82,Injury Severity Score (ISS) highest value - Head,ITDX,"ISS Body Region, Locally Calculated ISS",hospital_encounter.iss
+Core,83,Injury Severity Score (ISS) highest value - Neck,ITDX,"ISS Body Region, Locally Calculated ISS",hospital_encounter.iss
+Core,84,Injury Severity Score (ISS) highest value - Chest,ITDX,"ISS Body Region, Locally Calculated ISS",hospital_encounter.iss
+Core,85,Injury Severity Score (ISS) highest value - Abdomen,ITDX,"ISS Body Region, Locally Calculated ISS",hospital_encounter.iss
+Core,86,Evidence of transfusion reaction in first 24 hours - Did one occur? (Yes or no),Manual Entry,Manual entry,hospital_encounter.transfusion_reaction_24h
+Expanded,1,Patient age,NEMSIS/NTDS,"ePatient.15, ePatient.16 / Age, Age Units","ems_response.age, ems_response.age_units"
+Expanded,2,Patient biologic sex at birth,NEMSIS/NTDS,ePatient.25 / Sex Assigned at Birth,ems_response.sex
+Expanded,3,EMS agency,NEMSIS,eResponse.02,ems_response.agency_id
+Expanded,4,"Patient comorbidities - Alcohol dependence, severe",NEMSIS/NTDS,eHistory.08 / Alcohol Use Disorder,ems_response.medical_history
+Expanded,5,Patient comorbidities - Acute substance use,NEMSIS/NTDS,"eHistory.08, eHistory.17 / Substance Use Disorder, Drug Screen","ems_response.medical_history, ems_response.alcohol_drug_indicators"
+Expanded,6,Patient comorbidities - Anticoagulation,NEMSIS/NTDS,eHistory.12 / Anticoagulant Therapy,ems_response.anticoagulant_use
+Expanded,7,Patient comorbidities - Antiplatelet use,NEMSIS/NTDS,eHistory.12 / Anticoagulant Therapy,ems_response.antiplatelet_use
+Expanded,8,Cause of bleeding - Medical/chronic wound,Manual Entry,Manual entry,ems_response.bleeding_cause
+Expanded,9,Cardiac arrest - Bystander CPR initiated,NEMSIS,eArrest.20,cardiac_arrest.who_initiated_cpr
+Expanded,10,Initial cardiac rhythm - Asystole,NEMSIS,"eVitals.03, eArrest.11","vital_sign.cardiac_rhythm, cardiac_arrest.first_monitored_rhythm"
+Expanded,11,Initial cardiac rhythm - Wide complex PEA or PEA <40 bpm,NEMSIS,"eVitals.03, eArrest.11",cardiac_arrest.pea_qrs
+Expanded,12,Initial cardiac rhythm - Narrow complex PEA or PEA >40 bpm,NEMSIS,"eVitals.03, eArrest.11",cardiac_arrest.pea_qrs
+Expanded,13,Initial cardiac rhythm - Ventricular fibrillation,NEMSIS,"eVitals.03, eArrest.11","vital_sign.cardiac_rhythm, cardiac_arrest.first_monitored_rhythm"
+Expanded,14,Initial cardiac rhythm - Ventricular tachycardia,NEMSIS,"eVitals.03, eArrest.11","vital_sign.cardiac_rhythm, cardiac_arrest.first_monitored_rhythm"
+Expanded,15,Initial cardiac rhythm - Normal sinus rhythm,NEMSIS,eVitals.03,vital_sign.cardiac_rhythm
+Expanded,16,Initial cardiac rhythm - Sinus tachycardia,NEMSIS,eVitals.03,vital_sign.cardiac_rhythm
+Expanded,17,Initial cardiac rhythm - Sinus bradycardia,NEMSIS,eVitals.03,vital_sign.cardiac_rhythm
+Expanded,18,Prehospital interventions - Chest seal,NEMSIS,eProcedures.03,procedure_performed.procedure_code
+Expanded,19,Prehospital interventions - Needle thoracostomy,NEMSIS,eProcedures.03,procedure_performed.procedure_code
+Expanded,20,Airway management - NIPPV,NEMSIS,"eProcedures.03 or eMedications.03, eMedications.04","procedure_performed.procedure_code, medication_administered.medication_code, transfusion.product_code, medication_administered.route, transfusion.route"
+Expanded,21,Airway management - Nonrebreather mask,NEMSIS,"eProcedures.03 or eMedications.03, eMedications.04","procedure_performed.procedure_code, medication_administered.medication_code, transfusion.product_code, medication_administered.route, transfusion.route"
+Expanded,22,Airway management - Nasal cannula,NEMSIS,"eProcedures.03 or eMedications.03, eMedications.04","procedure_performed.procedure_code, medication_administered.medication_code, transfusion.product_code, medication_administered.route, transfusion.route"
+Expanded,23,Airway management - Bag-mask ventilations,NEMSIS,"eProcedures.03 or eMedications.03, eMedications.04","procedure_performed.procedure_code, medication_administered.medication_code, transfusion.product_code, medication_administered.route, transfusion.route"
+Expanded,24,Airway management - Extraglottic airway,NEMSIS,eProcedures.03,procedure_performed.procedure_code
+Expanded,25,Pre-treatment vital signs - Highest heart rate,NEMSIS,"eVitals.10, eVitals.01, eVitals.02","vital_sign.heart_rate, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Expanded,26,Pre-treatment vital signs - Nadir blood pressure,NEMSIS,"eVitals.06, eVitals.07, eVitals.01, eVitals.02","vital_sign.sbp, vital_sign.bp_unable, vital_sign.dbp, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Expanded,27,Pre-treatment vital signs - BP obtained using automated cuff,NEMSIS,"eVitals.08, eVitals.01, eVitals.02","vital_sign.bp_method, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Expanded,28,Post-treatment vital signs - Highest heart rate,NEMSIS,"eVitals.10, eVitals.01, eVitals.02","vital_sign.heart_rate, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Expanded,29,Post-treatment vital signs - Nadir blood pressure,NEMSIS,"eVitals.06, eVitals.07, eVitals.01, eVitals.02","vital_sign.sbp, vital_sign.bp_unable, vital_sign.dbp, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Expanded,30,Post-treatment vital signs - Respiratory rate,NEMSIS,"eVitals.14, eVitals.01, eVitals.02","vital_sign.resp_rate, vital_sign.taken_at, vital_sign.prior_to_ems_care"
+Expanded,31,"Route of administration, quantity administered - IO",NEMSIS,"eMedications.04, eMedications.05, eMedications.06","medication_administered.route, transfusion.route, medication_administered.dose, transfusion.volume, medication_administered.dose_units, transfusion.volume_units"
+Expanded,32,"Route of administration, quantity administered - Existing vascular access (e.g., central access or dialysis catheter)",NEMSIS,"eMedications.04, eMedications.05, eMedications.06, eProcedures.03, eProcedures.13","medication_administered.route, transfusion.route, medication_administered.dose, transfusion.volume, medication_administered.dose_units, transfusion.volume_units, …"
+Expanded,33,Additional medications given - 4F-PCC,NEMSIS,eMedications.03,"medication_administered.medication_code, transfusion.product_code"
+Expanded,34,Additional medications given - Vitamin K,NEMSIS,eMedications.03,"medication_administered.medication_code, transfusion.product_code"
+Expanded,35,Additional medications given - Recombinant factor for hemophilia,NEMSIS,eMedications.03,"medication_administered.medication_code, transfusion.product_code"
+Expanded,36,Hospital clinical metrics - Initial hemoglobin,Manual Entry,Manual entry,hospital_lab.lab_type
+Expanded,37,Hospital clinical metrics - Initial ionized calcium,Manual Entry,Manual entry,hospital_lab.lab_type
+Expanded,38,Hospital clinical metrics - Initial platelets,Manual Entry,Manual entry,hospital_lab.lab_type
+Expanded,39,Hospital clinical metrics - Initial INR,Manual Entry,Manual entry,hospital_lab.lab_type
+Expanded,40,Hospital clinical metrics - TEG,Manual Entry,Manual entry,hospital_lab.lab_type
+Expanded,41,Hospital clinical metrics - Initial lactate or base deficit,Manual Entry,Manual entry,hospital_lab.lab_type
+Expanded,42,Hospital clinical metrics - Blood type,Manual Entry,Manual entry,hospital_encounter.blood_type
+Expanded,43,Hospital clinical metrics - Rh status,Manual Entry,Manual entry,hospital_encounter.rh_status
+Expanded,44,Hospital clinical metrics - Antibodies,Manual Entry,Manual entry,hospital_encounter.antibodies
+Expanded,45,Hospital clinical metrics - hCG qualitative,Manual Entry,Manual entry,hospital_encounter.hcg_qualitative
+Expanded,46,Hospital interventions - Thoracotomy and/or sternotomy,NTDS,ICD-10 Hospital Procedures,hospital_procedure.category
+Expanded,47,Hospital interventions - Tube or finger thoracostomy,NTDS,ICD-10 Hospital Procedures,hospital_procedure.category
+Expanded,48,Hospital interventions - Exploratory laparotomy,NTDS,ICD-10 Hospital Procedures,hospital_procedure.category
+Expanded,49,Hospital interventions - Angiography,NTDS,"ICD-10 Hospital Procedures, Angiography","hospital_encounter.angiography, hospital_procedure.category"
+Expanded,50,Hospital interventions - REBOA,NTDS,ICD-10 Hospital Procedures,hospital_procedure.category
+Expanded,51,Hospital interventions - Intubation,NTDS,ICD-10 Hospital Procedures,hospital_procedure.category
+Expanded,52,Hospital interventions - ED TXA,Manual Entry,Manual entry,"hospital_encounter.ed_txa, hospital_procedure.category"
+Expanded,53,Hospital interventions - AC reversal,NTDS,ICD-10 Hospital Procedures,hospital_procedure.category
+Expanded,54,Outcome - Alive at 24 hours after hospital arrival,Manual Entry,Manual entry,hospital_encounter.alive_24h
+Expanded,55,Outcome - Discharged alive from hospital,NEMSIS/NTDS,"eOutcome.01, eOutcome.02 / ED Discharge Disposition, Hospital Discharge Disposition","hospital_encounter.ed_disposition, hospital_encounter.hospital_disposition, hospital_encounter.alive_at_arrival"
+Expanded,56,Outcome - ICU length of stay,NTDS,Total ICU Length of Stay,hospital_encounter.icu_los_days
+Expanded,57,Hospital disposition - Subacute rehab,NEMSIS/NTDS,"eOutcome.01, eOutcome.02 / ED Discharge Disposition, Hospital Discharge Disposition + Manual Entry",hospital_encounter.disposition_detail
+Expanded,58,Hospital disposition - Skilled nursing facility or long term care facility,NEMSIS/NTDS,"eOutcome.01, eOutcome.02 / ED Discharge Disposition, Hospital Discharge Disposition + Manual Entry",hospital_encounter.disposition_detail
+Expanded,59,Hospital disposition - Length of stay (days),NEMSIS/NTDS,"eTimes.11, eOutcome.16 / ED/Hospital Arrival Date, Hospital Discharge Date",hospital_encounter.hospital_discharge_at
+Expanded,60,Cause of death - Days til death after arrival to hospital,Manual Entry,Manual entry,hospital_encounter.death_at
+Expanded,61,Abbreviated injury scale (AIS) highest value - Head,ITDX,"AIS Predot Code, AIS Severity",Not collected
+Expanded,62,Abbreviated injury scale (AIS) highest value - Face,ITDX,"AIS Predot Code, AIS Severity",Not collected
+Expanded,63,Abbreviated injury scale (AIS) highest value - Neck,ITDX,"AIS Predot Code, AIS Severity",Not collected
+Expanded,64,Abbreviated injury scale (AIS) highest value - Chest,ITDX,"AIS Predot Code, AIS Severity",Not collected
+Expanded,65,Abbreviated injury scale (AIS) highest value - Abdomen,ITDX,"AIS Predot Code, AIS Severity",Not collected
+Expanded,66,Abbreviated injury scale (AIS) highest value - Spine,ITDX,"AIS Predot Code, AIS Severity",Not collected
+Expanded,67,Abbreviated injury scale (AIS) highest value - Upper extremity,ITDX,"AIS Predot Code, AIS Severity",Not collected
+Expanded,68,Abbreviated injury scale (AIS) highest value - Lower extremity,ITDX,"AIS Predot Code, AIS Severity",Not collected
+Expanded,69,Injury Severity Score (ISS) highest value - Face,ITDX,"AIS Body Region,AIS Severity",Not collected
+Expanded,70,Evidence of transfusion reaction in first 24 hours - Allergic reaction,Manual Entry,Manual entry,transfusion_reaction.reaction_type
+Expanded,71,Evidence of transfusion reaction in first 24 hours - Anaphylaxis,Manual Entry,Manual entry,transfusion_reaction.reaction_type
+Expanded,72,Evidence of transfusion reaction in first 24 hours - Febrile non-hemolytic reaction,Manual Entry,Manual entry,transfusion_reaction.reaction_type
+Expanded,73,Evidence of transfusion reaction in first 24 hours - TRALI,Manual Entry,Manual entry,transfusion_reaction.reaction_type
+Expanded,74,Evidence of transfusion reaction in first 24 hours - TACO,Manual Entry,Manual entry,transfusion_reaction.reaction_type
+Expanded,75,Evidence of transfusion reaction in first 24 hours - Infection,Manual Entry,Manual entry,transfusion_reaction.reaction_type
+Expanded,76,Evidence of transfusion reaction in first 24 hours - Fluid overload,Manual Entry,Manual entry,transfusion_reaction.reaction_type
+Expanded,77,Evidence of transfusion reaction in first 24 hours - Citrate toxicity,Manual Entry,Manual entry,transfusion_reaction.reaction_type
+Expanded,78,Evidence of transfusion reaction in first 24 hours - Delay to definitive care based on arrival time,Manual Entry,Manual entry,transfusion_reaction.reaction_type
+Expanded,79,Evidence of transfusion reaction in first 24 hours - Isoimmunization,Manual Entry,Manual entry,transfusion_reaction.reaction_type
+Expanded,80,Evidence of transfusion reaction in first 24 hours - Hemolysis,Manual Entry,Manual entry,transfusion_reaction.reaction_type
+Expanded,81,Evidence of transfusion reaction in first 24 hours - Harms related to the method of administration,Manual Entry,Manual entry,transfusion_reaction.reaction_type
+Expanded,82,Evidence of transfusion reaction in first 24 hours - Risk of clotting when Ringer's lactate solution combined with blood,Manual Entry,Manual entry,transfusion_reaction.reaction_type

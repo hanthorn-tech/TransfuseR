@@ -1,0 +1,1580 @@
+set_code,code,label,source_label,category,sort_order,active
+dAgency.09,9920001,911 Response (Scene) with Transport Capability,,,1,1
+dAgency.09,9920003,911 Response (Scene) without Transport Capability,,,2,1
+dAgency.09,9920005,Air Medical,,,3,1
+dAgency.09,9920007,ALS Intercept,,,4,1
+dAgency.09,9920011,Hazmat,,,5,1
+dAgency.09,9920013,"Medical Transport (Convalescent, Interfacility Transfer Hospital and Nursing Home)",,,6,1
+dAgency.09,9920015,Rescue,,,7,1
+dAgency.09,9920017,Community Paramedicine,,,8,1
+dAgency.09,9920019,Critical Care (Ground),,,9,1
+dAgency.10,9920001,911 Response (Scene) with Transport Capability,,,1,1
+dAgency.10,9920003,911 Response (Scene) without Transport Capability,,,2,1
+dAgency.10,9920005,Air Medical,,,3,1
+dAgency.10,9920007,ALS Intercept,,,4,1
+dAgency.10,9920011,Hazmat,,,5,1
+dAgency.10,9920013,"Medical Transport (Convalescent, Interfacility Transfer Hospital and Nursing Home)",,,6,1
+dAgency.10,9920015,Rescue,,,7,1
+dAgency.10,9920017,Community Paramedicine,,,8,1
+dAgency.10,9920019,Critical Care (Ground),,,9,1
+dAgency.11,9917001,Advanced Emergency Medical Technician (AEMT),,,1,1
+dAgency.11,9917002,Emergency Medical Technician - Intermediate,,,2,1
+dAgency.11,9917003,Emergency Medical Responder (EMR),,,3,1
+dAgency.11,9917005,Emergency Medical Technician (EMT),,,4,1
+dAgency.11,9917007,Paramedic,,,5,1
+dAgency.11,9917019,Physician,,,6,1
+dAgency.11,9917021,Critical Care Paramedic,,,7,1
+dAgency.11,9917023,Community Paramedicine,,,8,1
+dAgency.11,9917025,Nurse Practitioner,,,9,1
+dAgency.11,9917027,Physician Assistant,,,10,1
+dAgency.11,9917029,Licensed Practical Nurse (LPN),,,11,1
+dAgency.11,9917031,Registered Nurse,,,12,1
+dAgency.12,1016001,Mixed,,,1,1
+dAgency.12,1016003,Non-Volunteer,,,2,1
+dAgency.12,1016005,Volunteer,,,3,1
+dAgency.13,9912001,Fire Department,,,1,1
+dAgency.13,9912003,"Governmental, Non-Fire",,,2,1
+dAgency.13,9912005,Hospital,,,3,1
+dAgency.13,9912007,"Private, Nonhospital",,,4,1
+dAgency.13,9912009,Tribal,,,5,1
+dAgency.14,1018001,For Profit,,,1,1
+dAgency.14,1018003,"Other (e.g., Government)",,,2,1
+dAgency.14,1018005,Not For Profit,,,3,1
+dAgency.23,1027001,All other time zones,,,1,1
+dAgency.23,1027003,GMT-04:00 Atlantic Time,,,2,1
+dAgency.23,1027005,GMT-05:00 Eastern Time,,,3,1
+dAgency.23,1027007,GMT-06:00 Central Time,,,4,1
+dAgency.23,1027009,GMT-07:00 Mountain Time,,,5,1
+dAgency.23,1027011,GMT-08:00 Pacific Time,,,6,1
+dAgency.23,1027013,GMT-09:00 Alaska,,,7,1
+dAgency.23,1027015,GMT-10:00 Hawaii,,,8,1
+dAgency.23,1027017,"GMT-11:00 Midway Island, Samoa",,,9,1
+dAgency.24,9923001,No,,,1,1
+dAgency.24,9923003,Yes,,,2,1
+dFacility.01,1701001,Assisted Living Facility,,,1,1
+dFacility.01,1701003,Clinic,,,2,1
+dFacility.01,1701005,Hospital,,,3,1
+dFacility.01,1701007,Nursing Home,,,4,1
+dFacility.01,1701009,Other,,,5,1
+dFacility.01,1701011,Urgent Care,,,6,1
+dFacility.01,1701013,Physical Rehabilitation Facility,,,7,1
+dFacility.01,1701015,Mental Health Facility,,,8,1
+dFacility.01,1701017,Dialysis Center,,,9,1
+dFacility.01,1701019,Diagnostic Services,,,10,1
+dFacility.01,1701021,Freestanding Emergency Department,,,11,1
+dFacility.01,1701023,Morgue/Mortuary,,,12,1
+dFacility.01,1701025,Police/Jail,,,13,1
+dFacility.01,1701027,Other EMS Responder (air),,,14,1
+dFacility.01,1701029,Other EMS Responder (ground),,,15,1
+dFacility.01,1701031,Other Recurring Care Center,,,16,1
+dFacility.01,1701033,Drug and/or Alcohol Rehabilitation Facility,,,17,1
+dFacility.01,1701035,Skilled Nursing Facility,,,18,1
+dFacility.04,9908001,Behavioral Health,,,1,1
+dFacility.04,9908003,Burn Center,,,2,1
+dFacility.04,9908005,Critical Access Hospital,,,3,1
+dFacility.04,9908007,Hospital (General),,,4,1
+dFacility.04,9908009,Neonatal Center,,,5,1
+dFacility.04,9908011,Pediatric Center,,,6,1
+dFacility.04,9908019,Rehab Center,,,7,1
+dFacility.04,9908021,Trauma Center Level 1,,,8,1
+dFacility.04,9908023,Trauma Center Level 2,,,9,1
+dFacility.04,9908025,Trauma Center Level 3,,,10,1
+dFacility.04,9908027,Trauma Center Level 4,,,11,1
+dFacility.04,9908029,Trauma Center Level 5,,,12,1
+dFacility.04,9908031,Cardiac-STEMI/PCI Capable,,,13,1
+dFacility.04,9908033,Cardiac-STEMI/PCI Capable (24/7),,,14,1
+dFacility.04,9908035,Cardiac-STEMI/Non-PCI Capable,,,15,1
+dFacility.04,9908037,Stroke-Acute Stroke Ready Hospital (ASRH),,,16,1
+dFacility.04,9908039,Stroke-Primary Stroke Center (PSC),,,17,1
+dFacility.04,9908041,Stroke-Thrombectomy-Capable Stroke Center (TSC),,,18,1
+dFacility.04,9908043,Stroke-Comprehensive Stroke Center (CSC),,,19,1
+dFacility.04,9908045,Cancer Center,,,20,1
+dFacility.04,9908047,Labor and Delivery,,,21,1
+eAirway.01,4001001,"Adequate Airway Reflexes/Effort, Potential for Compromise",,,1,1
+eAirway.01,4001003,Airway Reflex Compromised,,,2,1
+eAirway.01,4001005,Apnea or Agonal Respirations,,,3,1
+eAirway.01,4001007,Illness Involving Airway,,,4,1
+eAirway.01,4001009,Injury Involving Airway,,,5,1
+eAirway.01,4001011,Other,,,6,1
+eAirway.01,4001013,Ventilatory Effort Compromised,,,7,1
+eAirway.03,4003001,Cricothyrotomy Tube,,,1,1
+eAirway.03,4003003,Endotracheal Tube,,,2,1
+eAirway.03,4003005,Other-Invasive Airway,,,3,1
+eAirway.03,4003007,SAD-Combitube,,,4,1
+eAirway.03,4003009,SAD-King,,,5,1
+eAirway.03,4003011,SAD-LMA,,,6,1
+eAirway.03,4003013,SAD-Other,,,7,1
+eAirway.03,4003015,Tracheostomy Tube,,,8,1
+eAirway.04,4004001,Auscultation,,,1,1
+eAirway.04,4004003,Bulb/Syringe Aspiration,,,2,1
+eAirway.04,4004005,Colorimetric ETCO2,,,3,1
+eAirway.04,4004007,Condensation in Tube,,,4,1
+eAirway.04,4004009,Digital (Numeric) ETCO2,,,5,1
+eAirway.04,4004011,Direct Re-Visualization of Tube in Place,,,6,1
+eAirway.04,4004013,"Endotracheal Tube Whistle (BAAM, etc.)",,,7,1
+eAirway.04,4004015,Other,,,8,1
+eAirway.04,4004017,Visualization of Vocal Cords,,,9,1
+eAirway.04,4004019,Waveform ETCO2,,,10,1
+eAirway.04,4004021,Chest Rise,,,11,1
+eAirway.06,4006001,Another Person on the Same Crew,,,1,1
+eAirway.06,4006003,Other,,,2,1
+eAirway.06,4006005,Person Performing Intubation,,,3,1
+eAirway.06,4006007,Receiving Air Medical/EMS Crew,,,4,1
+eAirway.06,4006009,Receiving Hospital Team,,,5,1
+eAirway.08,4008001,Adverse Event from Facilitating Drugs,,,1,1
+eAirway.08,4008003,Bradycardia (<50),,,2,1
+eAirway.08,4008005,Cardiac Arrest,,,3,1
+eAirway.08,4008007,Esophageal Intubation-Delayed Detection (After Tube Secured),,,4,1
+eAirway.08,4008009,Esophageal Intubation-Detected in Emergency Department,,,5,1
+eAirway.08,4008011,Failed Intubation Effort,,,6,1
+eAirway.08,4008013,Injury or Trauma to Patient from Airway Management Effort,,,7,1
+eAirway.08,4008015,Other,,,8,1
+eAirway.08,4008017,Oxygen Desaturation (<90%),,,9,1
+eAirway.08,4008019,Patient Vomiting/Aspiration,,,10,1
+eAirway.08,4008021,Tube Dislodged During Transport/Patient Care,,,11,1
+eAirway.08,4008023,Tube Was Not in Correct Position when EMS Crew/Team Assumed Care of the Patient,,,12,1
+eAirway.09,4009001,Difficult Patient Airway Anatomy,,,1,1
+eAirway.09,4009003,"ETI Attempted, but Arrived At Destination Facility Before Accomplished",,,2,1
+eAirway.09,4009005,Facial or Oral Trauma,,,3,1
+eAirway.09,4009007,Inability to Expose Vocal Cords,,,4,1
+eAirway.09,4009009,Inadequate Patient Relaxation/Presence of Protective Airway Reflexes,,,5,1
+eAirway.09,4009011,Jaw Clenched (Trismus),,,6,1
+eAirway.09,4009013,Other,,,7,1
+eAirway.09,4009015,Poor Patient Access,,,8,1
+eAirway.09,4009017,Secretions/Blood/Vomit,,,9,1
+eAirway.09,4009019,Unable to Position or Access Patient,,,10,1
+eArrest.01,3001001,No,,,1,1
+eArrest.01,3001003,"Yes, Prior to Any EMS Arrival (includes Transport EMS & Medical First Responders)",,,2,1
+eArrest.01,3001005,"Yes, After Any EMS Arrival (includes Transport EMS & Medical First Responders)",,,3,1
+eArrest.02,3002001,Cardiac (Presumed),,,1,1
+eArrest.02,3002003,Drowning/Submersion,,,2,1
+eArrest.02,3002005,Drug Overdose,,,3,1
+eArrest.02,3002007,Electrocution,,,4,1
+eArrest.02,3002009,Exsanguination-Medical (Non-Traumatic),,,5,1
+eArrest.02,3002011,Other,,,6,1
+eArrest.02,3002013,Respiratory/Asphyxia,,,7,1
+eArrest.02,3002015,Traumatic Cause,,,8,1
+eArrest.03,3003001,Attempted Defibrillation,,,1,1
+eArrest.03,3003003,Attempted Ventilation,,,2,1
+eArrest.03,3003005,Initiated Chest Compressions,,,3,1
+eArrest.03,3003007,Not Attempted-Considered Futile,,,4,1
+eArrest.03,3003009,Not Attempted-DNR Orders,,,5,1
+eArrest.03,3003011,Not Attempted-Signs of Circulation,,,6,1
+eArrest.04,3004001,Not Witnessed,,,1,1
+eArrest.04,3004003,Witnessed by Family Member,,,2,1
+eArrest.04,3004005,Witnessed by Healthcare Provider,,,3,1
+eArrest.04,3004007,Witnessed by Bystander,,,4,1
+eArrest.07,3007001,No,,,1,1
+eArrest.07,3007003,"Yes, Applied without Defibrillation",,,2,1
+eArrest.07,3007005,"Yes, With Defibrillation",,,3,1
+eArrest.09,3009001,Compressions-Manual,,,1,1
+eArrest.09,3009003,Compressions-External Band Type Device,,,2,1
+eArrest.09,3009005,Compressions-External Plunger Type Device,,,3,1
+eArrest.09,3009007,Compressions-External Thumper Type Device,,,4,1
+eArrest.09,3009009,Compressions-Intermittent with Ventilation,,,5,1
+eArrest.09,3009011,Compressions-Other Device,,,6,1
+eArrest.09,3009021,Compressions-Hands Only CPR,,,7,0
+eArrest.09,3009013,Ventilation-Bag Valve Mask,,,8,1
+eArrest.09,3009015,Ventilation-Impedance Threshold Device,,,9,1
+eArrest.09,3009017,Ventilation-Mouth to Mouth,,,10,1
+eArrest.09,3009019,Ventilation-Pocket Mask,,,11,1
+eArrest.09,3009023,Ventilation-with OPA/NPA,,,12,1
+eArrest.09,3009025,Ventilation-Advanced Airway Device,,,13,1
+eArrest.09,3009027,Ventilation-Passive Ventilation with Oxygen,,,14,1
+eArrest.11,3011001,Asystole,,,1,1
+eArrest.11,3011005,PEA,,,2,1
+eArrest.11,3011007,Unknown AED Non-Shockable Rhythm,,,3,1
+eArrest.11,3011009,Unknown AED Shockable Rhythm,,,4,1
+eArrest.11,3011011,Ventricular Fibrillation,,,5,1
+eArrest.11,3011013,Ventricular Tachycardia-Pulseless,,,6,1
+eArrest.12,3012001,No,,,1,1
+eArrest.12,3012003,"Yes, At Arrival at the ED",,,2,1
+eArrest.12,3012005,"Yes, Prior to Arrival at the ED",,,3,1
+eArrest.12,3012007,"Yes, Sustained for 20 consecutive minutes",,,4,1
+eArrest.17,9901001,Agonal/Idioventricular,,,1,1
+eArrest.17,9901003,Asystole,,,2,1
+eArrest.17,9901005,Artifact,,,3,1
+eArrest.17,9901007,Atrial Fibrillation,,,4,1
+eArrest.17,9901009,Atrial Flutter,,,5,1
+eArrest.17,9901011,AV Block-1st Degree,,,6,1
+eArrest.17,9901013,AV Block-2nd Degree-Type 1,,,7,1
+eArrest.17,9901015,AV Block-2nd Degree-Type 2,,,8,1
+eArrest.17,9901017,AV Block-3rd Degree,,,9,1
+eArrest.17,9901019,Junctional,,,10,1
+eArrest.17,9901021,Left Bundle Branch Block,,,11,1
+eArrest.17,9901023,Non-STEMI Anterior Ischemia,,,12,1
+eArrest.17,9901025,Non-STEMI Inferior Ischemia,,,13,1
+eArrest.17,9901027,Non-STEMI Lateral Ischemia,,,14,1
+eArrest.17,9901029,Non-STEMI Posterior Ischemia,,,15,1
+eArrest.17,9901030,Non-STEMI Septal Ischemia,,,16,1
+eArrest.17,9901031,Other,,,17,1
+eArrest.17,9901033,Paced Rhythm,,,18,1
+eArrest.17,9901035,PEA,,,19,1
+eArrest.17,9901037,Premature Atrial Contractions,,,20,1
+eArrest.17,9901039,Premature Ventricular Contractions,,,21,1
+eArrest.17,9901041,Right Bundle Branch Block,,,22,1
+eArrest.17,9901043,Sinus Arrhythmia,,,23,1
+eArrest.17,9901045,Sinus Bradycardia,,,24,1
+eArrest.17,9901047,Sinus Rhythm,,,25,1
+eArrest.17,9901049,Sinus Tachycardia,,,26,1
+eArrest.17,9901051,STEMI Anterior Ischemia,,,27,1
+eArrest.17,9901053,STEMI Inferior Ischemia,,,28,1
+eArrest.17,9901055,STEMI Lateral Ischemia,,,29,1
+eArrest.17,9901057,STEMI Posterior Ischemia,,,30,1
+eArrest.17,9901058,STEMI Septal Ischemia,,,31,1
+eArrest.17,9901059,Supraventricular Tachycardia,,,32,1
+eArrest.17,9901061,Torsades De Points,,,33,1
+eArrest.17,9901063,Unknown AED Non-Shockable Rhythm,,,34,1
+eArrest.17,9901065,Unknown AED Shockable Rhythm,,,35,1
+eArrest.17,9901067,Ventricular Fibrillation,,,36,1
+eArrest.17,9901069,Ventricular Tachycardia (With Pulse),,,37,1
+eArrest.17,9901071,Ventricular Tachycardia (Pulseless),,,38,1
+eArrest.18,3018001,Expired in ED,,,1,1
+eArrest.18,3018003,Expired in the Field,,,2,1
+eArrest.18,3018005,Ongoing Resuscitation in ED,,,3,1
+eArrest.18,3018007,ROSC in the Field,,,4,1
+eArrest.18,3018009,ROSC in the ED,,,5,1
+eArrest.18,3018011,Ongoing Resuscitation by Other EMS,,,6,1
+eArrest.20,3020001,Bystander,,,1,1
+eArrest.20,3020003,Family Member,,,2,1
+eArrest.20,3020005,Healthcare Provider (non-911 Responder),,,3,1
+eArrest.20,3020007,First Responder (EMS),,,4,1
+eArrest.20,3020009,First Responder (Law Enforcement),,,5,1
+eArrest.20,3020011,First Responder (non-EMS Fire),,,6,1
+eArrest.20,3020013,EMS Responder (transport EMS),,,7,1
+eDispatch.01,2301001,Abdominal Pain/Problems,,,1,1
+eDispatch.01,2301003,Allergic Reaction/Stings,,,2,1
+eDispatch.01,2301005,Animal Bite,,,3,1
+eDispatch.01,2301007,Assault,,,4,1
+eDispatch.01,2301009,Automated Crash Notification,,,5,1
+eDispatch.01,2301011,Back Pain (Non-Traumatic),,,6,1
+eDispatch.01,2301013,Breathing Problem,,,7,1
+eDispatch.01,2301015,Burns/Explosion,,,8,1
+eDispatch.01,2301017,Carbon Monoxide/Hazmat/Inhalation/CBRN,,,9,1
+eDispatch.01,2301019,Cardiac Arrest/Death,,,10,1
+eDispatch.01,2301021,Chest Pain (Non-Traumatic),,,11,1
+eDispatch.01,2301023,Choking,,,12,1
+eDispatch.01,2301025,Convulsions/Seizure,,,13,1
+eDispatch.01,2301027,Diabetic Problem,,,14,1
+eDispatch.01,2301029,Electrocution/Lightning,,,15,1
+eDispatch.01,2301031,Eye Problem/Injury,,,16,1
+eDispatch.01,2301033,Falls,,,17,1
+eDispatch.01,2301035,Fire,,,18,1
+eDispatch.01,2301037,Headache,,,19,1
+eDispatch.01,2301039,Healthcare Professional/Admission,,,20,1
+eDispatch.01,2301041,Heart Problems/AICD,,,21,1
+eDispatch.01,2301043,Heat/Cold Exposure,,,22,1
+eDispatch.01,2301045,Hemorrhage/Laceration,,,23,1
+eDispatch.01,2301047,Industrial Accident/Inaccessible Incident/Other Entrapments (Non-Vehicle),,,24,1
+eDispatch.01,2301049,Medical Alarm,,,25,1
+eDispatch.01,2301051,No Other Appropriate Choice,,,26,1
+eDispatch.01,2301053,Overdose/Poisoning/Ingestion,,,27,1
+eDispatch.01,2301055,Pandemic/Epidemic/Outbreak,,,28,1
+eDispatch.01,2301057,Pregnancy/Childbirth/Miscarriage,,,29,1
+eDispatch.01,2301059,Psychiatric Problem/Abnormal Behavior/Suicide Attempt,,,30,1
+eDispatch.01,2301061,Sick Person,,,31,1
+eDispatch.01,2301063,Stab/Gunshot Wound/Penetrating Trauma,,,32,1
+eDispatch.01,2301065,Standby,,,33,1
+eDispatch.01,2301067,Stroke/CVA,,,34,1
+eDispatch.01,2301069,Traffic/Transportation Incident,,,35,1
+eDispatch.01,2301071,Transfer/Interfacility/Palliative Care,,,36,1
+eDispatch.01,2301073,Traumatic Injury,,,37,1
+eDispatch.01,2301075,Well Person Check,,,38,1
+eDispatch.01,2301077,Unconscious/Fainting/Near-Fainting,,,39,1
+eDispatch.01,2301079,Unknown Problem/Person Down,,,40,1
+eDispatch.01,2301081,Drowning/Diving/SCUBA Accident,,,41,1
+eDispatch.01,2301083,Airmedical Transport,,,42,1
+eDispatch.01,2301085,Altered Mental Status,,,43,1
+eDispatch.01,2301087,Intercept,,,44,1
+eDispatch.01,2301089,Nausea,,,45,1
+eDispatch.01,2301091,Vomiting,,,46,1
+eDispatch.01,2301093,Hanging/Strangulation/Asphyxiation,,,47,1
+eDispatch.01,2301095,Intoxicated Subject,,,48,1
+eDispatch.01,2301097,EMS Requested by Law Enforcement,,,49,1
+eDispatch.01,2301099,Active Shooter,,,50,1
+eDispatch.02,2302001,No,,,1,1
+eDispatch.02,2302003,"Yes, With Pre-Arrival Instructions",,,2,1
+eDispatch.02,2302005,"Yes, Without Pre-Arrival Instructions",,,3,1
+eDispatch.02,2302007,"Yes, Unknown if Pre-Arrival Instructions Given",,,4,1
+eDisposition.27,4227001,Patient Contact Made,,,1,1
+eDisposition.27,4227003,Cancelled on Scene,,,2,1
+eDisposition.27,4227005,Cancelled Prior to Arrival at Scene,,,3,1
+eDisposition.27,4227007,No Patient Contact,,,4,1
+eDisposition.27,4227009,No Patient Found,,,5,1
+eDisposition.27,4227011,Non-Patient Incident (Not Otherwise Listed),,,6,1
+eDisposition.28,4228001,Patient Evaluated and Care Provided,,,1,1
+eDisposition.28,4228003,Patient Evaluated and Refused Care,,,2,1
+eDisposition.28,4228005,"Patient Evaluated, No Care Required",,,3,1
+eDisposition.28,4228007,Patient Refused Evaluation/Care,,,4,1
+eDisposition.28,4228009,Patient Support Services Provided,,,5,1
+eDisposition.29,4229001,Initiated and Continued Primary Care,,,1,1
+eDisposition.29,4229003,Initiated Primary Care and Transferred to Another EMS Crew,,,2,1
+eDisposition.29,4229005,Provided Care Supporting Primary EMS Crew,,,3,1
+eDisposition.29,4229007,Assumed Primary Care from Another EMS Crew,,,4,1
+eDisposition.29,4229009,Incident Support Services Provided (Including Standby),,,5,1
+eDisposition.29,4229011,"Back in Service, No Care/Support Services Required",,,6,1
+eDisposition.29,4229013,"Back in Service, Care/Support Services Refused",,,7,1
+eDisposition.30,4230001,Transport by This EMS Unit (This Crew Only),,,1,1
+eDisposition.30,4230003,"Transport by This EMS Unit, with a Member of Another Crew",,,2,1
+eDisposition.30,4230005,Transport by Another EMS Unit/Agency,,,3,1
+eDisposition.30,4230007,"Transport by Another EMS Unit/Agency, with a Member of This Crew",,,4,1
+eDisposition.30,4230009,Patient Refused Transport,,,5,1
+eDisposition.30,4230011,Non-Patient Transport (Not Otherwise Listed),,,6,1
+eDisposition.30,4230013,No Transport,,,7,1
+eDisposition.32,4232001,BLS - All Levels,,,1,1
+eDisposition.32,4232003,ALS - AEMT/Intermediate,,,2,1
+eDisposition.32,4232005,ALS - Paramedic,,,3,1
+eDisposition.32,4232007,EMS and Other Health-Care Staff,,,4,1
+eDisposition.32,4232009,Critical Care,,,5,1
+eDisposition.32,4232011,Integrated Health Care,,,6,1
+eDisposition.32,4232013,No Care Provided,,,7,1
+eHistory.17,3117001,Alcohol Containers/Paraphernalia at Scene,,,1,1
+eHistory.17,3117003,Drug Paraphernalia at Scene,,,2,1
+eHistory.17,3117005,Patient Admits to Alcohol Use,,,3,1
+eHistory.17,3117007,Patient Admits to Drug Use,,,4,1
+eHistory.17,3117009,Positive Level known from Law Enforcement or Hospital Record,,,5,1
+eHistory.17,3117013,Physical Exam Indicates Suspected Alcohol or Drug Use,,,6,1
+eHistory.17,3117015,Bystander/Family Reports Drug Use,,,7,1
+eHistory.17,3117017,Bystander/Family Reports Alcohol Use,,,8,1
+eInjury.02,2902001,Blunt,,,1,1
+eInjury.02,2902003,Burn,,,2,1
+eInjury.02,2902005,Other,,,3,1
+eInjury.02,2902007,Penetrating,,,4,1
+eMedications.02,9923001,No,,,1,1
+eMedications.02,9923003,Yes,,,2,1
+eMedications.04,9927001,Blow-By,,,1,1
+eMedications.04,9927003,Buccal,,,2,1
+eMedications.04,9927005,Endotracheal Tube (ET),,,3,1
+eMedications.04,9927007,Gastrostomy Tube,,,4,1
+eMedications.04,9927009,Inhalation,,,5,1
+eMedications.04,9927011,Intraarterial,,,6,1
+eMedications.04,9927013,Intradermal,,,7,1
+eMedications.04,9927015,Intramuscular (IM),,,8,1
+eMedications.04,9927017,Intranasal,,,9,1
+eMedications.04,9927019,Intraocular,,,10,1
+eMedications.04,9927021,Intraosseous (IO),,,11,1
+eMedications.04,9927023,Intravenous (IV),,,12,1
+eMedications.04,9927025,Nasal Cannula,,,13,1
+eMedications.04,9927027,Nasogastric,,,14,1
+eMedications.04,9927029,Nasotracheal Tube,,,15,1
+eMedications.04,9927031,Non-Rebreather Mask,,,16,1
+eMedications.04,9927033,Ophthalmic,,,17,1
+eMedications.04,9927035,Oral,,,18,1
+eMedications.04,9927037,Other/miscellaneous,,,19,1
+eMedications.04,9927039,Otic,,,20,1
+eMedications.04,9927041,Re-breather mask,,,21,1
+eMedications.04,9927043,Rectal,,,22,1
+eMedications.04,9927045,Subcutaneous,,,23,1
+eMedications.04,9927047,Sublingual,,,24,1
+eMedications.04,9927049,Topical,,,25,1
+eMedications.04,9927051,Tracheostomy,,,26,1
+eMedications.04,9927053,Transdermal,,,27,1
+eMedications.04,9927055,Urethral,,,28,1
+eMedications.04,9927057,Ventimask,,,29,1
+eMedications.04,9927059,Wound,,,30,1
+eMedications.04,9927061,Portacath,,,31,1
+eMedications.04,9927063,Auto Injector,,,32,1
+eMedications.04,9927065,BVM,,,33,1
+eMedications.04,9927067,CPAP,,,34,1
+eMedications.04,9927069,IV Pump,,,35,1
+eMedications.04,9927071,Nebulizer,,,36,1
+eMedications.04,9927073,Umbilical Artery Catheter,,,37,1
+eMedications.04,9927075,Umbilical Venous Catheter,,,38,1
+eMedications.06,3706001,Grams (gms),,,1,1
+eMedications.06,3706003,Inches (in),,,2,1
+eMedications.06,3706005,International Units (IU),,,3,1
+eMedications.06,3706007,Keep Vein Open (kvo),,,4,1
+eMedications.06,3706009,Liters (l),,,5,1
+eMedications.06,3706013,Metered Dose (MDI),,,6,1
+eMedications.06,3706015,Micrograms (mcg),,,7,1
+eMedications.06,3706017,Micrograms per Kilogram per Minute (mcg/kg/min),,,8,1
+eMedications.06,3706019,Milliequivalents (mEq),,,9,1
+eMedications.06,3706021,Milligrams (mg),,,10,1
+eMedications.06,3706023,Milligrams per Kilogram Per Minute (mg/kg/min),,,11,1
+eMedications.06,3706025,Milliliters (ml),,,12,1
+eMedications.06,3706027,Milliliters per Hour (ml/hr),,,13,1
+eMedications.06,3706029,Other,,,14,1
+eMedications.06,3706031,Centimeters (cm),,,15,1
+eMedications.06,3706033,Drops (gtts),,,16,1
+eMedications.06,3706035,Liters Per Minute (LPM [gas]),,,17,1
+eMedications.06,3706037,Micrograms per Minute (mcg/min),,,18,1
+eMedications.06,3706039,Milligrams per Kilogram (mg/kg),,,19,1
+eMedications.06,3706041,Milligrams per Minute (mg/min),,,20,1
+eMedications.06,3706043,Puffs,,,21,1
+eMedications.06,3706045,Units per Hour (units/hr),,,22,1
+eMedications.06,3706047,Micrograms per Kilogram (mcg/kg),,,23,1
+eMedications.06,3706049,Units,,,24,1
+eMedications.06,3706051,Units per Kilogram per Hour (units/kg/hr),,,25,1
+eMedications.06,3706053,Units per Kilogram (units/kg),,,26,1
+eMedications.06,3706055,Milligrams per Hour (mg/hr),,,27,1
+eMedications.07,9916001,Improved,,,1,1
+eMedications.07,9916003,Unchanged,,,2,1
+eMedications.07,9916005,Worse,,,3,1
+eMedications.08,3708001,Altered Mental Status,,,1,1
+eMedications.08,3708003,Apnea,,,2,1
+eMedications.08,3708005,Bleeding,,,3,1
+eMedications.08,3708007,Bradycardia,,,4,1
+eMedications.08,3708009,Bradypnea,,,5,1
+eMedications.08,3708011,Diarrhea,,,6,1
+eMedications.08,3708013,Extravasation,,,7,1
+eMedications.08,3708015,Hypertension,,,8,1
+eMedications.08,3708017,Hyperthermia,,,9,1
+eMedications.08,3708019,Hypotension,,,10,1
+eMedications.08,3708021,Hypothermia,,,11,1
+eMedications.08,3708023,Hypoxia,,,12,1
+eMedications.08,3708025,Injury,,,13,1
+eMedications.08,3708029,Nausea,,,14,1
+eMedications.08,3708031,None,,,15,1
+eMedications.08,3708033,Other,,,16,1
+eMedications.08,3708035,Respiratory Distress,,,17,1
+eMedications.08,3708037,Tachycardia,,,18,1
+eMedications.08,3708039,Tachypnea,,,19,1
+eMedications.08,3708041,Vomiting,,,20,1
+eMedications.08,3708043,Itching,,,21,1
+eMedications.08,3708045,Urticaria,,,22,1
+eMedications.10,9905001,Advanced Emergency Medical Technician (AEMT),,,1,1
+eMedications.10,9905002,Emergency Medical Technician - Intermediate,,,2,1
+eMedications.10,9905003,Emergency Medical Responder (EMR),,,3,1
+eMedications.10,9905005,Emergency Medical Technician (EMT),,,4,1
+eMedications.10,9905007,Paramedic,,,5,1
+eMedications.10,9905019,Other Healthcare Professional,,,6,1
+eMedications.10,9905021,Other Non-Healthcare Professional,,,7,1
+eMedications.10,9905025,Physician,,,8,1
+eMedications.10,9905027,Respiratory Therapist,,,9,1
+eMedications.10,9905029,Student,,,10,1
+eMedications.10,9905031,Critical Care Paramedic,,,11,1
+eMedications.10,9905033,Community Paramedicine,,,12,1
+eMedications.10,9905035,Nurse Practitioner,,,13,1
+eMedications.10,9905037,Physician Assistant,,,14,1
+eMedications.10,9905039,Licensed Practical Nurse (LPN),,,15,1
+eMedications.10,9905041,Registered Nurse,,,16,1
+eMedications.10,9905043,Patient,,,17,1
+eMedications.10,9905045,Lay Person,,,18,1
+eMedications.10,9905047,Law Enforcement,,,19,1
+eMedications.10,9905049,Family Member,,,20,1
+eMedications.10,9905051,Fire Personnel (non EMS),,,21,1
+eMedications.13,9923001,No,,,1,1
+eMedications.13,9923003,Yes,,,2,1
+ePatient.13,9906001,Female,,,1,0
+ePatient.13,9906003,Male,,,2,0
+ePatient.13,9906007,"Female-to-Male, Transgender Male",,,3,0
+ePatient.13,9906009,"Male-to-Female, Transgender Female",,,4,0
+ePatient.13,9906011,"Other, neither exclusively male or female",,,5,0
+ePatient.13,9906005,Unknown (Unable to Determine),,,6,0
+ePatient.14,2514001,American Indian or Alaska Native,,,1,1
+ePatient.14,2514003,Asian,,,2,1
+ePatient.14,2514005,Black or African American,,,3,1
+ePatient.14,2514007,Hispanic or Latino,,,4,1
+ePatient.14,2514009,Native Hawaiian or Other Pacific Islander,,,5,1
+ePatient.14,2514011,White,,,6,1
+ePatient.14,2514013,Middle Eastern or North African,,,7,1
+ePatient.16,2516001,Days,,,1,1
+ePatient.16,2516003,Hours,,,2,1
+ePatient.16,2516005,Minutes,,,3,1
+ePatient.16,2516007,Months,,,4,1
+ePatient.16,2516009,Years,,,5,1
+ePatient.25,9919001,Female,,,1,1
+ePatient.25,9919003,Male,,,2,1
+ePatient.25,9919005,Unknown,,,3,1
+eProcedures.02,9923001,No,,,1,1
+eProcedures.02,9923003,Yes,,,2,1
+eProcedures.06,9923001,No,,,1,1
+eProcedures.06,9923003,Yes,,,2,1
+eProcedures.07,3907001,Altered Mental Status,,,1,1
+eProcedures.07,3907003,Apnea,,,2,1
+eProcedures.07,3907005,Bleeding,,,3,1
+eProcedures.07,3907007,Bradypnea,,,4,1
+eProcedures.07,3907009,Diarrhea,,,5,1
+eProcedures.07,3907011,Esophageal Intubation-immediately,,,6,1
+eProcedures.07,3907013,Esophageal Intubation-other,,,7,1
+eProcedures.07,3907015,Extravasation,,,8,1
+eProcedures.07,3907017,Hypertension,,,9,1
+eProcedures.07,3907019,Hyperthermia,,,10,1
+eProcedures.07,3907021,Hypotension,,,11,1
+eProcedures.07,3907023,Hypothermia,,,12,1
+eProcedures.07,3907025,Hypoxia,,,13,1
+eProcedures.07,3907027,Injury,,,14,1
+eProcedures.07,3907031,Nausea,,,15,1
+eProcedures.07,3907033,None,,,16,1
+eProcedures.07,3907035,Other,,,17,1
+eProcedures.07,3907039,Respiratory Distress,,,18,1
+eProcedures.07,3907041,Tachycardia,,,19,1
+eProcedures.07,3907043,Tachypnea,,,20,1
+eProcedures.07,3907045,Vomiting,,,21,1
+eProcedures.07,3907047,Bradycardia,,,22,1
+eProcedures.07,3907049,Itching,,,23,1
+eProcedures.07,3907051,Urticaria,,,24,1
+eProcedures.08,9916001,Improved,,,1,1
+eProcedures.08,9916003,Unchanged,,,2,1
+eProcedures.08,9916005,Worse,,,3,1
+eProcedures.10,9905001,Advanced Emergency Medical Technician (AEMT),,,1,1
+eProcedures.10,9905002,Emergency Medical Technician - Intermediate,,,2,1
+eProcedures.10,9905003,Emergency Medical Responder (EMR),,,3,1
+eProcedures.10,9905005,Emergency Medical Technician (EMT),,,4,1
+eProcedures.10,9905007,Paramedic,,,5,1
+eProcedures.10,9905019,Other Healthcare Professional,,,6,1
+eProcedures.10,9905021,Other Non-Healthcare Professional,,,7,1
+eProcedures.10,9905025,Physician,,,8,1
+eProcedures.10,9905027,Respiratory Therapist,,,9,1
+eProcedures.10,9905029,Student,,,10,1
+eProcedures.10,9905031,Critical Care Paramedic,,,11,1
+eProcedures.10,9905033,Community Paramedicine,,,12,1
+eProcedures.10,9905035,Nurse Practitioner,,,13,1
+eProcedures.10,9905037,Physician Assistant,,,14,1
+eProcedures.10,9905039,Licensed Practical Nurse (LPN),,,15,1
+eProcedures.10,9905041,Registered Nurse,,,16,1
+eProcedures.10,9905043,Patient,,,17,1
+eProcedures.10,9905045,Lay Person,,,18,1
+eProcedures.10,9905047,Law Enforcement,,,19,1
+eProcedures.10,9905049,Family Member,,,20,1
+eProcedures.10,9905051,Fire Personnel (non EMS),,,21,1
+eProcedures.13,3913001,Antecubital-Left,,,1,1
+eProcedures.13,3913003,Antecubital-Right,,,2,1
+eProcedures.13,3913005,External Jugular-Left,,,3,1
+eProcedures.13,3913007,External Jugular-Right,,,4,1
+eProcedures.13,3913009,Femoral-Left IV,,,5,1
+eProcedures.13,3913011,Femoral-Right IV,,,6,1
+eProcedures.13,3913013,Foot-Right,,,7,1
+eProcedures.13,3913015,Foot-Left,,,8,1
+eProcedures.13,3913017,Forearm-Left,,,9,1
+eProcedures.13,3913019,Forearm-Right,,,10,1
+eProcedures.13,3913021,Hand-Left,,,11,1
+eProcedures.13,3913023,Hand-Right,,,12,1
+eProcedures.13,3913025,Internal Jugular-Left,,,13,1
+eProcedures.13,3913027,Internal Jugular-Right,,,14,1
+eProcedures.13,3913029,IO-Iliac Crest-Left,,,15,1
+eProcedures.13,3913031,IO-Iliac Crest-Right,,,16,1
+eProcedures.13,3913033,IO-Femoral-Left Distal,,,17,1
+eProcedures.13,3913035,IO-Femoral-Right Distal,,,18,1
+eProcedures.13,3913037,IO-Humeral-Left,,,19,1
+eProcedures.13,3913039,IO-Humeral-Right,,,20,1
+eProcedures.13,3913041,IO-Tibia-Left Distal,,,21,1
+eProcedures.13,3913043,IO-Sternum,,,22,1
+eProcedures.13,3913045,IO-Tibia-Right Distal,,,23,1
+eProcedures.13,3913047,IO-Tibia-Left Proximal,,,24,1
+eProcedures.13,3913049,IO-Tibia-Right Proximal,,,25,1
+eProcedures.13,3913051,Lower Extremity-Left,,,26,1
+eProcedures.13,3913053,Lower Extremity-Right,,,27,1
+eProcedures.13,3913055,Other Peripheral,,,28,1
+eProcedures.13,3913057,"Other Central (PICC, Portacath, etc.)",,,29,1
+eProcedures.13,3913059,Scalp,,,30,1
+eProcedures.13,3913061,Subclavian-Left,,,31,1
+eProcedures.13,3913063,Subclavian-Right,,,32,1
+eProcedures.13,3913065,Umbilical,,,33,1
+eProcedures.13,3913067,Venous Cutdown-Left Lower Extremity,,,34,1
+eProcedures.13,3913069,Venous Cutdown-Right Lower Extremity,,,35,1
+eProcedures.13,3913071,Upper Arm-Left,,,36,1
+eProcedures.13,3913073,Upper Arm-Right,,,37,1
+eProcedures.13,3913075,Radial-Left,,,38,1
+eProcedures.13,3913077,Radial-Right,,,39,1
+eProcedures.13,3913079,Wrist-Left,,,40,1
+eProcedures.13,3913081,Wrist-Right,,,41,1
+eResponse.05,2205001,Emergency Response (Primary Response Area),,,1,1
+eResponse.05,2205003,Emergency Response (Intercept),,,2,1
+eResponse.05,2205009,Emergency Response (Mutual Aid),,,3,1
+eResponse.05,2205005,Hospital-to-Hospital Transfer,,,4,1
+eResponse.05,2205015,Hospital to Non-Hospital Facility Transfer,,,5,1
+eResponse.05,2205017,Non-Hospital Facility to Non-Hospital Facility Transfer,,,6,1
+eResponse.05,2205019,Non-Hospital Facility to Hospital Transfer,,,7,1
+eResponse.05,2205007,Other Routine Medical Transport,,,8,1
+eResponse.05,2205011,Public Assistance,,,9,1
+eResponse.05,2205013,Standby,,,10,1
+eResponse.05,2205021,Support Services,,,11,1
+eResponse.05,2205023,Non-Patient Care Rescue/Extrication,,,12,1
+eResponse.05,2205025,Crew Transport Only,,,13,1
+eResponse.05,2205027,Transport of Organs or Body Parts,,,14,1
+eResponse.05,2205029,Mortuary Services,,,15,1
+eResponse.05,2205031,Mobile Integrated Health Care Encounter,,,16,1
+eResponse.05,2205033,Evaluation for Special Referral/Intake Programs,,,17,1
+eResponse.05,2205035,Administrative Operations,,,18,1
+eResponse.07,2207011,Air Transport-Helicopter,,,1,1
+eResponse.07,2207013,Air Transport-Fixed Wing,,,2,1
+eResponse.07,2207015,Ground Transport (ALS Equipped),,,3,1
+eResponse.07,2207017,Ground Transport (BLS Equipped),,,4,1
+eResponse.07,2207019,Ground Transport (Critical Care Equipped),,,5,1
+eResponse.07,2207021,Non-Transport-Medical Treatment (ALS Equipped),,,6,1
+eResponse.07,2207023,Non-Transport-Medical Treatment (BLS Equipped),,,7,1
+eResponse.07,2207025,Wheel Chair Van/Ambulette,,,8,1
+eResponse.07,2207027,Non-Transport-No Medical Equipment,,,9,1
+eVitals.02,9923001,No,,,1,1
+eVitals.02,9923003,Yes,,,2,1
+eVitals.03,9901001,Agonal/Idioventricular,,,1,1
+eVitals.03,9901003,Asystole,,,2,1
+eVitals.03,9901005,Artifact,,,3,1
+eVitals.03,9901007,Atrial Fibrillation,,,4,1
+eVitals.03,9901009,Atrial Flutter,,,5,1
+eVitals.03,9901011,AV Block-1st Degree,,,6,1
+eVitals.03,9901013,AV Block-2nd Degree-Type 1,,,7,1
+eVitals.03,9901015,AV Block-2nd Degree-Type 2,,,8,1
+eVitals.03,9901017,AV Block-3rd Degree,,,9,1
+eVitals.03,9901019,Junctional,,,10,1
+eVitals.03,9901021,Left Bundle Branch Block,,,11,1
+eVitals.03,9901023,Non-STEMI Anterior Ischemia,,,12,1
+eVitals.03,9901025,Non-STEMI Inferior Ischemia,,,13,1
+eVitals.03,9901027,Non-STEMI Lateral Ischemia,,,14,1
+eVitals.03,9901029,Non-STEMI Posterior Ischemia,,,15,1
+eVitals.03,9901030,Non-STEMI Septal Ischemia,,,16,1
+eVitals.03,9901031,Other,,,17,1
+eVitals.03,9901033,Paced Rhythm,,,18,1
+eVitals.03,9901035,PEA,,,19,1
+eVitals.03,9901037,Premature Atrial Contractions,,,20,1
+eVitals.03,9901039,Premature Ventricular Contractions,,,21,1
+eVitals.03,9901041,Right Bundle Branch Block,,,22,1
+eVitals.03,9901043,Sinus Arrhythmia,,,23,1
+eVitals.03,9901045,Sinus Bradycardia,,,24,1
+eVitals.03,9901047,Sinus Rhythm,,,25,1
+eVitals.03,9901049,Sinus Tachycardia,,,26,1
+eVitals.03,9901051,STEMI Anterior Ischemia,,,27,1
+eVitals.03,9901053,STEMI Inferior Ischemia,,,28,1
+eVitals.03,9901055,STEMI Lateral Ischemia,,,29,1
+eVitals.03,9901057,STEMI Posterior Ischemia,,,30,1
+eVitals.03,9901058,STEMI Septal Ischemia,,,31,1
+eVitals.03,9901059,Supraventricular Tachycardia,,,32,1
+eVitals.03,9901061,Torsades De Points,,,33,1
+eVitals.03,9901063,Unknown AED Non-Shockable Rhythm,,,34,1
+eVitals.03,9901065,Unknown AED Shockable Rhythm,,,35,1
+eVitals.03,9901067,Ventricular Fibrillation,,,36,1
+eVitals.03,9901069,Ventricular Tachycardia (With Pulse),,,37,1
+eVitals.03,9901071,Ventricular Tachycardia (Pulseless),,,38,1
+eVitals.04,3304000,2 Lead ECG (pads or paddles),,,1,1
+eVitals.04,3304001,3 Lead,,,2,1
+eVitals.04,3304003,4 Lead,,,3,1
+eVitals.04,3304005,5 Lead,,,4,1
+eVitals.04,3304007,12 Lead-Left Sided (Normal),,,5,1
+eVitals.04,3304009,12 Lead-Right Sided,,,6,1
+eVitals.04,3304011,15 Lead,,,7,1
+eVitals.04,3304013,18 Lead,,,8,1
+eVitals.04,3304015,Other,,,9,1
+eVitals.08,3308001,Arterial Line,,,1,1
+eVitals.08,3308003,Doppler,,,2,1
+eVitals.08,3308005,Cuff-Automated,,,3,1
+eVitals.08,3308007,Cuff-Manual Auscultated,,,4,1
+eVitals.08,3308009,Cuff-Manual Palpated Only,,,5,1
+eVitals.08,3308011,Venous Line,,,6,1
+eVitals.11,3311001,Auscultated,,,1,1
+eVitals.11,3311003,Doppler,,,2,1
+eVitals.11,3311005,Electronic Monitor - Cardiac,,,3,1
+eVitals.11,3311007,Electronic Monitor - Pulse Oximeter,,,4,1
+eVitals.11,3311009,Electronic Monitor (Other),,,5,1
+eVitals.11,3311011,Palpated,,,6,1
+eVitals.26,3326001,Alert,,,1,1
+eVitals.26,3326003,Verbal,,,2,1
+eVitals.26,3326005,Painful,,,3,1
+eVitals.26,3326007,Unresponsive,,,4,1
+list.CauseOfInjury,W54,Contact with dog,Contact with dog,Animal,1,1
+list.CauseOfInjury,W64,"Contact with nonvenomous animal, NOS",Exposure to other animate mechanical forces,Animal,2,1
+list.CauseOfInjury,T71,Asphyxiation,Asphyxiation,Asphyxiation,3,1
+list.CauseOfInjury,T71.16,Hanging,Asphyxiation due to hanging,Asphyxiation,4,1
+list.CauseOfInjury,T71.13,Trapped in bed linens,Asphyxiation due to being trapped in bed linens,Asphyxiation,5,1
+list.CauseOfInjury,W51,Hit against or bumped into by another person (accidental),Accidental striking against or bumped into by another person,Bodily Force,6,1
+list.CauseOfInjury,W50,Hit/kick/bite/scratch by another person (accidental),"Accidental hit, strike, kick, twist, bite or scratch by another person",Bodily Force,7,1
+list.CauseOfInjury,W65,Bath-tub,Accidental drowning and submersion while in bath-tub,Drowning,8,1
+list.CauseOfInjury,W69,Natural water,Accidental drowning and submersion while in natural water,Drowning,9,1
+list.CauseOfInjury,W74,Other,Unspecified cause of accidental drowning and submersion,Drowning,10,1
+list.CauseOfInjury,W67,Swimming pool,Accidental drowning and submersion while in swimming-pool,Drowning,11,1
+list.CauseOfInjury,X31,Exposure to excessive natural cold,Exposure to excessive natural cold,Environmental,12,1
+list.CauseOfInjury,X30,Exposure to excessive natural heat,Exposure to excessive natural heat,Environmental,13,1
+list.CauseOfInjury,X00,Exposure to uncontrolled fire in building or structure,Exposure to uncontrolled fire in building or structure,Environmental,14,1
+list.CauseOfInjury,W06,Bed,Fall from bed,Fall,15,1
+list.CauseOfInjury,W07,Chair,Fall from chair,Fall,16,1
+list.CauseOfInjury,Y30,"Fall/jump/push from high place, NOS","Falling, jumping or pushed from a high place, undetermined intent",Fall,17,1
+list.CauseOfInjury,W08,"Furniture, NOS",Fall from other furniture,Fall,18,1
+list.CauseOfInjury,W00.9,"Ice, snow",Unspecified fall due to ice and snow,Fall,19,1
+list.CauseOfInjury,W11,Ladder,Fall on and from ladder,Fall,20,1
+list.CauseOfInjury,W17,One level to another,Other fall from one level to another,Fall,21,1
+list.CauseOfInjury,W18,"Other slipping, tripping and stumbling and falls","Other slipping, tripping and stumbling and falls",Fall,22,1
+list.CauseOfInjury,W09,Playground equipment,Fall on and from playground equipment,Fall,23,1
+list.CauseOfInjury,W01,"Same level slip, trip, stumble","Fall on same level from slipping, tripping and stumbling",Fall,24,1
+list.CauseOfInjury,W18.30,"Same level, NOS","Fall on same level, unspecified",Fall,25,1
+list.CauseOfInjury,W18.2,Shower/empty bath-tub,Fall in (into) shower or empty bathtub,Fall,26,1
+list.CauseOfInjury,W18.4,"Slip, trip, stumble without fall","Slipping, tripping and stumbling without falling",Fall,27,1
+list.CauseOfInjury,W10.9,Stairs/steps,Fall (on) (from) unspecified stairs and steps,Fall,28,1
+list.CauseOfInjury,W18.1,Toilet,Fall from or off toilet,Fall,29,1
+list.CauseOfInjury,W19,"Unspecified fall, NOS",Unspecified fall,Fall,30,1
+list.CauseOfInjury,W05,Wheelchair/nonmotorized scooter/motorized mobility scooter,"Fall from non-moving wheelchair, nonmotorized scooter and motorized mobility scooter",Fall,31,1
+list.CauseOfInjury,T76,"Abuse/Neglect NOS, suspected","Adult and child abuse, neglect and other maltreatment, suspected",Intent,32,1
+list.CauseOfInjury,Y00,Assault by blunt object,Assault by blunt object,Intent,33,1
+list.CauseOfInjury,Y04,Assault by bodily force,Assault by bodily force,Intent,34,1
+list.CauseOfInjury,X95.9,Assault by firearm discharge,Assault by unspecified firearm discharge,Intent,35,1
+list.CauseOfInjury,X99.9,"Assault by stabbing, NOS",Assault by unspecified sharp object,Intent,36,1
+list.CauseOfInjury,Y08,"Assault, NOS",Assault by other specified means,Intent,37,1
+list.CauseOfInjury,Y09,"Homicide (attempted), NOS",Assault by unspecified means,Intent,38,1
+list.CauseOfInjury,X74.9,Intentional self-harm by firearm,Intentional self-harm by unspecified firearm discharge,Intent,39,1
+list.CauseOfInjury,X83,"Intentional self-harm, NOS",Intentional self-harm by other specified means,Intent,40,1
+list.CauseOfInjury,X78.9,"Intentional self-harm, sharp object",Intentional self-harm by unspecified sharp object,Intent,41,1
+list.CauseOfInjury,Y33,"Other specified events, undetermined intent","Other specified events, undetermined intent",Intent,42,1
+list.CauseOfInjury,T14.91,Suicide attempt,Suicide attempt,Intent,43,1
+list.CauseOfInjury,Y35,Legal intervention,Legal intervention,Law Enforcement,44,1
+list.CauseOfInjury,W20,Struck by thrown/projected/falling object,"Struck by thrown, projected or falling object",Mechanical Force,45,1
+list.CauseOfInjury,W23,Caught/crushed/jammed/pinched in or between objects,"Caught, crushed, jammed or pinched in or between objects",Mechanical Force,46,1
+list.CauseOfInjury,Y29,"Contact with blunt object, NOS","Contact with blunt object, undetermined intent",Mechanical Force,47,1
+list.CauseOfInjury,W22.8,Struck by other objects,Striking against or struck by other objects,Mechanical Force,48,1
+list.CauseOfInjury,V86.99,"All-terrain/off-road accident, nontraffic",Unspecified occupant of other special all-terrain or other off-road motor vehicle injured in nontraffic accident,"MVC, Non-Traffic Related",49,1
+list.CauseOfInjury,V49.3,"Car accident NOS, nontraffic",Car occupant (driver) (passenger) injured in unspecified nontraffic accident,"MVC, Non-Traffic Related",50,1
+list.CauseOfInjury,V29.3,"Motorcycle accident NOS, nontraffic",Motorcycle rider (driver) (passenger) injured in unspecified nontraffic accident,"MVC, Non-Traffic Related",51,1
+list.CauseOfInjury,V89.0,"Other motor-vehicle accident, nontraffic","Person injured in unspecified motor-vehicle accident, nontraffic","MVC, Non-Traffic Related",52,1
+list.CauseOfInjury,V86.31,Ambulance/fire engine accident,Unspecified occupant of ambulance or fire engine injured in traffic accident,"MVC, Traffic Related",53,1
+list.CauseOfInjury,V79.9,Bus accident,Bus occupant (driver) (passenger) injured in unspecified traffic accident,"MVC, Traffic Related",54,1
+list.CauseOfInjury,V49.9,"Car accident, NOS",Car occupant (driver) (passenger) injured in unspecified traffic accident,"MVC, Traffic Related",55,1
+list.CauseOfInjury,V49,"Car occupant injured in transport accident, NOS",Car occupant injured in other and unspecified transport accidents,"MVC, Traffic Related",56,1
+list.CauseOfInjury,V43,"Collision with car/truck/van, car occupant injury","Car occupant injured in collision with car, pick-up truck or van","MVC, Traffic Related",57,1
+list.CauseOfInjury,V40.9,"Collision with pedestrian/animal, car occupant injury",Unspecified car occupant injured in collision with pedestrian or animal in traffic accident,"MVC, Traffic Related",58,1
+list.CauseOfInjury,V49.6,"Collision with unspecified motor vehicles, NOS",Unspecified car occupant injured in collision with other and unspecified motor vehicles in traffic accident,"MVC, Traffic Related",59,1
+list.CauseOfInjury,Y32,"Crashing of motor vehicle, NOS","Crashing of motor vehicle, undetermined intent","MVC, Traffic Related",60,1
+list.CauseOfInjury,V69.9,Heavy transport vehicle accident,Occupant (driver) (passenger) of heavy transport vehicle injured in unspecified traffic accident,"MVC, Traffic Related",61,1
+list.CauseOfInjury,V29.9,"Motorcycle accident, NOS",Motorcycle rider (driver) (passenger) injured in unspecified traffic accident,"MVC, Traffic Related",62,1
+list.CauseOfInjury,V99,"Transport accident, NOS",Unspecified transport accident,"MVC, Traffic Related",63,1
+list.CauseOfInjury,V59.9,Truck/van accident,Occupant (driver) (passenger) of pick-up truck or van injured in unspecified traffic accident,"MVC, Traffic Related",64,1
+list.CauseOfInjury,V87,Unknown mode of transport,Traffic accident of specified type but victim's mode of transport unknown,"MVC, Traffic Related",65,1
+list.CauseOfInjury,V89.9,"Vehicle accident, NOS",Person injured in unspecified vehicle accident,"MVC, Traffic Related",66,1
+list.CauseOfInjury,W45,Foreign body or object entering through skin,Foreign body or object entering through skin,Other,67,1
+list.CauseOfInjury,T14.90,"Injury, unspecified","Injury, unspecified",Other,68,1
+list.CauseOfInjury,T14.8,Other injury of unspecified body region,Other injury of unspecified body region,Other,69,1
+list.CauseOfInjury,T75.89,Other specified effects of external causes,Other specified effects of external causes,Other,70,1
+list.CauseOfInjury,V19.3,Nontraffic accident,Pedal cyclist (driver) (passenger) injured in unspecified nontraffic accident,Pedal Cyclist,71,1
+list.CauseOfInjury,V19.9,Traffic accident,Pedal cyclist (driver) (passenger) injured in unspecified traffic accident,Pedal Cyclist,72,1
+list.CauseOfInjury,V29.91,Electric Bike,Electric (assisted) bicycle rider (driver) (passenger) injured in unspecified traffic accident,Pedal Cyclist,73,1
+list.CauseOfInjury,V03.9,"Car/truck/van, nontraffic accident","Pedestrian injured in collision with car, pick-up truck or van, unspecified whether traffic or nontraffic accident",Pedestrian,74,1
+list.CauseOfInjury,V03.1,"Car/truck/van, traffic accident","Pedestrian injured in collision with car, pick-up truck or van in traffic accident",Pedestrian,75,1
+list.CauseOfInjury,V00.84,Electric scooters/boards/skates,Accident with standing micro-mobility pedestrian conveyance,Pedestrian,76,1
+list.CauseOfInjury,T50.90,Poisoning by unspecified substance,"Poisoning by, adverse effect of and underdosing of unspecified drugs, medicaments and biological substances",Poisoning,77,1
+list.CauseOfInjury,T51.9,Toxic effect of alcohol,Toxic effect of unspecified alcohol,Poisoning,78,1
+list.CauseOfInjury,T65.9,Toxic effect of unknown substance,Toxic effect of unspecified substance,Poisoning,79,1
+list.CauseOfInjury,W26,Knife/sword/dagger,Contact with other sharp objects,Sharp Objects,80,1
+list.CauseOfInjury,W25,Sharp glass,Contact with sharp glass,Sharp Objects,81,1
+list.CauseOfInjury,Y28.9,"Sharp object, NOS","Contact with unspecified sharp object, undetermined intent",Sharp Objects,82,1
+list.CauseOfInjury,W31.9,Contact with machinery NOS,Contact with unspecified machinery,Tools/Devices,83,1
+list.Impression,R10.0,Acute pain,Acute abdomen,Abdominal,1,1
+list.Impression,R10.84,Generalized pain,Generalized abdominal pain,Abdominal,2,1
+list.Impression,T50.90,Adverse effect of unspecified substance,"Poisoning by, adverse effect of and underdosing of unspecified drugs, medicaments and biological substances",Alcohol/Drug Exposure,3,1
+list.Impression,F10.92,Alcohol intoxication,"Alcohol use, unspecified with intoxication",Alcohol/Drug Exposure,4,1
+list.Impression,F10.9,Alcohol use,"Alcohol use, unspecified",Alcohol/Drug Exposure,5,1
+list.Impression,F10.23,Alcohol withdrawal,Alcohol dependence with withdrawal,Alcohol/Drug Exposure,6,1
+list.Impression,F11,Suspected Opioid related,Opioid related disorders,Alcohol/Drug Exposure,7,1
+list.Impression,F19,Other psychoactive substance,Other psychoactive substance related disorders,Alcohol/Drug Exposure,8,1
+list.Impression,F13,"Sedative, anti-anxiety related","Sedative, hypnotic, or anxiolytic related disorders",Alcohol/Drug Exposure,9,1
+list.Impression,I20.9,Angina (pain related to heart),"Angina pectoris, unspecified",Cardiovascular,10,1
+list.Impression,I49.9,Arrhythmia,"Cardiac arrhythmia, unspecified",Cardiovascular,11,1
+list.Impression,I46.9,Cardiac arrest,"Cardiac arrest, cause unspecified",Cardiovascular,12,1
+list.Impression,R07.9,"Chest pain, NOS","Chest pain, unspecified",Cardiovascular,13,1
+list.Impression,I21,"Myocardial Infarction, NOS",Acute myocardial infarction,Cardiovascular,14,1
+list.Impression,I50.9,Heart failure,"Heart failure, unspecified",Cardiovascular,15,1
+list.Impression,I10,Hypertension,Essential (primary) hypertension,Cardiovascular,16,1
+list.Impression,I95.9,Hypotension,"Hypotension, unspecified",Cardiovascular,17,1
+list.Impression,I21.4,Non-STEMI,Non-ST elevation (NSTEMI) myocardial infarction,Cardiovascular,18,1
+list.Impression,I99.9,"Other, unspecified CV disorder",Unspecified disorder of circulatory system,Cardiovascular,19,1
+list.Impression,I21.3,STEMI,ST elevation (STEMI) myocardial infarction of unspecified site,Cardiovascular,20,1
+list.Impression,K92.2,Blood in vomit or stool (GI bleed),"Gastrointestinal hemorrhage, unspecified",Digestive,21,1
+list.Impression,K59.00,Constipation,"Constipation, unspecified",Digestive,22,1
+list.Impression,K59.1,Diarrhea,Functional diarrhea,Digestive,23,1
+list.Impression,R11.0,Nausea,Nausea,Digestive,24,1
+list.Impression,R11.1,Vomiting,Vomiting,Digestive,25,1
+list.Impression,F41.9,Anxiety,"Anxiety disorder, unspecified",Emotional State/Behavior,26,1
+list.Impression,F32,Depression,"Major depressive disorder, single episode",Emotional State/Behavior,27,1
+list.Impression,R45.85,Homicidal ideation,Homicidal and suicidal ideations,Emotional State/Behavior,28,1
+list.Impression,F99,"Mental illness, NOS","Mental disorder, not otherwise specified",Emotional State/Behavior,29,1
+list.Impression,R45.89,Other emotional symptoms,Other symptoms and signs involving emotional state,Emotional State/Behavior,30,1
+list.Impression,F60.8,Other personality disorder,Other specific personality disorders,Emotional State/Behavior,31,1
+list.Impression,R45.851,Suicidal ideation,Suicidal ideations,Emotional State/Behavior,32,1
+list.Impression,T14.91,Suicide attempt,Suicide attempt,Emotional State/Behavior,33,1
+list.Impression,R73.9,Hyperglycemia,"Hyperglycemia, unspecified",Endocrine/Urinary,34,1
+list.Impression,E13.65,"Hyperglycemia, known diabetic",Other specified diabetes mellitus with hyperglycemia,Endocrine/Urinary,35,1
+list.Impression,E16.2,Hypoglycemia,"Hypoglycemia, unspecified",Endocrine/Urinary,36,1
+list.Impression,E13.64,"Hypoglycemia, known diabetic",Other specified diabetes mellitus with hypoglycemia,Endocrine/Urinary,37,1
+list.Impression,N17.8,"Kidney failure, NOS",Other acute kidney failure,Endocrine/Urinary,38,1
+list.Impression,N18.6,Kidney/renal disease requiring dialysis,End stage renal disease,Endocrine/Urinary,39,1
+list.Impression,N39.0,Urinary tract infection (UTI),"Urinary tract infection, site not specified",Endocrine/Urinary,40,1
+list.Impression,R50.9,Fever,"Fever, unspecified",Illness,41,1
+list.Impression,R68.89,General symptoms,Other general symptoms and signs,Illness,42,1
+list.Impression,R69,"Illness, NOS","Illness, unspecified",Illness,43,1
+list.Impression,A41.9,Sepsis,"Sepsis, unspecified organism",Illness,44,1
+list.Impression,B99.9,Unspecified infectious disease,Unspecified infectious disease,Illness,45,1
+list.Impression,S99.91,Ankle injury,Unspecified injury of ankle,Injury,46,1
+list.Impression,T30.0,"Burn, NOS","Burn of unspecified body region, unspecified degree",Injury,47,1
+list.Impression,S06.0X9,"Concussion, with LOC",Concussion with loss of consciousness of unspecified duration,Injury,48,1
+list.Impression,S06.0,"Concussion, without LOC",Concussion,Injury,49,1
+list.Impression,T79.9,Early complication of trauma,Unspecified early complication of trauma,Injury,50,1
+list.Impression,S09.93,Facial injury,Unspecified injury of face,Injury,51,1
+list.Impression,S99.92,Foot injury,Unspecified injury of foot,Injury,52,1
+list.Impression,S59.91,Forearm injury,Unspecified injury of forearm,Injury,53,1
+list.Impression,S09.90,Head injury,Unspecified injury of head,Injury,54,1
+list.Impression,R58,Hemorrhage,"Hemorrhage, not elsewhere classified",Injury,55,1
+list.Impression,S79.91,Hip injury,Unspecified injury of hip,Injury,56,1
+list.Impression,T14.90,"Injury, unspecified","Injury, unspecified",Injury,57,1
+list.Impression,S39.92,Lower back injury,Unspecified injury of lower back,Injury,58,1
+list.Impression,S89.9,Lower leg injury,Unspecified injury of lower leg,Injury,59,1
+list.Impression,T07,Multiple injuries,Unspecified multiple injuries,Injury,60,1
+list.Impression,S19.9,Neck injury,Unspecified injury of neck,Injury,61,1
+list.Impression,S39.93,Pelvis injury,Unspecified injury of pelvis,Injury,62,1
+list.Impression,S49.9,Shoulder/upper arm injury,Unspecified injury of shoulder and upper arm,Injury,63,1
+list.Impression,S79.92,Thigh injury,Unspecified injury of thigh,Injury,64,1
+list.Impression,S29.9,Thorax injury,Unspecified injury of thorax,Injury,65,1
+list.Impression,S69.9,Wrist/hand/finger injury,"Unspecified injury of wrist, hand and finger(s)",Injury,66,1
+list.Impression,R41.82,Altered mental status,"Altered mental status, unspecified",Level of Consciousness,67,1
+list.Impression,R40.4,"Altered mental status, transient",Transient alteration of awareness,Level of Consciousness,68,1
+list.Impression,R41.0,Disoriented,"Disorientation, unspecified",Level of Consciousness,69,1
+list.Impression,R55,Fainting/collapse,Syncope and collapse,Level of Consciousness,70,1
+list.Impression,R53.83,Fatigue,Other fatigue,Malaise,71,1
+list.Impression,R53.81,Malaise (feeling unwell),Other malaise,Malaise,72,1
+list.Impression,M62.81,Muscle weakness,Muscle weakness (generalized),Malaise,73,1
+list.Impression,R53.1,Weakness,Weakness,Malaise,74,1
+list.Impression,Z74.01,Bedridden,Bed confinement status,Mobility,75,1
+list.Impression,Z74.09,Reduced mobility,Other reduced mobility,Mobility,76,1
+list.Impression,R56.9,"Convulsions, NOS",Unspecified convulsions,Neurological,77,1
+list.Impression,R42,Lightheaded/vertigo,Dizziness and giddiness,Neurological,78,1
+list.Impression,G40.909,"Seizure, epileptic","Epilepsy, unspecified, not intractable, without status epilepticus",Neurological,79,1
+list.Impression,G40.89,"Seizure, NOS",Other seizures,Neurological,80,1
+list.Impression,G40.901,"Seizure, status epilepticus","Epilepsy, unspecified, not intractable, with status epilepticus",Neurological,81,1
+list.Impression,I63.9,Stroke,"Cerebral infarction, unspecified",Neurological,82,1
+list.Impression,G45.9,TIA,"Transient cerebral ischemic attack, unspecified",Neurological,83,1
+list.Impression,Z00.00,"Adult general exam, no finding",Encounter for general adult medical examination without abnormal findings,No Patient Complaint,84,1
+list.Impression,Z00.129,"Child general exam, no finding",Encounter for routine child health examination without abnormal findings,No Patient Complaint,85,1
+list.Impression,Z51.89,Encounter for aftercare,Encounter for other specified aftercare,No Patient Complaint,86,1
+list.Impression,Z71.1,"Encounter, feared condition not observed",Person with feared health complaint in whom no diagnosis is made,No Patient Complaint,87,1
+list.Impression,Z00,"General exam, no complaint","Encounter for general examination without complaint, suspected or reported diagnosis",No Patient Complaint,88,1
+list.Impression,Z04.9,"General exam, NOS",Encounter for examination and observation for unspecified reason,No Patient Complaint,89,1
+list.Impression,Z03.89,Observation only,Encounter for observation for other suspected diseases and conditions ruled out,No Patient Complaint,90,1
+list.Impression,Z04.6,"Psych exam, requested by authority","Encounter for general psychiatric examination, requested by authority",No Patient Complaint,91,1
+list.Impression,T76,"Abuse/Neglect NOS, suspected","Adult and child abuse, neglect and other maltreatment, suspected",Other,92,1
+list.Impression,T78.40,"Allergic reaction, NOS","Allergy, unspecified",Other,93,1
+list.Impression,E86.0,Dehydration,Dehydration,Other,94,1
+list.Impression,T67,Heat related (heat stroke/exhaustion),Effects of heat and light,Other,95,1
+list.Impression,D49,"New growth, tumor",Neoplasms of unspecified behavior,Other,96,1
+list.Impression,R99,Obvious death,Ill-defined and unknown cause of mortality,Other,97,1
+list.Impression,M54.9,"Back pain, NOS","Dorsalgia, unspecified",Pain,98,1
+list.Impression,R51,Headache,Headache,Pain,99,1
+list.Impression,M79.6,Limb/hand/foot/fingers/toes pain,"Pain in limb, hand, foot, fingers and toes",Pain,100,1
+list.Impression,M54.5,Lower back pain,Low back pain,Pain,101,1
+list.Impression,G89.1,"Pain, acute","Acute pain, not elsewhere classified",Pain,102,1
+list.Impression,G89.11,"Pain, acute due to trauma",Acute pain due to trauma,Pain,103,1
+list.Impression,G89.2,"Pain, chronic","Chronic pain, not elsewhere classified",Pain,104,1
+list.Impression,R52,"Pain, NOS","Pain, unspecified",Pain,105,1
+list.Impression,R10.2,Pelvic/perineal pain,Pelvic and perineal pain,Pain,106,1
+list.Impression,O80,Normal delivery,Encounter for full-term uncomplicated delivery,Reproductive System,107,1
+list.Impression,O26.90,Pregnancy related,"Pregnancy related conditions, unspecified, unspecified trimester",Reproductive System,108,1
+list.Impression,N93.9,"Vaginal bleeding, abnormal","Abnormal uterine and vaginal bleeding, unspecified",Reproductive System,109,1
+list.Impression,J45,Asthma,Asthma,Respiratory,110,1
+list.Impression,J98.01,"Bronchospasm, acute",Acute bronchospasm,Respiratory,111,1
+list.Impression,J00,Common cold,Acute nasopharyngitis [common cold],Respiratory,112,1
+list.Impression,J44.1,COPD,Chronic obstructive pulmonary disease with (acute) exacerbation,Respiratory,113,1
+list.Impression,R06.00,Difficulty breathing,"Dyspnea, unspecified",Respiratory,114,1
+list.Impression,J11,Flu,Influenza due to unidentified influenza virus,Respiratory,115,1
+list.Impression,J81.0,Fluid in lungs,Acute pulmonary edema,Respiratory,116,1
+list.Impression,R04.0,Nosebleed,Epistaxis,Respiratory,117,1
+list.Impression,J18.9,Pneumonia,"Pneumonia, unspecified organism",Respiratory,118,1
+list.Impression,J80,Respiratory distress,Acute respiratory distress syndrome,Respiratory,119,1
+list.Impression,J96.9,Respiratory failure,"Respiratory failure, unspecified",Respiratory,120,1
+list.Impression,J98.9,"Respiratory, other disorder","Respiratory disorder, unspecified",Respiratory,121,1
+list.Impression,R06.02,Shortness of breath,Shortness of breath,Respiratory,122,1
+list.IncidentLocationType,Y92.520,Airport,Airport as the place of occurrence of the external cause,Commercial,1,1
+list.IncidentLocationType,Y92.39,Gym,Other specified sports and athletic area as the place of occurrence of the external cause,Commercial,2,1
+list.IncidentLocationType,Y92.6,Industrial/construction area,Industrial and construction area as the place of occurrence of the external cause,Commercial,3,1
+list.IncidentLocationType,Y92.5,"Place of business, NOS",Trade and service area as the place of occurrence of the external cause,Commercial,4,1
+list.IncidentLocationType,Y92.511,Restaurant/café,Restaurant or café as the place of occurrence of the external cause,Commercial,5,1
+list.IncidentLocationType,Y92.51,Store,Private commercial establishments as the place of occurrence of the external cause,Commercial,6,1
+list.IncidentLocationType,Y92.59,Warehouse,Other trade areas as the place of occurrence of the external cause,Commercial,7,1
+list.IncidentLocationType,Y92.531,Doctor's office,Health care provider office as the place of occurrence of the external cause,Healthcare,8,1
+list.IncidentLocationType,Y92.23,Hospital,Hospital as the place of occurrence of the external cause,Healthcare,9,1
+list.IncidentLocationType,Y92.12,Nursing home,Nursing home as the place of occurrence of the external cause,Healthcare,10,1
+list.IncidentLocationType,Y92.538,Other ambulatory care,Other ambulatory health services establishments as the place of occurrence of the external cause,Healthcare,11,1
+list.IncidentLocationType,Y92.532,Urgent care,Urgent care center as the place of occurrence of the external cause,Healthcare,12,1
+list.IncidentLocationType,Y92.1,Institutional residence,Institutional (nonprivate) residence as the place of occurrence of the external cause,Institutional Residence,13,1
+list.IncidentLocationType,Y92.14,Prison/jail,Prison as the place of occurrence of the external cause,Institutional Residence,14,1
+list.IncidentLocationType,Y92.89,Abandoned house,Other specified places as the place of occurrence of the external cause,Other,15,1
+list.IncidentLocationType,Y92.13,Military installation,Military base as the place of occurrence of the external cause,Other,16,1
+list.IncidentLocationType,Y92.8,"Other, NOS",Other places as the place of occurrence of the external cause,Other,17,1
+list.IncidentLocationType,Y92.22,Religious institution,Religious institution as the place of occurrence of the external cause,Other,18,1
+list.IncidentLocationType,Y92.03,Apartment/condo,Apartment as the place of occurrence of the external cause,Private Residence,19,1
+list.IncidentLocationType,Y92.02,Mobile home,Mobile home as the place of occurrence of the external cause,Private Residence,20,1
+list.IncidentLocationType,Y92.09,Other private residence,Other non-institutional residence as the place of occurrence of the external cause,Private Residence,21,1
+list.IncidentLocationType,Y92.0,Private residence,Non-institutional (private) residence as the place of occurrence of the external cause,Private Residence,22,1
+list.IncidentLocationType,Y92.24,Public building,Public administrative building as the place of occurrence of the external cause,Public Area,23,1
+list.IncidentLocationType,Y92.2,"Public area, NOS","School, other institution and public administrative area as the place of occurrence of the external cause",Public Area,24,1
+list.IncidentLocationType,Y92.29,Clubhouse,Other specified public building as the place of occurrence of the external cause,Recreational,25,1
+list.IncidentLocationType,Y92.830,Park,Public park as the place of occurrence of the external cause,Recreational,26,1
+list.IncidentLocationType,Y92.34,Pool,Swimming pool (public) as the place of occurrence of the external cause,Recreational,27,1
+list.IncidentLocationType,Y92.838,"Recreational area, NOS",Other recreation area as the place of occurrence of the external cause,Recreational,28,1
+list.IncidentLocationType,Y92.3,Sports area,Sports and athletics area as the place of occurrence of the external cause,Recreational,29,1
+list.IncidentLocationType,Y92.210,Daycare,Daycare center as the place of occurrence of the external cause,School,30,1
+list.IncidentLocationType,Y92.21,School,School (private) (public) (state) as the place of occurrence of the external cause,School,31,1
+list.IncidentLocationType,Y92.16,School dorm,School dormitory as the place of occurrence of the external cause,School,32,1
+list.IncidentLocationType,Y92.481,Parking lot,Parking lot as the place of occurrence of the external cause,Street/Road,33,1
+list.IncidentLocationType,Y92.480,Sidewalk,Sidewalk as the place of occurrence of the external cause,Street/Road,34,1
+list.IncidentLocationType,Y92.4,Street/road/highway,"Street, highway and other paved roadways as the place of occurrence of the external cause",Street/Road,35,1
+list.MedicalSurgicalHistory,F90.9,ADHD,"Attention-deficit hyperactivity disorder, unspecified type",Behavioral,1,1
+list.MedicalSurgicalHistory,F50.00,Anorexia Nervosa,"Anorexia nervosa, unspecified",Behavioral,2,1
+list.MedicalSurgicalHistory,F60.2,Antisocial Personality,Antisocial personality disorder,Behavioral,3,1
+list.MedicalSurgicalHistory,F84.5,Asperger's,Asperger's syndrome,Behavioral,4,1
+list.MedicalSurgicalHistory,F84.0,Autistic,Autistic disorder,Behavioral,5,1
+list.MedicalSurgicalHistory,F60.6,Avoidant Personality,Avoidant personality disorder,Behavioral,6,1
+list.MedicalSurgicalHistory,F31.9,Bipolar Disorder,"Bipolar disorder, unspecified",Behavioral,7,1
+list.MedicalSurgicalHistory,F60.3,Borderline Personality,Borderline personality disorder,Behavioral,8,1
+list.MedicalSurgicalHistory,F50.2,Bulimia Nervosa,Bulimia nervosa,Behavioral,9,1
+list.MedicalSurgicalHistory,F03.90,Dementia (w/o behavioral disturbance),Unspecified dementia without behavioral disturbance,Behavioral,10,1
+list.MedicalSurgicalHistory,F03.91,Dementia (with behavioral disturbance),Unspecified dementia with behavioral disturbance,Behavioral,11,1
+list.MedicalSurgicalHistory,F60.7,Dependent Personality,Dependent personality disorder,Behavioral,12,1
+list.MedicalSurgicalHistory,Z65.5,Exposure to War,"Exposure to disaster, war and other hostilities",Behavioral,13,1
+list.MedicalSurgicalHistory,F60.4,Histrionic Personality,Histrionic personality disorder,Behavioral,14,1
+list.MedicalSurgicalHistory,Z59.0,Homelessness,Homelessness,Behavioral,15,1
+list.MedicalSurgicalHistory,F51.01,Insomnia,Primary insomnia,Behavioral,16,1
+list.MedicalSurgicalHistory,F33.9,Major Depression,"Major depressive disorder, recurrent, unspecified",Behavioral,17,1
+list.MedicalSurgicalHistory,F30.9,Manic Episodes,"Manic episode, unspecified",Behavioral,18,1
+list.MedicalSurgicalHistory,F60.81,Narcissistic Personality,Narcissistic personality disorder,Behavioral,19,1
+list.MedicalSurgicalHistory,F60.5,Obsessive-Compulsive,Obsessive-compulsive personality disorder,Behavioral,20,1
+list.MedicalSurgicalHistory,F60.9,Other Personality Dis.,"Personality disorder, unspecified",Behavioral,21,1
+list.MedicalSurgicalHistory,F60.0,Paranoid Personality,Paranoid personality disorder,Behavioral,22,1
+list.MedicalSurgicalHistory,F43.10,PTSD,"Post-traumatic stress disorder, unspecified",Behavioral,23,1
+list.MedicalSurgicalHistory,F25.9,Schizoaffective Disorder,"Schizoaffective disorder, unspecified",Behavioral,24,1
+list.MedicalSurgicalHistory,F60.1,Schizoid Personality,Schizoid personality disorder,Behavioral,25,1
+list.MedicalSurgicalHistory,Z73.3,Stress,"Stress, not elsewhere classified",Behavioral,26,1
+list.MedicalSurgicalHistory,E85.9,Amyloidosis,"Amyloidosis, unspecified",Blood,27,1
+list.MedicalSurgicalHistory,D64.9,Anemia,"Anemia, unspecified",Blood,28,1
+list.MedicalSurgicalHistory,D67,Blood -Factor IX Deficiency,Hereditary factor IX deficiency,Blood,29,1
+list.MedicalSurgicalHistory,D66,Blood -Factor VIII Deficiency,Hereditary factor VIII deficiency,Blood,30,1
+list.MedicalSurgicalHistory,E87.70,Fluid Overload,"Fluid overload, unspecified",Blood,31,1
+list.MedicalSurgicalHistory,E87.5,Hyperkalemia,Hyperkalemia,Blood,32,1
+list.MedicalSurgicalHistory,E78.5,Hyperlipidemia,"Hyperlipidemia, unspecified",Blood,33,1
+list.MedicalSurgicalHistory,E87.6,Hypokalemia,Hypokalemia,Blood,34,1
+list.MedicalSurgicalHistory,D70.9,Neutropenia,"Neutropenia, unspecified",Blood,35,1
+list.MedicalSurgicalHistory,D86.9,Sarcoidosis,"Sarcoidosis, unspecified",Blood,36,1
+list.MedicalSurgicalHistory,D57.00,Sickle Cell Disease,"Hb-SS disease with crisis, unspecified",Blood,37,1
+list.MedicalSurgicalHistory,D57.3,Sickle Cell Trait,Sickle-cell trait,Blood,38,1
+list.MedicalSurgicalHistory,D73.9,Splenic Disease,"Disease of spleen, unspecified",Blood,39,1
+list.MedicalSurgicalHistory,D69.6,Thrombocytopenia,"Thrombocytopenia, unspecified",Blood,40,1
+list.MedicalSurgicalHistory,E53.9,Vitamin B Deficiency,"Vitamin B deficiency, unspecified",Blood,41,1
+list.MedicalSurgicalHistory,D51.9,Vitamin B12 Deficiency,"Vitamin B12 deficiency anemia, unspecified",Blood,42,1
+list.MedicalSurgicalHistory,E55.9,Vitamin D Deficiency,"Vitamin D deficiency, unspecified",Blood,43,1
+list.MedicalSurgicalHistory,E56.1,Vitamin K Deficiency,Deficiency of vitamin K,Blood,44,1
+list.MedicalSurgicalHistory,C67.9,Bladder,"Malignant neoplasm of bladder, unspecified",Cancer,45,1
+list.MedicalSurgicalHistory,C41.9,Bone,"Malignant neoplasm of bone and articular cartilage, unspecified",Cancer,46,1
+list.MedicalSurgicalHistory,C71.9,Brain,"Malignant neoplasm of brain, unspecified",Cancer,47,1
+list.MedicalSurgicalHistory,C50.919,Breast (Female),Malignant neoplasm of unspecified site of unspecified female breast,Cancer,48,1
+list.MedicalSurgicalHistory,C50.929,Breast (Male),Malignant neoplasm of unspecified site of unspecified male breast,Cancer,49,1
+list.MedicalSurgicalHistory,C53.9,Cervix,"Malignant neoplasm of cervix uteri, unspecified",Cancer,50,1
+list.MedicalSurgicalHistory,C18.9,Colon,"Malignant neoplasm of colon, unspecified",Cancer,51,1
+list.MedicalSurgicalHistory,C15.9,Esophagus,"Malignant neoplasm of esophagus, unspecified",Cancer,52,1
+list.MedicalSurgicalHistory,C23,Gallbladder,Malignant neoplasm of gallbladder,Cancer,53,1
+list.MedicalSurgicalHistory,C81.70,Hodgkin Lymphoma,"Other Hodgkin lymphoma, unspecified site",Cancer,54,1
+list.MedicalSurgicalHistory,C26.0,Intestinal Tract,"Malignant neoplasm of intestinal tract, part unspecified",Cancer,55,1
+list.MedicalSurgicalHistory,C46.9,Kaposi's Sarcoma,"Kaposi's sarcoma, unspecified",Cancer,56,1
+list.MedicalSurgicalHistory,C64.9,Kidney,"Malignant neoplasm of unspecified kidney, except renal pelvis",Cancer,57,1
+list.MedicalSurgicalHistory,C32.9,Larynx,"Malignant neoplasm of larynx, unspecified",Cancer,58,1
+list.MedicalSurgicalHistory,C95.90,Leukemia,"Leukemia, unspecified not having achieved remission",Cancer,59,1
+list.MedicalSurgicalHistory,C95.91,Leukemia (In Remission),"Leukemia, unspecified, in remission",Cancer,60,1
+list.MedicalSurgicalHistory,C22.9,Liver,"Malignant neoplasm of liver, not specified as primary or secondary",Cancer,61,1
+list.MedicalSurgicalHistory,C34.90,Lung or Bronchus,Malignant neoplasm of unspecified part of unspecified bronchus or lung,Cancer,62,1
+list.MedicalSurgicalHistory,C45.9,Mesothelioma,"Mesothelioma, unspecified",Cancer,63,1
+list.MedicalSurgicalHistory,C90.02,Multiple Myeloma (Relapse),Multiple myeloma in relapse,Cancer,64,1
+list.MedicalSurgicalHistory,C90.01,Multiple Myeloma (Remission),Multiple myeloma in remission,Cancer,65,1
+list.MedicalSurgicalHistory,C85.90,Non-Hodgkin Lymphoma,"Non-Hodgkin lymphoma, unspecified, unspecified site",Cancer,66,1
+list.MedicalSurgicalHistory,C10.9,Oropharynx,"Malignant neoplasm of oropharynx, unspecified",Cancer,67,1
+list.MedicalSurgicalHistory,C56.9,Ovary,Malignant neoplasm of unspecified ovary,Cancer,68,1
+list.MedicalSurgicalHistory,C25.9,Pancreas,"Malignant neoplasm of pancreas, unspecified",Cancer,69,1
+list.MedicalSurgicalHistory,C61,Prostate,Malignant neoplasm of prostate,Cancer,70,1
+list.MedicalSurgicalHistory,C20,Rectum,Malignant neoplasm of rectum,Cancer,71,1
+list.MedicalSurgicalHistory,C43.9,Skin,"Malignant melanoma of skin, unspecified",Cancer,72,1
+list.MedicalSurgicalHistory,C17.9,Small Intestine,"Malignant neoplasm of small intestine, unspecified",Cancer,73,1
+list.MedicalSurgicalHistory,C72.0,Spinal Cord,Malignant neoplasm of spinal cord,Cancer,74,1
+list.MedicalSurgicalHistory,C26.1,Spleen,Malignant neoplasm of spleen,Cancer,75,1
+list.MedicalSurgicalHistory,C16.9,Stomach,"Malignant neoplasm of stomach, unspecified",Cancer,76,1
+list.MedicalSurgicalHistory,C62.90,Testis,"Malignant neoplasm of unspecified testis, unspecified whether descended or undescended",Cancer,77,1
+list.MedicalSurgicalHistory,C73,Thyroid,Malignant neoplasm of thyroid gland,Cancer,78,1
+list.MedicalSurgicalHistory,C55,Uterus,"Malignant neoplasm of uterus, part unspecified",Cancer,79,1
+list.MedicalSurgicalHistory,C52,Vagina,Malignant neoplasm of vagina,Cancer,80,1
+list.MedicalSurgicalHistory,I20.9,Angina,"Angina pectoris, unspecified",Cardiovascular,81,1
+list.MedicalSurgicalHistory,I23.7,Angina Post MI,Postinfarction angina,Cardiovascular,82,1
+list.MedicalSurgicalHistory,I20.0,Angina Unstable,Unstable angina,Cardiovascular,83,1
+list.MedicalSurgicalHistory,I25.119,Atherosclerosis,Atherosclerotic heart disease of native coronary artery with unspecified angina pectoris,Cardiovascular,84,1
+list.MedicalSurgicalHistory,I48.92,Atrial Flutter,Unspecified atrial flutter,Cardiovascular,85,1
+list.MedicalSurgicalHistory,I46.9,Cardiac Arrest,"Cardiac arrest, cause unspecified",Cardiovascular,86,1
+list.MedicalSurgicalHistory,I31.4,Cardiac Tamponade,Cardiac tamponade,Cardiovascular,87,1
+list.MedicalSurgicalHistory,I51.7,Cardiomegaly,Cardiomegaly,Cardiovascular,88,1
+list.MedicalSurgicalHistory,I42.9,Cardiomyopathy,"Cardiomyopathy, unspecified",Cardiovascular,89,1
+list.MedicalSurgicalHistory,I42.1,Cardiomyopathy Hypertrophic,Obstructive hypertrophic cardiomyopathy,Cardiovascular,90,1
+list.MedicalSurgicalHistory,I25.5,Cardiomyopathy Ischemic,Ischemic cardiomyopathy,Cardiovascular,91,1
+list.MedicalSurgicalHistory,I33.9,Endocarditis,"Acute and subacute endocarditis, unspecified",Cardiovascular,92,1
+list.MedicalSurgicalHistory,I38,Endocarditis w/Valve Involved,"Endocarditis, valve unspecified",Cardiovascular,93,1
+list.MedicalSurgicalHistory,I51.9,Heart Disease Unspecified,"Heart disease, unspecified",Cardiovascular,94,1
+list.MedicalSurgicalHistory,I50.9,Heart Failure,"Heart failure, unspecified",Cardiovascular,95,1
+list.MedicalSurgicalHistory,I10,Hypertension,Essential (primary) hypertension,Cardiovascular,96,1
+list.MedicalSurgicalHistory,I95.9,Hypotension,"Hypotension, unspecified",Cardiovascular,97,1
+list.MedicalSurgicalHistory,I34.1,Mitral Valve Prolapse,Nonrheumatic mitral (valve) prolapse,Cardiovascular,98,1
+list.MedicalSurgicalHistory,I34.2,Mitral Valve Stenosis,Nonrheumatic mitral (valve) stenosis,Cardiovascular,99,1
+list.MedicalSurgicalHistory,I40.9,Myocarditis Acute,"Acute myocarditis, unspecified",Cardiovascular,100,1
+list.MedicalSurgicalHistory,I27.0,Pulmonary Hypertension,Primary pulmonary hypertension,Cardiovascular,101,1
+list.MedicalSurgicalHistory,I37.9,Pulmonary Valve Disorder,"Nonrheumatic pulmonary valve disorder, unspecified",Cardiovascular,102,1
+list.MedicalSurgicalHistory,I22.9,STEMI,Subsequent ST elevation (STEMI) myocardial infarction of unspecified site,Cardiovascular,103,1
+list.MedicalSurgicalHistory,I47.1,Supraventricular Tachycardia,Supraventricular tachycardia,Cardiovascular,104,1
+list.MedicalSurgicalHistory,I36.9,Tricuspid Valve Disorder,"Nonrheumatic tricuspid valve disorder, unspecified",Cardiovascular,105,1
+list.MedicalSurgicalHistory,I47.2,Ventricular Tachycardia,Ventricular tachycardia,Cardiovascular,106,1
+list.MedicalSurgicalHistory,Q27.39,Arteriovenous Malformation,"Arteriovenous malformation, other site",Congenital,107,1
+list.MedicalSurgicalHistory,Q21.1,Atrial Septal Defect,Atrial septal defect,Congenital,108,1
+list.MedicalSurgicalHistory,Q21.2,Atrioventricular Septal Defect,Atrioventricular septal defect,Congenital,109,1
+list.MedicalSurgicalHistory,E84.9,Cystic Fibrosis,"Cystic fibrosis, unspecified",Congenital,110,1
+list.MedicalSurgicalHistory,Q90,Down's Syndrome,Down syndrome,Congenital,111,1
+list.MedicalSurgicalHistory,Q86.0,Fetal Alcohol Syndrome,Fetal alcohol syndrome (dysmorphic),Congenital,112,1
+list.MedicalSurgicalHistory,Q24,Other Heart Congenital Malformations,Other congenital malformations of heart,Congenital,113,1
+list.MedicalSurgicalHistory,Q25.0,Patent Ductus Arteriosus,Patent ductus arteriosus,Congenital,114,1
+list.MedicalSurgicalHistory,Q05.9,Spina bifida,"Spina bifida, unspecified",Congenital,115,1
+list.MedicalSurgicalHistory,Q21.3,Tetralogy of Fallot,Tetralogy of Fallot,Congenital,116,1
+list.MedicalSurgicalHistory,Q21.0,Ventricular Septal Defect,Ventricular septal defect,Congenital,117,1
+list.MedicalSurgicalHistory,K02.9,Caries,"Dental caries, unspecified",Dental,118,1
+list.MedicalSurgicalHistory,K03.81,Cracked Tooth,Cracked tooth,Dental,119,1
+list.MedicalSurgicalHistory,K08.139,Loss of Tooth from Caries,"Complete loss of teeth due to caries, unspecified class",Dental,120,1
+list.MedicalSurgicalHistory,K08.119,Loss of Tooth from Trauma,"Complete loss of teeth due to trauma, unspecified class",Dental,121,1
+list.MedicalSurgicalHistory,H54.0,Blind,"Blindness, both eyes",EENT,122,1
+list.MedicalSurgicalHistory,H54.8,Blind Legally,"Legal blindness, as defined in USA",EENT,123,1
+list.MedicalSurgicalHistory,H25.9,Cataract,Unspecified age-related cataract,EENT,124,1
+list.MedicalSurgicalHistory,H91.3,Deaf,"Deaf nonspeaking, not elsewhere classified",EENT,125,1
+list.MedicalSurgicalHistory,H60.60,Ear Infections,"Unspecified chronic otitis externa, unspecified ear",EENT,126,1
+list.MedicalSurgicalHistory,H40.9,Glaucoma,Unspecified glaucoma,EENT,127,1
+list.MedicalSurgicalHistory,H91.90,Hearing Loss,"Unspecified hearing loss, unspecified ear",EENT,128,1
+list.MedicalSurgicalHistory,H93.19,Tinnitus,"Tinnitus, unspecified ear",EENT,129,1
+list.MedicalSurgicalHistory,E10.8,Diabetes Type I,Type 1 diabetes mellitus with unspecified complications,Endocrine,130,1
+list.MedicalSurgicalHistory,E11.8,Diabetes Type II,Type 2 diabetes mellitus with unspecified complications,Endocrine,131,1
+list.MedicalSurgicalHistory,E03.9,Hypothyroidism,"Hypothyroidism, unspecified",Endocrine,132,1
+list.MedicalSurgicalHistory,E13.40,Neuropathy w/Diabetes,"Other specified diabetes mellitus with diabetic neuropathy, unspecified",Endocrine,133,1
+list.MedicalSurgicalHistory,K29.2,Alcoholic Gastritis,Alcoholic gastritis,GI,134,1
+list.MedicalSurgicalHistory,K37,Appendicitis,Unspecified appendicitis,GI,135,1
+list.MedicalSurgicalHistory,K81.9,Cholecystitis,"Cholecystitis, unspecified",GI,136,1
+list.MedicalSurgicalHistory,K59.00,Constipation,"Constipation, unspecified",GI,137,1
+list.MedicalSurgicalHistory,K50.019,Crohn's Disease,Crohn's disease of small intestine with unspecified complications,GI,138,1
+list.MedicalSurgicalHistory,K57,Diverticulosis,Diverticular disease of intestine,GI,139,1
+list.MedicalSurgicalHistory,K30,Dyspepsia,Functional dyspepsia,GI,140,1
+list.MedicalSurgicalHistory,K22.2,Esophageal Obstruction,Esophageal obstruction,GI,141,1
+list.MedicalSurgicalHistory,I85.01,Esophageal Varices w/Bleed,Esophageal varices with bleeding,GI,142,1
+list.MedicalSurgicalHistory,I85.00,Esophageal Varices w/o Bleed,Esophageal varices without bleeding,GI,143,1
+list.MedicalSurgicalHistory,K20.9,Esophagitis,"Esophagitis, unspecified",GI,144,1
+list.MedicalSurgicalHistory,K56.41,Fecal Impaction,Fecal impaction,GI,145,1
+list.MedicalSurgicalHistory,A05.9,Foodborne Illness,"Bacterial foodborne intoxication, unspecified",GI,146,1
+list.MedicalSurgicalHistory,K27.4,Gastric Ulcer w/Bleed,"Chronic or unspecified peptic ulcer, site unspecified, with hemorrhage",GI,147,1
+list.MedicalSurgicalHistory,K25.9,Gastric Ulcer w/o Bleed,"Gastric ulcer, unspecified as acute or chronic, without hemorrhage or perforation",GI,148,1
+list.MedicalSurgicalHistory,K29.50,Gastritis Chronic,Unspecified chronic gastritis without bleeding,GI,149,1
+list.MedicalSurgicalHistory,K21.9,GERD/Reflux,Gastro-esophageal reflux disease without esophagitis,GI,150,1
+list.MedicalSurgicalHistory,K92.2,GI Bleed,"Gastrointestinal hemorrhage, unspecified",GI,151,1
+list.MedicalSurgicalHistory,K92.0,Hematemesis,Hematemesis,GI,152,1
+list.MedicalSurgicalHistory,K64.9,Hemorrhoids,Unspecified hemorrhoids,GI,153,1
+list.MedicalSurgicalHistory,K40,Hernia Inguinal,Inguinal hernia,GI,154,1
+list.MedicalSurgicalHistory,K42,Hernia Umbilical,Umbilical hernia,GI,155,1
+list.MedicalSurgicalHistory,K56.60,Intestinal Obstruction,Unspecified intestinal obstruction,GI,156,1
+list.MedicalSurgicalHistory,K56.1,Intussusception,Intussusception,GI,157,1
+list.MedicalSurgicalHistory,K58,Irritable Bowel Syndrome,Irritable bowel syndrome,GI,158,1
+list.MedicalSurgicalHistory,E73.9,Lactose Intolerance,"Lactose intolerance, unspecified",GI,159,1
+list.MedicalSurgicalHistory,K76.9,Liver Disease,"Liver disease, unspecified",GI,160,1
+list.MedicalSurgicalHistory,K92.1,Melena,Melena,GI,161,1
+list.MedicalSurgicalHistory,E66.9,Obesity,"Obesity, unspecified",GI,162,1
+list.MedicalSurgicalHistory,K85.8,Pancreatitis (Acute),Other acute pancreatitis,GI,163,1
+list.MedicalSurgicalHistory,K86.1,Pancreatitis (Chronic),Other chronic pancreatitis,GI,164,1
+list.MedicalSurgicalHistory,K65.9,Peritonitis,"Peritonitis, unspecified",GI,165,1
+list.MedicalSurgicalHistory,K51.919,Ulcerative Colitis,"Ulcerative colitis, unspecified with unspecified complications",GI,166,1
+list.MedicalSurgicalHistory,N32.9,Bladder Disorder,"Bladder disorder, unspecified",GU,167,1
+list.MedicalSurgicalHistory,N32.81,Overactive Bladder,Overactive bladder,GU,168,1
+list.MedicalSurgicalHistory,N91.2,Amenorrhea,"Amenorrhea, unspecified",GYN,169,1
+list.MedicalSurgicalHistory,N94.6,Dysmenorrhea,"Dysmenorrhea, unspecified",GYN,170,1
+list.MedicalSurgicalHistory,N80.9,Endometriosis,"Endometriosis, unspecified",GYN,171,1
+list.MedicalSurgicalHistory,N92,Menstruation Excessive/Irregular/Frequent,"Excessive, frequent and irregular menstruation",GYN,172,1
+list.MedicalSurgicalHistory,J40,Bronchitis,"Bronchitis, not specified as acute or chronic",Infectious,173,1
+list.MedicalSurgicalHistory,B37.9,Candidia,"Candidiasis, unspecified",Infectious,174,1
+list.MedicalSurgicalHistory,B33.24,Cardiomyopathy (Viral),Viral cardiomyopathy,Infectious,175,1
+list.MedicalSurgicalHistory,L03.119,Cellulitis (Extremity),Cellulitis of unspecified part of limb,Infectious,176,1
+list.MedicalSurgicalHistory,L03.818,Cellulitis (Other site),Cellulitis of other sites,Infectious,177,1
+list.MedicalSurgicalHistory,B01.9,Chicken Pox,Varicella without complication,Infectious,178,1
+list.MedicalSurgicalHistory,A74.9,Chlamydia,"Chlamydial infection, unspecified",Infectious,179,1
+list.MedicalSurgicalHistory,B30.9,Conjunctivitis (Viral),"Viral conjunctivitis, unspecified",Infectious,180,1
+list.MedicalSurgicalHistory,H10.30,"Conjunctivitis, unspecified","Unspecified acute conjunctivitis, unspecified eye",Infectious,181,1
+list.MedicalSurgicalHistory,A98.4,Ebola,Ebola virus disease,Infectious,182,1
+list.MedicalSurgicalHistory,A83.9,Encephalitis (Mosquito),"Mosquito-borne viral encephalitis, unspecified",Infectious,183,1
+list.MedicalSurgicalHistory,A86,Encephalitis (Viral),Unspecified viral encephalitis,Infectious,184,1
+list.MedicalSurgicalHistory,B33.21,Endocarditis (Viral),Viral endocarditis,Infectious,185,1
+list.MedicalSurgicalHistory,A54.9,Gonococcal Infection,"Gonococcal infection, unspecified",Infectious,186,1
+list.MedicalSurgicalHistory,B15.9,Hepatitis A,Hepatitis A without hepatic coma,Infectious,187,1
+list.MedicalSurgicalHistory,B16.9,Hepatitis B,Acute hepatitis B without delta-agent and without hepatic coma,Infectious,188,1
+list.MedicalSurgicalHistory,B19.10,Hepatitis B (Viral),Unspecified viral hepatitis B without hepatic coma,Infectious,189,1
+list.MedicalSurgicalHistory,B17.10,Hepatitis C,Acute hepatitis C without hepatic coma,Infectious,190,1
+list.MedicalSurgicalHistory,B19.20,Hepatitis C (Viral),Unspecified viral hepatitis C without hepatic coma,Infectious,191,1
+list.MedicalSurgicalHistory,B17.2,Hepatitis E,Acute hepatitis E,Infectious,192,1
+list.MedicalSurgicalHistory,A60.9,Herpes (anogenital),"Anogenital herpesviral infection, unspecified",Infectious,193,1
+list.MedicalSurgicalHistory,B39.9,Histoplasmosis,"Histoplasmosis, unspecified",Infectious,194,1
+list.MedicalSurgicalHistory,B20,HIV,Human immunodeficiency virus [HIV] disease,Infectious,195,1
+list.MedicalSurgicalHistory,Z21,HIV (Asymptomatic),Asymptomatic human immunodeficiency virus [HIV] infection status,Infectious,196,1
+list.MedicalSurgicalHistory,J10,Influenza,Influenza due to other identified influenza virus,Infectious,197,1
+list.MedicalSurgicalHistory,A69.20,Lyme Disease,"Lyme disease, unspecified",Infectious,198,1
+list.MedicalSurgicalHistory,B54,Malaria,Unspecified malaria,Infectious,199,1
+list.MedicalSurgicalHistory,B05.9,Measles,Measles without complication,Infectious,200,1
+list.MedicalSurgicalHistory,G03.9,Meningitis,"Meningitis, unspecified",Infectious,201,1
+list.MedicalSurgicalHistory,A87.9,Meningitis (Viral),"Viral meningitis, unspecified",Infectious,202,1
+list.MedicalSurgicalHistory,G00.9,Meningitis Bacterial,"Bacterial meningitis, unspecified",Infectious,203,1
+list.MedicalSurgicalHistory,A39.9,Meningococcal,"Meningococcal infection, unspecified",Infectious,204,1
+list.MedicalSurgicalHistory,B27.9,Mononucleosis,"Infectious mononucleosis, unspecified",Infectious,205,1
+list.MedicalSurgicalHistory,B26.9,Mumps,Mumps without complication,Infectious,206,1
+list.MedicalSurgicalHistory,B33.22,Myocarditis (Viral),Viral myocarditis,Infectious,207,1
+list.MedicalSurgicalHistory,B33.23,Pericarditis (Viral),Viral pericarditis,Infectious,208,1
+list.MedicalSurgicalHistory,J15.9,Pneumonia Bacterial,Unspecified bacterial pneumonia,Infectious,209,1
+list.MedicalSurgicalHistory,J12.89,Pneumonia Viral,Other viral pneumonia,Infectious,210,1
+list.MedicalSurgicalHistory,A80.9,Polio,"Acute poliomyelitis, unspecified",Infectious,211,1
+list.MedicalSurgicalHistory,B96.5,Pseudomonas,Pseudomonas (aeruginosa) (mallei) (pseudomallei) as the cause of diseases classified elsewhere,Infectious,212,1
+list.MedicalSurgicalHistory,A82.9,Rabies,"Rabies, unspecified",Infectious,213,1
+list.MedicalSurgicalHistory,J30.1,Rhinitis Due to Pollen,Allergic rhinitis due to pollen,Infectious,214,1
+list.MedicalSurgicalHistory,B06.9,Rubella,Rubella without complication,Infectious,215,1
+list.MedicalSurgicalHistory,B86,Scabies,Scabies,Infectious,216,1
+list.MedicalSurgicalHistory,A38.9,Scarlet Fever,"Scarlet fever, uncomplicated",Infectious,217,1
+list.MedicalSurgicalHistory,A41.9,Sepsis,"Sepsis, unspecified organism",Infectious,218,1
+list.MedicalSurgicalHistory,J32.9,Sinusitis Chronic,"Chronic sinusitis, unspecified",Infectious,219,1
+list.MedicalSurgicalHistory,B03,Small Pox,Smallpox,Infectious,220,1
+list.MedicalSurgicalHistory,A53.9,Syphilis,"Syphilis, unspecified",Infectious,221,1
+list.MedicalSurgicalHistory,A35,Tetanus,Other tetanus,Infectious,222,1
+list.MedicalSurgicalHistory,A48.3,Toxic Shock Syndrome,Toxic shock syndrome,Infectious,223,1
+list.MedicalSurgicalHistory,B58.9,Toxoplasmosis,"Toxoplasmosis, unspecified",Infectious,224,1
+list.MedicalSurgicalHistory,A71.9,Trachoma,"Trachoma, unspecified",Infectious,225,1
+list.MedicalSurgicalHistory,A59.9,Trichomoniasis,"Trichomoniasis, unspecified",Infectious,226,1
+list.MedicalSurgicalHistory,A15.9,Tuberculosis Lung,Respiratory tuberculosis unspecified,Infectious,227,1
+list.MedicalSurgicalHistory,A75.9,Typhus Fever,"Typhus fever, unspecified",Infectious,228,1
+list.MedicalSurgicalHistory,A92.39,West Nile Virus,West Nile virus infection with other complications,Infectious,229,1
+list.MedicalSurgicalHistory,A37.91,Whooping Cough w/o Pneumonia,"Whooping cough, unspecified species with pneumonia",Infectious,230,1
+list.MedicalSurgicalHistory,A37.90,Whooping Cough w/Pneumonia,"Whooping cough, unspecified species without pneumonia",Infectious,231,1
+list.MedicalSurgicalHistory,B02.9,Zoster,Zoster without complications,Infectious,232,1
+list.MedicalSurgicalHistory,M54.9,Back Pain,"Dorsalgia, unspecified",Musculoskeletal,233,1
+list.MedicalSurgicalHistory,M62.48,Contractures,"Contracture of muscle, other site",Musculoskeletal,234,1
+list.MedicalSurgicalHistory,M1A..0,Gout,#N/A,Musculoskeletal,235,1
+list.MedicalSurgicalHistory,M62.58,Muscle Wasting,"Muscle wasting and atrophy, not elsewhere classified, other site",Musculoskeletal,236,1
+list.MedicalSurgicalHistory,M19.90,Osteoarthritis,"Unspecified osteoarthritis, unspecified site",Musculoskeletal,237,1
+list.MedicalSurgicalHistory,M86.9,Osteomyelitis,"Osteomyelitis, unspecified",Musculoskeletal,238,1
+list.MedicalSurgicalHistory,M62.82,Rhabdomyolysis,Rhabdomyolysis,Musculoskeletal,239,1
+list.MedicalSurgicalHistory,M75.10,Rotator Cuff Tear,"Unspecified rotator cuff tear or rupture, not specified as traumatic",Musculoskeletal,240,1
+list.MedicalSurgicalHistory,M54.30,Sciatica,"Sciatica, unspecified side",Musculoskeletal,241,1
+list.MedicalSurgicalHistory,M43.20,Spinal Fusion,"Fusion of spine, site unspecified",Musculoskeletal,242,1
+list.MedicalSurgicalHistory,M43.22,Spinal Fusion (Cervical),"Fusion of spine, cervical region",Musculoskeletal,243,1
+list.MedicalSurgicalHistory,M43.26,Spinal Fusion (Lumbar),"Fusion of spine, lumbar region",Musculoskeletal,244,1
+list.MedicalSurgicalHistory,M43.24,Spinal Fusion (Thoracic),"Fusion of spine, thoracic region",Musculoskeletal,245,1
+list.MedicalSurgicalHistory,M54.10,Spinal Radiculopathy,"Radiculopathy, site unspecified",Musculoskeletal,246,1
+list.MedicalSurgicalHistory,M48.00,Spinal Stenosis,"Spinal stenosis, site unspecified",Musculoskeletal,247,1
+list.MedicalSurgicalHistory,M48.50,Spinal Vertebral Collapse,"Collapsed vertebra, not elsewhere classified, site unspecified",Musculoskeletal,248,1
+list.MedicalSurgicalHistory,M84.38,Stress Fracture,"Stress fracture, other site",Musculoskeletal,249,1
+list.MedicalSurgicalHistory,G30.9,Alzheimer's Disease,"Alzheimer's disease, unspecified",Neuro,250,1
+list.MedicalSurgicalHistory,I69.120,Aphasia Post CVA,Aphasia following nontraumatic intracerebral hemorrhage,Neuro,251,1
+list.MedicalSurgicalHistory,G56.00,Carpal Tunnel Syndrome,"Carpal tunnel syndrome, unspecified upper limb",Neuro,252,1
+list.MedicalSurgicalHistory,I63.9,Cerebral Infarction,"Cerebral infarction, unspecified",Neuro,253,1
+list.MedicalSurgicalHistory,I67.82,Cerebral Ischemia,Cerebral ischemia,Neuro,254,1
+list.MedicalSurgicalHistory,G80.9,Cerebral Palsy,"Cerebral palsy, unspecified",Neuro,255,1
+list.MedicalSurgicalHistory,I69.11,Deficits Post CVA,Cognitive deficits following nontraumatic intracerebral hemorrhage,Neuro,256,1
+list.MedicalSurgicalHistory,I69.121,Difficulty Speaking Post CVA,Dysphasia following nontraumatic intracerebral hemorrhage,Neuro,257,1
+list.MedicalSurgicalHistory,G24.9,Dystonia,"Dystonia, unspecified",Neuro,258,1
+list.MedicalSurgicalHistory,G40.1,Epilepsy (Focal),Localization-related (focal) (partial) symptomatic epilepsy and epileptic syndromes with simple partial seizures,Neuro,259,1
+list.MedicalSurgicalHistory,G40.319,Epilepsy (Seizures),"Generalized idiopathic epilepsy and epileptic syndromes, intractable, without status epilepticus",Neuro,260,1
+list.MedicalSurgicalHistory,G40.803,Epilepsy (w/Status Epilepticus),"Other epilepsy, intractable, with status epilepticus",Neuro,261,1
+list.MedicalSurgicalHistory,I62.1,Extradural Hemorrhage,Nontraumatic extradural hemorrhage,Neuro,262,1
+list.MedicalSurgicalHistory,G61.0,Guillain-Barre Syndrome,Guillain-Barre syndrome,Neuro,263,1
+list.MedicalSurgicalHistory,G44.89,Headache,Other headache syndrome,Neuro,264,1
+list.MedicalSurgicalHistory,G81,Hemiplegia & Hemiparesis,Hemiplegia and hemiparesis,Neuro,265,1
+list.MedicalSurgicalHistory,I69.159,Hemiplegia Post CVA,Hemiplegia and hemiparesis following nontraumatic intracerebral hemorrhage affecting unspecified side,Neuro,266,1
+list.MedicalSurgicalHistory,G10,Huntington's Disease,Huntington's disease,Neuro,267,1
+list.MedicalSurgicalHistory,I61.9,Intracerebral Hemorrhage,"Nontraumatic intracerebral hemorrhage, unspecified",Neuro,268,1
+list.MedicalSurgicalHistory,G43.919,Migraines,"Migraine, unspecified, intractable, without status migrainosus",Neuro,269,1
+list.MedicalSurgicalHistory,G35,Multiple Sclerosis,Multiple sclerosis,Neuro,270,1
+list.MedicalSurgicalHistory,G82.20,Paraplegia,"Paraplegia, unspecified",Neuro,271,1
+list.MedicalSurgicalHistory,G20,Parkinson's Disease,Parkinson's disease,Neuro,272,1
+list.MedicalSurgicalHistory,G82.50,Quadriplegia,"Quadriplegia, unspecified",Neuro,273,1
+list.MedicalSurgicalHistory,G47.30,Sleep Apnea,"Sleep apnea, unspecified",Neuro,274,1
+list.MedicalSurgicalHistory,I69.12,Speech Deficit Post CVA,Speech and language deficits following nontraumatic intracerebral hemorrhage,Neuro,275,1
+list.MedicalSurgicalHistory,I60.7,Subarachnoid Hemorrhage,Nontraumatic subarachnoid hemorrhage from unspecified intracranial artery,Neuro,276,1
+list.MedicalSurgicalHistory,I62.00,Subdural Hemorrhage,"Nontraumatic subdural hemorrhage, unspecified",Neuro,277,1
+list.MedicalSurgicalHistory,P03.0,Breech Delivery,Newborn affected by breech delivery and extraction,Newborn,278,1
+list.MedicalSurgicalHistory,P29.81,Cardiac Arrest,Cardiac arrest of newborn,Newborn,279,1
+list.MedicalSurgicalHistory,P02.5,Compressed Cord,Newborn affected by other compression of umbilical cord,Newborn,280,1
+list.MedicalSurgicalHistory,P91.61,Hypoxic Encephalopathy - Mild,Mild hypoxic ischemic encephalopathy [HIE],Newborn,281,1
+list.MedicalSurgicalHistory,P91.62,Hypoxic Encephalopathy - Moderate,Moderate hypoxic ischemic encephalopathy [HIE],Newborn,282,1
+list.MedicalSurgicalHistory,P91.63,Hypoxic Encephalopathy - Severe,Severe hypoxic ischemic encephalopathy [HIE],Newborn,283,1
+list.MedicalSurgicalHistory,P07.10,Low Birth Weight,"Other low birth weight newborn, unspecified weight",Newborn,284,1
+list.MedicalSurgicalHistory,P04.3,Maternal Alcohol Use,Newborn affected by maternal use of alcohol,Newborn,285,1
+list.MedicalSurgicalHistory,P01.9,Maternal Complications,"Newborn affected by maternal complication of pregnancy, unspecified",Newborn,286,1
+list.MedicalSurgicalHistory,P04.2,Maternal Smoking,Newborn affected by maternal use of tobacco,Newborn,287,1
+list.MedicalSurgicalHistory,P04.4,Maternal Substance Use,Newborn affected by maternal use of drugs of addiction,Newborn,288,1
+list.MedicalSurgicalHistory,P03.82,Meconium Aspiration,Meconium passage during delivery,Newborn,289,1
+list.MedicalSurgicalHistory,P24.01,Meconium Aspiration w/Resp Distress,Meconium aspiration with respiratory symptoms,Newborn,290,1
+list.MedicalSurgicalHistory,P59.9,Neonatal Jaundice,"Neonatal jaundice, unspecified",Newborn,291,1
+list.MedicalSurgicalHistory,P02.3,Placental Transfusion Syndrome,Newborn affected by placental transfusion syndromes,Newborn,292,1
+list.MedicalSurgicalHistory,P08.21,Post-term,Post-term newborn,Newborn,293,1
+list.MedicalSurgicalHistory,P03.5,Precipitate Delivery,Newborn affected by precipitate delivery,Newborn,294,1
+list.MedicalSurgicalHistory,P01.1,Premature ROM,Newborn affected by premature rupture of membranes,Newborn,295,1
+list.MedicalSurgicalHistory,P07.30,Pre-term,"Preterm newborn, unspecified weeks of gestation",Newborn,296,1
+list.MedicalSurgicalHistory,P02.4,Prolapsed Cord,Newborn affected by prolapsed cord,Newborn,297,1
+list.MedicalSurgicalHistory,P22.0,Resp Distress Syndrome,Respiratory distress syndrome of newborn,Newborn,298,1
+list.MedicalSurgicalHistory,P36.9,Sepsis Bacterial,"Bacterial sepsis of newborn, unspecified",Newborn,299,1
+list.MedicalSurgicalHistory,O99.810,Abnormal Glucose During Pregnancy,Abnormal glucose complicating pregnancy,OB,300,1
+list.MedicalSurgicalHistory,O99.310,Alcohol Abuse During Pregnancy,"Alcohol use complicating pregnancy, unspecified trimester",OB,301,1
+list.MedicalSurgicalHistory,O64.1,Breech Presentation,Obstructed labor due to breech presentation,OB,302,1
+list.MedicalSurgicalHistory,O90.3,Cardiomyopathy Peripartum,Peripartum cardiomyopathy,OB,303,1
+list.MedicalSurgicalHistory,O24.419,Diabetes Gestational,"Gestational diabetes mellitus in pregnancy, unspecified control",OB,304,1
+list.MedicalSurgicalHistory,O99.324,Drug Abuse During Pregnancy,Drug use complicating childbirth,OB,305,1
+list.MedicalSurgicalHistory,O15.00,Eclampsia,"Eclampsia complicating pregnancy, unspecified trimester",OB,306,1
+list.MedicalSurgicalHistory,O00.9,Ectopic Pregnancy,"Ectopic pregnancy, unspecified",OB,307,1
+list.MedicalSurgicalHistory,O77.1,Fetal Distress Due to Medications,Fetal stress in labor or delivery due to drug administration,OB,308,1
+list.MedicalSurgicalHistory,O16.9,Hypertension Maternal,"Unspecified maternal hypertension, unspecified trimester",OB,309,1
+list.MedicalSurgicalHistory,O63.9,Labor Prolonged,"Long labor, unspecified",OB,310,1
+list.MedicalSurgicalHistory,O25.10,Malnutrition Due to Pregnancy,"Malnutrition in pregnancy, unspecified trimester",OB,311,1
+list.MedicalSurgicalHistory,O03,Miscarriage,Spontaneous abortion,OB,312,1
+list.MedicalSurgicalHistory,O9A.32,Physical Abuse During Pregnancy,Physical abuse complicating childbirth,OB,313,1
+list.MedicalSurgicalHistory,O44.10,Placenta Previa w/Hemorrhage,"Complete placenta previa with hemorrhage, unspecified trimester",OB,314,1
+list.MedicalSurgicalHistory,O44.0,Placenta Previa w/o Hemorrhage,Complete placenta previa NOS or without hemorrhage,OB,315,1
+list.MedicalSurgicalHistory,O48.0,Post-term Pregnancy,Post-term pregnancy,OB,316,1
+list.MedicalSurgicalHistory,O14.00,Pre-eclampsia mild-mod,"Mild to moderate pre-eclampsia, unspecified trimester",OB,317,1
+list.MedicalSurgicalHistory,O14.10,Pre-eclampsia Severe,"Severe pre-eclampsia, unspecified trimester",OB,318,1
+list.MedicalSurgicalHistory,O60,Pre-term Labor,Preterm labor,OB,319,1
+list.MedicalSurgicalHistory,O42.919,Pre-term Rupture of Membranes (ROM),"Preterm premature rupture of membranes, unspecified as to length of time between rupture and onset of labor, unspecified trimester",OB,320,1
+list.MedicalSurgicalHistory,O69.0,Prolapsed Cord,Labor and delivery complicated by prolapse of cord,OB,321,1
+list.MedicalSurgicalHistory,O12.10,Proteinuria Gestational,"Gestational proteinuria, unspecified trimester",OB,322,1
+list.MedicalSurgicalHistory,O9A.42,Sexual Abuse During Pregnancy,Sexual abuse complicating childbirth,OB,323,1
+list.MedicalSurgicalHistory,O99.334,Smoking During Pregnancy,Smoking (tobacco) complicating childbirth,OB,324,1
+list.MedicalSurgicalHistory,O26.859,Spotting,"Spotting complicating pregnancy, unspecified trimester",OB,325,1
+list.MedicalSurgicalHistory,O20.0,Threatened Miscarriage,Threatened abortion,OB,326,1
+list.MedicalSurgicalHistory,O21.9,Vomiting Due to Pregnancy,"Vomiting of pregnancy, unspecified",OB,327,1
+list.MedicalSurgicalHistory,N18.6,End Stage Renal Disease,End stage renal disease,Renal,328,1
+list.MedicalSurgicalHistory,N13.30,Hydronephrosis,Unspecified hydronephrosis,Renal,329,1
+list.MedicalSurgicalHistory,N18.1,Kidney Disease (Stage 1),"Chronic kidney disease, stage 1",Renal,330,1
+list.MedicalSurgicalHistory,N18.2,Kidney Disease (Stage 2 - mild),"Chronic kidney disease, stage 2 (mild)",Renal,331,1
+list.MedicalSurgicalHistory,N18.3,Kidney Disease (Stage 3 - Moderate),"Chronic kidney disease, stage 3 (moderate)",Renal,332,1
+list.MedicalSurgicalHistory,N18.4,Kidney Disease (Stage 4 - Severe),"Chronic kidney disease, stage 4 (severe)",Renal,333,1
+list.MedicalSurgicalHistory,N18.5,Kidney Disease (Stage 5),"Chronic kidney disease, stage 5",Renal,334,1
+list.MedicalSurgicalHistory,N17.9,Kidney Failure (Acute),"Acute kidney failure, unspecified",Renal,335,1
+list.MedicalSurgicalHistory,J80,Acute Resp Distress Syndrome,Acute respiratory distress syndrome,Respiratory,336,1
+list.MedicalSurgicalHistory,J45.30,Asthma (Mild),"Mild persistent asthma, uncomplicated",Respiratory,337,1
+list.MedicalSurgicalHistory,J45.41,Asthma (Moderate),Moderate persistent asthma with (acute) exacerbation,Respiratory,338,1
+list.MedicalSurgicalHistory,J45.50,Asthma (Severe),"Severe persistent asthma, uncomplicated",Respiratory,339,1
+list.MedicalSurgicalHistory,J45.52,Asthma (Status Asthmaticus),Severe persistent asthma with status asthmaticus,Respiratory,340,1
+list.MedicalSurgicalHistory,J44.9,COPD,"Chronic obstructive pulmonary disease, unspecified",Respiratory,341,1
+list.MedicalSurgicalHistory,J94.2,Hemothorax,Hemothorax,Respiratory,342,1
+list.MedicalSurgicalHistory,J98.9,Other Disorder,"Respiratory disorder, unspecified",Respiratory,343,1
+list.MedicalSurgicalHistory,J81.0,Pulmonary Edema (Acute),Acute pulmonary edema,Respiratory,344,1
+list.MedicalSurgicalHistory,J81.1,Pulmonary Edema (Chronic),Chronic pulmonary edema,Respiratory,345,1
+list.MedicalSurgicalHistory,B97.4,RSV,Respiratory syncytial virus as the cause of diseases classified elsewhere,Respiratory,346,1
+list.MedicalSurgicalHistory,J12.1,RSV Pneumonia,Respiratory syncytial virus pneumonia,Respiratory,347,1
+list.MedicalSurgicalHistory,B97.21,SARS,SARS-associated coronavirus as the cause of diseases classified elsewhere,Respiratory,348,1
+list.MedicalSurgicalHistory,J93.0,Spontaneous Pneumothorax,Spontaneous tension pneumothorax,Respiratory,349,1
+list.MedicalSurgicalHistory,J95.851,Ventilator Related Pneumonia,Ventilator associated pneumonia,Respiratory,350,1
+list.MedicalSurgicalHistory,L89.90,Skin - Pressure Ulcer,"Pressure ulcer of unspecified site, unspecified stage",Skin,351,1
+list.MedicalSurgicalHistory,F10.21,Alcohol (In remission),"Alcohol dependence, in remission",Substance Abuse,352,1
+list.MedicalSurgicalHistory,F10.20,Alcohol Dependence,"Alcohol dependence, uncomplicated",Substance Abuse,353,1
+list.MedicalSurgicalHistory,F10.229,Alcohol Intoxication,"Alcohol dependence with intoxication, unspecified",Substance Abuse,354,1
+list.MedicalSurgicalHistory,F14.99,Cocaine,"Cocaine use, unspecified with unspecified cocaine-induced disorder",Substance Abuse,355,1
+list.MedicalSurgicalHistory,F18.99,Inhalant,"Inhalant use, unspecified with unspecified inhalant-induced disorder",Substance Abuse,356,1
+list.MedicalSurgicalHistory,F17.299,Nicotine Dependence,"Nicotine dependence, other tobacco product, with unspecified nicotine-induced disorders",Substance Abuse,357,1
+list.MedicalSurgicalHistory,F11.19,Opioid Abuse,Opioid abuse with unspecified opioid-induced disorder,Substance Abuse,358,1
+list.MedicalSurgicalHistory,F11.21,Opioid Dependence (In Remission),"Opioid dependence, in remission",Substance Abuse,359,1
+list.MedicalSurgicalHistory,F11.220,Opioid Dependence w/Intoxication,"Opioid dependence with intoxication, uncomplicated",Substance Abuse,360,1
+list.MedicalSurgicalHistory,F13.99,"Sedative, Hypnotic, Anxiolytic","Sedative, hypnotic or anxiolytic use, unspecified with unspecified sedative, hypnotic or anxiolytic-induced disorder",Substance Abuse,361,1
+list.MedicalSurgicalHistory,I82.91,Embolism/Thrombosis Vein,Chronic embolism and thrombosis of unspecified vein,Vascular,362,1
+list.MedicalSurgicalHistory,I80.9,Phlebitis/Thrombophlebitis,Phlebitis and thrombophlebitis of unspecified site,Vascular,363,1
+list.MedicalSurgicalHistory,I83.819,Varicose Vein(s),Varicose veins of unspecified lower extremity with pain,Vascular,364,1
+list.MedicalSurgicalHistory,I87.9,Vein Disorder Other,"Disorder of vein, unspecified",Vascular,365,1
+list.MedicalSurgicalHistory,B97.29,Coronavirus,Other coronavirus as the cause of disease classified elsewhere,Infectious,366,1
+list.MedicalSurgicalHistory,A49.2,Influenza,"Hemophilus influenzae infection, unspecified site",Infectious,367,1
+list.MedicalSurgicalHistory,J12.82,Pneumonia due to Coronavirus,Pneumonia due to coronavirus disease 2019,Respiratory,368,1
+list.Medication,161,Acetaminophen (Tylenol),acetaminophen,,1,1
+list.Medication,296,Adenosine (Adenocard),adenosine,,2,1
+list.Medication,435,"Albuterol (Proventil, Ventolin, AccuNeb)",albuterol,,3,1
+list.Medication,214199,"Albuterol / Ipratropium (Combivent, Duoneb)",albuterol / ipratropium,,4,1
+list.Medication,703,Amiodarone (Cordarone),amiodarone,,5,1
+list.Medication,1191,Aspirin,aspirin,,6,1
+list.Medication,1223,Atropine,atropine,,7,1
+list.Medication,1819,Buprenorphine,buprenorphine,,8,1
+list.Medication,1901,Calcium chloride,calcium chloride,,9,1
+list.Medication,1908,Calcium gluconate (Calgonate),calcium gluconate,,10,1
+list.Medication,2193,Ceftriaxone (Rocephin),ceftriaxone,,11,1
+list.Medication,3264,Dexamethasone (Decadron),dexamethasone,,12,1
+list.Medication,1795477,Dextrose 10% (D10),500 ML glucose 100 MG/ML Injection,,13,1
+list.Medication,260258,Dextrose 25% (D25),glucose 250 MG/ML Injectable Solution,,14,1
+list.Medication,237653,Dextrose 50% (D50),glucose 500 MG/ML Injectable Solution,,15,1
+list.Medication,3322,Diazepam (Valium),diazepam,,16,1
+list.Medication,3443,Diltiazem (Cardizem),diltiazem,,17,1
+list.Medication,3498,Diphenhydramine (Bendadryl),diphenhydramine,,18,1
+list.Medication,3628,Dopamine,dopamine,,19,1
+list.Medication,328316,"Epinephrine 1 mg/ml (Epi 1:1,000)",epinephrine 1 MG/ML,,20,1
+list.Medication,317361,"Epinephrine 0.1 mg/ml (Epi 1:10,000)",epinephrine 0.1 MG/ML,,21,1
+list.Medication,4177,Etomidate (Amidate),etomidate,,22,1
+list.Medication,4337,Fentanyl,fentanyl,,23,1
+list.Medication,4603,Furosemide (Lasix),furosemide,,24,1
+list.Medication,4832,Glucagon (GlucaGen),glucagon,,25,1
+list.Medication,4850,Glucose,glucose,,26,1
+list.Medication,5093,Haloperidol (Haldol),haloperidol,,27,1
+list.Medication,5224,Heparin,heparin,,28,1
+list.Medication,3423,Hydromorphone (Dilaudid),hydromorphone,,29,1
+list.Medication,1605101,Insulin (Humulin),insulin isophane,,30,1
+list.Medication,7213,Ipratropium (Atrovent),ipratropium,,31,1
+list.Medication,6130,Ketamine (Ketalar),ketamine,,32,1
+list.Medication,35827,Ketorolac (Toradol),ketorolac,,33,1
+list.Medication,6185,Labetalol (Normodyne),labetalol,,34,1
+list.Medication,1008377,"Lactated ringers (LR, RL)",calcium chloride / lactate / potassium chloride / sodium chloride,,35,1
+list.Medication,237159,Levalbuterol (Xopenex),levalbuterol,,36,1
+list.Medication,6387,Lidocaine,lidocaine,,37,1
+list.Medication,6470,Lorazepam (Ativan),lorazepam,,38,1
+list.Medication,6585,Magnesium sulfate,magnesium sulfate,,39,1
+list.Medication,6902,Methylprednisolone (Solu-Medrol),methylprednisolone,,40,1
+list.Medication,6918,Metoprolol (Lopressor),metoprolol,,41,1
+list.Medication,6960,Midazolam,midazolam,,42,1
+list.Medication,7052,Morphine,morphine,,43,1
+list.Medication,7242,Naloxone (Narcan),naloxone,,44,1
+list.Medication,7396,Nicardipine (Cardene),nicardipine,,45,1
+list.Medication,4917,Nitroglycerin,nitroglycerin,,46,1
+list.Medication,7512,Norepinephrine (Levophed),norepinephrine,,47,1
+list.Medication,26225,Ondansetron (Zofran),ondansetron,,48,1
+list.Medication,7806,Oxygen,oxygen,,49,1
+list.Medication,8163,Phenylephrine (Sudafed),phenylephrine,,50,1
+list.Medication,8591,Potassium chloride,potassium chloride,,51,1
+list.Medication,8745,Promethazine (Phenergan),promethazine,,52,1
+list.Medication,8782,Propofol (Diprivan),propofol,,53,1
+list.Medication,68139,Rocuronium (Zemuron),rocuronium,,54,1
+list.Medication,36676,Sodium bicarbonate,sodium bicarbonate,,55,1
+list.Medication,313002,Sodium chloride (Normal Saline),sodium chloride 9 MG/ML Injectable Solution,,56,1
+list.Medication,10154,Succinylcholine (Anectine),succinylcholine,,57,1
+list.Medication,10368,Terbutaline (Brethine),terbutaline,,58,1
+list.Medication,10454,Thiamine,thiamine,,59,1
+list.Medication,10691,Tranexamic acid (TXA),tranexamic acid,,60,1
+list.Medication,11124,Vancomycin,vancomycin,,61,1
+list.Medication,11149,Vasopressin,vasopressin (USP),,62,1
+list.Medication,71535,Vecuronium (Norcuron),vecuronium,,63,1
+list.Medication,116762002,Blood product,Administration of blood product,,64,1
+list.Medication,116795008,Cryoprecipitate,Transfusion of cryoprecipitate,,65,1
+list.Medication,116861002,Plasma,Transfusion of fresh frozen plasma,,66,1
+list.Medication,116865006,Albumin,Administration of albumin,,67,1
+list.Medication,180208003,Platelets,Intravenous blood transfusion of platelets,,68,1
+list.Medication,33389009,Whole blood,Transfusion of whole blood,,69,1
+list.Medication,71493000,Packed red blood cells (RBC),Transfusion of packed red blood cells,,70,1
+list.Procedure,18629005,Drug administration,Administration of drug or medicament,"Administration (Drug, fluid, gas)",1,1
+list.Procedure,386358000,Drug administration via IV,Administration of drug or medicament via intravenous route,"Administration (Drug, fluid, gas)",2,1
+list.Procedure,431393006,IV fluid bolus,Administration of intravenous fluid bolus,"Administration (Drug, fluid, gas)",3,1
+list.Procedure,103744005,IV fluids,Administration of intravenous fluids,"Administration (Drug, fluid, gas)",4,1
+list.Procedure,56251003,Nebulizer therapy,Nebulizer therapy,"Administration (Drug, fluid, gas)",5,1
+list.Procedure,57485005,"Oxygen therapy, NOS",Oxygen therapy,"Administration (Drug, fluid, gas)",6,1
+list.Procedure,371907003,Oxygen via cannula,Oxygen administration by nasal cannula,"Administration (Drug, fluid, gas)",7,1
+list.Procedure,371908008,Oxygen via mask,Oxygen administration by mask,"Administration (Drug, fluid, gas)",8,1
+list.Procedure,116859006,Transfusion of blood,Transfusion of blood product,"Administration (Drug, fluid, gas)",9,1
+list.Procedure,230040009,Airway suction,Airway suction technique,"Airway, Basic",10,1
+list.Procedure,425447009,Assist ventilations via BVM,Bag valve mask ventilation,"Airway, Basic",11,1
+list.Procedure,243140006,"Assist ventilations, intubated",Lung inflation by intermittent compression of reservoir bag,"Airway, Basic",12,1
+list.Procedure,284029005,ETCO2 monitoring,Respired carbon dioxide monitoring,"Airway, Basic",13,1
+list.Procedure,23690002,Heimlich maneuver,Abdominal thrust,"Airway, Basic",14,1
+list.Procedure,182692007,Nasal airway insertion (NPA),Nasopharyngeal airway insertion,"Airway, Basic",15,1
+list.Procedure,7443007,Oral airway insertion (OPA),Insertion of oropharyngeal airway,"Airway, Basic",16,1
+list.Procedure,232664002,Open airway manually,Manual establishment of airway,"Airway, Basic",17,1
+list.Procedure,243142003,BiPAP,Dual pressure spontaneous ventilation support,"Airway, Advanced",18,1
+list.Procedure,47545007,CPAP,Continuous positive airway pressure ventilation treatment,"Airway, Advanced",19,1
+list.Procedure,225718003,"ET tube, check placement",Checking position of endotracheal tube,"Airway, Advanced",20,1
+list.Procedure,425543005,ETCO2 digital capnography,Digital respired carbon dioxide monitoring,"Airway, Advanced",21,1
+list.Procedure,429705000,"Intubation, combitube",Insertion of esophageal tracheal combitube,"Airway, Advanced",22,1
+list.Procedure,427753009,"Intubation, double lumen supraglottic",Insertion of esophageal tracheal double lumen supraglottic airway,"Airway, Advanced",23,1
+list.Procedure,424979004,"Intubation, laryngeal mask airway (LMA)",Laryngeal mask airway insertion,"Airway, Advanced",24,1
+list.Procedure,232674004,"Intubation, NOS",Orotracheal intubation,"Airway, Advanced",25,1
+list.Procedure,450601000124103,"Intubation, orotracheal",Orotracheal intubation using bougie device,"Airway, Advanced",26,1
+list.Procedure,241689008,"Intubation, rapid sequence intubation (RSI)",Rapid sequence induction,"Airway, Advanced",27,1
+list.Procedure,450611000124100,"Intubation, single lumen supraglottic",Insertion of Single Lumen Supraglottic Airway Device,"Airway, Advanced",28,1
+list.Procedure,45851008,PEEP,"Positive end expiratory pressure ventilation therapy, initiation and management","Airway, Advanced",29,1
+list.Procedure,385857005,Ventilator care/adjustment,Ventilator care and adjustment,"Airway, Advanced",30,1
+list.Procedure,408994004,"Assessment, adult",Adult care assessment,Assessment,31,1
+list.Procedure,422618004,"Assessment, continuous",Continuous physical assessment,Assessment,32,1
+list.Procedure,315639002,"Assessment, initial",Initial patient assessment,Assessment,33,1
+list.Procedure,225398001,"Assessment, neurological",Neurological assessment,Assessment,34,1
+list.Procedure,423850004,"Assessment, pediatric",Pediatric continuous physical assessment,Assessment,35,1
+list.Procedure,386053000,Evaluation/observation,Evaluation procedure,Assessment,36,1
+list.Procedure,270352002,"Exam, medical",Medical examinations/reports,Assessment,37,1
+list.Procedure,171397002,"Exam, medical, suspected condition",Medical examination for suspected condition,Assessment,38,1
+list.Procedure,182777000,Patient monitoring,Monitoring of patient,Assessment,39,1
+list.Procedure,23852006,Cardiac monitoring,Cardiac monitoring,"Assessment, Cardiac",40,1
+list.Procedure,268400002,"ECG, 12 lead",12 lead electrocardiogram,"Assessment, Cardiac",41,1
+list.Procedure,428803005,"ECG, 3 lead",3 lead electrocardiographic monitoring,"Assessment, Cardiac",42,1
+list.Procedure,29303009,"ECG, NOS",Electrocardiographic procedure,"Assessment, Cardiac",43,1
+list.Procedure,46825001,"ECG, monitoring",Electrocardiographic monitoring,"Assessment, Cardiac",44,1
+list.Procedure,250980009,Cardioversion,Cardioversion,Cardiac,45,1
+list.Procedure,429283006,"Chest compressions, mechanical",Mechanically assisted chest compression,Cardiac,46,1
+list.Procedure,89666000,"CPR, manual",Cardiopulmonary resuscitation,Cardiac,47,1
+list.Procedure,450661000124102,"Defibrillation, AED",Defibrillation using automated external cardiac defibrillator,Cardiac,48,1
+list.Procedure,426220008,"Defibrillation, manual",External ventricular defibrillation,Cardiac,49,1
+list.Procedure,386237008,LVAD monitoring,Circulatory care: mechanical assist device,Cardiac,50,1
+list.Procedure,18590009,Pacing,Cardiac pacing,Cardiac,51,1
+list.Procedure,128968000,Vagal maneuver,Vagal stimulation physiologic challenge,Cardiac,52,1
+list.Procedure,228621007,Environmental control,Provision of environmental control system,Environmental,53,1
+list.Procedure,431774007,Patient cooling,Active external cooling of subject,Environmental,54,1
+list.Procedure,431949004,Patient warming,Active external warming of subject,Environmental,55,1
+list.Procedure,87750000,Nasogastric tube insertion (NG),Insertion of nasogastric tube,Gastrointestinal,56,1
+list.Procedure,235425002,Orogastric tube insertion (OG),Insertion of orogastric tube,Gastrointestinal,57,1
+list.Procedure,33747003,Blood glucose measurement,"Glucose measurement, blood",Glycemic Management,58,1
+list.Procedure,386328006,Hypoglycemia management,Hypoglycemia management,Glycemic Management,59,1
+list.Procedure,49689007,Cervical collar,Application of cervical collar,Immobilization,60,1
+list.Procedure,707794004,Extrication splint,Immobilization using extrication splint,Immobilization,61,1
+list.Procedure,450591000124106,Long board,Immobilization using long board,Immobilization,62,1
+list.Procedure,182556001,Pelvic sling,Pelvic sling,Immobilization,63,1
+list.Procedure,79321009,"Splinting, general",Application of splint,Immobilization,64,1
+list.Procedure,302488007,"Splinting, traction",Application of traction using a traction device,Immobilization,65,1
+list.Procedure,78086002,Holding patient,Holding patient,Other,66,1
+list.Procedure,409582008,Isolation precautions,Isolation precautions,Other,67,1
+list.Procedure,182705007,Needle decompression,Tension pneumothorax relief,Other,68,1
+list.Procedure,22633006,Vaginal delivery,"Vaginal delivery, medical personnel present",Other,69,1
+list.Procedure,423184003,"Pain assessment, adult",Adult pain assessment,Pain,70,1
+list.Procedure,423401003,"Pain assessment, pediatric",Pediatric pain assessment,Pain,71,1
+list.Procedure,225399009,"Pain assessment, NOS",Pain assessment,Pain,72,1
+list.Procedure,278414003,Pain management,Pain management,Pain,73,1
+list.Procedure,58715004,Moving patient to stretcher,Moving a patient to a stretcher,Patient Positioning,74,1
+list.Procedure,56469005,"Moving patient, NOS",Moving a patient,Patient Positioning,75,1
+list.Procedure,225287004,"Patient positioning, support",Procedures relating to positioning and support,Patient Positioning,76,1
+list.Procedure,386423001,Physical restraint,Physical restraint,Patient Positioning,77,1
+list.Procedure,398041008,"Spinal stabilization, c-spine",Cervical spine immobilization,Spinal Procedures,78,1
+list.Procedure,449199004,"Spinal stabilization, manual",Manual inline stabilization of cervical spine,Spinal Procedures,79,1
+list.Procedure,426498007,"Spinal stabilization, NOS",Stabilization of spine,Spinal Procedures,80,1
+list.Procedure,445828009,"Spinal, advanced assessment (spinal clearance)",Assessment using functional capacity evaluation,Spinal Procedures,81,1
+list.Procedure,284405008,"Spinal, c-spine exam",Examination of cervical spine,Spinal Procedures,82,1
+list.Procedure,284394000,"Spinal, exam",Examination of spine,Spinal Procedures,83,1
+list.Procedure,304562007,Contact Medical Control,Informing doctor,Transfer of Care,84,1
+list.Procedure,429202003,Transfer of care to hospital,Transfer of care to hospital,Transfer of Care,85,1
+list.Procedure,308292007,"Transfer of care, NOS",Transfer of care,Transfer of Care,86,1
+list.Procedure,392247006,Arterial cannulation,Insertion of catheter into artery,Vascular Access,87,1
+list.Procedure,226005007,Central line care,Care of central line,Vascular Access,88,1
+list.Procedure,425074000,Convert IV to saline lock,Conversion of intravenous infusion to saline lock,Vascular Access,89,1
+list.Procedure,430824005,IO cannulation,Intraosseous cannulation,Vascular Access,90,1
+list.Procedure,392230005,"IV, insertion",Catheterization of vein,Vascular Access,91,1
+list.Procedure,353008,"IV, monitoring",Intravenous/irrigation monitoring,Vascular Access,92,1
+list.Procedure,424287005,"IV, removal",Removal of peripheral intravenous catheter,Vascular Access,93,1
+list.Procedure,396540005,"Vein, blood draw",Phlebotomy,Vascular Access,94,1
+list.Procedure,405427009,"Vein, external jugular access",Catheterization of external jugular vein,Vascular Access,95,1
+list.Procedure,46973005,Blood pressure,Blood pressure taking,Vital Signs,96,1
+list.Procedure,248753002,Capillary refill,Capillary refill,Vital Signs,97,1
+list.Procedure,68664003,Glascow Coma Scale (GCS),Glasgow coma testing and evaluation,Vital Signs,98,1
+list.Procedure,65653002,Pulse,Pulse taking,Vital Signs,99,1
+list.Procedure,252465000,Pulse oximetry,Pulse oximetry,Vital Signs,100,1
+list.Procedure,408867002,Respiratory rate,Taking respiratory rate,Vital Signs,101,1
+list.Procedure,56342008,Temperature,Temperature taking,Vital Signs,102,1
+list.Procedure,61746007,"Vital signs, NOS",Taking patient vital signs,Vital Signs,103,1
+list.Procedure,425058005,"Vital signs, orthostatic",Taking orthostatic vital signs,Vital Signs,104,1
+list.Procedure,447686008,Apply pressure to wound,Application of pressure to wound,Wound Care,105,1
+list.Procedure,182555002,Bandage,Application of bandage,Wound Care,106,1
+list.Procedure,373675000,"Bandage, pressure",Application of pressure bandage,Wound Care,107,1
+list.Procedure,133901003,Burn care,Burn care,Wound Care,108,1
+list.Procedure,182531007,Dressing,Dressing of wound,Wound Care,109,1
+list.Procedure,22206003,"Dressing, occlusive","Application of dressing, occlusive plastic",Wound Care,110,1
+list.Procedure,26906007,"Dressing, pressure","Application of dressing, pressure",Wound Care,111,1
+list.Procedure,372045002,Hemostatic agent (i.e. QuikClot),Application of chemical hemostatic agents,Wound Care,112,1
+list.Procedure,225116006,Irrigation,Irrigation of wound,Wound Care,113,1
+list.Procedure,20655006,Tourniquet,Application of tourniquet,Wound Care,114,1
+list.Procedure,225358003,"Wound care, NOS",Wound care,Wound Care,115,1
+list.Symptom,R10.0,Acute pain,Acute abdomen,Abdominal,1,1
+list.Symptom,R10.84,Generalized pain,Generalized abdominal pain,Abdominal,2,1
+list.Symptom,R10.3,Lower abdominal pain,Pain localized to other parts of lower abdomen,Abdominal,3,1
+list.Symptom,R10.81,Tenderness,Abdominal tenderness,Abdominal,4,1
+list.Symptom,R10.9,Unspecified pain,Unspecified abdominal pain,Abdominal,5,1
+list.Symptom,R10.1,Upper abdominal pain,Pain localized to upper abdomen,Abdominal,6,1
+list.Symptom,F10.92,Alcohol use with intoxication,"Alcohol use, unspecified with intoxication",Alcohol/Drug Exposure,7,1
+list.Symptom,F10.9,Alcohol use,"Alcohol use, unspecified",Alcohol/Drug Exposure,8,1
+list.Symptom,T57.9,Inorganic substance use,Toxic effect of unspecified inorganic substance,Alcohol/Drug Exposure,9,1
+list.Symptom,T40.6,Narcotic use,"Poisoning by, adverse effect of and underdosing of other and unspecified narcotics",Alcohol/Drug Exposure,10,1
+list.Symptom,T50,Unspecified drugs/substance,"Poisoning by, adverse effect of and underdosing of diuretics and other and unspecified drugs, medicaments and biological substances",Alcohol/Drug Exposure,11,1
+list.Symptom,I20.9,"Angina, NOS","Angina pectoris, unspecified",Cardiovascular,12,1
+list.Symptom,I49.9,Arrhythmia,"Cardiac arrhythmia, unspecified",Cardiovascular,13,1
+list.Symptom,I48.91,"Atrial fibrillation, NOS",Unspecified atrial fibrillation,Cardiovascular,14,1
+list.Symptom,I46.9,Cardiac arrest,"Cardiac arrest, cause unspecified",Cardiovascular,15,1
+list.Symptom,I10,Hypertension,Essential (primary) hypertension,Cardiovascular,16,1
+list.Symptom,I95.9,Hypotension,"Hypotension, unspecified",Cardiovascular,17,1
+list.Symptom,I21,"Myocardial infarction, NOS",Acute myocardial infarction,Cardiovascular,18,1
+list.Symptom,R00.2,Palpitations,Palpitations,Cardiovascular,19,1
+list.Symptom,I21.3,"STEMI, NOS",ST elevation (STEMI) myocardial infarction of unspecified site,Cardiovascular,20,1
+list.Symptom,R14.0,Abdominal distention/bloating,Abdominal distension (gaseous),Digestive,21,1
+list.Symptom,K59.00,Constipation,"Constipation, unspecified",Digestive,22,1
+list.Symptom,R19.7,Diarrhea,"Diarrhea, unspecified",Digestive,23,1
+list.Symptom,R11.0,Nausea,Nausea,Digestive,24,1
+list.Symptom,R11.10,Vomiting,"Vomiting, unspecified",Digestive,25,1
+list.Symptom,K92.0,Vomiting blood,Hematemesis,Digestive,26,1
+list.Symptom,F41.9,Anxiety,"Anxiety disorder, unspecified",Emotional State/Behavior,27,1
+list.Symptom,F32.9,Depression,"Major depressive disorder, single episode, unspecified",Emotional State/Behavior,28,1
+list.Symptom,R45.7,Emotional shock/stress,"State of emotional shock and stress, unspecified",Emotional State/Behavior,29,1
+list.Symptom,F99,"Mental illness, NOS","Mental disorder, not otherwise specified",Emotional State/Behavior,30,1
+list.Symptom,R45.0,Nervousness,Nervousness,Emotional State/Behavior,31,1
+list.Symptom,R46.3,Overactivity,Overactivity,Emotional State/Behavior,32,1
+list.Symptom,R45.1,Restless/agitated,Restlessness and agitation,Emotional State/Behavior,33,1
+list.Symptom,R46.4,Slowness/poor responsiveness,Slowness and poor responsiveness,Emotional State/Behavior,34,1
+list.Symptom,R46.2,Strange/inexplicable behavior,Strange and inexplicable behavior,Emotional State/Behavior,35,1
+list.Symptom,R45.851,Suicidal ideation,Suicidal ideations,Emotional State/Behavior,36,1
+list.Symptom,R45.6,Violent behavior,Violent behavior,Emotional State/Behavior,37,1
+list.Symptom,R45.82,Worries,Worries,Emotional State/Behavior,38,1
+list.Symptom,N18,Chronic kidney disease,Chronic kidney disease (CKD),Endocrine/Urinary,39,1
+list.Symptom,E13.8,Diabetic complications,Other specified diabetes mellitus with unspecified complications,Endocrine/Urinary,40,1
+list.Symptom,R73.9,Hyperglycemia,"Hyperglycemia, unspecified",Endocrine/Urinary,41,1
+list.Symptom,E16.2,Hypoglycemia,"Hypoglycemia, unspecified",Endocrine/Urinary,42,1
+list.Symptom,R30.0,Pain upon urination,Dysuria,Endocrine/Urinary,43,1
+list.Symptom,R33.9,Unable to urinate,"Retention of urine, unspecified",Endocrine/Urinary,44,1
+list.Symptom,N19,Uremia (on dialysis),Unspecified kidney failure,Endocrine/Urinary,45,1
+list.Symptom,R50.9,"Fever, NOS","Fever, unspecified",Illness,46,1
+list.Symptom,R68.89,"General symptoms, NOS",Other general symptoms and signs,Illness,47,1
+list.Symptom,R69,"Illness, NOS","Illness, unspecified",Illness,48,1
+list.Symptom,R99,Undefined/unknown,Ill-defined and unknown cause of mortality,Illness,49,1
+list.Symptom,S09.93,Facial injury,Unspecified injury of face,Injury,50,1
+list.Symptom,S09.90,Head injury,Unspecified injury of head,Injury,51,1
+list.Symptom,R58,"Hemorrhage, NOS","Hemorrhage, not elsewhere classified",Injury,52,1
+list.Symptom,S79,Hip/thigh injury,Other and unspecified injuries of hip and thigh,Injury,53,1
+list.Symptom,T14,"Injury, NOS",Injury of unspecified body region,Injury,54,1
+list.Symptom,S89.90,Lower leg injury,Unspecified injury of unspecified lower leg,Injury,55,1
+list.Symptom,T07,"Multiple injuries, NOS",Unspecified multiple injuries,Injury,56,1
+list.Symptom,S49.9,Shoulder/upper arm injury,Unspecified injury of shoulder and upper arm,Injury,57,1
+list.Symptom,S69.9,Wrist/hand/finger injury,"Unspecified injury of wrist, hand and finger(s)",Injury,58,1
+list.Symptom,R41.82,"Altered mental status, NOS","Altered mental status, unspecified",Level of Consciousness,59,1
+list.Symptom,R40.4,"Altered mental status, transient",Transient alteration of awareness,Level of Consciousness,60,1
+list.Symptom,R41.0,"Disoriented, NOS","Disorientation, unspecified",Level of Consciousness,61,1
+list.Symptom,R40.0,Drowsiness,Somnolence,Level of Consciousness,62,1
+list.Symptom,R55,Fainting/collapse,Syncope and collapse,Level of Consciousness,63,1
+list.Symptom,R40.20,"Unconscious, NOS",Unspecified coma,Level of Consciousness,64,1
+list.Symptom,R53.83,"Fatigue, NOS",Other fatigue,Malaise,65,1
+list.Symptom,R53.81,"Malaise, NOS",Other malaise,Malaise,66,1
+list.Symptom,R53.1,Weakness,Weakness,Malaise,67,1
+list.Symptom,R56.9,"Convulsions, NOS",Unspecified convulsions,Neurological,68,1
+list.Symptom,G40.3,Epileptic seizure/syndrome,Generalized idiopathic epilepsy and epileptic syndromes,Neurological,69,1
+list.Symptom,R56.0,Febrile convulsions,Febrile convulsions,Neurological,70,1
+list.Symptom,R42,Lightheaded/vertigo,Dizziness and giddiness,Neurological,71,1
+list.Symptom,G40.89,"Seizure, NOS",Other seizures,Neurological,72,1
+list.Symptom,R47.81,Slurred speech,Slurred speech,Neurological,73,1
+list.Symptom,I63.9,Stroke,"Cerebral infarction, unspecified",Neurological,74,1
+list.Symptom,R26.89,Abnormal gait/mobility,Other abnormalities of gait and mobility,Nervous/Musculoskeletal,75,1
+list.Symptom,R25.8,Abnormal involuntary movements,Other abnormal involuntary movements,Nervous/Musculoskeletal,76,1
+list.Symptom,R25.2,Cramp/spasm,Cramp and spasm,Nervous/Musculoskeletal,77,1
+list.Symptom,R26.2,Difficulty walking,"Difficulty in walking, not elsewhere classified",Nervous/Musculoskeletal,78,1
+list.Symptom,R29.810,Facial weakness,Facial weakness,Nervous/Musculoskeletal,79,1
+list.Symptom,R29.8,"Other symptoms, NOS",Other symptoms and signs involving the nervous and musculoskeletal systems,Nervous/Musculoskeletal,80,1
+list.Symptom,R29.6,Repeated falls,Repeated falls,Nervous/Musculoskeletal,81,1
+list.Symptom,T76,"Abuse/Neglect NOS, suspected","Adult and child abuse, neglect and other maltreatment, suspected",No Patient Complaint,82,1
+list.Symptom,Z00.00,"Adult encounter, no finding",Encounter for general adult medical examination without abnormal findings,No Patient Complaint,83,1
+list.Symptom,Z00.12,"Child encounter, no finding",Encounter for routine child health examination,No Patient Complaint,84,1
+list.Symptom,Z71.1,Feared condition not observed,Person with feared health complaint in whom no diagnosis is made,No Patient Complaint,85,1
+list.Symptom,Z00,"General exam, no complaint","Encounter for general examination without complaint, suspected or reported diagnosis",No Patient Complaint,86,1
+list.Symptom,G89.11,Acute pain due to trauma,Acute pain due to trauma,Pain,87,1
+list.Symptom,M54.9,"Back pain, NOS","Dorsalgia, unspecified",Pain,88,1
+list.Symptom,R07.89,Chest pain (not angina),Other chest pain,Pain,89,1
+list.Symptom,R07.9,"Chest pain, NOS","Chest pain, unspecified",Pain,90,1
+list.Symptom,H57.10,Eye pain,"Ocular pain, unspecified eye",Pain,91,1
+list.Symptom,G50.1,Facial pain,Atypical facial pain,Pain,92,1
+list.Symptom,R51,Headache,Headache,Pain,93,1
+list.Symptom,M25.55,Hip pain,Pain in hip,Pain,94,1
+list.Symptom,M25.56,Knee pain,Pain in knee,Pain,95,1
+list.Symptom,M79.6,Limb/hand/foot/fingers/toes pain,"Pain in limb, hand, foot, fingers and toes",Pain,96,1
+list.Symptom,M54.5,Lower back pain,Low back pain,Pain,97,1
+list.Symptom,M54.2,Neck pain,Cervicalgia,Pain,98,1
+list.Symptom,G89.2,"Pain, chronic","Chronic pain, not elsewhere classified",Pain,99,1
+list.Symptom,R52,"Pain, NOS","Pain, unspecified",Pain,100,1
+list.Symptom,R10.2,Pelvic/perineal pain,Pelvic and perineal pain,Pain,101,1
+list.Symptom,R07.82,Rib pain,Intercostal pain,Pain,102,1
+list.Symptom,M25.51,Shoulder pain,Pain in shoulder,Pain,103,1
+list.Symptom,N93.9,"Vaginal bleeding, NOS","Abnormal uterine and vaginal bleeding, unspecified",Reproductive System,104,1
+list.Symptom,R06,Abnormal breathing,Abnormalities of breathing,Respiratory,105,1
+list.Symptom,T17,Choking,Foreign body in respiratory tract,Respiratory,106,1
+list.Symptom,J44.9,"COPD, NOS","Chronic obstructive pulmonary disease, unspecified",Respiratory,107,1
+list.Symptom,R05,Cough,Cough,Respiratory,108,1
+list.Symptom,R06.00,Difficulty breathing,"Dyspnea, unspecified",Respiratory,109,1
+list.Symptom,R04.0,Nosebleed,Epistaxis,Respiratory,110,1
+list.Symptom,R06.81,Not breathing,"Apnea, not elsewhere classified",Respiratory,111,1
+list.Symptom,R06.89,Other abnormalities of breathing,Other abnormalities of breathing,Respiratory,112,1
+list.Symptom,R07.0,Pain in throat,Pain in throat,Respiratory,113,1
+list.Symptom,R07.1,Painful breathing,Chest pain on breathing,Respiratory,114,1
+list.Symptom,R06.3,Periodic breathing,Periodic breathing,Respiratory,115,1
+list.Symptom,R09.2,Respiratory arrest,Respiratory arrest,Respiratory,116,1
+list.Symptom,J80,Respiratory distress,Acute respiratory distress syndrome,Respiratory,117,1
+list.Symptom,R06.02,Shortness of breath,Shortness of breath,Respiratory,118,1
+list.Symptom,R06.2,Wheezing,Wheezing,Respiratory,119,1
+list.Symptom,R60.9,Edema,"Edema, unspecified",Skin,120,1
+list.Symptom,R22,Localized swelling/mass/lump,"Localized swelling, mass and lump of skin and subcutaneous tissue",Skin,121,1
+list.Symptom,R20.0,Numbness,Anesthesia of skin,Skin,122,1
+list.Symptom,R23.8,Other skin changes,Other skin changes,Skin,123,1
+list.Symptom,R21,Rash,Rash and other nonspecific skin eruption,Skin,124,1
