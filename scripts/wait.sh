@@ -17,6 +17,5 @@ wait_for database $DOCKER compose exec -T db pg_isready -U "$POSTGRES_USER" -d "
 case "${1:-all}" in
   db) exit 0 ;;
 esac
-wait_for "sign-in service" curl -sf "http://localhost:${KEYCLOAK_PORT}${KEYCLOAK_PATH:-}/realms/transfuser/.well-known/openid-configuration"
 wait_for "web application" curl -sf -o /dev/null "http://localhost:${WEB_PORT}/login"
 wait_for dashboard curl -sf -o /dev/null "http://localhost:${SHINY_PORT}/"

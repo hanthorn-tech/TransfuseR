@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
-import { oidcDiscovery } from '@/lib/auth';
+import { localSignIn, oidcDiscovery } from '@/lib/auth';
 
 // Sign out of TransfuseR and of the OIDC provider (RP-initiated logout), so the next sign-in asks for credentials.
 export async function GET(request: NextRequest) {
@@ -8,6 +8,7 @@ export async function GET(request: NextRequest) {
   const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
   let target = `${base}/login`;
   try {
+    if (localSignIn()) throw new Error('local sign-in: no provider to sign out of');
     const conf = await oidcDiscovery();
     if (conf.end_session_endpoint && token?.idToken) {
       const url = new URL(conf.end_session_endpoint);

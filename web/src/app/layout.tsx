@@ -6,6 +6,7 @@ import NavToggle from '@/components/NavToggle';
 import ThemeToggle from '@/components/ThemeToggle';
 import { themeScript } from '@/lib/theme';
 import { getCurrentUser } from '@/lib/session';
+import { localSignIn } from '@/lib/auth';
 
 export const metadata: Metadata = { title: 'TransfuseR', description: 'Prehospital blood transfusion program records and metrics' };
 export const dynamic = 'force-dynamic';
@@ -35,7 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 {can.users && <Link href="/users">Users</Link>}
                 {can.admin && <Link href="/admin">Admin</Link>}
               </nav>
-              <span className="who">{user.displayName} · <a href="/api/logout">Sign out</a></span>
+              <span className="who">{user.displayName} · {localSignIn() && !user.isDemo && <><Link href="/password">Password</Link> · </>}<a href="/api/logout">Sign out</a></span>
             </>
           )}
           <ThemeToggle />

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Acceptance test for roles, scopes and identifiers. Needs the stack running with the demo data loaded:
 //   make demo && node tests/api-roles.mjs
-// Every user signs in at the OIDC provider and calls the API with their own token.
+// Every user signs in with a username and password (local sign-in) and calls the API with their own session.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,25 +9,36 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const env = Object.fromEntries(fs.readFileSync(path.join(root, '.env'), 'utf8').split('\n')
   .filter(l => l && !l.startsWith('#') && l.includes('=')).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
-for (const k of ['PUBLIC_WEB_URL', 'PUBLIC_AUTH_URL', 'OIDC_ISSUER']) if (process.env[k]) env[k] = process.env[k];   // e.g. the LAN addresses when the public ones are limited
+for (const k of ['PUBLIC_WEB_URL']) if (process.env[k]) env[k] = process.env[k];   // e.g. the LAN address when the public one is limited
 const WEB = env.PUBLIC_WEB_URL || `http://${env.PUBLIC_HOST}:${env.WEB_PORT}`;
-const ISSUER = env.OIDC_ISSUER || `${env.PUBLIC_AUTH_URL || `http://${env.PUBLIC_HOST}:${env.KEYCLOAK_PORT}`}/realms/transfuser`;
 
 let passed = 0, failed = 0;
 const check = (name, ok, detail = '') => { if (ok) passed++; else { failed++; console.log(`FAIL  ${name} ${detail}`); } };
 
-const tokens = {};
-async function token(user) {
-  if (tokens[user]) return tokens[user];
-  const res = await fetch(`${ISSUER}/protocol/openid-connect/token`, { method: 'POST', body: new URLSearchParams({
-    grant_type: 'password', client_id: env.OIDC_CLIENT_ID, client_secret: env.OIDC_CLIENT_SECRET, username: user, password: env.DEMO_PASSWORD, scope: 'openid' }) });
-  const data = await res.json();
-  if (!data.access_token) throw new Error(`cannot sign in ${user}: ${JSON.stringify(data)}`);
-  return (tokens[user] = data.access_token);
+const cookiesOf = res => res.headers.getSetCookie().map(c => c.split(';')[0]);
+/** Sign in with a username and password: the session cookie, or the error code the sign-in form would show. */
+async function signInWith(username, password) {
+  const csrfRes = await fetch(`${WEB}/api/auth/csrf`);
+  const { csrfToken } = await csrfRes.json();
+  const jar = cookiesOf(csrfRes);
+  const res = await fetch(`${WEB}/api/auth/callback/local`, { method: 'POST', redirect: 'manual',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: jar.join('; ') },
+    body: new URLSearchParams({ csrfToken, username, password, json: 'true' }) });
+  const text = await res.text();
+  const cookie = [...jar, ...cookiesOf(res)].filter(c => /next-auth\.session-token=/.test(c)).join('; ');
+  const error = /[?&]error=([^&"]+)/.exec(text)?.[1] ?? null;
+  return { cookie: cookie || null, error, text };
+}
+const sessions = {};
+async function session(user) {
+  if (sessions[user]) return sessions[user];
+  const r = await signInWith(user, env.DEMO_PASSWORD);
+  if (!r.cookie) throw new Error(`cannot sign in ${user}: ${r.text}`);
+  return (sessions[user] = r.cookie);
 }
 async function call(user, method, url, body) {
   const headers = { 'content-type': 'application/json' };
-  if (user) headers.authorization = `Bearer ${await token(user)}`;
+  if (user) headers.cookie = await session(user);
   const res = await fetch(WEB + url, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const text = await res.text();
   let json = null; try { json = JSON.parse(text); } catch { /* not json */ }
@@ -467,35 +478,24 @@ check('Read Only cannot run or cancel an import', (await call('demo-ems-read', '
   && (await call('demo-ems-read', 'POST', '/api/import/cancel', { upload_id: '0'.repeat(32) })).status === 403);
 check('An unknown upload cannot be imported', (await call(admin, 'POST', '/api/import/run', { upload_id: '0'.repeat(32) })).status === 404);
 
-// 8. The user portal and sign-in accounts.
-const kcAdmin = await (await fetch(`${ISSUER.replace('/realms/transfuser', '/realms/master')}/protocol/openid-connect/token`, { method: 'POST', body: new URLSearchParams({
-  grant_type: 'password', client_id: 'admin-cli', username: env.KEYCLOAK_ADMIN, password: env.KEYCLOAK_ADMIN_PASSWORD }) })).json();
-const kc = async (method, url, body) => fetch(`${ISSUER.replace('/realms/', '/admin/realms/')}${url}`, { method,
-  headers: { authorization: `Bearer ${kcAdmin.access_token}`, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-const policy = (await (await kc('GET', '')).json()).passwordPolicy ?? '';
-check('password rules: 12 characters, upper, lower, number, symbol, last 3 passwords, 360 days',
-  ['length(12)', 'upperCase(1)', 'lowerCase(1)', 'digits(1)', 'specialChars(1)', 'passwordHistory(3)', 'forceExpiredPasswordChange(360)'].every(rule => policy.includes(rule)), policy);
+// 8. The user portal and sign-in accounts (local sign-in; every demo account shares DEMO_PASSWORD and has no password tools).
 const person = { username: 'demo-test-user', first_name: 'DEMO', last_name: 'Test User', email: 'demo-test-user@example.invalid', phone: '000-000-0299' };
-check('Admin: a user needs a first name, a last name and an email', (await call(admin, 'POST', '/api/admin/users', { username: 'demo-test-user' })).status === 400);
+check('Admin: a user needs a first name and a last name', (await call(admin, 'POST', '/api/admin/users', { username: 'demo-test-user' })).status === 400);
 const added = await call(admin, 'POST', '/api/admin/users', person);
-const firstPassword = added.json?.temporary_password ?? '';
-check('Admin: adds a user and gets a temporary password that meets the rules', added.status === 200 && firstPassword.length >= 12
-  && /[A-Z]/.test(firstPassword) && /[a-z]/.test(firstPassword) && /[0-9]/.test(firstPassword) && /[^A-Za-z0-9]/.test(firstPassword), added.text);
+check('Admin: adds a user; in the demo the user signs in with the shared demo password', added.status === 200 && added.json?.temporary_password === null, added.text);
 check('Admin: a username can be used once', (await call(admin, 'POST', '/api/admin/users', person)).status === 409);
-const signIn = async password => (await fetch(`${ISSUER}/protocol/openid-connect/token`, { method: 'POST', body: new URLSearchParams({
-  grant_type: 'password', client_id: env.OIDC_CLIENT_ID, client_secret: env.OIDC_CLIENT_SECRET, username: person.username, password, scope: 'openid' }) })).json();
-check('the new user must choose a password before the temporary one works', /not fully set up/i.test((await signIn(firstPassword)).error_description ?? ''));
 const portal = async user => (await get(user, '/api/admin/users')).json;
 let row = (await portal(admin)).users.find(u => u.username === person.username);
-check('the portal shows the name, email, phone and the pending password change', row?.first_name === 'DEMO' && row.last_name === 'Test User' && row.email === person.email
-  && row.phone === person.phone && row.account?.exists === true && row.account.passwordChangeRequired === true && row.has_signed_in === false && row.removable === true);
-const kcUser = async () => (await (await kc('GET', `/users?exact=true&username=${person.username}`)).json())[0];
-const account = await kcUser();
-for (const [weak, why] of [['Short1!aB', 'too short'], ['alllowercase123!', 'no upper-case letter'], ['ALLUPPERCASE123!', 'no lower-case letter'], ['NoNumbersHere!!', 'no number'], ['NoSymbolsHere123', 'no symbol']]) {
-  check(`password rules: ${why} is refused`, (await kc('PUT', `/users/${account.id}/reset-password`, { type: 'password', value: weak, temporary: false })).status === 400);
-}
-check('Admin: edits the name and phone; the sign-in account follows', (await call(admin, 'PUT', `/api/admin/users/${row.id}`, { first_name: 'DEMO', last_name: 'Renamed User', phone: '000-000-0298' })).status === 200
-  && (await kcUser()).lastName === 'Renamed User' && (await portal(admin)).users.find(u => u.id === row.id)?.name === 'DEMO Renamed User');
+check('the portal shows the name, email, phone and the sign-in account', row?.first_name === 'DEMO' && row.last_name === 'Test User' && row.email === person.email
+  && row.phone === person.phone && row.account?.exists === true && row.account.passwordChangeRequired === false && row.removable === true);
+check('the new user signs in with the demo password', !!(await signInWith(person.username, env.DEMO_PASSWORD)).cookie);
+check('a wrong password, and an unknown user, are refused the same way', (await signInWith(person.username, 'Wrong-Password-1!')).error === 'CredentialsSignin'
+  && (await signInWith('demo-no-such-user', 'Wrong-Password-1!')).error === 'CredentialsSignin');
+check('five wrong passwords lock the account, even for the right password', await (async () => {
+  for (let i = 0; i < 5; i++) await signInWith(person.username, 'Wrong-Password-1!');
+  return (await signInWith(person.username, env.DEMO_PASSWORD)).error === 'locked'; })());
+check('Admin: edits the name and phone', (await call(admin, 'PUT', `/api/admin/users/${row.id}`, { first_name: 'DEMO', last_name: 'Renamed User', phone: '000-000-0298' })).status === 200
+  && (await portal(admin)).users.find(u => u.id === row.id)?.name === 'DEMO Renamed User');
 check('Admin: a bad email is refused', (await call(admin, 'PUT', `/api/admin/users/${row.id}`, { email: 'not-an-email' })).status === 400);
 const scoped = await portal(aa);
 check('Agency Admin: sees the users of its agency only', scoped.admin === false && scoped.users.some(u => u.username === 'demo-ems-entry') && scoped.users.some(u => u.username === 'demo-mixed')
@@ -503,30 +503,18 @@ check('Agency Admin: sees the users of its agency only', scoped.admin === false 
   && scoped.users.every(u => u.grants.every(g => g.agency_id === ID.A)));
 check('Hospital Admin: sees the users of its hospital only', await (async () => { const p = await portal(ha);
   return p.users.some(u => u.username === 'demo-hosp-read') && !p.users.some(u => u.username === 'demo-ems-entry') && p.users.every(u => u.grants.every(g => g.facility_id === ID.X)); })());
-check('Agency Admin: cannot require a password change outside its agency', (await call(aa, 'POST', `/api/admin/users/${row.id}/password`, { action: 'force' })).status === 404);
-const scopedGrant = await call(admin, 'POST', '/api/admin/grants', { user_id: row.id, role: 'ems_read_only', agency_id: ID.A });
-await kc('PUT', `/users/${account.id}`, { ...(await kcUser()), requiredActions: [] });
-check('Agency Admin: requires a password change for a user of its agency', (await call(aa, 'POST', `/api/admin/users/${row.id}/password`, { action: 'force' })).status === 200
-  && ((await kcUser()).requiredActions ?? []).includes('UPDATE_PASSWORD') && (await portal(aa)).users.find(u => u.id === row.id)?.account.passwordChangeRequired === true);
-check('Hospital Admin: cannot do that for a user of an agency', [403, 404].includes((await call(ha, 'POST', `/api/admin/users/${row.id}/password`, { action: 'force' })).status));
-check('Agency Admin: cannot require a password change of an Admin', await (async () => {
-  const me = (await portal(admin)).users.find(u => u.username === admin);
-  const g = await call(admin, 'POST', '/api/admin/grants', { user_id: me.id, role: 'ems_read_only', agency_id: ID.A });
-  const r = await call(aa, 'POST', `/api/admin/users/${me.id}/password`, { action: 'force' });
-  await call(admin, 'DELETE', `/api/admin/grants/${g.json.id}`);
-  return r.status === 403; })());
-check('Agency Admin: cannot set a temporary password, edit, disable or remove a user', (await call(aa, 'POST', `/api/admin/users/${row.id}/password`, { action: 'temporary' })).status === 403
-  && (await call(aa, 'PUT', `/api/admin/users/${row.id}`, { active: false })).status === 403 && (await call(aa, 'DELETE', `/api/admin/users/${row.id}`)).status === 403);
-const reset = await call(admin, 'POST', `/api/admin/users/${row.id}/password`, { action: 'temporary' });
-check('Admin: sets a new temporary password', reset.status === 200 && reset.json.temporary_password.length >= 12 && reset.json.temporary_password !== firstPassword
-  && /not fully set up/i.test((await signIn(reset.json.temporary_password)).error_description ?? '') && /invalid/i.test((await signIn(firstPassword)).error_description ?? ''));
-check('Admin: disables the user, which also blocks the sign-in account', (await call(admin, 'PUT', `/api/admin/users/${row.id}`, { active: false })).status === 200
-  && (await kcUser()).enabled === false && (await portal(admin)).users.find(u => u.id === row.id)?.active === false);
-check('Admin: enables the user again', (await call(admin, 'PUT', `/api/admin/users/${row.id}`, { active: true })).status === 200 && (await kcUser()).enabled === true);
+check('the demo has no password tools: nobody can require a change or set a temporary password', (await call(admin, 'POST', `/api/admin/users/${row.id}/password`, { action: 'temporary' })).status === 403
+  && (await call(aa, 'POST', `/api/admin/users/${row.id}/password`, { action: 'force' })).status === 403);
+check('Agency Admin: cannot edit, disable or remove a user', (await call(aa, 'PUT', `/api/admin/users/${row.id}`, { active: false })).status === 403 && (await call(aa, 'DELETE', `/api/admin/users/${row.id}`)).status === 403);
+check('the password change page refuses a wrong current password', await (async () => { const r = await fetch(`${WEB}/api/account/password`, { method: 'POST', headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ username: 'demo-no-such-user', current: 'Wrong-Password-1!', next: 'Another-Pass-9!' }) }); return r.status === 401; })());
+check('Admin: disables the user, who then cannot use the application', (await call(admin, 'PUT', `/api/admin/users/${row.id}`, { active: false })).status === 200
+  && (await portal(admin)).users.find(u => u.id === row.id)?.active === false);
+check('Admin: enables the user again', (await call(admin, 'PUT', `/api/admin/users/${row.id}`, { active: true })).status === 200);
 check('Admin: cannot disable or remove their own account', await (async () => { const me = (await portal(admin)).users.find(u => u.username === admin);
   return me.removable === false && (await call(admin, 'PUT', `/api/admin/users/${me.id}`, { active: false })).status === 400 && (await call(admin, 'DELETE', `/api/admin/users/${me.id}`)).status === 400; })());
-check('Admin: removes the unused account, and its sign-in account goes with it', scopedGrant.status === 200 && (await call(admin, 'DELETE', `/api/admin/users/${row.id}`)).status === 200
-  && !(await portal(admin)).users.some(u => u.username === person.username) && (await kcUser()) === undefined);
+check('Admin: removes the account, and the sign-in goes with it', (await call(admin, 'DELETE', `/api/admin/users/${row.id}`)).status === 200
+  && !(await portal(admin)).users.some(u => u.username === person.username));
 
 check('EMS Data Entry: deletes its program forms', (await call(entry, 'DELETE', `/api/program/annual/${aid}`)).status === 200 && (await call(entry, 'DELETE', `/api/program/monthly/${monthly.json?.id}`)).status === 200);
 

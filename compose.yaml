@@ -1,4 +1,4 @@
-# Development stack: PostgreSQL, Keycloak (OIDC), the web application and the Shiny dashboard.
+# Development stack: PostgreSQL, the web application and the Shiny dashboard.
 # Settings come from .env (created by scripts/init-env.sh).
 name: transfuser
 
@@ -14,58 +14,31 @@ services:
     volumes:
       - dbdata:/var/lib/postgresql/data
 
-  keycloak:
-    image: quay.io/keycloak/keycloak:26.0
-    command: start-dev --import-realm
-    environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
-      # The address the browser uses. Behind a reverse proxy: PUBLIC_AUTH_URL, and KEYCLOAK_PATH when it is served under a path.
-      KC_HOSTNAME: ${PUBLIC_AUTH_URL:-http://${PUBLIC_HOST}:${KEYCLOAK_PORT}}
-      KC_HTTP_RELATIVE_PATH: ${KEYCLOAK_PATH:-/}
-      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
-      KC_HTTP_ENABLED: "true"
-      # Keycloak keeps its data in its own database on the PostgreSQL service (created by scripts/up.sh).
-      KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
-      KC_DB_USERNAME: ${POSTGRES_USER}
-      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
-      # Placeholders used by keycloak/realm-transfuser.json
-      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
-      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
-      TRANSFUSER_WEB_URL: ${PUBLIC_WEB_URL:-http://${PUBLIC_HOST}:${WEB_PORT}}
-    ports:
-      - "${KEYCLOAK_PORT}:8080"
-    volumes:
-      - ./keycloak/realm-transfuser.json:/opt/keycloak/data/import/realm-transfuser.json:ro
-    depends_on: [db]
-
   web:
     build: ./web
-    # Host networking, so the application reaches the sign-in service on this machine's own port. The service answers
-    # with the public address for the browser and the local address for server-to-server calls.
+    # Host networking, so the application reaches the database on this machine's own port.
     network_mode: host
     environment:
       PORT: ${WEB_PORT}
       HOSTNAME: 0.0.0.0
       DATABASE_URL: postgres://transfuser_app:${APP_DB_PASSWORD}@127.0.0.1:${DB_PORT}/${POSTGRES_DB}
-      OIDC_ISSUER: ${OIDC_ISSUER:-http://127.0.0.1:${KEYCLOAK_PORT}${KEYCLOAK_PATH:-}/realms/transfuser}
-      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
-      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      # Empty: TransfuseR signs people in itself (username and password). Set OIDC_ISSUER, OIDC_CLIENT_ID and
+      # OIDC_CLIENT_SECRET in .env to use an external OIDC provider such as Microsoft Entra ID instead.
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
       NEXTAUTH_URL: ${PUBLIC_WEB_URL:-http://${PUBLIC_HOST}:${WEB_PORT}}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
       DASHBOARD_URL: ${PUBLIC_DASHBOARD_URL:-http://${PUBLIC_HOST}:${SHINY_PORT}}
       BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME}
       # The one password of every demo account; a user added in the demo gets it too (the demo has no password tools).
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
-      # "keycloak": the user portal also manages sign-in accounts in the bundled Keycloak. "none": another provider owns them.
-      IDP_MANAGEMENT: ${IDP_MANAGEMENT:-keycloak}
       IDP_ADMIN_URL: ${IDP_ADMIN_URL:-}
       TRANSFUSER_BUILD: ${TRANSFUSER_BUILD:-development}
       # The import service (below): reached on this machine only, with a shared secret.
       IMPORT_URL: http://127.0.0.1:${IMPORT_PORT:-3840}
       IMPORT_TOKEN: ${IMPORT_TOKEN}
-    depends_on: [db, keycloak]
+    depends_on: [db]
 
   shiny:
     build: ./shiny

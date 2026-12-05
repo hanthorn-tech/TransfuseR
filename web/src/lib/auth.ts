@@ -1,6 +1,8 @@
-// OIDC sign-in. The application needs only the issuer URL, the client ID and the client secret;
-// everything else comes from the provider's discovery document.
+// Sign-in. With OIDC_ISSUER set, people sign in at that OIDC provider; the application needs only the issuer URL,
+// the client ID and the client secret, and everything else comes from the provider's discovery document.
+// Without it, TransfuseR signs people in itself with a username and password (db/migrations/070_local_signin.sql).
 import type { NextAuthOptions } from 'next-auth';
+import CredentialsProvider from 'next-auth/providers/credentials';
 import { pool } from './db';
 
 const issuer = (process.env.OIDC_ISSUER ?? '').replace(/\/$/, '');
@@ -16,28 +18,51 @@ export async function registerLogin(claims: Claims): Promise<{ userId: string; a
   return { userId: res.rows[0].user_id, active: res.rows[0].active, username };
 }
 
-export const authOptions: NextAuthOptions = {
-  providers: [
-    {
+/** Local sign-in: true when no external OIDC provider is configured. */
+export const localSignIn = () => !issuer;
+
+const localProvider = CredentialsProvider({
+  id: 'local',
+  name: 'Username and password',
+  credentials: { username: { label: 'Username', type: 'text' }, password: { label: 'Password', type: 'password' } },
+  async authorize(credentials) {
+    const username = String(credentials?.username ?? '').trim();
+    const password = String(credentials?.password ?? '');
+    if (!username || !password) return null;
+    const res = await pool.query('select user_id, status from transfuser.local_login($1, $2)', [username, password]);
+    const row = res.rows[0] as { user_id: string | null; status: string } | undefined;
+    // The messages below reach the sign-in form through the error code; a wrong username and a wrong password look the same.
+    if (row?.status === 'locked') throw new Error('locked');
+    if (row?.status === 'change_required') throw new Error('change_required');
+    if (!row || row.status !== 'ok' || !row.user_id) return null;
+    return { id: row.user_id, name: username };
+  },
+});
+
+const oidcProvider = {
       id: 'oidc',
       name: 'Single sign-on',
-      type: 'oauth',
+      type: 'oauth' as const,
       wellKnown: `${issuer}/.well-known/openid-configuration`,
       clientId: process.env.OIDC_CLIENT_ID,
       clientSecret: process.env.OIDC_CLIENT_SECRET,
       idToken: true,
-      checks: ['pkce', 'state'],
+      checks: ['pkce', 'state'] as ('pkce' | 'state')[],
       authorization: { params: { scope: 'openid profile email' } },
       profile(profile: Claims) {
         return { id: profile.sub, name: profile.name ?? profile.preferred_username ?? null, email: profile.email ?? null };
       },
-    },
-  ],
+};
+
+export const authOptions: NextAuthOptions = {
+  providers: [localSignIn() ? localProvider : oidcProvider],
   session: { strategy: 'jwt', maxAge: 8 * 60 * 60 },
   pages: { signIn: '/login' },
   callbacks: {
-    async jwt({ token, account, profile }) {
-      if (account && profile) {
+    async jwt({ token, user, account, profile }) {
+      if (account?.provider === 'local' && user) {
+        token.uid = user.id;
+      } else if (account && profile) {
         const login = await registerLogin(profile as Claims);
         token.uid = login.userId;
         token.idToken = account.id_token;

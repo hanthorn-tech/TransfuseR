@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Remove every demo row (is_demo = true) and the DEMO Keycloak test users.
+# Remove every demo row (is_demo = true), including the demo users and their sign-in accounts.
 # Safe to run when the demo data was only partly loaded, and safe to run twice.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -24,20 +24,4 @@ tables=$(grep -v '^\s*$' db/demo/purge_order.txt)
 grep -q PURGE_OK /tmp/transfuser-purge.$$ || { rm -f /tmp/transfuser-purge.$$; echo "Some demo rows were not removed."; exit 1; }
 rm -f /tmp/transfuser-purge.$$
 
-# Keycloak test users
-kc() { $DOCKER compose exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@" --config /tmp/kcadm.config; }
-if kc config credentials --server "http://localhost:8080${KEYCLOAK_PATH:-}" --realm master --user "$KEYCLOAK_ADMIN" --password "$KEYCLOAK_ADMIN_PASSWORD" >/dev/null 2>&1; then
-  ids=$(kc get users -r transfuser -q search='demo-*' -q max=500 --fields id,username --format csv --noquotes 2>/dev/null | awk -F, '$2 ~ /^demo-/ {print $1}')
-  n=0
-  for id in $ids; do kc delete "users/$id" -r transfuser >/dev/null 2>&1 && n=$((n + 1)); done
-  left=$(kc get users -r transfuser -q search='demo-*' -q max=500 --fields username --format csv --noquotes 2>/dev/null | grep -c '^demo-' || true)
-  echo "DEMO sign-in users removed: $n (left: $left)"
-  account_id=$(kc get clients -r transfuser -q clientId=account --fields id --format csv --noquotes 2>/dev/null | tr -d '\r' | head -1)
-  [ -n "$account_id" ] && { kc update "clients/$account_id" -r transfuser -s enabled=true >/dev/null 2>&1 || true; }
-  kc update realms/transfuser -s 'displayNameHtml=' >/dev/null 2>&1 || true      # the demo notice of the sign-in form
-  [ "$left" = "0" ] || { echo "Some DEMO sign-in users were not removed."; exit 1; }
-else
-  echo "Sign-in service not reachable: DEMO sign-in users were not removed. Start the stack and run this again."
-  exit 1
-fi
 echo "All demo data removed."

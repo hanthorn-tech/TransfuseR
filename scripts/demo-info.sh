@@ -10,7 +10,6 @@ TransfuseR demo is running
 --------------------------
   Web application   ${PUBLIC_WEB_URL:-http://${PUBLIC_HOST}:${WEB_PORT}}
   Dashboard         open it from the Reports page of the web application (${PUBLIC_DASHBOARD_URL:-http://${PUBLIC_HOST}:${SHINY_PORT}})
-  Sign-in service   ${PUBLIC_AUTH_URL:-http://${PUBLIC_HOST}:${KEYCLOAK_PORT}}  (Keycloak, development realm "transfuser")
 
 Test logins (all DEMO users have the same password)
   Password: ${DEMO_PASSWORD}

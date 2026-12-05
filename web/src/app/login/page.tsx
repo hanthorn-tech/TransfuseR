@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import DemoNotice from '@/components/DemoNotice';
 import SignIn from '@/components/SignIn';
+import { localSignIn } from '@/lib/auth';
 import { pool } from '@/lib/db';
 import { getCurrentUser } from '@/lib/session';
 
@@ -24,7 +25,7 @@ export default async function LoginPage() {
       <h1>TransfuseR</h1>
       <p className="muted">Prehospital blood transfusion program records and metrics.</p>
       {demo && <DemoNotice />}
-      <SignIn />
+      <SignIn local={localSignIn()} />
     </div>
   );
 }

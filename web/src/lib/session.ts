@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { redirect } from 'next/navigation';
-import { authOptions, oidcDiscovery, registerLogin } from './auth';
+import { authOptions, localSignIn, oidcDiscovery, registerLogin } from './auth';
 import { withUser } from './db';
 import type { CurrentUser } from './perms';
 
@@ -36,7 +36,7 @@ async function userFromBearer(header: string): Promise<CurrentUser | null> {
 /** The signed-in, active user with their grants, or null. Grants are read from the database on every request. */
 export async function getCurrentUser(request?: Request): Promise<CurrentUser | null> {
   const header = request?.headers.get('authorization');
-  if (header?.toLowerCase().startsWith('bearer ')) return userFromBearer(header);
+  if (!localSignIn() && header?.toLowerCase().startsWith('bearer ')) return userFromBearer(header);
   const session = await getServerSession(authOptions);
   const uid = (session as { uid?: string } | null)?.uid;
   return uid ? loadUser(uid) : null;

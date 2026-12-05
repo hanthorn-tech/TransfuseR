@@ -12,8 +12,8 @@ import {
   canManageUsers, isAdmin, type CurrentUser,
 } from './perms';
 import {
-  PASSWORD_RULES, idpAccounts, idpAdminUrl, idpCreate, idpDelete, idpExists, idpForcePasswordChange, idpManaged, idpTemporaryPassword, idpUpdate,
-  type IdpAccount, type Profile,
+  PASSWORD_RULES, idpAccounts, idpAdminUrl, idpCreate, idpForcePasswordChange, idpManaged, idpTemporaryPassword,
+  type IdpAccount,
 } from './idp';
 
 export type Option = { code: string; label: string; category: string | null; active: boolean; short?: string | null };
@@ -495,12 +495,9 @@ export async function listUsers(user: CurrentUser) {
   const admin = isAdmin(user);
   if (!canManageUsers(user)) throw forbidden('Only an Admin, an Agency Admin or a Hospital Admin can see users.');
   const managed = idpManaged();
-  let accounts: Map<string, IdpAccount> | null = null;
-  let warning: string | null = null;
-  if (managed) {
-    try { accounts = await idpAccounts(); } catch (err) { warning = err instanceof ApiError ? err.message : 'The sign-in service cannot be reached.'; }
-  }
   return withUser(user.id, async db => {
+    const accounts: Map<string, IdpAccount> | null = managed ? await idpAccounts(db) : null;
+    const warning: string | null = null;
     // Row-level security returns every user to an Admin, and to an Agency or Hospital Admin the users (and grants) in their scope.
     const users = (await db.query(`
       select id, username, first_name, last_name, display_name, email, phone, active, last_login_at, is_demo,
@@ -513,12 +510,12 @@ export async function listUsers(user: CurrentUser) {
     return {
       admin, managed, demo: user.isDemo === true, adminUrl: idpAdminUrl(), warning, passwordRules: managed && !user.isDemo ? PASSWORD_RULES : null,
       users: users.map(u => {
-        const account = accounts?.get(u.username.toLowerCase()) ?? null;
+        const account = accounts?.get(u.id) ?? null;
         return {
           ...u,
           name: fullName(u.first_name, u.last_name) ?? u.display_name ?? u.username,
           removable: admin && u.id !== user.id && (u.is_demo || !u.has_signed_in),
-          account: accounts ? { exists: !!account, enabled: account?.enabled ?? false, passwordChangeRequired: account?.passwordChangeRequired ?? false } : null,
+          account: accounts ? { exists: !!account, enabled: u.active, passwordChangeRequired: account?.passwordChangeRequired ?? false } : null,
           grants: grants.filter(g => g.user_id === u.id).map(g => ({ ...g, role_label: ROLE_LABELS[g.role] ?? g.role })),
         };
       }),
@@ -543,7 +540,7 @@ export async function createUser(user: CurrentUser, input: Row) {
   if (!/^[a-z0-9][a-z0-9._@-]{1,63}$/.test(username)) throw badRequest('Enter a username: 2 to 64 letters, numbers, dots, dashes or underscores.');
   const f = userFields(input);
   const managed = idpManaged();
-  if (managed && (!f.first_name || !f.last_name || !f.email)) throw badRequest('Enter the first name, the last name and the email.');
+  if (managed && (!f.first_name || !f.last_name)) throw badRequest('Enter the first name and the last name.');
   return withUser(user.id, async db => {
     if ((await db.query('select 1 from transfuser.app_user where lower(username) = $1', [username])).rows.length) {
       throw new ApiError(409, 'A user with this username already exists.');
@@ -552,11 +549,10 @@ export async function createUser(user: CurrentUser, input: Row) {
       'insert into transfuser.app_user (username, first_name, last_name, display_name, email, phone) values ($1, $2, $3, $4, $5, $6) returning id',
       [username, f.first_name, f.last_name, fullName(f.first_name, f.last_name) ?? text(input.display_name), f.email, f.phone])).rows[0].id as string;
     let temporaryPassword: string | null = null;
-    // A sign-in account that already exists (made at the provider) is left as it is.
-    if (managed && !(await idpExists(username))) {
+    if (managed) {
       // A demo account has no password tools: a user added there signs in with the shared demo password (DEMO_PASSWORD).
       if (user.isDemo && !process.env.DEMO_PASSWORD) throw badRequest('The demo password is not set.');
-      temporaryPassword = await idpCreate(username, { firstName: f.first_name, lastName: f.last_name, email: f.email }, user.isDemo ? process.env.DEMO_PASSWORD : undefined);
+      temporaryPassword = await idpCreate(db, id, user.isDemo ? process.env.DEMO_PASSWORD : undefined);
       await db.query('select transfuser.log_user_action($1, $2)', [id, 'sign_in_account_created']);
     }
     return { id, temporary_password: temporaryPassword };
@@ -575,14 +571,6 @@ export async function updateUser(user: CurrentUser, id: string, input: Row) {
     const active = typeof input.active === 'boolean' ? input.active : cur.active as boolean;
     await db.query('update transfuser.app_user set first_name = $2, last_name = $3, email = $4, phone = $5, active = $6, display_name = $7 where id = $1',
       [id, f.first_name, f.last_name, f.email, f.phone, active, fullName(f.first_name, f.last_name) ?? cur.display_name]);
-    if (idpManaged()) {
-      const change: Profile = {};
-      if (f.first_name !== cur.first_name) change.firstName = f.first_name;
-      if (f.last_name !== cur.last_name) change.lastName = f.last_name;
-      if (f.email !== cur.email) change.email = f.email;
-      if (active !== cur.active) change.enabled = active;
-      if (Object.keys(change).length) await idpUpdate(cur.username, change);
-    }
   });
 }
 
@@ -601,11 +589,11 @@ export async function userPassword(user: CurrentUser, id: string, action: string
     if (!row) throw notFound();
     if (!row.ok) throw forbidden('You can only do this for users of your own agency or hospital.');
     if (action === 'force') {
-      await idpForcePasswordChange(row.username);
+      await idpForcePasswordChange(db, id);
       await db.query('select transfuser.log_user_action($1, $2)', [id, 'force_password_change']);
       return { ok: true, temporary_password: null as string | null };
     }
-    const password = await idpTemporaryPassword(row.username);
+    const password = await idpTemporaryPassword(db, id);
     await db.query('select transfuser.log_user_action($1, $2)', [id, 'temporary_password']);
     return { ok: true, temporary_password: password as string | null };
   });
@@ -620,7 +608,6 @@ export async function deleteUser(user: CurrentUser, id: string) {
     if (!row) throw notFound();
     if (!row.is_demo && row.has_signed_in) throw new ApiError(409, 'A user who has signed in is never removed. Disable the account instead.');
     await db.query('delete from transfuser.app_user where id = $1', [id]);
-    if (idpManaged()) await idpDelete(row.username);
   });
 }
 

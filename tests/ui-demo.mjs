@@ -18,10 +18,9 @@ async function signIn(username, password = env.DEMO_PASSWORD) {
   const page = await context.newPage();
   page.on('pageerror', e => errors.push(`${username}: ${e.message}`));
   await page.goto(`${WEB}/login`);
-  await page.getByRole('button', { name: 'Sign in' }).click();
   await page.locator('#username').fill(username);
   await page.locator('#password').fill(password);
-  await page.locator('#kc-login').click();
+  await page.getByRole('button', { name: 'Sign in' }).click();
   if (password === env.DEMO_PASSWORD) await page.waitForURL(`${WEB}/`);
   return { context, page };
 }
@@ -525,8 +524,8 @@ let temporaryPassword = '';
   for (const [name, [w, h, touch]] of Object.entries(sizes)) {
     const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: name === 'phone' });
     const page = await context.newPage();
-    await page.goto(`${WEB}/login`); await page.getByRole('button', { name: 'Sign in' }).click();
-    await page.locator('#username').fill('demo-admin'); await page.locator('#password').fill(env.DEMO_PASSWORD); await page.locator('#kc-login').click(); await page.waitForURL(`${WEB}/`);
+    await page.goto(`${WEB}/login`);
+    await page.locator('#username').fill('demo-admin'); await page.locator('#password').fill(env.DEMO_PASSWORD); await page.getByRole('button', { name: 'Sign in' }).click(); await page.waitForURL(`${WEB}/`);
     const resp = await (await page.request.get(`${WEB}/api/responses`)).json();
     const wide = [];
     for (const p of ['/', '/responses', `/responses/${resp[0].id}`, '/followups/new', '/users', '/link', '/admin', '/reports']) {
