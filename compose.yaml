@@ -44,6 +44,8 @@ services:
 
   shiny:
     build: ./shiny
+    # The dashboard image exists for amd64 only; Apple silicon runs it emulated.
+    platform: linux/amd64
     command: ["Rscript", "-e", "shiny::runApp('/srv/transfuser/shiny', host = '0.0.0.0', port = 3838)"]
     environment:
       PGHOST: db
@@ -67,6 +69,7 @@ services:
   # it answers only the web application (IMPORT_TOKEN). Uploads are kept in a private volume until imported or cancelled.
   importer:
     build: ./shiny
+    platform: linux/amd64
     command: ["Rscript", "/srv/transfuser/r/import/service.R"]
     environment:
       PGHOST: db

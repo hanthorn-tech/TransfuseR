@@ -13,10 +13,12 @@ jobs:
   images:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - { name: transfuser-web, context: ./web }
-          - { name: transfuser-shiny, context: ./shiny }
+          - { name: transfuser-web, context: ./web, platforms: 'linux/amd64,linux/arm64' }
+          # The dashboard's base image (rocker/shiny-verse) exists for amd64 only. Docker Desktop on Apple silicon runs it emulated.
+          - { name: transfuser-shiny, context: ./shiny, platforms: 'linux/amd64' }
     steps:
       - uses: actions/checkout@v4
       - name: Check the tag against VERSION
@@ -43,7 +45,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
-          platforms: linux/amd64,linux/arm64
+          platforms: ${{ matrix.platforms }}
           push: ${{ github.event_name == 'push' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
