@@ -1,0 +1,62 @@
+# On every push to main and every pull request: type-check the web application, apply the migrations to a fresh
+# PostgreSQL, load the Henry County demo set and run the role tests (without the import service).
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  web-and-roles:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-owner
+          POSTGRES_DB: transfuser
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: ci-owner
+      PGDATABASE: transfuser
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - name: Install and type-check
+        working-directory: web
+        run: npm ci && npx tsc --noEmit
+      - name: Apply migrations and load the demo
+        run: |
+          for f in db/migrations/*.sql; do
+            echo "applying $f"
+            { echo 'begin;'; cat "$f"; echo 'commit;'; } | psql -v ON_ERROR_STOP=1 -q
+          done
+          psql -v ON_ERROR_STOP=1 -q -c "alter role transfuser_app login password 'ci-app'" -c "alter role transfuser_report login password 'ci-report'"
+          { echo 'begin;'; cat db/demo/demo_data_henry.sql; echo 'commit;'; } | psql -v ON_ERROR_STOP=1 -q
+          psql -v ON_ERROR_STOP=1 -q -At -c "select transfuser.local_set_demo_passwords('Demo-ci-1!')"
+      - name: Build and start the web application
+        working-directory: web
+        env:
+          DATABASE_URL: postgres://transfuser_app:ci-app@127.0.0.1:5432/transfuser
+          NEXTAUTH_URL: http://127.0.0.1:3100
+          NEXTAUTH_SECRET: ci-secret
+          DEMO_PASSWORD: Demo-ci-1!
+        run: |
+          npx next build
+          nohup npx next start -H 127.0.0.1 -p 3100 > ../next.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:3100/login && break; sleep 2; done
+      - name: Role tests
+        env:
+          NO_IMPORTER: '1'
+        run: |
+          printf 'PUBLIC_WEB_URL=http://127.0.0.1:3100\nDEMO_PASSWORD=Demo-ci-1!\n' > .env
+          node tests/api-roles.mjs
+      - name: Web log on failure
+        if: failure()
+        run: tail -n 80 next.log || true

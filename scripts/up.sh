@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ./scripts/init-env.sh
+# Free ports: any default port that another program uses is replaced by the next free one in .env.
+./scripts/ports.sh
 set -a; . ./.env; set +a
 DOCKER=${DOCKER:-docker}
 export DOCKER
