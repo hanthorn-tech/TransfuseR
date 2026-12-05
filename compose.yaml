@@ -16,12 +16,14 @@ services:
 
   web:
     build: ./web
-    # Host networking, so the application reaches the database on this machine's own port.
-    network_mode: host
+    # On the compose network like the other services, so it works the same with Docker Desktop on macOS and Windows (WSL 2)
+    # and with Docker Engine on Linux. The port people use is WEB_PORT on this computer.
+    ports:
+      - "${WEB_PORT}:3100"
     environment:
-      PORT: ${WEB_PORT}
+      PORT: "3100"
       HOSTNAME: 0.0.0.0
-      DATABASE_URL: postgres://transfuser_app:${APP_DB_PASSWORD}@127.0.0.1:${DB_PORT}/${POSTGRES_DB}
+      DATABASE_URL: postgres://transfuser_app:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB}
       # Empty: TransfuseR signs people in itself (username and password). Set OIDC_ISSUER, OIDC_CLIENT_ID and
       # OIDC_CLIENT_SECRET in .env to use an external OIDC provider such as Microsoft Entra ID instead.
       OIDC_ISSUER: ${OIDC_ISSUER:-}
@@ -35,10 +37,10 @@ services:
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       IDP_ADMIN_URL: ${IDP_ADMIN_URL:-}
       TRANSFUSER_BUILD: ${TRANSFUSER_BUILD:-development}
-      # The import service (below): reached on this machine only, with a shared secret.
-      IMPORT_URL: http://127.0.0.1:${IMPORT_PORT:-3840}
+      # The import service (below), reached on the compose network with a shared secret.
+      IMPORT_URL: http://importer:8090
       IMPORT_TOKEN: ${IMPORT_TOKEN}
-    depends_on: [db]
+    depends_on: [db, importer]
 
   shiny:
     build: ./shiny

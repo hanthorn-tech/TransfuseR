@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# TransfuseR launcher for Docker (Windows with WSL 2, macOS, Linux). Run it from this folder.
+#   ./transfuser up              start TransfuseR (creates .env, picks free ports, creates the first administrator)
+#   ./transfuser demo            start it and load the fictional demo data, with a login for every role
+#   ./transfuser status          show the addresses and the running services
+#   ./transfuser admin-password  give the administrator "admin" a new temporary password
+#   ./transfuser update          download newer images (Docker package only) and restart
+#   ./transfuser logs [service]  follow the logs
+#   ./transfuser demo-clean      remove all demo data
+#   ./transfuser down            stop TransfuseR (the data is kept)
+set -euo pipefail
+cd "$(dirname "$0")"
+# Plain docker when this user can reach the Docker daemon, sudo docker otherwise.
+if [ -z "${DOCKER:-}" ]; then
+  if docker info >/dev/null 2>&1; then DOCKER=docker; else DOCKER="sudo docker"; fi
+fi
+export DOCKER
+# The Docker package has no source tree: it runs the published images.
+if [ ! -f web/Dockerfile ]; then export COMPOSE_FILE=compose.yaml:compose.release.yaml; fi
+
+case "${1:-help}" in
+  up)             ./scripts/up.sh ;;
+  demo)           ./scripts/up.sh && ./db/demo/load.sh && ./scripts/demo-info.sh ;;
+  status)
+    if [ -f .env ]; then set -a; . ./.env; set +a; fi
+    echo "Web application:  ${PUBLIC_WEB_URL:-http://${PUBLIC_HOST:-localhost}:${WEB_PORT:-3100}}"
+    echo "Dashboard:        ${PUBLIC_DASHBOARD_URL:-http://${PUBLIC_HOST:-localhost}:${SHINY_PORT:-3939}} (open it from the Reports page)"
+    $DOCKER compose ps ;;
+  admin-password) ./scripts/create-admin.sh reset ;;
+  update)         if [ -f web/Dockerfile ]; then git pull --ff-only && ./scripts/deploy.sh; else $DOCKER compose pull && ./scripts/up.sh; fi ;;
+  logs)           shift; $DOCKER compose logs -f "$@" ;;
+  demo-clean)     ./db/demo/purge.sh ;;
+  down)           $DOCKER compose down ;;
+  version)        cat VERSION ;;
+  *)              sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac

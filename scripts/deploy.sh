@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DOCKER=${DOCKER:-docker}
-sed -i '/^TRANSFUSER_BUILD=/d' .env
+{ grep -v '^TRANSFUSER_BUILD=' .env > .env.tmp || true; } && mv .env.tmp .env && chmod 600 .env
 echo "TRANSFUSER_BUILD=\"$(cat VERSION)\"" >> .env
 $DOCKER compose up -d --build web shiny importer
 ./scripts/wait.sh

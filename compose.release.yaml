@@ -1,13 +1,13 @@
 # Run the published images instead of building them from source:
 #   docker compose -f compose.yaml -f compose.release.yaml up -d
-# Set TRANSFUSER_VERSION to a release (for example 0.1.0); the default is the latest release.
+# Set TRANSFUSER_VERSION to a release (for example 0.1.2); the default is the latest release. `./transfuser update` pulls newer images.
 services:
   web:
     image: ghcr.io/hanthorn-tech/transfuser-web:${TRANSFUSER_VERSION:-latest}
-    pull_policy: always
+    pull_policy: missing
   shiny:
     image: ghcr.io/hanthorn-tech/transfuser-shiny:${TRANSFUSER_VERSION:-latest}
-    pull_policy: always
+    pull_policy: missing
   importer:
     image: ghcr.io/hanthorn-tech/transfuser-shiny:${TRANSFUSER_VERSION:-latest}
-    pull_policy: always
+    pull_policy: missing

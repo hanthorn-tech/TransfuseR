@@ -25,15 +25,15 @@ put() {
   if grep -q "^$1=" .env; then sed -i.bak "s|^$1=.*|$1=$2|" .env && rm -f .env.bak; else echo "$1=$2" >> .env; fi
 }
 
-declare -A chosen=()
+chosen=' '   # ports handed out in this run (a plain string: macOS ships bash 3.2, which has no associative arrays)
 pick() { # variable, service, default, fixed (1 when a public URL pins the port)
   local var=$1 svc=$2 def=$3 fixed=${4:-0} cur
   cur=$(get "$var"); cur=${cur:-$def}
-  if ! in_use "$cur" || ours "$svc"; then chosen[$cur]=1; return 0; fi
-  if [ "$fixed" = 1 ]; then echo "port $cur ($var) is in use, and a public address is set that points at it: free the port or change the address" >&2; chosen[$cur]=1; return 0; fi
+  if ! in_use "$cur" || ours "$svc"; then chosen="$chosen$cur "; return 0; fi
+  if [ "$fixed" = 1 ]; then echo "port $cur ($var) is in use, and a public address is set that points at it: free the port or change the address" >&2; chosen="$chosen$cur "; return 0; fi
   local p=$cur
-  while in_use "$p" || [ -n "${chosen[$p]:-}" ]; do p=$((p + 1)); [ "$p" -lt 65000 ] || { echo "no free port found near $cur" >&2; exit 1; }; done
-  put "$var" "$p"; chosen[$p]=1
+  while in_use "$p" || [[ "$chosen" == *" $p "* ]]; do p=$((p + 1)); [ "$p" -lt 65000 ] || { echo "no free port found near $cur" >&2; exit 1; }; done
+  put "$var" "$p"; chosen="$chosen$p "
   echo "port $cur is in use: $var is now $p"
 }
 web_fixed=0; [ -z "$(get PUBLIC_WEB_URL)" ] || web_fixed=1
