@@ -1,6 +1,6 @@
 # Security and responsible use
 
-TransfuseR is built to hold patient care data. Version 0.1.1 is an **alpha** public preview. It is for evaluation with demonstration data only.
+TransfuseR is built to hold patient care data. Version 0.1.2 is an **alpha** public preview. It is for evaluation with demonstration data only.
 It has not been through an independent security review or a clinical validation. Do not enter real patient information into it.
 
 ## Before you put real patient data in it
@@ -8,10 +8,10 @@ It has not been through an independent security review or a clinical validation.
 - Run it only where your own privacy and security officers have approved it. The software helps, but it does not make you
   compliant: HIPAA and your organization's policies are yours to meet (access reviews, encryption at rest, backups, audit
   retention, incident response, business associate agreements).
-- Serve it over HTTPS only, and keep the sign-in service's administration paths (`/auth/admin`, `/auth/realms/master`) off the
-  internet. See "Behind a reverse proxy" in the README.
+- Serve it over HTTPS only. See "Behind a reverse proxy" in the README.
 - Use your organization's own OIDC provider (for example Microsoft Entra ID) where you can, and turn on its multi-factor
-  sign-in. The bundled Keycloak is meant for evaluation and small programs.
+  sign-in. The built-in local sign-in (username and password, with lockout) has no two-factor sign-in, so it is meant for
+  evaluation and small programs. It has had no independent security review.
 - Replace every secret in `.env`. `make demo` generates random ones; never reuse the demo password, and remove the demo
   data (`make demo-clean`) before real use.
 - The identifiers (MRN, chart number, PCR, incident and response numbers) are kept in a separate schema, reached only through

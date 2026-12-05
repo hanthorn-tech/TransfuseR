@@ -1,7 +1,21 @@
-# Build log
+# Changelog
 
-Builds are numbered `yyyymmdd.n`, where `n` counts the builds of that day. The current build is in `VERSION`
-and is shown in the footer of the web application and on the dashboard.
+TransfuseR uses semantic versions, MAJOR.MINOR.PATCH. 0.1.x is alpha, 0.2.x beta, 0.3.x release candidate, and 1.0.0 the
+first full release. The current version is in `VERSION` and is shown in the footer of the web application and on the
+dashboard. Local test builds may add a build number after the version (for example `0.1.2 20261205.1`); releases never do.
+Entries below 0.1.2 were numbered by build, `yyyymmdd.n`.
+
+## 0.1.2
+
+- **Local sign-in replaces the bundled Keycloak.** TransfuseR keeps the accounts itself: passwords are hashed in the database
+  (`db/migrations/070_local_signin.sql`), with the same rules as before (12 characters with upper case, lower case, a number and a
+  symbol, no reuse of the last 3, 360 days) and a lockout after 5 wrong passwords. The Users page creates accounts with temporary
+  passwords, requires password changes and issues new temporary passwords; people change their own password from the header.
+  An external OIDC provider still works when `OIDC_ISSUER` is set. There is no two-factor sign-in in local mode yet.
+- **Smaller stack.** The Keycloak container, its realm, its setup scripts and the sign-in port are gone.
+- **Two distributions.** Docker is the supported way to run TransfuseR. The Linux desktop and Windows stand-alone packages of
+  0.1.1 are withdrawn and removed from the repository. An RStudio Project package is planned.
+- **Versioning.** Releases use plain `MAJOR.MINOR.PATCH` versions; `docs/BUILDS.md` is now this file.
 
 ## 0.1.1 build 20261201.1
 

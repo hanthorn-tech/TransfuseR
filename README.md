@@ -1,6 +1,6 @@
 # TransfuseR
 
-> **ALPHA: early public preview.** TransfuseR 0.1.1 is an alpha release for evaluation with demonstration data only. **Do not enter real patient information.** It has not had an independent security review or clinical validation, and its interfaces and data model may change without notice. Read [SECURITY.md](SECURITY.md) first.
+> **ALPHA: early public preview.** TransfuseR 0.1.2 is an alpha release for evaluation with demonstration data only. **Do not enter real patient information.** It has not had an independent security review or clinical validation, and its interfaces and data model may change without notice. Read [SECURITY.md](SECURITY.md) first.
 
 TransfuseR records and reports prehospital blood transfusion (PHBT) programs. It tracks EMS responses where blood
 is given, the hospital outcome of each patient, and the program metrics defined by SEMSTAR.
@@ -9,9 +9,9 @@ is given, the hospital outcome of each patient, and the program metrics defined 
 assistants wrote the code under the author's direction. The metrics are those of the SEMSTAR project (Levy MJ, et al., 2026). See [AUTHORSHIP.md](AUTHORSHIP.md) for
 the credit to the SEMSTAR authors, the ethical AI use statement and the technologies and licenses used.
 
-Version 0.1.1 (build 20261201.1) is the first public alpha. It runs from Docker (see below), takes data by manual entry or by the importers in plain R (`docs/importing.md`), and
+Version 0.1.2 is a public alpha. It runs from Docker (see below), takes data by manual entry or by the importers in plain R (`docs/importing.md`), and
 is meant for evaluation and for programs that will review it with their own privacy and security officers before holding real patient data (see
-[SECURITY.md](SECURITY.md)). The current build is in `VERSION`; `docs/BUILDS.md` lists what each build changed.
+[SECURITY.md](SECURITY.md)). The current build is in `VERSION`; `CHANGELOG.md` lists what each version changed.
 
 ## What it does
 
@@ -53,7 +53,7 @@ is meant for evaluation and for programs that will review it with their own priv
 |---|---|
 | Web application | Next.js and React (TypeScript), in `web/` |
 | Database | PostgreSQL 16, schema generated from `model/*.csv` |
-| Sign-in | OIDC. Development uses Keycloak with the realm in `keycloak/` |
+| Sign-in | Local username and password (hashed in the database), or your own OIDC provider |
 | Analysis and reports | R, R Shiny (plotly, DT), R Markdown and TinyTeX for PDF, in `r/`, `shiny/` and `reports/` |
 
 ## Run the demo
@@ -64,7 +64,7 @@ You need Docker with Compose, `make`, `bash` and `curl`.
 make demo
 ```
 
-This starts PostgreSQL, Keycloak, the web application and the dashboard, builds the database, loads demo data and
+This starts PostgreSQL, the web application and the dashboard, builds the database, loads demo data and
 prints the URLs and the test logins (one for each role). The first run builds the web image and downloads the
 container images, so it takes several minutes.
 
@@ -81,10 +81,9 @@ make demo-clean
 Settings are in `.env`, which `make demo` creates from `.env.example` with random secrets. If your browser is on
 another machine, set `PUBLIC_HOST` in `.env` to this machine's name or address before the first start.
 
-Behind a reverse proxy (HTTPS, one host name), set `PUBLIC_WEB_URL`, `PUBLIC_AUTH_URL`, `PUBLIC_DASHBOARD_URL` and
-`KEYCLOAK_PATH` in `.env` as shown in `.env.example`, and run `make up` again. The proxy sends `/` to the web
-application, `/auth` to the sign-in service and `/dashboard/` (prefix removed, WebSocket allowed) to the dashboard.
-Do not publish the sign-in service's administration paths (`/auth/admin`, `/auth/realms/master`).
+Behind a reverse proxy (HTTPS, one host name), set `PUBLIC_WEB_URL` and `PUBLIC_DASHBOARD_URL` in `.env` as shown in
+`.env.example`, and run `make up` again. The proxy sends `/` to the web application and `/dashboard/` (prefix removed,
+WebSocket allowed) to the dashboard.
 
 ## Run it for real (no demo data)
 
@@ -98,27 +97,29 @@ Then add people on the Users page, set each agency's PHBT flag on the Admin page
 
 ## Run the published images
 
-Release tags (`v0.1.0`) publish the web and dashboard images to the GitHub Container Registry. To run them instead of
+Release tags (`v0.1.2`) publish the web and dashboard images to the GitHub Container Registry. To run them instead of
 building from source:
 
 ```
 docker compose -f compose.yaml -f compose.release.yaml up -d
 ```
 
-Set `TRANSFUSER_VERSION` (for example `0.1.0`) to pin a release.
+Set `TRANSFUSER_VERSION` (for example `0.1.2`) to pin a release.
 
 ## Users, sign-in and passwords
 
-People sign in through an OIDC provider. Two ways to run it:
+There are two ways to sign in:
 
-- **The bundled sign-in service (Keycloak).** The first start creates the administrator `admin` and prints a
-  temporary password once; the first sign-in asks for a new one. `make admin-password` gives `admin` a new temporary
-  password. The Users page of the web application then manages the accounts: it creates the sign-in account with a
-  temporary password, changes names and email, disables and enables, and removes accounts that were never used.
-  Passwords need at least 12 characters with an upper-case letter, a lower-case letter, a number and a symbol; the
-  last 3 passwords cannot be used again; a password lasts 360 days.
-- **Your own OIDC provider** (for example Microsoft Entra ID). Set `OIDC_ISSUER`, `OIDC_CLIENT_ID` and
-  `OIDC_CLIENT_SECRET` in `.env`, set `IDP_MANAGEMENT=none`, and set `BOOTSTRAP_ADMIN_USERNAME` to the username that
+- **Local accounts (the default).** TransfuseR keeps the accounts itself, with passwords hashed in the database. The
+  first start creates the administrator `admin` and prints a temporary password once; the first sign-in asks for a new
+  one. `make admin-password` gives `admin` a new temporary password. The Users page of the web application then manages the
+  accounts: it creates the account with a temporary password, changes names and email, disables and enables, requires a
+  password change, issues a new temporary password, and removes accounts that were never used. Passwords need at least
+  12 characters with an upper-case letter, a lower-case letter, a number and a symbol; the last 3 passwords cannot be
+  used again; a password lasts 360 days; five wrong passwords lock the account for 15 minutes. There is no two-factor
+  sign-in in local mode.
+- **Your own OIDC provider** (for example Microsoft Entra ID), which can also provide multi-factor sign-in. Set
+  `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in `.env`, and set `BOOTSTRAP_ADMIN_USERNAME` to the username that
   becomes the first Admin. Accounts and password rules then belong to that provider; the Users page keeps the
   contact details and the roles, and `IDP_ADMIN_URL` adds a link to the provider's user administration.
 
@@ -174,7 +175,6 @@ row-level security. See `docs/design.md`.
 | `r/` | R functions: intervals, SEMSTAR core metrics, clinical cohorts, the per-patient dashboard table, charts, with tests; ZIP code centroids in `r/data/` |
 | `shiny/` | The dashboard |
 | `reports/` | R Markdown reports: the stakeholder report (on screen and PDF) and the SEMSTAR core and expanded metrics report (PDF) |
-| `keycloak/` | Development realm |
 | `tests/` | API role tests, report tests, browser walk-through |
 | `docs/` | Design notes, data dictionary, element mapping, build log, build status |
 | `VERSION` | The current version and build |

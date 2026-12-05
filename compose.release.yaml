@@ -3,11 +3,11 @@
 # Set TRANSFUSER_VERSION to a release (for example 0.1.0); the default is the latest release.
 services:
   web:
-    image: ghcr.io/ghanthorn/transfuser-web:${TRANSFUSER_VERSION:-latest}
+    image: ghcr.io/hanthorn-tech/transfuser-web:${TRANSFUSER_VERSION:-latest}
     pull_policy: always
   shiny:
-    image: ghcr.io/ghanthorn/transfuser-shiny:${TRANSFUSER_VERSION:-latest}
+    image: ghcr.io/hanthorn-tech/transfuser-shiny:${TRANSFUSER_VERSION:-latest}
     pull_policy: always
   importer:
-    image: ghcr.io/ghanthorn/transfuser-shiny:${TRANSFUSER_VERSION:-latest}
+    image: ghcr.io/hanthorn-tech/transfuser-shiny:${TRANSFUSER_VERSION:-latest}
     pull_policy: always

@@ -1,6 +1,6 @@
 # Build status
 
-Current build: see `VERSION`. What each build changed: `docs/BUILDS.md`.
+Current build: see `VERSION`. What each version changed: `CHANGELOG.md`.
 
 Updated after every step of section 8 of the build brief.
 
