@@ -68,6 +68,8 @@ test_that("agency and month limits apply", {
 test_that("the table shows percentages and dashes", {
   tb <- measure_table(measure_totals(program_measures(mk())))
   expect_true("Expired or wasted" %in% names(tb))
+  # shiny/app.R renders this table with align = "lrrrrrrrrrrr": one letter per column. Change both together.
+  expect_equal(ncol(tb), nchar("lrrrrrrrrrrr"))
   expect_true(all(c("Blood stewardship", "% administered", "PHBT per call", "PHBT per 911 call", "PHBT per transport", "PHBT per patient contact") %in% names(tb)))
   expect_match(tb[["% administered"]][1], "%$")
 })

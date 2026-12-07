@@ -527,7 +527,7 @@ server <- function(input, output, session) {
       c(fmt_measure(t[[key]], key), if (key %in% c("stewardship", "pct_administered")) "of units received" else "patients per 1,000")
     }, source = measures)
   })
-  output$measure_table <- renderTable({ t <- measure_totals(measures()); validate(need(!is.null(t) && nrow(t) > 0, "No monthly program report in this selection.")); measure_table(t) }, striped = TRUE, align = "lrrrrrrrrrr")
+  output$measure_table <- renderTable({ t <- measure_totals(measures()); validate(need(!is.null(t) && nrow(t) > 0, "No monthly program report in this selection.")); measure_table(t) }, striped = TRUE, align = "lrrrrrrrrrrr")
 
   # ---------------------------------------------------------------- KPIs
   text_out <- function(id, make) { output[[id]] <- renderText(make(df_filtered())); outputOptions(output, id, suspendWhenHidden = FALSE) }
