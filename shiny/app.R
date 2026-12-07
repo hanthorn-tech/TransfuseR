@@ -287,7 +287,7 @@ ui <- function(request) {
       p(class = "text-muted px-1", "Program measures that are not SEMSTAR metrics. They use the monthly program reports (units received and returned, and the call, scene, transport and patient contact volumes) with the units and patients counted from the PCRs. A month that lacks a figure shows nothing for the measures that need it."),
       div(class = "launcher-grid",
       tagList(
-        launcher("Blood Stewardship", "(Administered + returned) / received.", "scale-balanced", chart("plot_m_stewardship"), "Units used or returned, as a share of the units received."),
+        launcher("Blood Stewardship", "1 - (expired + wasted) / received.", "scale-balanced", chart("plot_m_stewardship"), "The share of the units received that were not lost to expiry or waste."),
         launcher("% Administered", "Administered / received.", "syringe", chart("plot_m_pct_administered"), "The share of the units received that were given to patients.")),
       tagList(
         launcher("PHBT per Call", "Patients given blood per 1,000 EMS responses.", "truck-medical", chart("plot_m_per_call"), "Uses the total EMS responses of the monthly report."),

@@ -61,7 +61,8 @@ async function responseIdentifiers(db: Db, ids: string[]): Promise<Map<string, R
  * EMS responses the user can see: those of their agencies, and PCRs of other agencies that are linked to the same
  * patient. Linked PCRs of other agencies are read-only and never carry identifiers.
  */
-export async function listResponses(user: CurrentUser) {
+export async function listResponses(user: CurrentUser, filter: { agencyId?: string | null } = {}) {
+  const agencyId = filter.agencyId && UUID_PATTERN.test(filter.agencyId) ? filter.agencyId : null;
   return withUser(user.id, async db => {
     const rows = (await db.query(`
       select r.id, r.case_id, c.registry_number, r.agency_id, r.destination_facility_id, r.unit_notified_at, r.unit_call_sign, r.age, r.is_demo,
@@ -74,8 +75,9 @@ export async function listResponses(user: CurrentUser) {
       from transfuser.ems_response r
       join transfuser.patient_case c on c.id = r.case_id
       left join transfuser.facility f on f.id = r.destination_facility_id
+      where $1::uuid is null or r.agency_id = $1::uuid
       order by r.unit_notified_at desc
-      limit 500`)).rows;
+      limit 500`, [agencyId])).rows;
     // Identifiers only for records where the user is Admin or Data Entry. Each read is logged by the database.
     const phi = await responseIdentifiers(db, rows.filter(r => canWriteAgency(user, r.agency_id)).map(r => r.id));
     return rows.map(r => {
@@ -84,6 +86,17 @@ export async function listResponses(user: CurrentUser) {
         pcr_number: id?.pcr_number ?? null, incident_number: id?.incident_number ?? null };
     });
   });
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The agencies that have EMS responses the user can see, with how many, for the agency filter of the list. */
+export async function listResponseAgencies(user: CurrentUser): Promise<{ id: string; name: string; responses: number }[]> {
+  return withUser(user.id, async db => (await db.query(`
+    select r.agency_id as id, transfuser.agency_name(r.agency_id) as name, count(*)::int as responses
+    from transfuser.ems_response r
+    group by r.agency_id
+    order by 2, 1`)).rows as { id: string; name: string; responses: number }[]);
 }
 
 /** The PCRs that share a patient case, as far as the user can see them. */

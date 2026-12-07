@@ -16,6 +16,13 @@ Entries below 0.1.2 were numbered by build, `yyyymmdd.n`.
 - **Two distributions.** Docker is the supported way to run TransfuseR. The Linux desktop and Windows stand-alone packages of
   0.1.1 are withdrawn and removed from the repository. An RStudio Project package is planned.
 - **Versioning.** Releases use plain `MAJOR.MINOR.PATCH` versions; `docs/BUILDS.md` is now this file.
+- **Agency filter on the EMS responses list.** A menu above the list shows only the PCRs of one agency, with the number of
+  PCRs of each agency the user can see; "Show all" returns to the full list. The filter runs in the database, so the 500-row
+  limit and the logging of identifier views cover only the rows shown.
+- **Blood stewardship corrected.** Stewardship is now 1 - (expired + wasted) / received: the share of the units received that
+  were not lost. The old formula, (administered + returned) / received, counted units still on hand at the end of a month, or
+  given or returned in a later month, as losses, so a program with no expired or wasted units showed less than 100%. The
+  program measures table of the stakeholder report adds an "Expired or wasted" column.
 
 ## 0.1.1 build 20261201.1
 

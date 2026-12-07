@@ -1,22 +1,23 @@
 # Program measures that are not SEMSTAR metrics. They join the monthly program reports (received, returned and volumes
 # entered by the agency) with the units and patients counted from the PCRs.
 #
-#   Blood stewardship  = (administered + returned) / received
+#   Blood stewardship  = 1 - (expired + wasted) / received
 #   % administered     = administered / received
 #   PHBT per call      = patients given blood / EMS responses            (total_responses)
 #   PHBT per 911 call  = patients given blood / EMS scene responses      (scene_responses)
 #   PHBT per transport = patients given blood / EMS patient transports   (transport_volume)
 #   PHBT per contact   = patients given blood / EMS patient contacts     (patient_contact_volume)
 #
-# "Administered" is every blood product unit given (counted from the PCRs). "Received" and "returned" are the units of all
-# products on the monthly inventory. A PHBT is a patient who was given blood before reaching the hospital. A month that
+# "Administered" is every blood product unit given (counted from the PCRs). "Received", "returned", "expired" and "wasted" are
+# the units of all products on the monthly inventory. Stewardship counts only the units lost (expired or wasted): a unit still
+# on hand at the end of a month, or given or returned in a later month, is not a loss. A PHBT is a patient who was given blood before reaching the hospital. A month that
 # lacks the figures a measure needs shows nothing for that measure; it is never counted as zero.
 
 PROGRAM_MEASURES <- c(
   stewardship = "Blood stewardship", pct_administered = "% administered", per_call = "PHBT per call", per_911 = "PHBT per 911 call",
   per_transport = "PHBT per transport", per_contact = "PHBT per patient contact")
 MEASURE_NOTES <- c(
-  stewardship = "(Administered + returned) / received. Units that were used or came back unspoiled, as a share of the units received.",
+  stewardship = "1 - (expired + wasted) / received. The share of the units received that were not lost to expiry or waste.",
   pct_administered = "Administered / received. The share of the units received that were given to patients.",
   per_call = "Patients given blood per 1,000 EMS responses (all calls).",
   per_911 = "Patients given blood per 1,000 EMS scene responses (911 calls).",
@@ -27,16 +28,18 @@ MEASURE_NOTES <- c(
 #' agencies (NULL for all) and `from`/`to` are dates that limit the months.
 program_measures <- function(d, agency_ids = NULL, from = NULL, to = NULL) {
   m <- d$monthly
-  empty <- function() data.frame(agency = character(), month = as.Date(character()), received = numeric(), returned = numeric(), administered = numeric(),
+  empty <- function() data.frame(agency = character(), month = as.Date(character()), received = numeric(), returned = numeric(), lost = numeric(), administered = numeric(),
                                  patients = numeric(), calls = numeric(), scene = numeric(), transports = numeric(), contacts = numeric(), stringsAsFactors = FALSE)
   if (is.null(m)) m <- data.frame(id = character(), agency_id = character(), agency_name = character(), report_year = integer(), report_month = integer())
   m$month <- as.Date(sprintf("%d-%02d-01", m$report_year, m$report_month))
   inv <- d$inventory
   if (!is.null(inv) && nrow(inv)) {
-    got <- stats::aggregate(cbind(units_received, units_returned) ~ monthly_id, data = transform(inv, units_received = ifelse(is.na(units_received), 0, units_received),
-             units_returned = ifelse(is.na(units_returned), 0, units_returned)), FUN = sum)
+    z <- function(v) if (is.null(v)) 0 else ifelse(is.na(v), 0, v)
+    inv <- data.frame(monthly_id = inv$monthly_id, units_received = z(inv$units_received), units_returned = z(inv$units_returned),
+                      units_lost = z(inv$units_expired) + z(inv$units_wasted))
+    got <- stats::aggregate(cbind(units_received, units_returned, units_lost) ~ monthly_id, data = inv, FUN = sum)
     m <- merge(m, got, by.x = "id", by.y = "monthly_id", all.x = TRUE)
-  } else { m$units_received <- NA_real_; m$units_returned <- NA_real_ }
+  } else { m$units_received <- NA_real_; m$units_returned <- NA_real_; m$units_lost <- NA_real_ }
 
   # administered units and patients, counted from the PCRs by the agency that gave the blood, in the agency's local month
   r <- d$responses; t <- d$transfusions
@@ -55,11 +58,11 @@ program_measures <- function(d, agency_ids = NULL, from = NULL, to = NULL) {
   if (!nrow(months)) return(empty())
   names_of <- unique(rbind(data.frame(agency_id = m$agency_id, agency = m$agency_name), data.frame(agency_id = pcr$agency_id, agency = pcr$agency)))
   out <- merge(months, names_of[!duplicated(names_of$agency_id), ], by = "agency_id")
-  out <- merge(out, m[, c("agency_id", "month", "units_received", "units_returned", "scene_responses", "total_responses", "transport_volume", "patient_contact_volume")],
+  out <- merge(out, m[, c("agency_id", "month", "units_received", "units_returned", "units_lost", "scene_responses", "total_responses", "transport_volume", "patient_contact_volume")],
                by = c("agency_id", "month"), all.x = TRUE)
   out <- merge(out, pcr[, c("agency_id", "month", "administered", "patients")], by = c("agency_id", "month"), all.x = TRUE)
   out$administered[is.na(out$administered)] <- 0; out$patients[is.na(out$patients)] <- 0
-  names(out)[names(out) == "units_received"] <- "received"; names(out)[names(out) == "units_returned"] <- "returned"
+  names(out)[names(out) == "units_received"] <- "received"; names(out)[names(out) == "units_returned"] <- "returned"; names(out)[names(out) == "units_lost"] <- "lost"
   names(out)[names(out) == "total_responses"] <- "calls"; names(out)[names(out) == "scene_responses"] <- "scene"
   names(out)[names(out) == "transport_volume"] <- "transports"; names(out)[names(out) == "patient_contact_volume"] <- "contacts"
   if (!is.null(agency_ids)) out <- out[out$agency_id %in% agency_ids, , drop = FALSE]
@@ -75,8 +78,7 @@ ratio <- function(n, d) ifelse(is.na(d) | d <= 0, NA_real_, n / d)
 
 #' Add the six measures to rows of counts. Rates per 1,000; stewardship and % administered as fractions.
 measure_values <- function(x) {
-  x$stewardship <- ratio(x$administered + ifelse(is.na(x$returned), 0, x$returned), ifelse(is.na(x$received), NA, x$received))
-  x$stewardship[is.na(x$received)] <- NA
+  x$stewardship <- 1 - ratio(ifelse(is.na(x$lost), 0, x$lost), x$received)
   x$pct_administered <- ratio(x$administered, x$received)
   x$per_call <- 1000 * ratio(x$patients, x$calls)
   x$per_911 <- 1000 * ratio(x$patients, x$scene)
@@ -93,8 +95,8 @@ measure_totals <- function(x) {
     has <- function(col) !is.na(df[[col]])
     rate <- function(col) { k <- has(col) & df[[col]] > 0; if (any(k)) 1000 * sum(df$patients[k]) / sum(df[[col]][k]) else NA_real_ }
     k <- has("received") & df$received > 0
-    data.frame(agency = label, months = nrow(df), received = sum(df$received, na.rm = TRUE), returned = sum(df$returned, na.rm = TRUE), administered = sum(df$administered), patients = sum(df$patients),
-      stewardship = if (any(k)) (sum(df$administered[k]) + sum(df$returned[k], na.rm = TRUE)) / sum(df$received[k]) else NA_real_,
+    data.frame(agency = label, months = nrow(df), received = sum(df$received, na.rm = TRUE), returned = sum(df$returned, na.rm = TRUE), lost = sum(df$lost, na.rm = TRUE), administered = sum(df$administered), patients = sum(df$patients),
+      stewardship = if (any(k)) 1 - sum(df$lost[k], na.rm = TRUE) / sum(df$received[k]) else NA_real_,
       pct_administered = if (any(k)) sum(df$administered[k]) / sum(df$received[k]) else NA_real_,
       per_call = rate("calls"), per_911 = rate("scene"), per_transport = rate("transports"), per_contact = rate("contacts"), stringsAsFactors = FALSE)
   }
@@ -110,7 +112,7 @@ fmt_measure <- function(v, kind) {
 #' The measures as a printable table (percentages and per-1,000 rates as text, "—" where a figure is missing).
 measure_table <- function(totals) {
   if (is.null(totals) || !nrow(totals)) return(data.frame())
-  out <- data.frame(Agency = totals$agency, Received = totals$received, Returned = totals$returned, Administered = totals$administered, `Patients given blood` = totals$patients, check.names = FALSE, stringsAsFactors = FALSE)
+  out <- data.frame(Agency = totals$agency, Received = totals$received, Returned = totals$returned, `Expired or wasted` = totals$lost, Administered = totals$administered, `Patients given blood` = totals$patients, check.names = FALSE, stringsAsFactors = FALSE)
   for (k in names(PROGRAM_MEASURES)) out[[PROGRAM_MEASURES[[k]]]] <- fmt_measure(totals[[k]], k)
   out
 }
