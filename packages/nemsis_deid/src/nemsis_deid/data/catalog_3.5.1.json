@@ -1,0 +1,4717 @@
+[
+ {
+  "number": "dAgency.01",
+  "name": "EMS Agency Unique State ID",
+  "xsd_type": "EMSAgencyStateID",
+  "kind": "text",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "dAgency.02",
+  "name": "EMS Agency Number",
+  "xsd_type": "EMSAgencyNumber",
+  "kind": "text",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "dAgency.04",
+  "name": "EMS Agency State",
+  "xsd_type": "ANSIStateCode",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eAirway.01",
+  "name": "Indications for Invasive Airway",
+  "xsd_type": "AirwayIndications",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eAirway.02",
+  "name": "Date/Time Airway Device Placement Confirmation",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eAirway.03",
+  "name": "Airway Device Being Confirmed",
+  "xsd_type": "DeviceBeingConfirmed",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eAirway.04",
+  "name": "Airway Device Placement Confirmed Method",
+  "xsd_type": "DeviceConfirmedMethods",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eAirway.05",
+  "name": "Tube Depth",
+  "xsd_type": "TubeDepth",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eAirway.06",
+  "name": "Type of Individual Confirming Airway Device Placement",
+  "xsd_type": "IndividualDetails",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eAirway.07",
+  "name": "Crew Member ID",
+  "xsd_type": "CrewMemberID",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eAirway.08",
+  "name": "Airway Complications Encountered",
+  "xsd_type": "ComplicationsEncountered",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eAirway.09",
+  "name": "Suspected Reasons for Failed Airway Management",
+  "xsd_type": "ReasonsForFailure",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eAirway.10",
+  "name": "Date/Time Decision to Manage the Patient with an Invasive Airway",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eAirway.11",
+  "name": "Date/Time Invasive Airway Placement Attempts Abandoned",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eArrest.01",
+  "name": "Cardiac Arrest",
+  "xsd_type": "CardiacArrest",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.02",
+  "name": "Cardiac Arrest Etiology",
+  "xsd_type": "CardiacArrestEtiology",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.03",
+  "name": "Resuscitation Attempted By EMS",
+  "xsd_type": "ResuscitationAttempted",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.04",
+  "name": "Arrest Witnessed By",
+  "xsd_type": "ArrestWitnessedBy",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.07",
+  "name": "AED Use Prior to EMS Arrival",
+  "xsd_type": "AEDUse",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.09",
+  "name": "Type of CPR Provided",
+  "xsd_type": "CPRType",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.10",
+  "name": "Therapeutic Hypothermia by EMS",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eArrest.11",
+  "name": "First Monitored Arrest Rhythm of the Patient",
+  "xsd_type": "FirstMonitoredRhythm",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.12",
+  "name": "Any Return of Spontaneous Circulation",
+  "xsd_type": "ReturnOfSpontaneousCirculation",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.13",
+  "name": "Neurological Outcome at Hospital Discharge",
+  "xsd_type": "NeurologicalOutcomeAtDischarge",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eArrest.14",
+  "name": "Date/Time of Cardiac Arrest",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.15",
+  "name": "Date/Time Resuscitation Discontinued",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eArrest.16",
+  "name": "Reason CPR/Resuscitation Discontinued",
+  "xsd_type": "ReasonCPRDiscontinued",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.17",
+  "name": "Cardiac Rhythm on Arrival at Destination",
+  "xsd_type": "CardiacRhythm",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.18",
+  "name": "End of EMS Cardiac Arrest Event",
+  "xsd_type": "CardiacArrestOutcome",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.19",
+  "name": "Date/Time of Initial CPR",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eArrest.20",
+  "name": "Who First Initiated CPR",
+  "xsd_type": "WhoFirstInitiatedCPR",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.21",
+  "name": "Who First Applied the AED",
+  "xsd_type": "WhoFirstAppliedAED",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eArrest.22",
+  "name": "Who First Defibrillated the Patient",
+  "xsd_type": "WhoFirstDefibrillated",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eCrew.01",
+  "name": "Crew Member ID",
+  "xsd_type": "CrewMemberID",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eCrew.02",
+  "name": "Crew Member Level",
+  "xsd_type": "MemberLevel",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eCrew.03",
+  "name": "Crew Member Response Role",
+  "xsd_type": "CrewMemberRoles",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eCustomConfiguration.01",
+  "name": "Custom Data Element Title",
+  "xsd_type": "CustomTitle",
+  "kind": "text",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eCustomConfiguration.02",
+  "name": "Custom Definition",
+  "xsd_type": "CustomDefinition",
+  "kind": "text",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eCustomConfiguration.03",
+  "name": "Custom Data Type",
+  "xsd_type": "CustomDataType",
+  "kind": "enum",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eCustomConfiguration.04",
+  "name": "Custom Data Element Recurrence",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eCustomConfiguration.05",
+  "name": "Custom Data Element Usage",
+  "xsd_type": "ElementUsage",
+  "kind": "enum",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eCustomConfiguration.06",
+  "name": "Custom Data Element Potential Values",
+  "xsd_type": "CustomValue",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eCustomConfiguration.07",
+  "name": "Custom Data Element Potential NOT Values (NV)",
+  "xsd_type": "NV",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eCustomConfiguration.08",
+  "name": "Custom Data Element Potential Pertinent Negative Values (PN)",
+  "xsd_type": "PN",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eCustomConfiguration.09",
+  "name": "Custom Data Element Grouping ID",
+  "xsd_type": "CorrelationID",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eCustomResults.01",
+  "name": "Custom Data Element Result",
+  "xsd_type": "CustomResults",
+  "kind": "text",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eCustomResults.02",
+  "name": "Custom Element ID Referenced",
+  "xsd_type": "CorrelationID",
+  "kind": "text",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eCustomResults.03",
+  "name": "CorrelationID of PatientCareReport Element or Group",
+  "xsd_type": "CorrelationID",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDevice.01",
+  "name": "Medical Device Serial Number",
+  "xsd_type": "DeviceSerialNumber",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDevice.02",
+  "name": "Date/Time of Event (per Medical Device)",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDevice.03",
+  "name": "Medical Device Event Type",
+  "xsd_type": "MedicalDeviceEventType",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDevice.04",
+  "name": "Medical Device Waveform Graphic Type",
+  "xsd_type": "GraphicType",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDevice.05",
+  "name": "Medical Device Waveform Graphic",
+  "xsd_type": "WaveformGraphic",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDevice.06",
+  "name": "Medical Device Mode (Manual, AED, Pacing, CO2, O2, etc)",
+  "xsd_type": "AEDPacingOrCO2Mode",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDevice.07",
+  "name": "Medical Device ECG Lead",
+  "xsd_type": "ECGLead",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDevice.08",
+  "name": "Medical Device ECG Interpretation",
+  "xsd_type": "ECGInterpretation",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDevice.09",
+  "name": "Type of Shock",
+  "xsd_type": "TypeOfShock",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDevice.10",
+  "name": "Shock or Pacing Energy",
+  "xsd_type": "ShockOrPacingEnergy",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDevice.11",
+  "name": "Total Number of Shocks Delivered",
+  "xsd_type": "TotalNumberOfShocks",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDevice.12",
+  "name": "Pacing Rate",
+  "xsd_type": "PacingRate",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDispatch.01",
+  "name": "Dispatch Reason",
+  "xsd_type": "DispatchReason",
+  "kind": "enum",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eDispatch.02",
+  "name": "EMD Performed",
+  "xsd_type": "EMDPerformed",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDispatch.03",
+  "name": "EMD Determinant Code",
+  "xsd_type": "EMDDeterminantCode",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDispatch.04",
+  "name": "Dispatch Center Name or ID",
+  "xsd_type": "ComputerAidedDispatchCADNameorID",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDispatch.05",
+  "name": "Dispatch Priority (Patient Acuity)",
+  "xsd_type": "DispatchPriority",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDispatch.06",
+  "name": "Unit Dispatched CAD Record ID",
+  "xsd_type": "UnitDispatchedCADRecordID",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDisposition.01",
+  "name": "Destination/Transferred To, Name",
+  "xsd_type": "DestinationTransferredToName",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eDisposition.02",
+  "name": "Destination/Transferred To, Code",
+  "xsd_type": "DestinationTransferredToCode",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eDisposition.03",
+  "name": "Destination Street Address",
+  "xsd_type": "StreetAddress",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDisposition.04",
+  "name": "Destination City",
+  "xsd_type": "CityGnisCode",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDisposition.05",
+  "name": "Destination State",
+  "xsd_type": "ANSIStateCode",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.06",
+  "name": "Destination County",
+  "xsd_type": "ANSICountyCode",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.07",
+  "name": "Destination ZIP Code",
+  "xsd_type": "ZIP",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.08",
+  "name": "Destination Country",
+  "xsd_type": "ANSICountryCode",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDisposition.09",
+  "name": "Destination GPS Location",
+  "xsd_type": "GPSLocation",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDisposition.10",
+  "name": "Destination Location US National Grid Coordinates",
+  "xsd_type": "USNG",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDisposition.11",
+  "name": "Number of Patients Transported in this EMS Unit",
+  "xsd_type": "NumberOfPatients",
+  "kind": "number",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eDisposition.13",
+  "name": "How Patient Was Moved to Ambulance",
+  "xsd_type": "HowPatientWasMovedToFromAmbulance",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDisposition.14",
+  "name": "Position of Patient During Transport",
+  "xsd_type": "PositionOfPatientDuringTransport",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDisposition.15",
+  "name": "How Patient Was Moved From Ambulance",
+  "xsd_type": "HowPatientWasMovedToFromAmbulance",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDisposition.16",
+  "name": "EMS Transport Method",
+  "xsd_type": "EMSTransportMethod",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.17",
+  "name": "Transport Mode from Scene",
+  "xsd_type": "TransportModeFromScene",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.18",
+  "name": "Additional Transport Mode Descriptors",
+  "xsd_type": "AdditionalTransportModeDescriptors",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.19",
+  "name": "Acuity Upon EMS Release of Patient",
+  "xsd_type": "AcuityUponEMSReleaseOfPatient",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.20",
+  "name": "Reason for Choosing Destination",
+  "xsd_type": "ReasonForChoosingDestination",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.21",
+  "name": "Type of Destination",
+  "xsd_type": "TypeOfDestination",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.22",
+  "name": "Hospital In-Patient Destination",
+  "xsd_type": "HospitalInPatientDestination",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.23",
+  "name": "Hospital Capability",
+  "xsd_type": "HospitalDesignation",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.24",
+  "name": "Destination Team Pre-Arrival Alert or Activation",
+  "xsd_type": "DestinationPrearrivalActivation",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.25",
+  "name": "Date/Time of Destination Prearrival Alert or Activation",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.26",
+  "name": "Disposition Instructions Provided",
+  "xsd_type": "DispositionInstruction",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDisposition.27",
+  "name": "Unit Disposition",
+  "xsd_type": "UnitDisposition",
+  "kind": "enum",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eDisposition.28",
+  "name": "Patient Evaluation/Care",
+  "xsd_type": "PatientEvaluationCare",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.29",
+  "name": "Crew Disposition",
+  "xsd_type": "CrewDisposition",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.30",
+  "name": "Transport Disposition",
+  "xsd_type": "TransportDisposition",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eDisposition.31",
+  "name": "Reason for Refusal/Release",
+  "xsd_type": "ReasonForRefusalRelease",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eDisposition.32",
+  "name": "Level of Care Provided per Protocol",
+  "xsd_type": "LevelofCareProvidedperProtocol",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eExam.01",
+  "name": "Estimated Body Weight in Kilograms",
+  "xsd_type": "EstimatedBodyWeight",
+  "kind": "number",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eExam.02",
+  "name": "Length Based Tape Measure",
+  "xsd_type": "BroselowLutenColor",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eExam.03",
+  "name": "Date/Time of Assessment",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.04",
+  "name": "Skin Assessment",
+  "xsd_type": "SkinAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.05",
+  "name": "Head Assessment",
+  "xsd_type": "HeadAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.06",
+  "name": "Face Assessment",
+  "xsd_type": "FaceAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.07",
+  "name": "Neck Assessment",
+  "xsd_type": "NeckAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.09",
+  "name": "Heart Assessment",
+  "xsd_type": "HeartAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.10",
+  "name": "Abdominal Assessment Finding Location",
+  "xsd_type": "AbdominalExamFindingLocation",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.11",
+  "name": "Abdomen Assessment",
+  "xsd_type": "AbdomenAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.12",
+  "name": "Pelvis/Genitourinary Assessment",
+  "xsd_type": "GUAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.13",
+  "name": "Back and Spine Assessment Finding Location",
+  "xsd_type": "BackAndSpineAssessmentLocation",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.14",
+  "name": "Back and Spine Assessment",
+  "xsd_type": "BackAndSpineAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.15",
+  "name": "Extremity Assessment Finding Location",
+  "xsd_type": "ExtremityAssessmentLocation",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.16",
+  "name": "Extremities Assessment",
+  "xsd_type": "ExtremitiesAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.17",
+  "name": "Eye Assessment Finding Location",
+  "xsd_type": "EyesAssessmentLocation",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.18",
+  "name": "Eye Assessment",
+  "xsd_type": "EyesAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.19",
+  "name": "Mental Status Assessment",
+  "xsd_type": "MentalStatusAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.20",
+  "name": "Neurological Assessment",
+  "xsd_type": "NeurologicalAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.21",
+  "name": "Stroke/CVA Symptoms Resolved",
+  "xsd_type": "StrokeCVASymptomsResolved",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eExam.22",
+  "name": "Lung Assessment Finding Location",
+  "xsd_type": "LungAssessmentLocation",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.23",
+  "name": "Lung Assessment",
+  "xsd_type": "LungAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.24",
+  "name": "Chest Assessment Finding Location",
+  "xsd_type": "ChestAssessmentLocation",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eExam.25",
+  "name": "Chest Assessment",
+  "xsd_type": "ChestAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.01",
+  "name": "Barriers to Patient Care",
+  "xsd_type": "BarriersToPatientCare",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eHistory.02",
+  "name": "Last Name of Patient's Practitioner",
+  "xsd_type": "PersonLastName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.03",
+  "name": "First Name of Patient's Practitioner",
+  "xsd_type": "PersonFirstName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.04",
+  "name": "Middle Name/Initial of Patient's Practitioner",
+  "xsd_type": "PersonMiddleName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.05",
+  "name": "Advance Directives",
+  "xsd_type": "AdvanceDirectives",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eHistory.06",
+  "name": "Medication Allergies",
+  "xsd_type": "MedicationAllergies",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eHistory.07",
+  "name": "Environmental/Food Allergies",
+  "xsd_type": "snomed",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.08",
+  "name": "Medical/Surgical History",
+  "xsd_type": "icd10MedSurge",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eHistory.09",
+  "name": "Medical History Obtained From",
+  "xsd_type": "MedicalHistoryObtainedFrom",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.10",
+  "name": "The Patient's Type of Immunization",
+  "xsd_type": "ImmunizationType",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.11",
+  "name": "Immunization Year",
+  "xsd_type": "Year",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.12",
+  "name": "Current Medications",
+  "xsd_type": "Medication",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eHistory.13",
+  "name": "Current Medication Dose",
+  "xsd_type": "CurrentMedicationDose",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.14",
+  "name": "Current Medication Dosage Unit",
+  "xsd_type": "CurrentMedicationDosageUnit",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.15",
+  "name": "Current Medication Administration Route",
+  "xsd_type": "CurrentMedicationAdministrationRoute",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.16",
+  "name": "Presence of Emergency Information Form",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.17",
+  "name": "Alcohol/Drug Use Indicators",
+  "xsd_type": "AlcoholDrugUseIndicators",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eHistory.18",
+  "name": "Pregnancy",
+  "xsd_type": "Pregnancy",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.19",
+  "name": "Last Oral Intake",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eHistory.20",
+  "name": "Current Medication Frequency",
+  "xsd_type": "CurrentMedicationFrequency",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.01",
+  "name": "Cause of Injury",
+  "xsd_type": "icd10CodeInjury",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eInjury.02",
+  "name": "Mechanism of Injury",
+  "xsd_type": "MechanismOfInjury",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eInjury.03",
+  "name": "Trauma Triage Criteria (High Risk for Serious Injury)",
+  "xsd_type": "TraumaTriageCriteriaSteps1and2",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eInjury.04",
+  "name": "Trauma Triage Criteria (Moderate Risk for Serious Injury)",
+  "xsd_type": "TraumaTriageCriteriaSteps3and4",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eInjury.05",
+  "name": "Main Area of the Vehicle Impacted by the Collision",
+  "xsd_type": "AreaOfVehicleImpact",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.06",
+  "name": "Location of Patient in Vehicle",
+  "xsd_type": "SeatRowLocation",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.07",
+  "name": "Use of Occupant Safety Equipment",
+  "xsd_type": "UseOfOccupantSafetyEquipment",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eInjury.08",
+  "name": "Airbag Deployment",
+  "xsd_type": "AirbagDeployment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.09",
+  "name": "Height of Fall (feet)",
+  "xsd_type": "HeightOfFall",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.10",
+  "name": "OSHA Personal Protective Equipment Used",
+  "xsd_type": "EquipmentUsed",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.11",
+  "name": "ACN System/Company Providing ACN Data",
+  "xsd_type": "Company",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.12",
+  "name": "ACN Incident ID",
+  "xsd_type": "IncidentID",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.13",
+  "name": "ACN Call Back Phone Number",
+  "xsd_type": "PhoneNumber",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.14",
+  "name": "Date/Time of ACN Incident",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.15",
+  "name": "ACN Incident Location",
+  "xsd_type": "GPSLocation",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.16",
+  "name": "ACN Incident Vehicle Body Type",
+  "xsd_type": "BodyType",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.17",
+  "name": "ACN Incident Vehicle Manufacturer",
+  "xsd_type": "Manufacturer",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.18",
+  "name": "ACN Incident Vehicle Make",
+  "xsd_type": "Make",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.19",
+  "name": "ACN Incident Vehicle Model",
+  "xsd_type": "Model",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.20",
+  "name": "ACN Incident Vehicle Model Year",
+  "xsd_type": "Year",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.21",
+  "name": "ACN Incident Multiple Impacts",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.22",
+  "name": "ACN Incident Delta Velocity",
+  "xsd_type": "DeltaVelocity",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.23",
+  "name": "ACN High Probability of Injury",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.24",
+  "name": "ACN Incident PDOF",
+  "xsd_type": "PDOF",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.25",
+  "name": "ACN Incident Rollover",
+  "xsd_type": "ACNYesNoType",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.26",
+  "name": "ACN Vehicle Seat Location",
+  "xsd_type": "SeatLocation",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.27",
+  "name": "Seat Occupied",
+  "xsd_type": "ACNYesNoType",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.28",
+  "name": "ACN Incident Seatbelt Use",
+  "xsd_type": "ACNYesNoType",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eInjury.29",
+  "name": "ACN Incident Airbag Deployed",
+  "xsd_type": "ACNYesNoType",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eLabs.01",
+  "name": "Date/Time of Laboratory or Imaging Result",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eLabs.02",
+  "name": "Study/Result Prior to this Unit's EMS Care",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eLabs.03",
+  "name": "Laboratory Result Type",
+  "xsd_type": "LaboratoryResultType",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eLabs.04",
+  "name": "Laboratory Result",
+  "xsd_type": "LaboratoryResult",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eLabs.05",
+  "name": "Imaging Study Type",
+  "xsd_type": "ImagingStudyType",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eLabs.06",
+  "name": "Imaging Study Results",
+  "xsd_type": "ImagingStudyResults",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eLabs.07",
+  "name": "Imaging Study File or Waveform Graphic Type",
+  "xsd_type": "GraphicType",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eLabs.08",
+  "name": "Imaging Study File or Waveform Graphic",
+  "xsd_type": "WaveformGraphic",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eMedications.01",
+  "name": "Date/Time Medication Administered",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eMedications.02",
+  "name": "Medication Administered Prior to this Unit's EMS Care",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eMedications.03",
+  "name": "Medication Administered",
+  "xsd_type": "Medication",
+  "kind": "text",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eMedications.04",
+  "name": "Medication Administered Route",
+  "xsd_type": "CurrentMedicationAdministrationRoute",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eMedications.05",
+  "name": "Medication Dosage",
+  "xsd_type": "MedicationDosage",
+  "kind": "number",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eMedications.06",
+  "name": "Medication Dosage Units",
+  "xsd_type": "MedicationDosageUnits",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eMedications.07",
+  "name": "Response to Medication",
+  "xsd_type": "Response",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eMedications.08",
+  "name": "Medication Complication",
+  "xsd_type": "MedicationComplication",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eMedications.09",
+  "name": "Medication Crew (Healthcare Professionals) ID",
+  "xsd_type": "CrewMemberID",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eMedications.10",
+  "name": "Role/Type of Person Administering Medication",
+  "xsd_type": "EMSCaregiverLevel",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eMedications.11",
+  "name": "Medication Authorization",
+  "xsd_type": "TxAuthorization",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eMedications.12",
+  "name": "Medication Authorizing Physician",
+  "xsd_type": "PersonName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eMedications.13",
+  "name": "Medication Administered by Another Unit",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eNarrative.01",
+  "name": "Patient Care Report Narrative",
+  "xsd_type": "PCRNarrative",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eOther.01",
+  "name": "Review Requested",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.02",
+  "name": "Potential System of Care/Specialty/Registry Patient",
+  "xsd_type": "PotentialRegistryCandidate",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.03",
+  "name": "Personal Protective Equipment Used",
+  "xsd_type": "PersonalProtectiveEquipmentUsed",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.04",
+  "name": "EMS Professional (Crew Member) ID",
+  "xsd_type": "CrewMemberID",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.05",
+  "name": "Suspected EMS Work Related Exposure, Injury, or Death",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eOther.06",
+  "name": "The Type of Work-Related Injury, Death or Suspected Exposure",
+  "xsd_type": "TypeOfInjuryDeathOrSuspectedExposure",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eOther.07",
+  "name": "Natural, Suspected, Intentional, or Unintentional Disaster",
+  "xsd_type": "SuspectedIntentionalOrUnintentionalDisaster",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.08",
+  "name": "Crew Member Completing this Report",
+  "xsd_type": "CrewMemberID",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eOther.09",
+  "name": "External Electronic Document Type",
+  "xsd_type": "ExternalElectronicDocuments",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.10",
+  "name": "File Attachment Type",
+  "xsd_type": "GraphicType",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.11",
+  "name": "File Attachment Image",
+  "xsd_type": "FileImage",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.12",
+  "name": "Type of Person Signing",
+  "xsd_type": "SignatureType",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.13",
+  "name": "Signature Reason",
+  "xsd_type": "SignatureReason",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.14",
+  "name": "Type Of Patient Representative",
+  "xsd_type": "RelationshipSignature",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.15",
+  "name": "Signature Status",
+  "xsd_type": "SignatureStatus",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.16",
+  "name": "Signature File Name",
+  "xsd_type": "FileName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.17",
+  "name": "Signature File Type",
+  "xsd_type": "GraphicType",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.18",
+  "name": "Signature Graphic",
+  "xsd_type": "Graphic",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.19",
+  "name": "Date/Time of Signature",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.20",
+  "name": "Signature Last Name",
+  "xsd_type": "PersonLastName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.21",
+  "name": "Signature First Name",
+  "xsd_type": "PersonFirstName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOther.22",
+  "name": "File Attachment Name",
+  "xsd_type": "FileName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOutcome.01",
+  "name": "Emergency Department Disposition",
+  "xsd_type": "EmergencyDepartmentDisposition",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eOutcome.02",
+  "name": "Hospital Disposition",
+  "xsd_type": "HospitalDisposition",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eOutcome.03",
+  "name": "External Report ID/Number Type",
+  "xsd_type": "ExternalReportIDType",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOutcome.04",
+  "name": "External Report ID/Number",
+  "xsd_type": "ExternalReportID",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOutcome.05",
+  "name": "Other Report Registry Type",
+  "xsd_type": "OtherReportRegistryType",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eOutcome.09",
+  "name": "Emergency Department Procedures",
+  "xsd_type": "icd10CodeOutcomeProcedures",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eOutcome.10",
+  "name": "Emergency Department Diagnosis",
+  "xsd_type": "icd10Code",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eOutcome.11",
+  "name": "Date/Time of Hospital Admission",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eOutcome.12",
+  "name": "Hospital Procedures",
+  "xsd_type": "icd10CodeOutcomeProcedures",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eOutcome.13",
+  "name": "Hospital Diagnosis",
+  "xsd_type": "icd10Code",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eOutcome.16",
+  "name": "Date/Time of Hospital Discharge",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eOutcome.18",
+  "name": "Date/Time of Emergency Department Admission",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eOutcome.19",
+  "name": "Date/Time Emergency Department Procedure Performed",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eOutcome.20",
+  "name": "Date/Time Hospital Procedure Performed",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eOutcome.21",
+  "name": "Injury Severity Score",
+  "xsd_type": "InjurySeverityScore",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.01",
+  "name": "EMS Patient ID",
+  "xsd_type": "PatientID",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.02",
+  "name": "Last Name",
+  "xsd_type": "PersonLastName",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "ePatient.03",
+  "name": "First Name",
+  "xsd_type": "PersonFirstName",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "ePatient.04",
+  "name": "Middle Initial/Name",
+  "xsd_type": "PersonMiddleName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.05",
+  "name": "Patient's Home Address",
+  "xsd_type": "StreetAddress",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.06",
+  "name": "Patient's Home City",
+  "xsd_type": "CityGnisCode",
+  "kind": "number",
+  "nillable": true,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.07",
+  "name": "Patient's Home County",
+  "xsd_type": "ANSICountyCode",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "ePatient.08",
+  "name": "Patient's Home State",
+  "xsd_type": "ANSIStateCode",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "ePatient.09",
+  "name": "Patient's Home ZIP Code",
+  "xsd_type": "ZIP",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "ePatient.10",
+  "name": "Patient's Country of Residence",
+  "xsd_type": "ANSICountryCode",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.11",
+  "name": "Patient Home Census Tract",
+  "xsd_type": "CensusTracts",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.12",
+  "name": "Social Security Number",
+  "xsd_type": "SocialSecurityNumber",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.13",
+  "name": "Gender (DEPRECATED)",
+  "xsd_type": "Gender",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "ePatient.14",
+  "name": "Race",
+  "xsd_type": "Race",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "ePatient.15",
+  "name": "Age",
+  "xsd_type": "Age",
+  "kind": "number",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "ePatient.16",
+  "name": "Age Units",
+  "xsd_type": "AgeUnits",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "ePatient.17",
+  "name": "Date of Birth",
+  "xsd_type": "DateOfBirth",
+  "kind": "date",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "ePatient.18",
+  "name": "Patient's Phone Number",
+  "xsd_type": "PhoneNumber",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.19",
+  "name": "Patient's Email Address",
+  "xsd_type": "EmailAddress",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.20",
+  "name": "State Issuing Driver's License",
+  "xsd_type": "ANSIStateCode",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.21",
+  "name": "Driver's License Number",
+  "xsd_type": "DriversLicenseNumber",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.22",
+  "name": "Alternate Home Residence",
+  "xsd_type": "AlternateHomeResidence",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "ePatient.23",
+  "name": "Name Suffix",
+  "xsd_type": "PersonNameSuffix",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.24",
+  "name": "Patient's Preferred Language(s)",
+  "xsd_type": "PatientPreferredLanguage",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePatient.25",
+  "name": "Sex",
+  "xsd_type": "Sex",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "ePayment.01",
+  "name": "Primary Method of Payment",
+  "xsd_type": "PrimaryMethodOfPayment",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "ePayment.02",
+  "name": "Physician Certification Statement",
+  "xsd_type": "YesNoUnkValues",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.03",
+  "name": "Date Physician Certification Statement Signed",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.04",
+  "name": "Reason for Physician Certification Statement",
+  "xsd_type": "Reason",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.05",
+  "name": "Healthcare Provider Type Signing Physician Certification Statement",
+  "xsd_type": "HealthcareProviderType",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.06",
+  "name": "Last Name of Individual Signing Physician Certification Statement",
+  "xsd_type": "PersonLastName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.07",
+  "name": "First Name of Individual Signing Physician Certification Statement",
+  "xsd_type": "PersonFirstName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.08",
+  "name": "Patient Resides in Service Area",
+  "xsd_type": "ResidencyStatusOfThePatient",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.09",
+  "name": "Insurance Company ID",
+  "xsd_type": "InsuranceCompanyID",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.10",
+  "name": "Insurance Company Name",
+  "xsd_type": "InsuranceCompanyName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.11",
+  "name": "Insurance Company Billing Priority",
+  "xsd_type": "InsuranceCompanyBillingPriority",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.12",
+  "name": "Insurance Company Address",
+  "xsd_type": "StreetAddress",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.13",
+  "name": "Insurance Company City",
+  "xsd_type": "CityGnisCodePayment",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.14",
+  "name": "Insurance Company State",
+  "xsd_type": "ANSIStateCode",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.15",
+  "name": "Insurance Company ZIP Code",
+  "xsd_type": "ZIP",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.16",
+  "name": "Insurance Company Country",
+  "xsd_type": "ANSICountryCode",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.17",
+  "name": "Insurance Group ID",
+  "xsd_type": "InsuranceGroupID",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.18",
+  "name": "Insurance Policy ID Number",
+  "xsd_type": "InsurancePolicyIDNumber",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.19",
+  "name": "Last Name of the Insured",
+  "xsd_type": "PersonLastName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.20",
+  "name": "First Name of the Insured",
+  "xsd_type": "PersonFirstName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.21",
+  "name": "Middle Initial/Name of the Insured",
+  "xsd_type": "PersonMiddleName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.22",
+  "name": "Relationship to the Insured",
+  "xsd_type": "RelationshipToInsured",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.23",
+  "name": "Closest Relative/Guardian Last Name",
+  "xsd_type": "PersonLastName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.24",
+  "name": "Closest Relative/ Guardian First Name",
+  "xsd_type": "PersonFirstName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.25",
+  "name": "Closest Relative/ Guardian Middle Initial/Name",
+  "xsd_type": "PersonMiddleName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.26",
+  "name": "Closest Relative/ Guardian Street Address",
+  "xsd_type": "StreetAddress",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.27",
+  "name": "Closest Relative/ Guardian City",
+  "xsd_type": "CityGnisCodePayment",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.28",
+  "name": "Closest Relative/ Guardian State",
+  "xsd_type": "ANSIStateCode",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.29",
+  "name": "Closest Relative/ Guardian ZIP Code",
+  "xsd_type": "ZIP",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.30",
+  "name": "Closest Relative/ Guardian Country",
+  "xsd_type": "ANSICountryCode",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.31",
+  "name": "Closest Relative/ Guardian Phone Number",
+  "xsd_type": "PhoneNumber",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.32",
+  "name": "Closest Relative/ Guardian Relationship",
+  "xsd_type": "ClosestRelativeGuardianRelationship",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.33",
+  "name": "Patient's Employer",
+  "xsd_type": "EmployerName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.34",
+  "name": "Patient's Employer's Address",
+  "xsd_type": "StreetAddress",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.35",
+  "name": "Patient's Employer's City",
+  "xsd_type": "CityGnisCodePayment",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.36",
+  "name": "Patient's Employer's State",
+  "xsd_type": "ANSIStateCode",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.37",
+  "name": "Patient's Employer's ZIP Code",
+  "xsd_type": "ZIP",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.38",
+  "name": "Patient's Employer's Country",
+  "xsd_type": "ANSICountryCode",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.39",
+  "name": "Patient's Employer's Primary Phone Number",
+  "xsd_type": "PhoneNumber",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.40",
+  "name": "Response Urgency",
+  "xsd_type": "ResponseUrgency",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.41",
+  "name": "Patient Transport Assessment",
+  "xsd_type": "TransportAssessment",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.42",
+  "name": "Specialty Care Transport Care Provider",
+  "xsd_type": "TransportCareProvider",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.44",
+  "name": "Ambulance Transport Reason Code",
+  "xsd_type": "AmbulanceReasonCode",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.45",
+  "name": "Round Trip Purpose Description",
+  "xsd_type": "TripPurposeDesciption",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.46",
+  "name": "Stretcher Purpose Description",
+  "xsd_type": "StretcherPurposeDesciption",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.47",
+  "name": "Ambulance Conditions Indicator",
+  "xsd_type": "AmbulanceConditionsIndicator",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.48",
+  "name": "Mileage to Closest Hospital Facility",
+  "xsd_type": "Mileage",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.49",
+  "name": "ALS Assessment Performed and Warranted",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.50",
+  "name": "CMS Service Level",
+  "xsd_type": "CMSServiceLevel",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "ePayment.51",
+  "name": "EMS Condition Code",
+  "xsd_type": "icd10Code",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.52",
+  "name": "CMS Transportation Indicator",
+  "xsd_type": "CMSTransportationIndicator",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.53",
+  "name": "Transport Authorization Code",
+  "xsd_type": "AuthorizationCode",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.54",
+  "name": "Prior Authorization Code Payer",
+  "xsd_type": "PersonName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.55",
+  "name": "Supply Item Used Name",
+  "xsd_type": "SupplyUsed",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.56",
+  "name": "Number of Supply Item(s) Used",
+  "xsd_type": "SupplyCount",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.57",
+  "name": "Payer Type",
+  "xsd_type": "PayerType",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.58",
+  "name": "Insurance Group Name",
+  "xsd_type": "InsuranceGroupName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.59",
+  "name": "Insurance Company Phone Number",
+  "xsd_type": "PhoneNumber",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "ePayment.60",
+  "name": "Date of Birth of the Insured",
+  "xsd_type": "DateOfBirth",
+  "kind": "date",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eProcedures.01",
+  "name": "Date/Time Procedure Performed",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eProcedures.02",
+  "name": "Procedure Performed Prior to this Unit's EMS Care",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eProcedures.03",
+  "name": "Procedure",
+  "xsd_type": "snomed",
+  "kind": "number",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eProcedures.04",
+  "name": "Size of Procedure Equipment",
+  "xsd_type": "SizeOfProcedureEquipment",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eProcedures.05",
+  "name": "Number of Procedure Attempts",
+  "xsd_type": "NumberOfProcedureAttempts",
+  "kind": "number",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eProcedures.06",
+  "name": "Procedure Successful",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eProcedures.07",
+  "name": "Procedure Complication",
+  "xsd_type": "ProcedureComplication",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eProcedures.08",
+  "name": "Response to Procedure",
+  "xsd_type": "Response",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eProcedures.09",
+  "name": "Procedure Crew Members ID",
+  "xsd_type": "CrewMemberID",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eProcedures.10",
+  "name": "Role/Type of Person Performing the Procedure",
+  "xsd_type": "EMSCaregiverLevel",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eProcedures.11",
+  "name": "Procedure Authorization",
+  "xsd_type": "TxAuthorization",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eProcedures.12",
+  "name": "Procedure Authorizing Physician",
+  "xsd_type": "PersonName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eProcedures.13",
+  "name": "Vascular Access Location",
+  "xsd_type": "VascularAccessLocation",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eProcedures.14",
+  "name": "Airway Placement Technique",
+  "xsd_type": "AirwayPlacementTechnique",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eProcedures.15",
+  "name": "Procedure Performed by Another Unit",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eProtocols.01",
+  "name": "Protocols Used",
+  "xsd_type": "ProtocolsUsed",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eProtocols.02",
+  "name": "Protocol Age Category",
+  "xsd_type": "ProtocolAgeCategory",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eRecord.01",
+  "name": "Patient Care Report Number",
+  "xsd_type": "PatientCareReportNumber",
+  "kind": "text",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eRecord.02",
+  "name": "Software Creator",
+  "xsd_type": "SoftwareCreator",
+  "kind": "text",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eRecord.03",
+  "name": "Software Name",
+  "xsd_type": "SoftwareName",
+  "kind": "text",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eRecord.04",
+  "name": "Software Version",
+  "xsd_type": "SoftwareVersion",
+  "kind": "text",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.01",
+  "name": "EMS Agency Number",
+  "xsd_type": "EMSAgencyNumber",
+  "kind": "text",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.02",
+  "name": "EMS Agency Name",
+  "xsd_type": "EMSAgencyName",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eResponse.03",
+  "name": "Incident Number",
+  "xsd_type": "EMSIncidentNumber",
+  "kind": "text",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eResponse.04",
+  "name": "EMS Response Number",
+  "xsd_type": "EMSResponseNumber",
+  "kind": "text",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eResponse.05",
+  "name": "Type of Service Requested",
+  "xsd_type": "EMSServiceCat",
+  "kind": "enum",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.06",
+  "name": "Standby Purpose",
+  "xsd_type": "EMSStandByReason",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.07",
+  "name": "Unit Transport and Equipment Capability",
+  "xsd_type": "UnitTransportEquipmentCapability",
+  "kind": "enum",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.08",
+  "name": "Type of Dispatch Delay",
+  "xsd_type": "EMSDispatchDelayReason",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eResponse.09",
+  "name": "Type of Response Delay",
+  "xsd_type": "EMSUnitDelayReason",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eResponse.10",
+  "name": "Type of Scene Delay",
+  "xsd_type": "EMSSceneUnitDelayReason",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eResponse.11",
+  "name": "Type of Transport Delay",
+  "xsd_type": "EMSTransportUnitDelayReason",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eResponse.12",
+  "name": "Type of Turn-Around Delay",
+  "xsd_type": "EMSTurnaroundUnitDelayReason",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eResponse.13",
+  "name": "EMS Vehicle (Unit) Number",
+  "xsd_type": "EMSVehicleNumber",
+  "kind": "text",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.14",
+  "name": "EMS Unit Call Sign",
+  "xsd_type": "EMSUnitCallSign",
+  "kind": "text",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.16",
+  "name": "Vehicle Dispatch Location",
+  "xsd_type": "VehicleDispatchLocation",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.17",
+  "name": "Vehicle Dispatch GPS Location",
+  "xsd_type": "GPSLocation",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.18",
+  "name": "Vehicle Dispatch Location US National Grid Coordinates",
+  "xsd_type": "USNG",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.19",
+  "name": "Beginning Odometer Reading of Responding Vehicle",
+  "xsd_type": "EMSMileageOdometer",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.20",
+  "name": "On-Scene Odometer Reading of Responding Vehicle",
+  "xsd_type": "EMSMileageOdometer",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.21",
+  "name": "Patient Destination Odometer Reading of Responding Vehicle",
+  "xsd_type": "EMSMileageOdometer",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.22",
+  "name": "Ending Odometer Reading of Responding Vehicle",
+  "xsd_type": "EMSMileageOdometer",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.23",
+  "name": "Response Mode to Scene",
+  "xsd_type": "EMSResponseMode",
+  "kind": "enum",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eResponse.24",
+  "name": "Additional Response Mode Descriptors",
+  "xsd_type": "EMSAdditionalResponseMode",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eScene.01",
+  "name": "First EMS Unit on Scene",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eScene.02",
+  "name": "Other EMS or Public Safety Agencies at Scene",
+  "xsd_type": "OtherEMSAgenciesAtScene",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eScene.03",
+  "name": "Other EMS or Public Safety Agency ID Number",
+  "xsd_type": "EMSAgencyID",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eScene.04",
+  "name": "Type of Other Service at Scene",
+  "xsd_type": "OtherServicesAtScene",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eScene.05",
+  "name": "Date/Time Initial Responder Arrived on Scene",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eScene.06",
+  "name": "Number of Patients at Scene",
+  "xsd_type": "NumberOfPatientsAtScene",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eScene.07",
+  "name": "Mass Casualty Incident",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eScene.08",
+  "name": "Triage Classification for MCI Patient",
+  "xsd_type": "TriageClassification",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eScene.09",
+  "name": "Incident Location Type",
+  "xsd_type": "IncidentLocationType",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eScene.10",
+  "name": "Incident Facility Code",
+  "xsd_type": "IncidentFacilityCode",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eScene.11",
+  "name": "Scene GPS Location",
+  "xsd_type": "GPSLocation",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eScene.12",
+  "name": "Scene US National Grid Coordinates",
+  "xsd_type": "USNG",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eScene.13",
+  "name": "Incident Facility or Location Name",
+  "xsd_type": "IncidentFacilityName",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eScene.14",
+  "name": "Mile Post or Major Roadway",
+  "xsd_type": "MilePostOrMajorRoadway",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eScene.15",
+  "name": "Incident Street Address",
+  "xsd_type": "StreetAddress",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eScene.16",
+  "name": "Incident Apartment, Suite, or Room",
+  "xsd_type": "SceneApartment",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eScene.17",
+  "name": "Incident City",
+  "xsd_type": "CityGnisCode",
+  "kind": "number",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eScene.18",
+  "name": "Incident State",
+  "xsd_type": "ANSIStateCode",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eScene.19",
+  "name": "Incident ZIP Code",
+  "xsd_type": "ZIP",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eScene.20",
+  "name": "Scene Cross Street or Directions",
+  "xsd_type": "SceneCrossStreet",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eScene.21",
+  "name": "Incident County",
+  "xsd_type": "ANSICountyCode",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eScene.22",
+  "name": "Incident Country",
+  "xsd_type": "ANSICountryCode",
+  "kind": "text",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eScene.23",
+  "name": "Incident Census Tract",
+  "xsd_type": "CensusTracts",
+  "kind": "pattern",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eScene.24",
+  "name": "First Other EMS or Public Safety Agency at Scene to Provide Patient Care",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eScene.25",
+  "name": "Transferred Patient/Care To/From Agency",
+  "xsd_type": "TransferOfPatientCare",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eSituation.01",
+  "name": "Date/Time of Symptom Onset",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eSituation.02",
+  "name": "Possible Injury",
+  "xsd_type": "YesNoUnkValues",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eSituation.03",
+  "name": "Complaint Type",
+  "xsd_type": "ComplaintType",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eSituation.04",
+  "name": "Complaint",
+  "xsd_type": "Complaint",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eSituation.05",
+  "name": "Duration of Complaint",
+  "xsd_type": "DurationComplaint",
+  "kind": "number",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eSituation.06",
+  "name": "Time Units of Duration of Complaint",
+  "xsd_type": "TimeUnitsOfChiefComplaint",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eSituation.07",
+  "name": "Chief Complaint Anatomic Location",
+  "xsd_type": "ComplaintAnatomicLocation",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eSituation.08",
+  "name": "Chief Complaint Organ System",
+  "xsd_type": "ComplaintOrganSystem",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eSituation.09",
+  "name": "Primary Symptom",
+  "xsd_type": "AssociatedSymptoms",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eSituation.10",
+  "name": "Other Associated Symptoms",
+  "xsd_type": "AssociatedSymptoms",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eSituation.11",
+  "name": "Provider's Primary Impression",
+  "xsd_type": "ProvidersImpression",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eSituation.12",
+  "name": "Provider's Secondary Impressions",
+  "xsd_type": "ProvidersImpression",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eSituation.13",
+  "name": "Initial Patient Acuity",
+  "xsd_type": "InitialPatientAcuity",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eSituation.14",
+  "name": "Work-Related Illness/Injury",
+  "xsd_type": "YesNoUnkValues",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eSituation.15",
+  "name": "Patient's Occupational Industry",
+  "xsd_type": "OccupationIndustry",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eSituation.16",
+  "name": "Patient's Occupation",
+  "xsd_type": "PatientsOccupation",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eSituation.17",
+  "name": "Patient Activity",
+  "xsd_type": "icd10Activity",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eSituation.18",
+  "name": "Date/Time Last Known Well",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eSituation.19",
+  "name": "Justification for Transfer or Encounter",
+  "xsd_type": "JustificationforTransferorEncounter",
+  "kind": "text",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eSituation.20",
+  "name": "Reason for Interfacility Transfer/Medical Transport",
+  "xsd_type": "ReasonforInterfacilityTransfer",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eTimes.01",
+  "name": "PSAP Call Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eTimes.02",
+  "name": "Dispatch Notified Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eTimes.03",
+  "name": "Unit Notified by Dispatch Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eTimes.04",
+  "name": "Dispatch Acknowledged Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eTimes.05",
+  "name": "Unit En Route Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eTimes.06",
+  "name": "Unit Arrived on Scene Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eTimes.07",
+  "name": "Arrived at Patient Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eTimes.08",
+  "name": "Transfer of EMS Patient Care Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eTimes.09",
+  "name": "Unit Left Scene Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eTimes.10",
+  "name": "Arrival at Destination Landing Area Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eTimes.11",
+  "name": "Patient Arrived at Destination Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eTimes.12",
+  "name": "Destination Patient Transfer of Care Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eTimes.13",
+  "name": "Unit Back in Service Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": false,
+  "not_values": []
+ },
+ {
+  "number": "eTimes.14",
+  "name": "Unit Canceled Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eTimes.15",
+  "name": "Unit Back at Home Location Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eTimes.16",
+  "name": "EMS Call Completed Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eTimes.17",
+  "name": "Unit Arrived at Staging Area Date/Time",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eVitals.01",
+  "name": "Date/Time Vital Signs Taken",
+  "xsd_type": "DateTimeType",
+  "kind": "datetime",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.02",
+  "name": "Obtained Prior to this Unit's EMS Care",
+  "xsd_type": "YesNoValues",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.03",
+  "name": "Cardiac Rhythm / Electrocardiography (ECG)",
+  "xsd_type": "CardiacRhythm",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.04",
+  "name": "ECG Type",
+  "xsd_type": "ECGType",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.05",
+  "name": "Method of ECG Interpretation",
+  "xsd_type": "ECGMethod",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.06",
+  "name": "SBP (Systolic Blood Pressure)",
+  "xsd_type": "SBP",
+  "kind": "number",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.07",
+  "name": "DBP (Diastolic Blood Pressure)",
+  "xsd_type": "DBP",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eVitals.08",
+  "name": "Method of Blood Pressure Measurement",
+  "xsd_type": "BloodPressureMethod",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eVitals.09",
+  "name": "Mean Arterial Pressure",
+  "xsd_type": "MAP",
+  "kind": "number",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eVitals.10",
+  "name": "Heart Rate",
+  "xsd_type": "HeartRate",
+  "kind": "number",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.11",
+  "name": "Method of Heart Rate Measurement",
+  "xsd_type": "MethodMeasureHeartRate",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eVitals.12",
+  "name": "Pulse Oximetry",
+  "xsd_type": "PulseOximetry",
+  "kind": "number",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.13",
+  "name": "Pulse Rhythm",
+  "xsd_type": "PulseRhythm",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eVitals.14",
+  "name": "Respiratory Rate",
+  "xsd_type": "RespiratoryRate",
+  "kind": "number",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.15",
+  "name": "Respiratory Effort",
+  "xsd_type": "RespiratoryEffort",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eVitals.16",
+  "name": "End Tidal Carbon Dioxide (ETCO2)",
+  "xsd_type": "CO2",
+  "kind": "number",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.17",
+  "name": "Carbon Monoxide (CO)",
+  "xsd_type": "CarbonMonoxideLevel",
+  "kind": "number",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eVitals.18",
+  "name": "Blood Glucose Level",
+  "xsd_type": "BloodGlucoseLevel",
+  "kind": "pattern",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.19",
+  "name": "Glasgow Coma Score-Eye",
+  "xsd_type": "GlasgowComaScoreEyes",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.20",
+  "name": "Glasgow Coma Score-Verbal",
+  "xsd_type": "GlasgowComaScoreVerbal",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.21",
+  "name": "Glasgow Coma Score-Motor",
+  "xsd_type": "GlasgowComaScoreMotor",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.22",
+  "name": "Glasgow Coma Score-Qualifier",
+  "xsd_type": "GCSScoreQualifier",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.23",
+  "name": "Total Glasgow Coma Score",
+  "xsd_type": "TotalGCS",
+  "kind": "number",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eVitals.24",
+  "name": "Temperature",
+  "xsd_type": "BodyTemperature",
+  "kind": "number",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eVitals.25",
+  "name": "Temperature Method",
+  "xsd_type": "MethodBodyTemp",
+  "kind": "enum",
+  "nillable": false,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eVitals.26",
+  "name": "Level of Responsiveness (AVPU)",
+  "xsd_type": "PatientsHighestLevelResponsiveness",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.27",
+  "name": "Pain Scale Score",
+  "xsd_type": "PainScale",
+  "kind": "number",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.28",
+  "name": "Pain Scale Type",
+  "xsd_type": "TypeOfPainScale",
+  "kind": "enum",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003",
+   "7701005"
+  ]
+ },
+ {
+  "number": "eVitals.29",
+  "name": "Stroke Scale Result",
+  "xsd_type": "StrokeScale",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.30",
+  "name": "Stroke Scale Type",
+  "xsd_type": "TypeOfStrokeScale",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.31",
+  "name": "Reperfusion Checklist",
+  "xsd_type": "ReperfusionChecklist",
+  "kind": "enum",
+  "nillable": true,
+  "optional": false,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ },
+ {
+  "number": "eVitals.32",
+  "name": "APGAR",
+  "xsd_type": "APGAR",
+  "kind": "number",
+  "nillable": true,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eVitals.33",
+  "name": "Revised Trauma Score",
+  "xsd_type": "RTS",
+  "kind": "number",
+  "nillable": true,
+  "optional": true,
+  "not_values": []
+ },
+ {
+  "number": "eVitals.34",
+  "name": "Stroke Scale Score",
+  "xsd_type": "StrokeScore",
+  "kind": "number",
+  "nillable": true,
+  "optional": true,
+  "not_values": [
+   "7701001",
+   "7701003"
+  ]
+ }
+]
