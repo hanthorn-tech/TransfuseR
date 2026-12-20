@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TransfuseR: benchmark prehospital blood programs with SEMSTAR</title>
+<meta name="description" content="TransfuseR is an open-source Docker application that links EMS ePCR and hospital outcome data to report on prehospital blood programs using the SEMSTAR Framework.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#">TransfuseR</a>
+  <nav>
+    <a href="#semstar">SEMSTAR</a>
+    <a href="#features">Features</a>
+    <a href="#start">Get started</a>
+    <a href="#status">Status</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <p class="badge">ALPHA 0.1.2 &middot; demonstration data only</p>
+  <h1>Know how your prehospital blood program performs.</h1>
+  <p class="lead">TransfuseR links EMS patient care records with hospital outcomes and reports on your program using the
+  <strong>SEMSTAR Framework</strong>. It is free, open source and runs in Docker.</p>
+  <p class="cta">
+    <a class="btn primary" href="https://demo.transfuser.app">Try the demo</a>
+    <a class="btn" href="#start">Run it with Docker</a>
+    <a class="btn" href="https://github.com/hanthorn-tech/TransfuseR">View on GitHub</a>
+  </p>
+</section>
+
+<section id="semstar">
+  <h2>Built on SEMSTAR</h2>
+  <p>SEMSTAR (Standardized EMS Metrics for Survival in Transfusion and Advanced Resuscitation) defines
+  <strong>168 metrics</strong>: 86 core and 82 expanded. TransfuseR maps each one to NEMSIS 3.5.1, NTDS and ITDX data elements, so a program
+  can measure itself the same way as other programs.</p>
+  <p class="small">Levy MJ, O'Byrne H, Hack K, et al. <em>Trauma Surg Acute Care Open</em> 2026;11:e002217.
+  <a href="https://doi.org/10.1136/tsaco-2025-002217">doi:10.1136/tsaco-2025-002217</a>. SEMSTAR is the work of its investigators;
+  TransfuseR is a separate implementation and is not endorsed by them.</p>
+</section>
+
+<section id="features">
+  <h2>What it does</h2>
+  <div class="grid">
+    <article><h3>EMS entry</h3><p>One form per response: times, patient, vitals, procedures, medications, blood products by unit and cardiac arrest, each field tied to its NEMSIS element.</p></article>
+    <article><h3>Linked PCRs</h3><p>Join the first responder, ground and air crews into one patient, with a registry number (TFR-2026-000042) that is not an identifier.</p></article>
+    <article><h3>Hospital follow-up</h3><p>Labs, interventions, transfusion reactions and outcomes, using NTDS and ITDX element names.</p></article>
+    <article><h3>Program forms</h3><p>Monthly program reports and annual agency statistics, with blood inventory by product and supplier.</p></article>
+    <article><h3>Interactive dashboard</h3><p>KPIs, timelines, product volumes, shock index before and after blood, SEMSTAR cohorts, a geographic heat map and a case registry.</p></article>
+    <article><h3>Stakeholder reports</h3><p>Monthly, quarterly and annual PDFs for an agency, hospital, blood supplier or state.</p></article>
+    <article><h3>Role-based access</h3><p>13 roles scoped to agency or hospital, with database-enforced row security and logged access to identifiers.</p></article>
+    <article><h3>Yours to run</h3><p>Everything runs in Docker on your own hardware. Sign in with local accounts or your own OIDC provider.</p></article>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Get started</h2>
+  <p>You need Docker (Windows with WSL 2, macOS or Linux) and a terminal with <code>bash</code> and <code>curl</code>.</p>
+  <pre><code>./transfuser demo    # start with fictional demo data and a login for every role
+./transfuser up      # start without demo data</code></pre>
+  <p>The demo is statewide: 14 fictional agencies and hospitals and about 1,880 fictional patients. See the
+  <a href="https://github.com/hanthorn-tech/TransfuseR/blob/main/docs/install-docker.md">Docker install guide</a> for details.</p>
+</section>
+
+<section id="status" class="notice">
+  <h2>Status and safety</h2>
+  <p><strong>TransfuseR 0.1.2 is an alpha release.</strong> Use demonstration data only and <strong>do not enter real patient information</strong>.
+  It has not had an independent security review or clinical validation, and its interfaces may change without notice.
+  Programs that want to evaluate it with real data should first review it with their own privacy and security officers.
+  Read the <a href="https://github.com/hanthorn-tech/TransfuseR/blob/main/SECURITY.md">security notes</a>.</p>
+</section>
+
+<section id="about">
+  <h2>About</h2>
+  <p>TransfuseR was conceived and directed by <strong>Gregory Hanthorn, Jr., B.S., NRP, CCP-C, FP-C, TP-C</strong>.
+  AI coding assistants wrote the code under the author's direction; see the
+  <a href="https://github.com/hanthorn-tech/TransfuseR/blob/main/AUTHORSHIP.md">authorship and AI use statement</a>.
+  Released under the MIT license.</p>
+</section>
+</main>
+
+<footer>
+  <p>&copy; 2026 Gregory Hanthorn, Jr. &middot; <a href="https://github.com/hanthorn-tech/TransfuseR">GitHub</a> &middot; <a href="https://demo.transfuser.app">Demo</a></p>
+</footer>
+</body>
+</html>
