@@ -7,9 +7,6 @@ import { getCurrentUser } from '@/lib/session';
 
 /** Does this database hold demo accounts? Then the sign-in page says that it is a proof-of-concept demo with no real data. */
 async function demoLoaded(): Promise<boolean> {
-  // The stand-alone editions say which they are (DEMO_EDITION=1 demo, 0 full): the full edition never shows the notice.
-  if (process.env.DEMO_EDITION === '1') return true;
-  if (process.env.DEMO_EDITION === '0') return false;
   try {
     return (await pool.query('select transfuser.demo_loaded() as demo')).rows[0]?.demo === true;
   } catch {

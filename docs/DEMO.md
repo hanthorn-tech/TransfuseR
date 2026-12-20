@@ -40,9 +40,9 @@ Sign in as **demo-admin** (or **demo-all-read**) to see the whole state. **demo-
 
 ## Notes
 
-- Every demo account uses one password, `DEMO_PASSWORD` in `.env`. The demo has no password tools: the user portal shows no temporary-password, require-change or password-rule controls and refuses those calls for demo accounts, a user added in the demo gets the shared password, and `db/demo/load.sh` switches off the sign-in service's account console (`db/demo/purge.sh` switches it back on). The sign-in form has no "Forgot password?" link.
+- Every demo account uses one password, `DEMO_PASSWORD` in `.env`. The demo has no password tools: the user portal shows no temporary-password, require-change or password-rule controls and refuses those calls for demo accounts, a user added in the demo gets the shared password. The sign-in form has no "Forgot password?" link.
 
-- The sign-in page, the Keycloak sign-in form and the home screen of every demo account carry a proof-of-concept notice: all data is fictional, nothing is real. `db/demo/load.sh` sets the Keycloak part and `db/demo/purge.sh` removes it; the web pages show theirs while the database holds demo accounts (`transfuser.demo_loaded()`).
+- The sign-in page and the home screen of every demo account carry a proof-of-concept notice: all data is fictional, nothing is real. The web pages show it while the database holds demo accounts (`transfuser.demo_loaded()`).
 
 - Do not run `make test-ui` against the demo you are about to show: it adds users, an EMS response and a link. Run `make demo` again afterwards.
 - The statewide set needs about 30 seconds to load.

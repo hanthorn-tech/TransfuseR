@@ -12,8 +12,8 @@ Updated after every step of section 8 of the build brief.
    Checked by hand: the NASEMSO procedure and blood product rule, choice validation, read-only users get no identifiers,
    and every identifier read and write is logged.
 
-2. **Auth.** Keycloak runs in `compose.yaml` with the committed realm `keycloak/realm-transfuser.json`. The web
-   application signs in with OIDC (issuer URL, client ID and client secret only). Grants are stored in PostgreSQL
+2. **Auth.** Local username and password sign-in kept in the database (0.1.2). An external OIDC provider is used when
+   `OIDC_ISSUER` is set (issuer URL, client ID and client secret only). Grants are stored in PostgreSQL
    and checked on every API route and again by row-level security. `db/demo/load.sh` makes one test user for each
    of the 13 roles, plus one with mixed grants and one with none.
 3. **EMS entry.** One form for an EMS response: times, scene, patient, situation, history, vital signs, procedures,
@@ -23,7 +23,7 @@ Updated after every step of section 8 of the build brief.
 5. **Lists.** Pick lists come from the NEMSIS lists and enumerations; labels are shown and codes are stored.
    The database refuses a code that is not in its list.
 6. **Admin menu.** Add, edit and deactivate agencies and hospitals, set the PHBT flag. **Users page:** add, edit, disable and
-   remove users, give roles, require a password change; sign-in accounts in the bundled Keycloak are managed with it.
+   remove users, give roles, require a password change; sign-in accounts are managed with it.
 7. **Agency and hospital information.** Agency Admin and Hospital Admin edit their own record, not its identity.
 8. **Program forms.** Annual agency statistics and the monthly PHBT report with inventory and suppliers.
    Draft and submitted status; edits after submission are logged and listed on the form.
@@ -39,7 +39,7 @@ Updated after every step of section 8 of the build brief.
 | Check | Result | How |
 |---|---|---|
 | Schema builds from scratch on an empty PostgreSQL 16 database | Pass | `db/reset.sh`, and a clean checkout |
-| Each of the 13 roles tested with a Keycloak test user; Read Only sees no PHI; Data Entry limited to its scope | Pass | `make test-api` (426 checks) and `make test-ui` |
+| Each of the 13 roles tested with a demo test user; Read Only sees no PHI; Data Entry limited to its scope | Pass | `make test-api` (426 checks) and `make test-ui` |
 | A mixed-grant user sees exactly the records of each grant | Pass | `make test-api` |
 | A response with two transfusions makes two rows and passes the NASEMSO rule | Pass | `make test-api`, `make test-ui` |
 | R interval functions give the expected values for fixed timestamps | Pass | `make test-r` (169 checks) |
@@ -91,7 +91,7 @@ Choices made without the owner, most conservative option taken. Change any of th
 
 - **Containers for the web application and the dashboard.** The host has Node 18, so the web application runs in a Node 22
   container and the dashboard in an R container. `make demo` starts all four services.
-- **Ports.** 3100 (web), 8180 (Keycloak), 3939 (dashboard), 5544 (PostgreSQL, loopback only), because 3000, 3838 and 8080
+- **Ports.** 3100 (web), 3939 (dashboard), 5544 (PostgreSQL, loopback only), because 3000, 3838 and 8080
   were in use. Change them in `.env`.
 - **Linked PCRs (build 20261113.2).** Decided by the owner: cross-agency, the transporting agency's PCR is the master
   record, and a linking menu. Choices made in building it:
@@ -110,21 +110,18 @@ Choices made without the owner, most conservative option taken. Change any of th
 - **Users are matched by username at first login** when an Admin added them before they signed in.
 - **Users and passwords (build 20261113.5).** Decided by the owner: a portal to add, edit and disable users with name,
   email and phone; real users are never removed; Admins, Agency Admins and Hospital Admins can force a password
-  change; the password rules; OIDC stays the way to sign in, so an organization's own provider can replace the
-  bundled one. Choices made in building it:
+  change; the password rules; local sign-in is the default, and an organization's own OIDC provider can replace it.
+  Choices made in building it:
   - Agency Admins and Hospital Admins see the users who hold a role for their agency or hospital and can require a
     password change. Adding users, changing roles, disabling and temporary passwords stay with the Admin.
   - A scoped admin cannot require a password change of an Admin.
-  - The password rules are set in the bundled Keycloak realm and apply to every account there, the demo accounts
-    included. With another provider the rules are that provider's.
+  - The password rules are enforced by TransfuseR for local accounts. With another provider the rules are that provider's.
   - "Signed in" means the account has been used at least once. An account that was never used can be removed.
   - The phone number is kept in TransfuseR only; name and email are also kept at the sign-in service.
   - Usernames that start with `demo-` belong to the demo data.
 - **Registry numbers (build 20261113.5).** One running number for all years; the year in the number is the year of
   the incident in the agency's local time. A number is never reused: linking retires the newer number, and a PCR
   that is unlinked gets a new one.
-- **Development sign-in.** The Keycloak realm allows the password grant so the API tests can sign in as each
-  demo user. Turn it off for any realm that holds real accounts.
 - **The web application container uses host networking**, so it reaches the OIDC issuer at the same URL as the browser.
 - **An agency or hospital with records cannot be removed**, only deactivated, so records are not lost by accident.
 - **Program forms, suppliers, local time and reports (build 20261113.4).** Decided by the owner: PDF reports with a

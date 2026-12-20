@@ -13,8 +13,8 @@ Entries below 0.1.2 were numbered by build, `yyyymmdd.n`.
   passwords, requires password changes and issues new temporary passwords; people change their own password from the header.
   An external OIDC provider still works when `OIDC_ISSUER` is set. There is no two-factor sign-in in local mode yet.
 - **Smaller stack.** The Keycloak container, its realm, its setup scripts and the sign-in port are gone.
-- **Two distributions.** Docker is the supported way to run TransfuseR. The Linux desktop and Windows stand-alone packages of
-  0.1.1 are withdrawn and removed from the repository. An RStudio Project package is planned.
+- **Docker only.** Docker is the only supported way to run TransfuseR. The Linux desktop and Windows stand-alone packages of
+  0.1.1 are withdrawn and removed from the repository, and no RStudio Project package is planned.
 - **Versioning.** Releases use plain `MAJOR.MINOR.PATCH` versions; `docs/BUILDS.md` is now this file.
 - **Agency filter on the EMS responses list.** A menu above the list shows only the PCRs of one agency, with the number of
   PCRs of each agency the user can see; "Show all" returns to the full list. The filter runs in the database, so the 500-row

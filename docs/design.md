@@ -85,10 +85,8 @@
 
 - `app_user` holds TransfuseR's record of a person: username, first and last name, email, phone, active. Grants
   give the roles. The OIDC provider holds the sign-in account and the password.
-- With `IDP_MANAGEMENT=keycloak` (the bundled Keycloak) the web application manages the sign-in accounts through the
-  Keycloak admin API, as its own service account (`web/src/lib/idp.ts`; the permission is given by
-  `scripts/keycloak-setup.sh`, which also sets the password policy). With another provider the portal changes only
-  TransfuseR's record.
+- With local sign-in (`OIDC_ISSUER` empty) TransfuseR keeps the accounts and password hashes itself (`web/src/lib/idp.ts`,
+  `db/migrations/070_local_signin.sql`). With an external provider the portal changes only TransfuseR's record.
 - A user who has signed in is never deleted: a trigger refuses it, and the portal offers "Disable" instead. Demo
   accounts and accounts never used can be removed. Disabling also blocks the sign-in account and ends its sessions.
 - Agency Admins and Hospital Admins read the users (and only the grants) of their own agency or hospital through
@@ -200,4 +198,4 @@
 - Every data table has `is_demo`. A row created under a demo parent inherits the flag, so anything entered
   during a demo is removed with the rest.
 - `db/demo/purge.sh` deletes demo rows in the order of `db/demo/purge_order.txt` (generated) and removes the
-  DEMO sign-in users from the development Keycloak realm.
+  the demo sign-in accounts with them.
