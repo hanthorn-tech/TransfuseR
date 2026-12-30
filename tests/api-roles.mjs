@@ -475,10 +475,9 @@ check('Read Only cannot download the import templates', (await get('demo-ems-rea
 // 7g. Import PCRs: Data Entry and Admin only; the files go to the import service as a form upload.
 check('Read Only cannot import PCRs', (await call('demo-ems-read', 'POST', '/api/import/check', {})).status === 403);
 check('Hospital Data Entry cannot import PCRs', (await call('demo-hosp-entry', 'POST', '/api/import/check', {})).status === 403);
-check('Data Entry may import: a request without files is refused as such', (await call(entry, 'POST', '/api/import/check', {})).status === 400);
+check('File upload is off in the demo, for Data Entry and for the Admin', (await Promise.all([entry, admin].flatMap(u => ['check', 'run', 'cancel'].map(p => call(u, 'POST', `/api/import/${p}`, {}))))).every(r => r.status === 403 && /turned off in the demo/.test(r.text)));
 check('Read Only cannot run or cancel an import', (await call('demo-ems-read', 'POST', '/api/import/run', { upload_id: '0'.repeat(32) })).status === 403
   && (await call('demo-ems-read', 'POST', '/api/import/cancel', { upload_id: '0'.repeat(32) })).status === 403);
-if (!process.env.NO_IMPORTER) check('An unknown upload cannot be imported', (await call(admin, 'POST', '/api/import/run', { upload_id: '0'.repeat(32) })).status === 404);   // NO_IMPORTER=1 when the import service is not running (CI)
 
 // 8. The user portal and sign-in accounts (local sign-in; the demo accounts share DEMO_PASSWORD, except the administrator, and have no password tools).
 const person = { username: 'demo-test-user', first_name: 'DEMO', last_name: 'Test User', email: 'demo-test-user@example.invalid', phone: '000-000-0299' };
@@ -493,6 +492,11 @@ check('the portal shows the name, email, phone and the sign-in account', row?.fi
 check('the new user signs in with the demo password', !!(await signInWith(person.username, env.DEMO_PASSWORD)).cookie);
 check('the shared demo password does not open the demo administrator', (await signInWith(admin, env.DEMO_PASSWORD)).error === 'CredentialsSignin'
   && !!(await signInWith(admin, env.DEMO_ADMIN_PASSWORD)).cookie);
+if (env.DEMO_NO_PASSWORD !== '1') check('without DEMO_NO_PASSWORD no account opens without a password', await (async () => {
+  const c = await fetch(`${WEB}/api/auth/csrf`); const { csrfToken } = await c.json();
+  const r = await fetch(`${WEB}/api/auth/callback/demo`, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: cookiesOf(c).join('; ') },
+    body: new URLSearchParams({ csrfToken, username: 'demo-all-read', json: 'true' }) });
+  return !cookiesOf(r).some(x => /session-token=./.test(x)); })());
 check('a wrong password, and an unknown user, are refused the same way', (await signInWith(person.username, 'Wrong-Password-1!')).error === 'CredentialsSignin'
   && (await signInWith('demo-no-such-user', 'Wrong-Password-1!')).error === 'CredentialsSignin');
 check('five wrong passwords lock the account, even for the right password', await (async () => {

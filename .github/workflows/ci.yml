@@ -41,6 +41,7 @@ jobs:
           { echo 'begin;'; cat db/demo/demo_data_henry.sql; echo 'commit;'; } | psql -v ON_ERROR_STOP=1 -q
           psql -v ON_ERROR_STOP=1 -q -At -c "select transfuser.local_set_demo_passwords('Demo-ci-1!')"
           psql -v ON_ERROR_STOP=1 -q -At -c "select transfuser.local_store_password(id, 'Demo-Admin-ci-1!', false, false) from transfuser.app_user where username = 'demo-admin'"
+          psql -v ON_ERROR_STOP=1 -q -At -c 'select transfuser.demo_snapshot()'
       - name: Build and start the web application
         working-directory: web
         env:
@@ -58,6 +59,17 @@ jobs:
         run: |
           printf 'PUBLIC_WEB_URL=http://127.0.0.1:3100\nDEMO_PASSWORD=Demo-ci-1!\nDEMO_ADMIN_PASSWORD=Demo-Admin-ci-1!\n' > .env
           node tests/api-roles.mjs
+      - name: Demo without a password
+        env:
+          DATABASE_URL: postgres://transfuser_app:ci-app@127.0.0.1:5432/transfuser
+          NEXTAUTH_URL: http://127.0.0.1:3101
+          NEXTAUTH_SECRET: ci-secret
+          DEMO_PASSWORD: Demo-ci-1!
+          DEMO_NO_PASSWORD: '1'
+        run: |
+          (cd web && nohup npx next start -H 127.0.0.1 -p 3101 > ../next-open.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:3101/login && break; sleep 2; done
+          PUBLIC_WEB_URL=http://127.0.0.1:3101 node tests/open-demo.mjs
       - name: Web log on failure
         if: failure()
-        run: tail -n 80 next.log || true
+        run: tail -n 80 next.log next-open.log || true

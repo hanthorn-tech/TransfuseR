@@ -39,6 +39,18 @@ const localProvider = CredentialsProvider({
   },
 });
 
+/** The demo without a password (DEMO_NO_PASSWORD=1): the database opens demo accounts only, and never one with the Admin role. */
+const demoProvider = CredentialsProvider({
+  id: 'demo',
+  name: 'Demo user type',
+  credentials: { username: { label: 'User type', type: 'text' } },
+  async authorize(credentials) {
+    const username = String(credentials?.username ?? '');
+    const id = (await pool.query('select transfuser.demo_login($1) as id', [username])).rows[0]?.id as string | null;
+    return id ? { id, name: username } : null;
+  },
+});
+
 const oidcProvider = {
       id: 'oidc',
       name: 'Single sign-on',
@@ -55,12 +67,12 @@ const oidcProvider = {
 };
 
 export const authOptions: NextAuthOptions = {
-  providers: [localSignIn() ? localProvider : oidcProvider],
+  providers: !localSignIn() ? [oidcProvider] : process.env.DEMO_NO_PASSWORD === '1' ? [localProvider, demoProvider] : [localProvider],
   session: { strategy: 'jwt', maxAge: 8 * 60 * 60 },
   pages: { signIn: '/login' },
   callbacks: {
     async jwt({ token, user, account, profile }) {
-      if (account?.provider === 'local' && user) {
+      if ((account?.provider === 'local' || account?.provider === 'demo') && user) {
         token.uid = user.id;
       } else if (account && profile) {
         const login = await registerLogin(profile as Claims);

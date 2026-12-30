@@ -19,6 +19,8 @@ tables=$(grep -v '^\s*$' db/demo/purge_order.txt)
   echo "select rpad(tbl, 44) || lpad(before_rows::text, 7) || ' -> ' || after_rows from purge_count order by ord;"
   echo "select 'TOTAL' || repeat(' ', 39) || lpad(sum(before_rows)::text, 7) || ' -> ' || sum(after_rows) from purge_count;"
   echo "select case when sum(after_rows) = 0 then 'PURGE_OK' else 'PURGE_INCOMPLETE' end from purge_count;"
+  # The copy that a demo without a password goes back to.
+  echo "drop schema if exists transfuser_demo cascade;"
   echo "commit;"
 } | $DOCKER compose exec -T db psql -v ON_ERROR_STOP=1 -q -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" | tee /tmp/transfuser-purge.$$ | grep -v "^PURGE_"
 grep -q PURGE_OK /tmp/transfuser-purge.$$ || { rm -f /tmp/transfuser-purge.$$; echo "Some demo rows were not removed."; exit 1; }

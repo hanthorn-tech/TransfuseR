@@ -35,6 +35,8 @@ services:
       BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME}
       # The one password of every demo account; a user added in the demo gets it too (the demo has no password tools).
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      # 1: the demo opens without a password, and goes back to its original data at every sign-out (see .env.example).
+      DEMO_NO_PASSWORD: ${DEMO_NO_PASSWORD:-}
       IDP_ADMIN_URL: ${IDP_ADMIN_URL:-}
       TRANSFUSER_BUILD: ${TRANSFUSER_BUILD:-development}
       # The import service (below), reached on the compose network with a shared secret.

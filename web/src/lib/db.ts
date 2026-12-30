@@ -14,10 +14,13 @@ export type Db = PoolClient;
  * Run fn in one transaction as the given user. The database reads app.user_id for row-level security,
  * for the PHI functions and for audit stamps, so every query the application makes goes through here.
  */
-export async function withUser<T>(userId: string | null, fn: (db: Db) => Promise<T>): Promise<T> {
+export async function withUser<T>(userId: string | null, fn: (db: Db) => Promise<T>, resetting = false): Promise<T> {
   const db = await pool.connect();
   try {
     await db.query('begin');
+    // A demo without a password is reset at every log out (lib/demo.ts): requests share this lock and the reset takes it alone, so a
+    // save and a reset wait for each other instead of colliding.
+    if (process.env.DEMO_NO_PASSWORD === '1' && !resetting) await db.query("select pg_advisory_xact_lock_shared(hashtext('transfuser.demo_reset'))");
     await db.query("select set_config('app.user_id', $1, true)", [userId ?? '']);
     const result = await fn(db);
     await db.query('commit');
