@@ -40,7 +40,9 @@ Sign in as **demo-admin** (or **demo-all-read**) to see the whole state. **demo-
 
 ## Notes
 
-- Every demo account uses one password, `DEMO_PASSWORD` in `.env`. The demo has no password tools: the user portal shows no temporary-password, require-change or password-rule controls and refuses those calls for demo accounts, a user added in the demo gets the shared password. The sign-in form has no "Forgot password?" link.
+- The demo accounts share one password, `DEMO_PASSWORD` in `.env`, except the demo administrator, who has `DEMO_ADMIN_PASSWORD`. Give out only
+  the shared one. `make demo-admin-password` applies and shows the administrator's; `./scripts/demo-admin-password.sh reset` makes a new one.
+  An account added in the demo starts with the shared password, so do not give one the Admin role. The demo has no password tools: the user portal shows no temporary-password, require-change or password-rule controls and refuses those calls for demo accounts, a user added in the demo gets the shared password. The sign-in form has no "Forgot password?" link.
 
 - The sign-in page and the home screen of every demo account carry a proof-of-concept notice: all data is fictional, nothing is real. The web pages show it while the database holds demo accounts (`transfuser.demo_loaded()`).
 

@@ -11,8 +11,9 @@ TransfuseR demo is running
   Web application   ${PUBLIC_WEB_URL:-http://${PUBLIC_HOST}:${WEB_PORT}}
   Dashboard         open it from the Reports page of the web application (${PUBLIC_DASHBOARD_URL:-http://${PUBLIC_HOST}:${SHINY_PORT}})
 
-Test logins (all DEMO users have the same password)
+Test logins (safe to share)
   Password: ${DEMO_PASSWORD}
+  demo-admin has its own password, for you only: ${DEMO_ADMIN_PASSWORD}
 
 INFO
 $DOCKER compose exec -T db psql -At -F '|' -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "

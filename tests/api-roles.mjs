@@ -29,10 +29,12 @@ async function signInWith(username, password) {
   const error = /[?&]error=([^&"]+)/.exec(text)?.[1] ?? null;
   return { cookie: cookie || null, error, text };
 }
+/** The demo administrator has a password of its own; every other demo account shares DEMO_PASSWORD. */
+const passwordOf = user => (user === 'demo-admin' ? env.DEMO_ADMIN_PASSWORD : env.DEMO_PASSWORD);
 const sessions = {};
 async function session(user) {
   if (sessions[user]) return sessions[user];
-  const r = await signInWith(user, env.DEMO_PASSWORD);
+  const r = await signInWith(user, passwordOf(user));
   if (!r.cookie) throw new Error(`cannot sign in ${user}: ${r.text}`);
   return (sessions[user] = r.cookie);
 }
@@ -478,7 +480,7 @@ check('Read Only cannot run or cancel an import', (await call('demo-ems-read', '
   && (await call('demo-ems-read', 'POST', '/api/import/cancel', { upload_id: '0'.repeat(32) })).status === 403);
 if (!process.env.NO_IMPORTER) check('An unknown upload cannot be imported', (await call(admin, 'POST', '/api/import/run', { upload_id: '0'.repeat(32) })).status === 404);   // NO_IMPORTER=1 when the import service is not running (CI)
 
-// 8. The user portal and sign-in accounts (local sign-in; every demo account shares DEMO_PASSWORD and has no password tools).
+// 8. The user portal and sign-in accounts (local sign-in; the demo accounts share DEMO_PASSWORD, except the administrator, and have no password tools).
 const person = { username: 'demo-test-user', first_name: 'DEMO', last_name: 'Test User', email: 'demo-test-user@example.invalid', phone: '000-000-0299' };
 check('Admin: a user needs a first name and a last name', (await call(admin, 'POST', '/api/admin/users', { username: 'demo-test-user' })).status === 400);
 const added = await call(admin, 'POST', '/api/admin/users', person);
@@ -489,6 +491,8 @@ let row = (await portal(admin)).users.find(u => u.username === person.username);
 check('the portal shows the name, email, phone and the sign-in account', row?.first_name === 'DEMO' && row.last_name === 'Test User' && row.email === person.email
   && row.phone === person.phone && row.account?.exists === true && row.account.passwordChangeRequired === false && row.removable === true);
 check('the new user signs in with the demo password', !!(await signInWith(person.username, env.DEMO_PASSWORD)).cookie);
+check('the shared demo password does not open the demo administrator', (await signInWith(admin, env.DEMO_PASSWORD)).error === 'CredentialsSignin'
+  && !!(await signInWith(admin, env.DEMO_ADMIN_PASSWORD)).cookie);
 check('a wrong password, and an unknown user, are refused the same way', (await signInWith(person.username, 'Wrong-Password-1!')).error === 'CredentialsSignin'
   && (await signInWith('demo-no-such-user', 'Wrong-Password-1!')).error === 'CredentialsSignin');
 check('five wrong passwords lock the account, even for the right password', await (async () => {

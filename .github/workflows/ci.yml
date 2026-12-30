@@ -40,6 +40,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -q -c "alter role transfuser_app login password 'ci-app'" -c "alter role transfuser_report login password 'ci-report'"
           { echo 'begin;'; cat db/demo/demo_data_henry.sql; echo 'commit;'; } | psql -v ON_ERROR_STOP=1 -q
           psql -v ON_ERROR_STOP=1 -q -At -c "select transfuser.local_set_demo_passwords('Demo-ci-1!')"
+          psql -v ON_ERROR_STOP=1 -q -At -c "select transfuser.local_store_password(id, 'Demo-Admin-ci-1!', false, false) from transfuser.app_user where username = 'demo-admin'"
       - name: Build and start the web application
         working-directory: web
         env:
@@ -55,7 +56,7 @@ jobs:
         env:
           NO_IMPORTER: '1'
         run: |
-          printf 'PUBLIC_WEB_URL=http://127.0.0.1:3100\nDEMO_PASSWORD=Demo-ci-1!\n' > .env
+          printf 'PUBLIC_WEB_URL=http://127.0.0.1:3100\nDEMO_PASSWORD=Demo-ci-1!\nDEMO_ADMIN_PASSWORD=Demo-Admin-ci-1!\n' > .env
           node tests/api-roles.mjs
       - name: Web log on failure
         if: failure()
