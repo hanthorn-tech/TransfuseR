@@ -10,6 +10,9 @@ Entries below 0.1.2 were numbered by build, `yyyymmdd.n`.
 - **The demo administrator has its own password.** `demo-admin` no longer uses the shared `DEMO_PASSWORD`, so demo logins can be
   given out without giving Admin access. The new `DEMO_ADMIN_PASSWORD` is added to an existing `.env` the first time it is needed.
   On a running demo, `make demo-admin-password` sets and shows it without reloading the data.
+- **A demo without a password.** With `DEMO_NO_PASSWORD=1`, visitors pick a user type from a list, and every sign-out of a demo account
+  puts the demo data back (`db/migrations/080_open_demo.sql`). Off by default. It never opens a real account or the demo Admin. See docs/DEMO.md.
+- **No file upload in the demo.** Demo accounts cannot import PCRs in the web application.
 - **Local sign-in replaces the bundled Keycloak.** TransfuseR keeps the accounts itself: passwords are hashed in the database
   (`db/migrations/070_local_signin.sql`), with the same rules as before (12 characters with upper case, lower case, a number and a
   symbol, no reuse of the last 3, 360 days) and a lockout after 5 wrong passwords. The Users page creates accounts with temporary

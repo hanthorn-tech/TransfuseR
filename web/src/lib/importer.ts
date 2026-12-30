@@ -9,9 +9,10 @@ export const IMPORT_FILES = ['response', 'patient', 'patient_impression', 'patie
   'vitals', 'medications', 'treatment', 'airway', 'arrest'] as const;
 export const MAX_FILE_MB = 25;
 
-/** Importing PCRs is for Data Entry and Admin (any role that enters EMS data, for one agency or all). */
+/** Importing PCRs is for Data Entry and Admin (any role that enters EMS data, for one agency or all). Demo accounts cannot upload files. */
 export function requireImporter(user: CurrentUser) {
   if (!capabilities(user).emsWrite) throw new ApiError(403, 'Importing PCRs needs Data Entry or Admin access.');
+  if (user.isDemo) throw new ApiError(403, 'File upload is turned off in the demo.');
 }
 
 export async function callImporter(path: '/check' | '/run' | '/cancel', payload: Record<string, unknown>): Promise<Record<string, unknown>> {

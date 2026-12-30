@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 import { localSignIn, oidcDiscovery } from '@/lib/auth';
+import { resetDemo } from '@/lib/demo';
 
 // Sign out of TransfuseR and of the OIDC provider (RP-initiated logout), so the next sign-in asks for credentials.
 export async function GET(request: NextRequest) {
@@ -17,6 +18,7 @@ export async function GET(request: NextRequest) {
       target = url.toString();
     }
   } catch { /* provider not reachable: sign out locally only */ }
+  if (token?.uid) await resetDemo(String(token.uid));   // only a demo account, and only with DEMO_NO_PASSWORD=1
   const response = NextResponse.redirect(target);
   // Behind HTTPS the session cookie is "__Secure-" prefixed, and a browser only accepts a change to such a cookie when it is marked Secure.
   for (const cookie of request.cookies.getAll()) {

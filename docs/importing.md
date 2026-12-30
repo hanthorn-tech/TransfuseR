@@ -101,7 +101,7 @@ coolers. For each month in the log, in the agency's time zone:
 
 ## Demo and real data
 
-Records made by a demo account are demo records. A demo account sees only demo records, and no other account ever sees
+Records made by a demo account are demo records, and demo accounts cannot upload files on Import PCRs. A demo account sees only demo records, and no other account ever sees
 them (the database enforces this, not only the screens). A real account that imports data makes real records.
 
 ## Import PCRs in the web application

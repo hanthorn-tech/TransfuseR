@@ -38,7 +38,20 @@ Sign in as **demo-admin** (or **demo-all-read**) to see the whole state. **demo-
 | Short report and full report (with the dashboard charts) | the chart sections on the same screen; export either as PDF |
 | Program forms | Monthly report and Annual statistics pages of an agency |
 
+## A public demo without a password
+
+Set `DEMO_NO_PASSWORD=1` in `.env` and run `make demo`. The sign-in page then shows a list of user types in place of the username and
+password.
+
+- The list holds every demo account with one role, and never the Admin. **Sign in with a password** still opens the usual form.
+- Every sign-out of a demo account puts the demo data back as it was loaded, for everyone. Other visitors stay signed in, but what they
+  entered is erased too. Closing the browser without signing out resets nothing.
+- Only demo accounts and demo records are touched. Leave the setting empty on an installation that holds real records.
+- `make test-open-demo` checks it, and resets the demo data.
+
 ## Notes
+
+- File upload (Import PCRs) is turned off for every demo account.
 
 - The demo accounts share one password, `DEMO_PASSWORD` in `.env`, except the demo administrator, who has `DEMO_ADMIN_PASSWORD`. Give out only
   the shared one. `make demo-admin-password` applies and shows the administrator's; `./scripts/demo-admin-password.sh reset` makes a new one.

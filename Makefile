@@ -5,7 +5,7 @@ DOCKER ?= $(shell docker info >/dev/null 2>&1 && echo docker || echo "sudo docke
 export DOCKER
 NODE_RUN = $(DOCKER) run --rm --network host -v "$(CURDIR):/repo:ro" node:22-bookworm-slim node
 
-.PHONY: help deploy up demo demo-clean demo-admin-password down migrate generate admin-password test test-r test-api test-report test-import test-ui logs
+.PHONY: help deploy up demo demo-clean demo-admin-password down migrate generate admin-password test test-r test-api test-open-demo test-report test-import test-ui logs
 
 help:
 	@echo "make demo        start the stack, load the demo data, print the URLs and test logins"
@@ -58,6 +58,10 @@ test-r:
 
 test-api:
 	$(NODE_RUN) /repo/tests/api-roles.mjs
+
+# Only on a demo that runs with DEMO_NO_PASSWORD=1. It resets the demo data.
+test-open-demo:
+	$(NODE_RUN) /repo/tests/open-demo.mjs
 
 test-report:
 	./tests/report.sh

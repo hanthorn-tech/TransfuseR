@@ -7,6 +7,7 @@ import { requireUser } from '@/lib/session';
 export default async function ImportPage() {
   const user = await requireUser();
   if (!capabilities(user).emsWrite) return <NoAccess what="importing PCRs" />;
+  if (user.isDemo) return <><h1>Import PCRs</h1><p>File upload is turned off in the demo. <Link href="/admin/import">The import guide</Link> shows the files that TransfuseR takes.</p></>;
   return (
     <>
       <h1>Import PCRs</h1>

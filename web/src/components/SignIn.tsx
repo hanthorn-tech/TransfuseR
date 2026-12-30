@@ -42,7 +42,37 @@ export function PasswordForm({ username: initialUsername = '', onDone, fixedUser
   );
 }
 
-export default function SignIn({ local }: { local: boolean }) {
+/** The demo without a password: pick a user type and look around. */
+function DemoSignIn({ accounts, onPassword }: { accounts: { username: string; label: string }[]; onPassword: () => void }) {
+  const [username, setUsername] = useState(accounts[0].username);
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    setBusy(true);
+    try {
+      const res = await signIn('demo', { redirect: false, username });
+      if (res?.ok && !res.error) { window.location.href = '/'; return; }
+      setMessage('The demo could not be opened. Reload the page and try again.');
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <form onSubmit={submit} className="stack">
+      <label>View the demo as<select id="demo-user" value={username} onChange={e => setUsername(e.target.value)}>
+        {accounts.map(a => <option key={a.username} value={a.username}>{a.label}</option>)}
+      </select></label>
+      {message && <p className="message error">{message}</p>}
+      <button type="submit" disabled={busy} style={{ marginTop: 8 }}>Open the demo</button>
+      <button type="button" className="link small" onClick={onPassword}>Sign in with a password</button>
+    </form>
+  );
+}
+
+export default function SignIn({ local, demoAccounts = [] }: { local: boolean; demoAccounts?: { username: string; label: string }[] }) {
+  const [withPassword, setWithPassword] = useState(demoAccounts.length === 0);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -50,6 +80,8 @@ export default function SignIn({ local }: { local: boolean }) {
   const [busy, setBusy] = useState(false);
 
   if (!local) return <button onClick={() => signIn('oidc', { callbackUrl: '/' })}>Sign in</button>;
+
+  if (!withPassword) return <DemoSignIn accounts={demoAccounts} onPassword={() => setWithPassword(true)} />;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

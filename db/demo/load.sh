@@ -26,6 +26,8 @@ $DOCKER compose exec -T db psql -v ON_ERROR_STOP=1 -q -At -U "$POSTGRES_USER" -d
   -c "select 'demo sign-in accounts: ' || transfuser.local_set_demo_passwords('$DEMO_PASSWORD');
       select transfuser.local_store_password(u.id, '$DEMO_ADMIN_PASSWORD', false, false) from transfuser.app_user u
       where u.is_demo and exists (select 1 from transfuser.user_grant g where g.user_id = u.id and g.role = 'admin')"
+# The copy that a demo without a password (DEMO_NO_PASSWORD=1) goes back to at every sign-out.
+$DOCKER compose exec -T db psql -v ON_ERROR_STOP=1 -q -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select transfuser.demo_snapshot()" >/dev/null
 $DOCKER compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" <<'SQL'
 select 'demo data loaded: ' || (select count(*) from transfuser.agency where is_demo) || ' agencies, '
   || (select count(*) from transfuser.facility where is_demo) || ' hospitals, '

@@ -1,3 +1,5 @@
+import { openDemo } from '@/lib/demo';
+
 /** The notice shown on the sign-in page and the home screen of the demo: this is a proof of concept and nothing in it is real. */
 export default function DemoNotice() {
   return (
@@ -11,6 +13,7 @@ export default function DemoNotice() {
       <p>
         Do not enter real patient or personal information. This demo is not for clinical, operational or regulatory use.
       </p>
+      {openDemo() && <p><b>Everyone shares this demo.</b> It goes back to its original data each time someone signs out.</p>}
     </div>
   );
 }
