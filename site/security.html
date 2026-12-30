@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TransfuseR security</title>
+<meta name="description" content="TransfuseR is built to hold patient care data, but version 0.1.2 is an alpha for demonstration data only. It has had no independent security review or clinical validation. Do not enter real patient information.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1C8 8 5 11 5 15.500a7 7 0 0 0 14 0C19 11 16 8 12 1z' fill='%23dc322f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="hero"><div class="in top">
+<nav aria-label="Main">
+ <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C8 8 5 11 5 15.500a7 7 0 0 0 14 0C19 11 16 8 12 1z" fill="#dc322f"/></svg>TransfuseR</a>
+ <a href="metrics.html">Metrics</a><a href="demo.html">Demo</a><a href="install.html">Install</a><a href="security.html" aria-current=page>Security</a><a href="about.html">About</a>
+</nav>
+<h1>Security and responsible use</h1>
+<p>TransfuseR is built to hold patient care data, but version 0.1.2 is an alpha for demonstration data only. It has had no independent security review or clinical validation. Do not enter real patient information.</p>
+</div></header>
+<main class="pages"><div class="in">
+<div class="doc"><h2>How it protects records</h2><div><ul><li>Patient identifiers sit in a separate part of the database. They are reached only through functions that check the person's access, and every read, write and search is logged.</li><li>Access is checked in the application and again in the database.</li><li>Each person is granted a role for one agency, one hospital or all records. Read-only roles never see identifiers.</li><li>Identifiers on a linked chart stay with the agency that owns that chart.</li><li>A user who has signed in is disabled, never removed, so the record of who entered what stays complete.</li></ul></div></div>
+<div class="doc"><h2>Local account rules</h2><div><ul><li>At least 12 characters, with upper case, lower case, a number and a symbol.</li><li>The last 3 passwords cannot be reused, and a password lasts 360 days.</li><li>Five wrong passwords lock the account for 15 minutes.</li><li>There is no two-factor sign-in for local accounts. For that, use your organization's own provider.</li></ul></div></div>
+<div class="doc"><h2>Before real patient data</h2><div><ul><li>Get approval from your own privacy and security officers. The software helps, but it does not make you compliant. HIPAA and your organization's policies are yours to meet, including access reviews, encryption at rest, backups, audit retention, incident response and business associate agreements.</li><li>Serve it over HTTPS only.</li><li>Use your organization's sign-in provider where you can, and turn on multi-factor sign-in.</li><li>Replace every secret in <code>.env</code>, never reuse the demo password, and remove the demo data.</li><li>Review the access log as part of your checks.</li><li>Keep the import service's port off the network. It handles uploaded chart files with database owner rights.</li></ul></div></div>
+<div class="doc"><h2>Not a clinical tool</h2><div><p>Nothing in TransfuseR is a clinical decision tool. Its reports and measures are for program evaluation.</p></div></div>
+<div class="doc"><h2>Report a vulnerability</h2><div><p>Please do not post security problems in public. Send a <a href="https://github.com/hanthorn-tech/TransfuseR/security/advisories/new">private report through GitHub</a> with what you found, how to reproduce it and the version. Reports are read, but a reply within a fixed time is not guaranteed.</p></div></div>
+
+</div></main>
+<footer><div class="in two">
+ <div><p><strong>TransfuseR</strong> was conceived and designed by Gregory Hanthorn, Jr., B.S., NRP, CCP-C, FP-C, TP-C. AI coding assistants wrote the code under the author's direction.</p>
+ <p>The metrics are the work of the SEMSTAR investigators: Levy MJ, O'Byrne H, Hack K, et al. <em>Trauma Surg Acute Care Open</em> 2026;11:e002217. <a href="https://doi.org/10.1136/tsaco-2025-002217">Read the paper</a>. Reference to SEMSTAR does not imply its investigators' endorsement.</p>
+ <p>TransfuseR is for program evaluation. It is not a clinical decision tool.</p></div>
+ <ul><li><a href="demo.html">Demo guide</a></li><li><a href="install.html">Install guide</a></li><li><a href="security.html">Security</a></li><li><a href="about.html">Authorship and AI use</a></li><li><a href="license.html">License and notices</a></li><li><a href="https://github.com/hanthorn-tech/TransfuseR">Source code on GitHub</a></li></ul>
+</div></footer>
+</body></html>

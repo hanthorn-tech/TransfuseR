@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TransfuseR prehospital blood</title>
+<meta name="description" content="TransfuseR is open-source software that records and reports prehospital blood transfusion programs, from the EMS response to the hospital outcome.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1C8 8 5 11 5 15.500a7 7 0 0 0 14 0C19 11 16 8 12 1z' fill='%23dc322f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="hero"><div class="in">
+<nav aria-label="Main">
+ <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C8 8 5 11 5 15.500a7 7 0 0 0 14 0C19 11 16 8 12 1z" fill="#dc322f"/></svg>TransfuseR</a>
+ <a href="metrics.html">Metrics</a><a href="demo.html">Demo</a><a href="install.html">Install</a><a href="security.html">Security</a><a href="about.html">About</a>
+</nav>
+<div class="split">
+ <div class="copy">
+  <h1>Follow every unit of prehospital blood to the patient's outcome</h1>
+  <p>TransfuseR records and reports prehospital blood transfusion programs. EMS agencies and hospitals work from one record, measured the way SEMSTAR defines it.</p>
+  <div class="go"><a class="btn main" href="https://transfuser.app/login">Open the demo</a><a class="btn" href="#run">Run it yourself</a></div>
+  <p class="fine">Free and open source under the MIT license.</p>
+ </div>
+ <svg class="bag" viewBox="0 0 440 560" role="img" aria-label="A unit of whole blood hanging from a hook, its tubing running down to the patient">
+  <defs>
+   <linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#e5423d"/><stop offset=".55" stop-color="#c92a27"/><stop offset="1" stop-color="#8f1719"/></linearGradient>
+   <linearGradient id="p" x1="0" x2="1"><stop offset="0" stop-color="#d5e3e0" stop-opacity=".5"/><stop offset="1" stop-color="#7fa3a5" stop-opacity=".35"/></linearGradient>
+   <clipPath id="c"><path d="M86 74h268q26 0 26 26v262q0 44-44 52l-72 14h-88l-72-14q-44-8-44-52V100q0-26 26-26z"/></clipPath>
+  </defs>
+  <circle cx="225" cy="250" r="235" fill="#073642"/>
+  <path d="M220 0v28q0 14 12 14t12-12" fill="none" stroke="#93a1a1" stroke-width="7" stroke-linecap="round"/>
+  <path d="M86 58h268q42 0 42 42v264q0 56-56 66l-74 14h-92l-74-14q-56-10-56-66V100q0-42 42-42z" fill="url(#p)" stroke="#b8cccb" stroke-width="2"/>
+  <rect x="192" y="66" width="56" height="13" rx="6.500" fill="#002b36"/>
+  <g clip-path="url(#c)"><rect x="50" y="104" width="340" height="340" fill="url(#b)"/><path d="M50 104h340v9H50z" fill="#f0736c"/><path d="M340 100h60v340H300q44-60 40-340z" fill="#7a1214" opacity=".45"/></g>
+  <path d="M76 124q-4 130 2 236" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="9" stroke-linecap="round"/>
+  <path d="M112 146h222v190H112z" fill="#5d0d0f" opacity=".4"/>
+  <rect x="106" y="138" width="222" height="190" rx="5" fill="#fdf6e3"/>
+  <g id="bars" fill="#0b2a33"></g>
+  <g fill="#0b2a33" font-family="Archivo,Arial,sans-serif"><text x="122" y="222" font-size="25" font-weight="700">Whole blood</text><text x="122" y="244" font-size="15">Low-titer group O</text>
+  <text x="122" y="282" font-size="14">Patient registry number</text><text x="122" y="306" font-size="20" font-weight="700">TFR-2026-000042</text></g>
+  <rect x="284" y="205" width="32" height="32" rx="3" fill="none" stroke="#0b2a33" stroke-width="2.500"/><text x="300" y="229" text-anchor="middle" font-size="22" font-weight="700" fill="#0b2a33" font-family="Archivo,Arial,sans-serif">O</text>
+  <rect x="204" y="438" width="32" height="26" rx="4" fill="#b8cccb"/>
+  <path d="M220 464v96" stroke="#b8cccb" stroke-width="15"/><path d="M220 464v96" stroke="#dc322f" stroke-width="9"/>
+  <path d="M150 442v24M290 442v24" stroke="#b8cccb" stroke-width="14" stroke-linecap="round"/>
+ </svg>
+</div></div></header>
+
+<div class="alpha"><div class="in"><p><strong>Early public alpha.</strong> Version 0.1.2 is for evaluation with demonstration data only. Do not enter real patient information. It has had no independent security review or clinical validation. <a href="security.html">Read the security notes</a></p></div></div>
+
+<main>
+<section id="path"><div class="in">
+ <h2>One patient, one number, every crew that cared for them</h2>
+ <p class="lead">A first-response unit, a helicopter and an ambulance can each write a chart on the same patient. TransfuseR joins them, and the registry number carries through to the hospital.</p>
+ <ol class="path">
+  <li><h3>EMS response</h3><p>Times, vital signs, procedures, medications and each blood unit on one form. Every field shows its NEMSIS 3.5.1 element.</p></li>
+  <li><h3>Linked charts</h3><p>Patient care reports from different agencies become one patient. The transporting unit's report is the master record.</p></li>
+  <li><h3>Hospital follow-up</h3><p>Labs, interventions, transfusion reactions and outcomes, using NTDS and ITDX element names.</p></li>
+  <li><h3>Program reports</h3><p>The dashboard and PDF reports draw on the same records, so units and patients are counted, not typed in again.</p></li>
+ </ol>
+</div></section>
+
+<section class="teal"><div class="in two">
+ <div><p class="big">168</p><h2>SEMSTAR metrics, mapped to the data you already chart</h2>
+ <p class="lead">86 core and 82 expanded metrics, each traced to its source data element. <a href="metrics.html">See the full mapping</a>, including the nine injury-severity scores this version does not collect yet.</p></div>
+ <ul class="std">
+  <li><strong>SEMSTAR</strong><span>What to measure in a prehospital blood program</span></li>
+  <li><strong>NEMSIS 3.5.1</strong><span>EMS response, vital signs, procedures and medications</span></li>
+  <li><strong>NTDS and ITDX</strong><span>Hospital and trauma registry outcomes</span></li>
+  <li><strong>ISBT 128</strong><span>Blood supplier facility identification</span></li>
+ </ul>
+</div></section>
+
+<section id="reports"><div class="in">
+ <h2>A report for everyone who keeps blood on the truck</h2>
+ <p class="lead">Choose the audience and a month, quarter or year. Read it on screen or export a PDF, as a short set of tables or with every dashboard chart.</p>
+ <dl class="who">
+  <div><dt>EMS agencies</dt><dd>Time to first blood, vital signs and Shock Index before and after, co-therapies, and monthly inventory by product.</dd></div>
+  <div><dt>Hospitals</dt><dd>The patients they received, the care that followed, transfusion reactions and outcomes.</dd></div>
+  <div><dt>Blood suppliers</dt><dd>How the products they provide are used in the field.</dd></div>
+  <div><dt>States</dt><dd>Agencies side by side, with a map of where blood was given by scene ZIP code.</dd></div>
+ </dl>
+</div></section>
+
+<section class="sand"><div class="in two">
+ <div><h2>See a program improve over two years</h2>
+  <p class="lead">The demo is a fictional statewide system: 14 EMS agencies, 14 hospitals and about 1,880 patients given blood. <a href="demo.html">See what to look at in the demo</a></p>
+  <div class="bars"><p><span>Late 2024</span><strong>about 18 min</strong></p><i style="width:100%"></i><p><span>2026</span><strong>about 10 min</strong></p><i class="now" style="width:55.6%"></i></div>
+  <p class="note">Scene arrival to first blood, in made-up demo data. These are not clinical results.</p></div>
+ <div><h2>Identifiers stay behind a locked door</h2>
+  <ul class="list">
+   <li>Record, chart and incident numbers sit in a separate part of the database, and every read and write of them is logged.</li>
+   <li>Read-only users never see identifiers. They work from the registry number.</li>
+   <li>People see only the agencies and hospitals they are granted.</li>
+   <li>Sign in with local accounts, or with your organization's own provider, such as Microsoft Entra ID.</li>
+   <li>Demo records and real records are kept apart.</li>
+  </ul><p><a href="security.html">How security works, and what is still missing</a></p></div>
+</div></section>
+
+<section id="run"><div class="in two">
+ <div><h2>Run the whole thing on your own machine</h2>
+  <p class="lead">You need Docker with Compose, make, bash and curl. The demo command builds the database, loads the fictional state, and prints the address and a test sign-in for each role. The first run takes several minutes. <a href="install.html">Read the install guide</a></p></div>
+ <div><pre id="cmd" tabindex="0">git clone https://github.com/hanthorn-tech/TransfuseR
+cd TransfuseR
+make demo</pre><button id="copy" type="button">Copy commands</button> <span id="said" role="status"></span></div>
+</div></section>
+</main>
+
+<footer><div class="in two">
+ <div><p><strong>TransfuseR</strong> was conceived and designed by Gregory Hanthorn, Jr., B.S., NRP, CCP-C, FP-C, TP-C. AI coding assistants wrote the code under the author's direction.</p>
+ <p>The metrics are the work of the SEMSTAR investigators: Levy MJ, O'Byrne H, Hack K, et al. <em>Trauma Surg Acute Care Open</em> 2026;11:e002217. <a href="https://doi.org/10.1136/tsaco-2025-002217">Read the paper</a>. Reference to SEMSTAR does not imply its investigators' endorsement.</p>
+ <p>TransfuseR is for program evaluation. It is not a clinical decision tool.</p></div>
+ <ul><li><a href="demo.html">Demo guide</a></li><li><a href="install.html">Install guide</a></li><li><a href="security.html">Security</a></li><li><a href="about.html">Authorship and AI use</a></li><li><a href="license.html">License and notices</a></li><li><a href="https://github.com/hanthorn-tech/TransfuseR">Source code on GitHub</a></li></ul>
+</div></footer>
+<script>
+{
+ let x=122,h='';for(const w of [3,2,5,2,3,6,2,4,2,3,5,3,2,6,2,3,4,2,5,2,3,2,4,3]){h+=`<rect x="${x}" y="152" width="${w}" height="38"/>`;x+=w+4.6}
+ document.getElementById('bars').innerHTML=h;
+ const s=document.getElementById('said');
+ document.getElementById('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(document.getElementById('cmd').textContent);s.textContent='Copied'}
+  catch{getSelection().selectAllChildren(document.getElementById('cmd'));s.textContent='Selected. Press Ctrl+C or Cmd+C'}
+ });
+}
+</script>
+</body></html>
