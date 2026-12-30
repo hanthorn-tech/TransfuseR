@@ -175,6 +175,7 @@ row-level security. See `docs/design.md`.
 | `r/` | R functions: intervals, SEMSTAR core metrics, clinical cohorts, the per-patient dashboard table, charts, with tests; ZIP code centroids in `r/data/` |
 | `shiny/` | The dashboard |
 | `reports/` | R Markdown reports: the stakeholder report (on screen and PDF) and the SEMSTAR core and expanded metrics report (PDF) |
+| `site/` | The public landing page for transfuser.app: one static HTML file, no build step |
 | `tests/` | API role tests, report tests, browser walk-through |
 | `docs/` | Design notes, data dictionary, element mapping, build log, build status |
 | `VERSION` | The current version and build |
