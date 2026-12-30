@@ -23,7 +23,7 @@ response is inside the period (hospital outcome dates, such as discharge, can fa
 
 ## Where to show each report
 
-Sign in as **demo-admin** (or **demo-all-read**) to see the whole state. **demo-ems-read** sees only Alpha; **demo-hosp-read** only the Xray hospital.
+Sign in as **demo-all-read** to see the whole state. **demo-ems-read** sees only Alpha; **demo-hosp-read** only the Xray hospital.
 
 | Report | How |
 |---|---|
