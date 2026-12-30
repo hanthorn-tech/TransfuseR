@@ -4,6 +4,7 @@
 #   ./transfuser demo            start it and load the fictional demo data, with a login for every role
 #   ./transfuser status          show the addresses and the running services
 #   ./transfuser admin-password  give the administrator "admin" a new temporary password
+#   ./transfuser demo-admin-password [reset]  show the password of "demo-admin", or make a new one
 #   ./transfuser update          download newer images (Docker package only) and restart
 #   ./transfuser logs [service]  follow the logs
 #   ./transfuser demo-clean      remove all demo data
@@ -27,10 +28,11 @@ case "${1:-help}" in
     echo "Dashboard:        ${PUBLIC_DASHBOARD_URL:-http://${PUBLIC_HOST:-localhost}:${SHINY_PORT:-3939}} (open it from the Reports page)"
     $DOCKER compose ps ;;
   admin-password) ./scripts/create-admin.sh reset ;;
+  demo-admin-password) shift; ./scripts/demo-admin-password.sh "$@" ;;
   update)         if [ -f web/Dockerfile ]; then git pull --ff-only && ./scripts/deploy.sh; else $DOCKER compose pull && ./scripts/up.sh; fi ;;
   logs)           shift; $DOCKER compose logs -f "$@" ;;
   demo-clean)     ./db/demo/purge.sh ;;
   down)           $DOCKER compose down ;;
   version)        cat VERSION ;;
-  *)              sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *)              sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' ;;
 esac

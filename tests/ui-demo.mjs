@@ -13,7 +13,8 @@ const check = (name, ok, detail) => { console.log(`${ok ? 'ok   ' : 'FAIL '} ${n
 const browser = await chromium.launch();
 const errors = [];
 
-async function signIn(username, password = env.DEMO_PASSWORD) {
+const passwordOf = username => (username === 'demo-admin' ? env.DEMO_ADMIN_PASSWORD : env.DEMO_PASSWORD);
+async function signIn(username, password = passwordOf(username)) {
   const context = await browser.newContext({ viewport: { width: 1380, height: 900 }, acceptDownloads: true });
   const page = await context.newPage();
   page.on('pageerror', e => errors.push(`${username}: ${e.message}`));
@@ -21,7 +22,7 @@ async function signIn(username, password = env.DEMO_PASSWORD) {
   await page.locator('#username').fill(username);
   await page.locator('#password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  if (password === env.DEMO_PASSWORD) await page.waitForURL(`${WEB}/`);
+  if (password === passwordOf(username)) await page.waitForURL(`${WEB}/`);
   return { context, page };
 }
 const field = (page, label) => page.locator(`[aria-label="${label}"]`);
@@ -525,7 +526,7 @@ let temporaryPassword = '';
     const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: name === 'phone' });
     const page = await context.newPage();
     await page.goto(`${WEB}/login`);
-    await page.locator('#username').fill('demo-admin'); await page.locator('#password').fill(env.DEMO_PASSWORD); await page.getByRole('button', { name: 'Sign in' }).click(); await page.waitForURL(`${WEB}/`);
+    await page.locator('#username').fill('demo-admin'); await page.locator('#password').fill(env.DEMO_ADMIN_PASSWORD); await page.getByRole('button', { name: 'Sign in' }).click(); await page.waitForURL(`${WEB}/`);
     const resp = await (await page.request.get(`${WEB}/api/responses`)).json();
     const wide = [];
     for (const p of ['/', '/responses', `/responses/${resp[0].id}`, '/followups/new', '/users', '/link', '/admin', '/reports']) {
