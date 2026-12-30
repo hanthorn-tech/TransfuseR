@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TransfuseR install guide</title>
+<meta name="description" content="TransfuseR runs in Docker on Windows, macOS and Linux. Start with the demo, then set up an empty system when you are ready to evaluate it properly.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1C8 8 5 11 5 15.500a7 7 0 0 0 14 0C19 11 16 8 12 1z' fill='%23dc322f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="hero"><div class="in top">
+<nav aria-label="Main">
+ <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C8 8 5 11 5 15.500a7 7 0 0 0 14 0C19 11 16 8 12 1z" fill="#dc322f"/></svg>TransfuseR</a>
+ <a href="metrics.html">Metrics</a><a href="demo.html">Demo</a><a href="install.html" aria-current=page>Install</a><a href="security.html">Security</a><a href="about.html">About</a>
+</nav>
+<h1>Install TransfuseR</h1>
+<p>TransfuseR runs in Docker on Windows, macOS and Linux. Start with the demo, then set up an empty system when you are ready to evaluate it properly.</p>
+</div></header>
+<main class="pages"><div class="in">
+<div class="doc"><h2>What you need</h2><div><ul><li><strong>Windows 10 or 11:</strong> WSL 2 and Docker Desktop. Work in an Ubuntu terminal, in the Linux file system rather than <code>/mnt/c</code>, which is much slower.</li><li><strong>macOS:</strong> Docker Desktop for Apple silicon, OrbStack or Colima.</li><li><strong>Linux:</strong> Docker Engine with the Compose plugin.</li><li>git, make, bash and curl.</li></ul></div></div>
+<div class="doc"><h2>Start the demo</h2><div><pre tabindex="0">git clone https://github.com/hanthorn-tech/TransfuseR
+cd TransfuseR
+make demo</pre><p>This builds the database, loads the fictional data, and prints the addresses and a sign-in for each role. The first run takes several minutes.</p><p>To open it from another computer, set <code>PUBLIC_HOST</code> in the <code>.env</code> file to this machine's name or address before the first start.</p></div></div>
+<div class="doc"><h2>Start without demo data</h2><div><pre tabindex="0">make up</pre><p>This creates a first administrator called <code>admin</code> and prints its temporary password once. You choose a new one at the first sign-in.</p><p>Next, load your state's agency and hospital lists:</p><pre tabindex="0">scripts/import.sh lists agencies.csv facilities.csv --user admin</pre><p>Then add people on the Users page and set each agency's blood program flag on the Admin page. The alpha is still for demonstration data only: <a href="security.html">read the security page</a> first.</p></div></div>
+<div class="doc"><h2>Everyday commands</h2><div><table class="stack"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td data-l="Command"><code>make down</code></td><td data-l="What it does">Stops TransfuseR</td></tr><tr><td data-l="Command"><code>make logs</code></td><td data-l="What it does">Follows the logs</td></tr><tr><td data-l="Command"><code>make demo-clean</code></td><td data-l="What it does">Removes every demo record and demo account</td></tr><tr><td data-l="Command"><code>make admin-password</code></td><td data-l="What it does">Gives <code>admin</code> a new temporary password</td></tr></tbody></table><p>Your data lives in Docker volumes. The <code>.env</code> file holds this installation's passwords, so keep it private and keep a copy.</p></div></div>
+<div class="doc"><h2>Put it on the web</h2><div><p>Serve it over HTTPS only, behind a reverse proxy. Set <code>PUBLIC_WEB_URL</code> and <code>PUBLIC_DASHBOARD_URL</code> in <code>.env</code>, then run <code>make up</code> again. The proxy sends <code>/</code> to the web application and <code>/dashboard/</code> to the dashboard, with that prefix removed and WebSocket allowed.</p></div></div>
+<div class="doc"><h2>Use your own sign-in</h2><div><p>To use an OIDC provider such as Microsoft Entra ID, set <code>OIDC_ISSUER</code>, <code>OIDC_CLIENT_ID</code> and <code>OIDC_CLIENT_SECRET</code> in <code>.env</code>, and set <code>BOOTSTRAP_ADMIN_USERNAME</code> to the person who becomes the first administrator.</p></div></div>
+
+</div></main>
+<footer><div class="in two">
+ <div><p><strong>TransfuseR</strong> was conceived and designed by Gregory Hanthorn, Jr., B.S., NRP, CCP-C, FP-C, TP-C. AI coding assistants wrote the code under the author's direction.</p>
+ <p>The metrics are the work of the SEMSTAR investigators: Levy MJ, O'Byrne H, Hack K, et al. <em>Trauma Surg Acute Care Open</em> 2026;11:e002217. <a href="https://doi.org/10.1136/tsaco-2025-002217">Read the paper</a>. Reference to SEMSTAR does not imply its investigators' endorsement.</p>
+ <p>TransfuseR is for program evaluation. It is not a clinical decision tool.</p></div>
+ <ul><li><a href="demo.html">Demo guide</a></li><li><a href="install.html">Install guide</a></li><li><a href="security.html">Security</a></li><li><a href="about.html">Authorship and AI use</a></li><li><a href="license.html">License and notices</a></li><li><a href="https://github.com/hanthorn-tech/TransfuseR">Source code on GitHub</a></li></ul>
+</div></footer>
+</body></html>

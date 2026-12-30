@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TransfuseR metrics</title>
+<meta name="description" content="The core and expanded metrics of the SEMSTAR project, matched to NEMSIS, NTDS and ITDX data elements. This version records 159 of them. The nine injury-severity scores are not collected yet.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1C8 8 5 11 5 15.500a7 7 0 0 0 14 0C19 11 16 8 12 1z' fill='%23dc322f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="hero"><div class="in top">
+<nav aria-label="Main">
+ <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C8 8 5 11 5 15.500a7 7 0 0 0 14 0C19 11 16 8 12 1z" fill="#dc322f"/></svg>TransfuseR</a>
+ <a href="metrics.html" aria-current=page>Metrics</a><a href="demo.html">Demo</a><a href="install.html">Install</a><a href="security.html">Security</a><a href="about.html">About</a>
+</nav>
+<h1>168 SEMSTAR metrics and where each one comes from</h1>
+<p>The core and expanded metrics of the SEMSTAR project, matched to NEMSIS, NTDS and ITDX data elements. This version records 159 of them. The nine injury-severity scores are not collected yet.</p>
+</div></header>
+<main class="pages"><div class="in">
+<div class="find"><label for="q">Find a metric or data element<input id="q" type="search" placeholder="tourniquet, eVitals.06"></label><label for="s">Set<select id="s"><option value="">Core and expanded</option><option>Core</option><option>Expanded</option></select></label></div><p class="note" id="n" role="status">168 metrics</p>
+<table class="stack" id="t"><thead><tr><th>Metric</th><th>Source</th><th>Data element</th><th>Recorded</th></tr></thead><tbody>
+<tr class="cat"><th colspan="4">General <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Patient weight (kg)</td><td data-l="Source">NEMSIS/NTDS</td><td data-l="Data element">eExam.01 / Initial ED/Hospital Weight</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Incident date</td><td data-l="Source">NEMSIS/ITDX</td><td data-l="Data element">eTimes.03 / Injury Incident Date</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Incident time (NEMSIS categories)</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eTimes.</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Duration of on-scene time</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eTimes.09 − eTimes.06</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Time blood product transfusion started</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.01 or eProcedures.01</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Time blood product transfusion completed</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Incident location (NEMSIS categories)</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eScene.09</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Patient comorbidities <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Acute alcohol use</td><td data-l="Source">NEMSIS/NTDS</td><td data-l="Data element">eHistory.17 / Alcohol Screen Results</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Cause of bleeding <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">GI bleed</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eSituation.11, eSituation.12</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Vaginal bleed NOS</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eSituation.11, eSituation.12</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Peripartum hemorrhage</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eSituation.11, eSituation.12</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Vascular access device (e.g. fistula)</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eSituation.11, eSituation.12</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Other medical cause</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eSituation.11, eSituation.12</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Shooting victim</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eInjury.01</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Stabbing or slashing victim</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eInjury.01</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Blast or shrapnel</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eInjury.01</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">MVC victim</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eInjury.01</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Fall</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eInjury.01</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Assault</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eInjury.01</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Pedestrian struck by auto</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eInjury.01</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Cardiac arrest <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Witnessed or unwitnessed</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eArrest.04</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Witnessed by EMS personnel</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eArrest.01, eArrest.04</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Prehospital interventions <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Extremity TQ</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Junctional TQ</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Pressure dressing</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Hemostatic dressing</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Pelvic binder</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Supplemental oxygen</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03 or eMedications.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Open or finger thoracostomy</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Airway management <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Patient protecting own airway</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Endotracheal intubation</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Pre-treatment vital signs <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Initial heart rate</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.10, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Proximate heart rate (immediately before blood product given)</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.10, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Initial blood pressure</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.06, eVitals.07, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Proximate blood pressure (immediately before blood product given)</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.06, eVitals.07, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Unable to obtain blood pressure</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.06, eVitals.07, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">BP obtained manually</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.08, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Initial Shock Index</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.10 ÷ eVitals.06, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Proximate Shock Index (immediately before blood product given)</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.10 ÷ eVitals.06, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Respiratory rate</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.14, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Pulse oximetry</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.12, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">End tidal CO2</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.16, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Post-treatment vital signs <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Proximate heart rate (first set of VS obtained after blood given)</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.10, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Final heart rate at hospital hand-off</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.10, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Proximate blood pressure (first set of VS obtained after blood given)</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.06, eVitals.07, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Unable to obtain blood pressure</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.06, eVitals.07, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">BP obtained manually</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.08, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">BP obtained using automated cuff</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.08, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Final blood pressure at hospital hand-off</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.06, eVitals.07, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Shock Index at hospital hand-off</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.10 ÷ eVitals.06, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Pulse oximetry</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.12, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Blood product given <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">LTOWB</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.03 + Manual Entry (product subtype)</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">O neg whole blood</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.03 + Manual Entry (product subtype)</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">pRBC</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Liquid plasma</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.03 + Manual Entry (product subtype)</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Dried plasma</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.03 + Manual Entry (product subtype)</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Cryoprecipitate</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Platelets</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.03</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Route of administration, quantity administered <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">IV &lt;18 g</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.04, eMedications.05, eMedications.06, eProcedures.03, eProcedures.04</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">IV ≥18 g</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.04, eMedications.05, eMedications.06, eProcedures.03, eProcedures.04</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Additional medications given <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">TXA</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Calcium gluconate</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Calcium chloride</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.03</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Hospital clinical metrics <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">hCG quantitative</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Additional blood products received in first 4 hours</td><td data-l="Source">NTDS</td><td data-l="Data element">Packed Red Blood Cells, Whole Blood, Plasma, Platelets, Cryoprecipitate</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Hospital interventions <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Operative intervention for hemorrhage control</td><td data-l="Source">NTDS</td><td data-l="Data element">Surgery for Hemorrhage Control Type</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Outcome <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Alive at hospital arrival</td><td data-l="Source">NEMSIS/NTDS</td><td data-l="Data element">eOutcome.01, eOutcome.02 / ED Discharge Disposition</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Alive at 6 hours after hospital arrival</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Alive at 12 hours after hospital arrival</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Alive at 72 hours after hospital arrival</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Alive at 30 days after hospital arrival</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Patient neurological outcome</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">ED disposition <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">OR</td><td data-l="Source">NTDS</td><td data-l="Data element">ED Discharge Disposition</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">ICU</td><td data-l="Source">NTDS</td><td data-l="Data element">ED Discharge Disposition</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Stepdown unit</td><td data-l="Source">NTDS</td><td data-l="Data element">ED Discharge Disposition</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Floor</td><td data-l="Source">NTDS</td><td data-l="Data element">ED Discharge Disposition</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Transferred</td><td data-l="Source">NTDS</td><td data-l="Data element">ED Discharge Disposition</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Hospital disposition <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Home</td><td data-l="Source">NTDS</td><td data-l="Data element">ED Discharge Disposition, Hospital Discharge Disposition</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Morgue</td><td data-l="Source">NTDS</td><td data-l="Data element">ED Discharge Disposition, Hospital Discharge Disposition</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Cause of death <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Date/time of death</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">General <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Cause of death attributed to hemorrhage</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Injury Severity Score (ISS) highest value <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Head</td><td data-l="Source">ITDX</td><td data-l="Data element">ISS Body Region, Locally Calculated ISS</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Neck</td><td data-l="Source">ITDX</td><td data-l="Data element">ISS Body Region, Locally Calculated ISS</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Chest</td><td data-l="Source">ITDX</td><td data-l="Data element">ISS Body Region, Locally Calculated ISS</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Core"><td data-l="Metric">Abdomen</td><td data-l="Source">ITDX</td><td data-l="Data element">ISS Body Region, Locally Calculated ISS</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Evidence of transfusion reaction in first 24 hours <span class="note">Core</span></th></tr>
+<tr data-s="Core"><td data-l="Metric">Did one occur? (Yes or no)</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">General <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Patient age</td><td data-l="Source">NEMSIS/NTDS</td><td data-l="Data element">ePatient.15, ePatient.16 / Age, Age Units</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Patient biologic sex at birth</td><td data-l="Source">NEMSIS/NTDS</td><td data-l="Data element">ePatient.25 / Sex Assigned at Birth</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">EMS agency</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eResponse.02</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Patient comorbidities <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Alcohol dependence, severe</td><td data-l="Source">NEMSIS/NTDS</td><td data-l="Data element">eHistory.08 / Alcohol Use Disorder</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Acute substance use</td><td data-l="Source">NEMSIS/NTDS</td><td data-l="Data element">eHistory.08, eHistory.17 / Substance Use Disorder, Drug Screen</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Anticoagulation</td><td data-l="Source">NEMSIS/NTDS</td><td data-l="Data element">eHistory.12 / Anticoagulant Therapy</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Antiplatelet use</td><td data-l="Source">NEMSIS/NTDS</td><td data-l="Data element">eHistory.12 / Anticoagulant Therapy</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Cause of bleeding <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Medical/chronic wound</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Cardiac arrest <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Bystander CPR initiated</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eArrest.20</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Initial cardiac rhythm <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Asystole</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.03, eArrest.11</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Wide complex PEA or PEA &lt;40 bpm</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.03, eArrest.11</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Narrow complex PEA or PEA &gt;40 bpm</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.03, eArrest.11</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Ventricular fibrillation</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.03, eArrest.11</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Ventricular tachycardia</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.03, eArrest.11</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Normal sinus rhythm</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Sinus tachycardia</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Sinus bradycardia</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.03</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Prehospital interventions <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Chest seal</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Needle thoracostomy</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Airway management <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">NIPPV</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03 or eMedications.03, eMedications.04</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Nonrebreather mask</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03 or eMedications.03, eMedications.04</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Nasal cannula</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03 or eMedications.03, eMedications.04</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Bag-mask ventilations</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03 or eMedications.03, eMedications.04</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Extraglottic airway</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eProcedures.03</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Pre-treatment vital signs <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Highest heart rate</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.10, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Nadir blood pressure</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.06, eVitals.07, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">BP obtained using automated cuff</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.08, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Post-treatment vital signs <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Highest heart rate</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.10, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Nadir blood pressure</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.06, eVitals.07, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Respiratory rate</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eVitals.14, eVitals.01, eVitals.02</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Route of administration, quantity administered <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">IO</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.04, eMedications.05, eMedications.06</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Existing vascular access (e.g., central access or dialysis catheter)</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.04, eMedications.05, eMedications.06, eProcedures.03, eProcedures.13</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Additional medications given <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">4F-PCC</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Vitamin K</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.03</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Recombinant factor for hemophilia</td><td data-l="Source">NEMSIS</td><td data-l="Data element">eMedications.03</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Hospital clinical metrics <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Initial hemoglobin</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Initial ionized calcium</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Initial platelets</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Initial INR</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">TEG</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Initial lactate or base deficit</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Blood type</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Rh status</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Antibodies</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">hCG qualitative</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Hospital interventions <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Thoracotomy and/or sternotomy</td><td data-l="Source">NTDS</td><td data-l="Data element">ICD-10 Hospital Procedures</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Tube or finger thoracostomy</td><td data-l="Source">NTDS</td><td data-l="Data element">ICD-10 Hospital Procedures</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Exploratory laparotomy</td><td data-l="Source">NTDS</td><td data-l="Data element">ICD-10 Hospital Procedures</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Angiography</td><td data-l="Source">NTDS</td><td data-l="Data element">ICD-10 Hospital Procedures, Angiography</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">REBOA</td><td data-l="Source">NTDS</td><td data-l="Data element">ICD-10 Hospital Procedures</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Intubation</td><td data-l="Source">NTDS</td><td data-l="Data element">ICD-10 Hospital Procedures</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">ED TXA</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">AC reversal</td><td data-l="Source">NTDS</td><td data-l="Data element">ICD-10 Hospital Procedures</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Outcome <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Alive at 24 hours after hospital arrival</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Discharged alive from hospital</td><td data-l="Source">NEMSIS/NTDS</td><td data-l="Data element">eOutcome.01, eOutcome.02 / ED Discharge Disposition, Hospital Discharge Disposition</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">ICU length of stay</td><td data-l="Source">NTDS</td><td data-l="Data element">Total ICU Length of Stay</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Hospital disposition <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Subacute rehab</td><td data-l="Source">NEMSIS/NTDS</td><td data-l="Data element">eOutcome.01, eOutcome.02 / ED Discharge Disposition, Hospital Discharge Disposition + Manual Entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Skilled nursing facility or long term care facility</td><td data-l="Source">NEMSIS/NTDS</td><td data-l="Data element">eOutcome.01, eOutcome.02 / ED Discharge Disposition, Hospital Discharge Disposition + Manual Entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Length of stay (days)</td><td data-l="Source">NEMSIS/NTDS</td><td data-l="Data element">eTimes.11, eOutcome.16 / ED/Hospital Arrival Date, Hospital Discharge Date</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Cause of death <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Days til death after arrival to hospital</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr class="cat"><th colspan="4">Abbreviated injury scale (AIS) highest value <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Head</td><td data-l="Source">ITDX</td><td data-l="Data element">AIS Predot Code, AIS Severity</td><td data-l="Recorded"><span class=no>Not yet</span></td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Face</td><td data-l="Source">ITDX</td><td data-l="Data element">AIS Predot Code, AIS Severity</td><td data-l="Recorded"><span class=no>Not yet</span></td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Neck</td><td data-l="Source">ITDX</td><td data-l="Data element">AIS Predot Code, AIS Severity</td><td data-l="Recorded"><span class=no>Not yet</span></td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Chest</td><td data-l="Source">ITDX</td><td data-l="Data element">AIS Predot Code, AIS Severity</td><td data-l="Recorded"><span class=no>Not yet</span></td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Abdomen</td><td data-l="Source">ITDX</td><td data-l="Data element">AIS Predot Code, AIS Severity</td><td data-l="Recorded"><span class=no>Not yet</span></td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Spine</td><td data-l="Source">ITDX</td><td data-l="Data element">AIS Predot Code, AIS Severity</td><td data-l="Recorded"><span class=no>Not yet</span></td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Upper extremity</td><td data-l="Source">ITDX</td><td data-l="Data element">AIS Predot Code, AIS Severity</td><td data-l="Recorded"><span class=no>Not yet</span></td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Lower extremity</td><td data-l="Source">ITDX</td><td data-l="Data element">AIS Predot Code, AIS Severity</td><td data-l="Recorded"><span class=no>Not yet</span></td></tr>
+<tr class="cat"><th colspan="4">Injury Severity Score (ISS) highest value <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Face</td><td data-l="Source">ITDX</td><td data-l="Data element">AIS Body Region,AIS Severity</td><td data-l="Recorded"><span class=no>Not yet</span></td></tr>
+<tr class="cat"><th colspan="4">Evidence of transfusion reaction in first 24 hours <span class="note">Expanded</span></th></tr>
+<tr data-s="Expanded"><td data-l="Metric">Allergic reaction</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Anaphylaxis</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Febrile non-hemolytic reaction</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">TRALI</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">TACO</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Infection</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Fluid overload</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Citrate toxicity</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Delay to definitive care based on arrival time</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Isoimmunization</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Hemolysis</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Harms related to the method of administration</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+<tr data-s="Expanded"><td data-l="Metric">Risk of clotting when Ringer&#x27;s lactate solution combined with blood</td><td data-l="Source">Manual Entry</td><td data-l="Data element">Manual entry</td><td data-l="Recorded">Yes</td></tr>
+</tbody></table>
+<p class="lead">The metrics and their definitions are the work of the SEMSTAR investigators. The mapping is TransfuseR's. <a href="about.html">Credits and citation</a></p>
+</div></main>
+<footer><div class="in two">
+ <div><p><strong>TransfuseR</strong> was conceived and designed by Gregory Hanthorn, Jr., B.S., NRP, CCP-C, FP-C, TP-C. AI coding assistants wrote the code under the author's direction.</p>
+ <p>The metrics are the work of the SEMSTAR investigators: Levy MJ, O'Byrne H, Hack K, et al. <em>Trauma Surg Acute Care Open</em> 2026;11:e002217. <a href="https://doi.org/10.1136/tsaco-2025-002217">Read the paper</a>. Reference to SEMSTAR does not imply its investigators' endorsement.</p>
+ <p>TransfuseR is for program evaluation. It is not a clinical decision tool.</p></div>
+ <ul><li><a href="demo.html">Demo guide</a></li><li><a href="install.html">Install guide</a></li><li><a href="security.html">Security</a></li><li><a href="about.html">Authorship and AI use</a></li><li><a href="license.html">License and notices</a></li><li><a href="https://github.com/hanthorn-tech/TransfuseR">Source code on GitHub</a></li></ul>
+</div></footer>
+<script>
+{
+ const q=document.getElementById('q'),s=document.getElementById('s'),rows=[...document.querySelectorAll('#t tbody tr')];
+ let cat='';for(const r of rows){if(r.className==='cat')cat=r.textContent;else r.k=(cat+' '+r.textContent).toLowerCase().replace(/tq/,'tq tourniquet')}
+ const go=()=>{let n=0,head=null;const w=q.value.toLowerCase().trim();
+  for(const r of rows){if(r.className==='cat'){head=r;r.hidden=true;continue}
+   const ok=r.k.includes(w)&&(!s.value||r.dataset.s===s.value);r.hidden=!ok;if(ok){n++;head.hidden=false}}
+  document.getElementById('n').textContent=n+(n===1?' metric':' metrics')};
+ q.addEventListener('input',go);s.addEventListener('change',go);go();
+}
+</script>
+</body></html>

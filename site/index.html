@@ -8,90 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1C8 8 5 11 5 15.500a7 7 0 0 0 14 0C19 11 16 8 12 1z' fill='%23dc322f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fdf6e3,#00212b);--ink:light-dark(#0b3440,#e4e0d0);--soft:light-dark(#435d65,#a9b8b8);--rule:light-dark(#d9d0b8,#1d4a56);--deep:#002b36;--cream:#fdf6e3;--red:light-dark(#c92a27,#f0625f);--blood:#dc322f;--teal:light-dark(#17766f,#4cc9bf)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:20px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
-.in{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
-section{padding-block:clamp(48px,7vw,96px)}
-h1,h2,h3,p,ol,ul,dl,dd{margin:0}
-h1{font-size:clamp(36px,5vw,52px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
-h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.015em;max-width:22ch;text-wrap:balance}
-h3{font-size:19px;line-height:1.3}
-p{max-width:64ch}
-a{color:var(--teal);text-underline-offset:3px}
-:focus-visible{outline:3px solid #4cc9bf;outline-offset:3px}
-.lead{margin-top:16px;color:var(--soft)}
-
-.hero{background:var(--deep);color:#c9d3d0;padding:0;position:relative;overflow:hidden}
-.hero h1,.hero .brand{color:var(--cream)}
-nav{display:flex;align-items:center;gap:4px 24px;padding-block:16px;flex-wrap:wrap}
-nav a{color:#c9d3d0;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
-nav a:hover{color:#fff;text-decoration:underline}
-.brand{font-weight:700;font-size:22px;gap:9px;margin-right:auto}
-.brand svg{width:18px;height:22px}
-.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
-.copy{padding-block:32px 72px}
-.copy p{font-size:19px;margin-top:22px;max-width:46ch}
-.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid #5d8088;color:var(--cream)}
-.btn:hover{border-color:var(--cream)}
-.btn.main{background:#c92a27;border-color:#c92a27;color:#fff}.btn.main:hover{background:#b32320;border-color:#b32320}
-.copy .fine{font-size:15px;margin-top:18px;color:#a9b8b8}
-.bag{display:block;width:100%;max-width:470px;margin-inline:auto;align-self:end}
-
-.alpha{background:#eee8d5;color:#0b3440;padding-block:20px}
-.alpha a{color:#0b5d57}.alpha p{max-width:none}
-
-#path{overflow-x:clip}
-.path{list-style:none;padding:0;margin-top:52px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;position:relative}
-.path::before{content:"";position:absolute;left:0;right:-50vw;top:8px;height:8px;background:var(--blood);border-radius:4px}
-.path li{padding-top:44px;position:relative}
-.path li::before{content:"";position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--bg);border:6px solid var(--blood)}
-.path p,.who dd{color:var(--soft);margin-top:8px;font-size:16px}
-
-.teal{background:#073642;color:#c9d3d0}
-.teal h2,.teal h3,.teal strong{color:var(--cream)}.teal .lead{color:#c9d3d0}.teal a{color:#4cc9bf}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px)}
-.big{font-size:clamp(72px,11vw,136px);line-height:.95;font-weight:700;letter-spacing:-.04em;color:var(--cream)}
-.std{list-style:none;padding:0}.std li{padding:16px 0;border-top:1px solid #2a5561}.std li:last-child{border-bottom:1px solid #2a5561}
-.std span{display:block;font-size:16px}
-
-.who{margin-top:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(32px,5vw,72px)}
-.who div{border-top:1px solid var(--rule);padding:22px 0 26px}
-.who dt{font-weight:700;font-size:19px}
-
-.bars{margin-top:28px}.bars p{display:flex;justify-content:space-between;gap:12px;font-size:16px;max-width:none}
-.bars i{display:block;height:26px;background:var(--rule);margin:6px 0 20px;border-radius:0 13px 13px 0}.bars i.now{background:var(--blood)}
-.note{font-size:15px;color:var(--soft)}
-.list{padding-left:20px;margin-top:20px}.list li{margin-bottom:10px;padding-left:4px}.list li::marker{color:var(--red)}
-.sand{background:light-dark(#eee8d5,#073642)}
-
-pre{margin:28px 0 0;background:#00212b;color:#e4e0d0;border-radius:14px;padding:22px;overflow-x:auto;font:15px/1.7 ui-monospace,Consolas,Menlo,monospace}
-#copy{font:600 16px Archivo,Arial,sans-serif;min-height:44px;padding:0 20px;margin-top:14px;border-radius:999px;border:2px solid var(--teal);background:none;color:var(--teal);cursor:pointer}
-footer{background:var(--deep);color:#a9b8b8;padding-block:48px;font-size:15px}
-footer .two{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
-footer p+p{margin-top:12px}footer a{color:#4cc9bf}footer strong{color:var(--cream)}
-footer ul{list-style:none;padding:0}footer li a{display:inline-flex;min-height:44px;align-items:center}
-@media(max-width:820px){
- .split,.two,footer .two{grid-template-columns:minmax(0,1fr)}
- .copy{padding-block:20px 0}.bag{max-width:340px}
- .path{grid-template-columns:minmax(0,1fr);gap:32px}
- .path::before{left:8px;right:auto;top:0;bottom:0;width:8px;height:auto}
- .path li{padding:0 0 0 48px}
-}
-@media(max-width:600px){nav .sec{display:none}.who{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 <header class="hero"><div class="in">
 <nav aria-label="Main">
- <a class="brand" href="#top" id="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C8 8 5 11 5 15.500a7 7 0 0 0 14 0C19 11 16 8 12 1z" fill="#dc322f"/></svg>TransfuseR</a>
- <a class="sec" href="#path">How it works</a><a class="sec" href="#reports">Reports</a><a class="sec" href="#run">Run it</a>
- <a href="https://github.com/hanthorn-tech/TransfuseR">GitHub</a>
+ <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C8 8 5 11 5 15.500a7 7 0 0 0 14 0C19 11 16 8 12 1z" fill="#dc322f"/></svg>TransfuseR</a>
+ <a href="metrics.html">Metrics</a><a href="demo.html">Demo</a><a href="install.html">Install</a><a href="security.html">Security</a><a href="about.html">About</a>
 </nav>
 <div class="split">
  <div class="copy">
@@ -124,7 +47,7 @@ footer ul{list-style:none;padding:0}footer li a{display:inline-flex;min-height:4
  </svg>
 </div></div></header>
 
-<div class="alpha"><div class="in"><p><strong>Early public alpha.</strong> Version 0.1.2 is for evaluation with demonstration data only. Do not enter real patient information. It has had no independent security review or clinical validation. <a href="https://github.com/hanthorn-tech/TransfuseR/blob/main/SECURITY.md">Read the security notes</a></p></div></div>
+<div class="alpha"><div class="in"><p><strong>Early public alpha.</strong> Version 0.1.2 is for evaluation with demonstration data only. Do not enter real patient information. It has had no independent security review or clinical validation. <a href="security.html">Read the security notes</a></p></div></div>
 
 <main>
 <section id="path"><div class="in">
@@ -140,7 +63,7 @@ footer ul{list-style:none;padding:0}footer li a{display:inline-flex;min-height:4
 
 <section class="teal"><div class="in two">
  <div><p class="big">168</p><h2>SEMSTAR metrics, mapped to the data you already chart</h2>
- <p class="lead">86 core and 82 expanded metrics, each traced to its source data element. <a href="https://github.com/hanthorn-tech/TransfuseR/blob/main/docs/semstar-mapping.md">See the full mapping</a>, including the nine injury-severity scores this version does not collect yet.</p></div>
+ <p class="lead">86 core and 82 expanded metrics, each traced to its source data element. <a href="metrics.html">See the full mapping</a>, including the nine injury-severity scores this version does not collect yet.</p></div>
  <ul class="std">
   <li><strong>SEMSTAR</strong><span>What to measure in a prehospital blood program</span></li>
   <li><strong>NEMSIS 3.5.1</strong><span>EMS response, vital signs, procedures and medications</span></li>
@@ -162,7 +85,7 @@ footer ul{list-style:none;padding:0}footer li a{display:inline-flex;min-height:4
 
 <section class="sand"><div class="in two">
  <div><h2>See a program improve over two years</h2>
-  <p class="lead">The demo is a fictional statewide system: 14 EMS agencies, 14 hospitals and about 1,880 patients given blood.</p>
+  <p class="lead">The demo is a fictional statewide system: 14 EMS agencies, 14 hospitals and about 1,880 patients given blood. <a href="demo.html">See what to look at in the demo</a></p>
   <div class="bars"><p><span>Late 2024</span><strong>about 18 min</strong></p><i style="width:100%"></i><p><span>2026</span><strong>about 10 min</strong></p><i class="now" style="width:55.6%"></i></div>
   <p class="note">Scene arrival to first blood, in made-up demo data. These are not clinical results.</p></div>
  <div><h2>Identifiers stay behind a locked door</h2>
@@ -172,12 +95,12 @@ footer ul{list-style:none;padding:0}footer li a{display:inline-flex;min-height:4
    <li>People see only the agencies and hospitals they are granted.</li>
    <li>Sign in with local accounts, or with your organization's own provider, such as Microsoft Entra ID.</li>
    <li>Demo records and real records are kept apart.</li>
-  </ul></div>
+  </ul><p><a href="security.html">How security works, and what is still missing</a></p></div>
 </div></section>
 
 <section id="run"><div class="in two">
  <div><h2>Run the whole thing on your own machine</h2>
-  <p class="lead">You need Docker with Compose, make, bash and curl. The demo command builds the database, loads the fictional state, and prints the address and a test sign-in for each role. The first run takes several minutes.</p></div>
+  <p class="lead">You need Docker with Compose, make, bash and curl. The demo command builds the database, loads the fictional state, and prints the address and a test sign-in for each role. The first run takes several minutes. <a href="install.html">Read the install guide</a></p></div>
  <div><pre id="cmd" tabindex="0">git clone https://github.com/hanthorn-tech/TransfuseR
 cd TransfuseR
 make demo</pre><button id="copy" type="button">Copy commands</button> <span id="said" role="status"></span></div>
@@ -188,7 +111,7 @@ make demo</pre><button id="copy" type="button">Copy commands</button> <span id="
  <div><p><strong>TransfuseR</strong> was conceived and designed by Gregory Hanthorn, Jr., B.S., NRP, CCP-C, FP-C, TP-C. AI coding assistants wrote the code under the author's direction.</p>
  <p>The metrics are the work of the SEMSTAR investigators: Levy MJ, O'Byrne H, Hack K, et al. <em>Trauma Surg Acute Care Open</em> 2026;11:e002217. <a href="https://doi.org/10.1136/tsaco-2025-002217">Read the paper</a>. Reference to SEMSTAR does not imply its investigators' endorsement.</p>
  <p>TransfuseR is for program evaluation. It is not a clinical decision tool.</p></div>
- <ul><li><a href="https://github.com/hanthorn-tech/TransfuseR">Source code</a></li><li><a href="https://github.com/hanthorn-tech/TransfuseR/issues">Questions and issues</a></li><li><a href="https://github.com/hanthorn-tech/TransfuseR/blob/main/AUTHORSHIP.md">Authorship and AI use</a></li><li><a href="https://github.com/hanthorn-tech/TransfuseR/blob/main/LICENSE">MIT license</a></li></ul>
+ <ul><li><a href="demo.html">Demo guide</a></li><li><a href="install.html">Install guide</a></li><li><a href="security.html">Security</a></li><li><a href="about.html">Authorship and AI use</a></li><li><a href="license.html">License and notices</a></li><li><a href="https://github.com/hanthorn-tech/TransfuseR">Source code on GitHub</a></li></ul>
 </div></footer>
 <script>
 {
